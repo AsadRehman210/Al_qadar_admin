@@ -8,18 +8,28 @@ import { HiOutlineDocumentText } from "react-icons/hi2";
 import ActionPopup from "components/ActionPopup";
 import PurchaseInvoicePreviewModal from "./PurchaseInvoicePreviewModal";
 import TableState from "components/TableState";
+import Table from "components/Table";
+import SelectDropdown from "components/SelectDropdown";
 import ReactPaginate from "react-paginate";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import { paymentStatusBadge } from "global/constant";
+import { paymentStatusBadge, tableRows } from "global/constant";
 
-const PurchasesTable = ({ data, loading, page = 1, setPage, totalRecords = 0, perPage = 10, onDeleteConfirmed }) => {
+const PurchasesTable = ({
+  data,
+  loading,
+  page = 1,
+  setPage,
+  selRows,
+  setSelRows,
+  totalPages = 1,
+  onDeleteConfirmed,
+}) => {
   const { t } = useTranslation();
   const [previewInvoice, setPreviewInvoice] = useState(null);
   const [rowToDelete, setRowToDelete] = useState(null);
   const popupRef = useRef();
 
   const list = data || [];
-  const totalPages = Math.ceil(totalRecords / perPage) || 1;
 
   const handlePageClick = (event) => setPage?.(event.selected + 1);
 
@@ -50,12 +60,12 @@ const PurchasesTable = ({ data, loading, page = 1, setPage, totalRecords = 0, pe
 
   return (
     <>
-      <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
+      <Table className="overflow-hidden">
         <div className="min-w-[1000px]">
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                   {t("purchase:invoice_number")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -82,7 +92,7 @@ const PurchasesTable = ({ data, loading, page = 1, setPage, totalRecords = 0, pe
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("purchase:status")}
                 </th>
-                <th className="w-[180px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                <th className="w-[180px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                   {t("customers:actions")}
                 </th>
               </tr>
@@ -140,6 +150,13 @@ const PurchasesTable = ({ data, loading, page = 1, setPage, totalRecords = 0, pe
                     >
                       {row.status}
                     </span>
+                    {(Number(row.taxAmount) || 0) > 0 && (
+                      <p className={`text-[11px] font-normal mt-1 ${row.taxRecoverable === false ? "text-slate-400 dark:text-white/40" : "text-teal-600 dark:text-teal-400"}`}>
+                        {row.taxRecoverable === false
+                          ? t("purchase:tax_non_recoverable", { defaultValue: "Tax non-recoverable" })
+                          : t("purchase:tax_recoverable_tag", { defaultValue: "Tax recoverable" })}
+                      </p>
+                    )}
                   </td>
                   <td className="px-4 py-4 align-middle pr-6">
                     <div className="flex items-center gap-2">
@@ -181,9 +198,19 @@ const PurchasesTable = ({ data, loading, page = 1, setPage, totalRecords = 0, pe
             </tbody>
           </table>
         </div>
-      </div>
+      </Table>
 
       <div className="flex items-center flex-wrap gap-4 mt-6 pt-5 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!border-transparent [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600 [&_.pagination_li_a:hover]:!bg-teal-50 dark:[&_.pagination_li_a:hover]:!border-teal-500 dark:[&_.pagination_li_a:hover]:!text-teal-300 dark:[&_.pagination_li_a:hover]:!bg-teal-500/20">
+        <div className="flex items-center gap-4">
+          <SelectDropdown
+            data={tableRows}
+            selected={selRows}
+            setSelected={setSelRows}
+            hideClear
+            classes="!h-10 !rounded-lg"
+          />
+          <span className="whitespace-nowrap">{t("per_page")}</span>
+        </div>
         <div className="pagination ltr:ml-auto rtl:mr-auto">
           <ReactPaginate
             breakLabel="..."
