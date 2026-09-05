@@ -16,6 +16,7 @@ import dayjs from "dayjs";
 
 import { numberWordsOnes as ONES, numberWordsTens as TENS, numberWordsTeens as TEENS } from "global/constant";
 import { SkeletonTable } from "components/Skeleton";
+import { formatAmount } from "global/helper";
 
 const numberToWords = (n) => {
   if (n === 0) return "Zero";
@@ -74,7 +75,6 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
   const handlePageClick = (event) => {
     setPage(event.selected + 1);
   };
-  const formatAmount = (val) => (parseFloat(val) || 0).toLocaleString();
   const fmtMonth = (m) => (m ? dayjs(`${m}-01`).format("MMMM YYYY") : "-");
 
   const openSlip = (record) => {

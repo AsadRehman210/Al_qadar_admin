@@ -73,5 +73,9 @@
   "view_admin": "عرض المسؤول",
   "payment_expiry": "انتهاء صلاحية البوابة",
   "last_payment": "آخر دفعة",
-  "expired": "منتهي"
+  "expired": "منتهي",
+  "unlock_opening_stock": "إلغاء قفل المخزون الافتتاحي",
+  "unlock_opening_stock_hint": "استورد هذا التاجر المخزون الافتتاحي مسبقاً. إلغاء القفل يتيح تشغيل استيراد Excel مرة أخرى.",
+  "opening_stock_unlocked": "تم إلغاء قفل استيراد المخزون الافتتاحي.",
+  "opening_imported_on": "تم الاستيراد في {{date}}"
 }

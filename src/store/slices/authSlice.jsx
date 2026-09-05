@@ -19,6 +19,9 @@ export const loginErp = createAsyncThunk(
     }
     dispatch(addToken(response.result.token));
     dispatch(addUserData(response.result.account));
+    // Sub-user permission keys (empty for an Account owner — they bypass
+    // checkRoleAuth via account.is_default_user instead).
+    dispatch(addUserRoles(response.result.account?.permissions || []));
     return response.result;
   },
 );

@@ -73,6 +73,15 @@ export const unlockMerchantErp = createAsyncThunk(
   },
 );
 
+export const unlockOpeningStockMerchantErp = createAsyncThunk(
+  "merchant/unlockOpeningStock",
+  async (id, { rejectWithValue }) => {
+    const response = await erpPatch(`${erpUrls.merchants}/${id}/unlock-opening-stock`, {});
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 export const recordMerchantPayment = createAsyncThunk(
   "merchant/recordPayment",
   async ({ id, data }, { rejectWithValue }) => {
@@ -148,7 +157,7 @@ const merchantSlice = createSlice({
       })
       .addMatcher(
         (action) =>
-          [updateMerchantErp.fulfilled.type, unlockMerchantErp.fulfilled.type, recordMerchantPayment.fulfilled.type].includes(action.type),
+          [updateMerchantErp.fulfilled.type, unlockMerchantErp.fulfilled.type, unlockOpeningStockMerchantErp.fulfilled.type, recordMerchantPayment.fulfilled.type].includes(action.type),
         (state, action) => {
           // recordMerchantPayment resolves with a payment record, not a
           // merchant — updateMerchantErp resolves with the merchant itself.

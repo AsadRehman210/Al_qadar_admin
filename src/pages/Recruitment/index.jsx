@@ -9,7 +9,7 @@ import SearchInput from "components/SearchInput";
 import DataState from "components/DataState";
 import { cardRows } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
-import { JOB_STATUS_OPTS } from "./recruitmentFakeData";
+import { jobStatusOptions } from "global/constant";
 import {
   fetchJobs,
   fetchJobsSummary,
@@ -71,7 +71,7 @@ const Recruitment = () => {
   }, [dispatch]);
 
   const departmentOpts = useMemo(() => departments.map((d) => ({ id: d.id, title: d.name })), [departments]);
-  const selStatus = JOB_STATUS_OPTS.find((o) => o.id === filters.statusId) || null;
+  const selStatus = jobStatusOptions.find((o) => o.id === filters.statusId) || null;
   const selDept = departmentOpts.find((o) => o.id === filters.deptId) || null;
 
   const totalPages = Math.ceil((totalRecords || 0) / selRows.id) || 1;
@@ -105,7 +105,7 @@ const Recruitment = () => {
           />
         </div>
         <div className="w-full sm:w-44">
-          <SelectDropdown data={JOB_STATUS_OPTS} selected={selStatus} setSelected={(v) => setFilters({ statusId: v?.id || null, page: 1 })} placeholder="All Statuses" classes="!h-10 !rounded-md" />
+          <SelectDropdown data={jobStatusOptions} selected={selStatus} setSelected={(v) => setFilters({ statusId: v?.id || null, page: 1 })} placeholder="All Statuses" classes="!h-10 !rounded-md" />
         </div>
         <div className="w-full sm:w-52">
           <SelectDropdown data={departmentOpts} selected={selDept} setSelected={(v) => setFilters({ deptId: v?.id || null, page: 1 })} placeholder="All Departments" classes="!h-10 !rounded-md" />

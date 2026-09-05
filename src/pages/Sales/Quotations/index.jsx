@@ -12,7 +12,7 @@ import SearchInput from "components/SearchInput";
 import ActionPopup from "components/ActionPopup";
 import TableState from "components/TableState";
 import { useListFilters } from "hooks/useListFilters";
-import { tableRows } from "global/constant";
+import { tableRows, quotationStatusBadge as STATUS_BADGE, quotationStatusFilterOptions } from "global/constant";
 import {
   fetchQuotations,
   deleteQuotation,
@@ -25,10 +25,7 @@ import dayjs from "dayjs";
 
 const fmt = (n) => (parseFloat(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-import { quotationStatusBadge as STATUS_BADGE } from "global/constant";
-
-export const QUOTE_STATUS = ["Draft", "Sent", "Accepted", "Rejected", "Expired", "Converted"];
-const statusOpts = [{ id: "", title: "sales:all_status" }, ...QUOTE_STATUS.map((s) => ({ id: s, title: s }))];
+const statusOpts = quotationStatusFilterOptions;
 
 const Quotations = () => {
   const { t } = useTranslation();

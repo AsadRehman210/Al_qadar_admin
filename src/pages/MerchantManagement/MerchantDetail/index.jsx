@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
+import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import { PAYMENT_METHOD_OPTS, isMerchantExpired } from "../merchantFakeData";
 import {
@@ -21,6 +22,7 @@ import {
   showMerchantPaymentHistory,
   clearMerchantPaymentHistory,
   unlockMerchantErp,
+  unlockOpeningStockMerchantErp,
 } from "store/slices/merchantSlice";
 
 const formatTs = (iso) => {
@@ -107,8 +109,14 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
     setExpiryTouched(true);
   };
 
+  const today = new Date().toISOString().split("T")[0];
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (expiryDate && date && expiryDate < date) {
+      toast.error(t("expiry_after_payment", { defaultValue: "Expiry date must be on or after the payment date." }));
+      return;
+    }
     setSubmitting(true);
     try {
       await dispatch(recordMerchantPayment({
@@ -126,8 +134,6 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
     }
   };
 
-  const inputCls = "w-full h-[40px] px-3 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900 dark:text-white";
-
   return (
     <div className="bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/20 rounded-2xl p-6 mb-6">
       <div className="flex items-center justify-between mb-4">
@@ -135,30 +141,69 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
         <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-600"><FiX size={18} /></button>
       </div>
       <form onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div>
-          <label className="text-xs font-medium text-slate-600 dark:text-white/60 mb-1 block">{t("date")} *</label>
-          <input type="date" value={date} onChange={(e) => handleDateChange(e.target.value)} className={inputCls} required />
-        </div>
-        <div>
-          <label className="text-xs font-medium text-slate-600 dark:text-white/60 mb-1 block">{t("expiry_date", { defaultValue: "Expiry Date" })} *</label>
-          <input type="date" value={expiryDate} onChange={(e) => handleExpiryChange(e.target.value)} className={inputCls} required />
-        </div>
-        <div>
-          <label className="text-xs font-medium text-slate-600 dark:text-white/60 mb-1 block">{t("amount")} ({merchant.currency || "SAR"}) *</label>
-          <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} required min={1} />
-        </div>
-        <div>
-          <label className="text-xs font-medium text-slate-600 dark:text-white/60 mb-1 block">{t("method")} *</label>
-          <SelectDropdown data={PAYMENT_METHOD_OPTS} selected={selMethod} setSelected={setSelMethod} hideClear classes="!h-[40px] !rounded-lg" />
-        </div>
-        <div>
-          <label className="text-xs font-medium text-slate-600 dark:text-white/60 mb-1 block">{t("reference")}</label>
-          <input type="text" value={ref} onChange={(e) => setRef(e.target.value)} className={inputCls} placeholder="TXN-XXXXXX" />
-        </div>
-        <div className="sm:col-span-2">
-          <label className="text-xs font-medium text-slate-600 dark:text-white/60 mb-1 block">{t("notes")}</label>
-          <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} className={inputCls} placeholder="Optional notes..." />
-        </div>
+        <FormInput
+          label={t("date")}
+          labelClass="!text-xs font-medium text-slate-600 dark:text-white/60"
+          type="date"
+          required
+          max={today}
+          value={date}
+          onValueChange={handleDateChange}
+          inputClass="!h-10 !rounded-lg"
+        />
+        <FormInput
+          label={t("expiry_date", { defaultValue: "Expiry Date" })}
+          labelClass="!text-xs font-medium text-slate-600 dark:text-white/60"
+          type="date"
+          required
+          min={date}
+          value={expiryDate}
+          onValueChange={handleExpiryChange}
+          inputClass="!h-10 !rounded-lg"
+        />
+        <FormInput
+          label={`${t("amount")} (${merchant.currency || "SAR"})`}
+          labelClass="!text-xs font-medium text-slate-600 dark:text-white/60"
+          type="number"
+          decimal
+          decimalPlaces={3}
+          required
+          min={0.01}
+          maxLength={10}
+          value={amount}
+          onValueChange={setAmount}
+          inputClass="!h-10 !rounded-lg"
+        />
+        <SelectDropdown
+          label={t("method")}
+          labelClass="!text-xs font-medium text-slate-600 dark:text-white/60"
+          required
+          data={PAYMENT_METHOD_OPTS}
+          selected={selMethod}
+          setSelected={setSelMethod}
+          hideClear
+          classes="!h-[40px] !rounded-lg"
+        />
+        <FormInput
+          label={t("reference")}
+          labelClass="!text-xs font-medium text-slate-600 dark:text-white/60"
+          value={ref}
+          onValueChange={setRef}
+          placeholder="TXN-XXXXXX"
+          pattern={/[A-Za-z0-9\-/]/}
+          minLength={2}
+          maxLength={100}
+          inputClass="!h-10 !rounded-lg"
+        />
+        <FormInput
+          wrapperClass="sm:col-span-2"
+          label={t("notes")}
+          labelClass="!text-xs font-medium text-slate-600 dark:text-white/60"
+          value={notes}
+          onValueChange={setNotes}
+          placeholder="Optional notes..."
+          inputClass="!h-10 !rounded-lg"
+        />
         <div className="flex items-end gap-2">
           <button type="submit" disabled={submitting} className="h-10 px-5 rounded-lg bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white text-sm font-medium transition-colors">{t("record_payment")}</button>
           <button type="button" onClick={onClose} className="h-10 px-4 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-white text-sm font-medium">{t("cancel", { ns: "translation" })}</button>
@@ -180,6 +225,7 @@ const MerchantDetail = () => {
 
   const [showRecordForm, setShowRecordForm] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
+  const [unlockingOpening, setUnlockingOpening] = useState(false);
 
   const handleUnlock = async () => {
     setUnlocking(true);
@@ -190,6 +236,18 @@ const MerchantDetail = () => {
       toast.error(err || t("action_failed", { ns: "translation", defaultValue: "Action failed." }));
     } finally {
       setUnlocking(false);
+    }
+  };
+
+  const handleUnlockOpeningStock = async () => {
+    setUnlockingOpening(true);
+    try {
+      await dispatch(unlockOpeningStockMerchantErp(id)).unwrap();
+      toast.success(t("opening_stock_unlocked", { ns: "merchant" }));
+    } catch (err) {
+      toast.error(err || t("action_failed", { ns: "translation", defaultValue: "Action failed." }));
+    } finally {
+      setUnlockingOpening(false);
     }
   };
 
@@ -442,6 +500,27 @@ const MerchantDetail = () => {
                       loading={unlocking}
                       disabled={unlocking}
                       className="!w-auto !rounded-md !bg-red-600 hover:!bg-red-700 !border-0 !text-white"
+                    />
+                  </div>
+                )}
+                {merchant.openingStockImported && (
+                  <div className="mt-4 p-4 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
+                    <p className="text-sm text-amber-800 dark:text-amber-200 mb-3">
+                      {t("unlock_opening_stock_hint", { ns: "merchant" })}
+                    </p>
+                    {merchant.openingStockImportedAt && (
+                      <p className="text-xs text-amber-700 dark:text-amber-300/80 mb-3">
+                        {t("opening_imported_on", { ns: "merchant", date: String(merchant.openingStockImportedAt).slice(0, 10) })}
+                      </p>
+                    )}
+                    <Button
+                      type="button"
+                      title={t("unlock_opening_stock", { ns: "merchant" })}
+                      icon={FiUnlock}
+                      onClick={handleUnlockOpeningStock}
+                      loading={unlockingOpening}
+                      disabled={unlockingOpening}
+                      className="!w-auto !rounded-md !bg-amber-600 hover:!bg-amber-700 !border-0 !text-white"
                     />
                   </div>
                 )}

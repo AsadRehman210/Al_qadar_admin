@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import { HiOutlineCurrencyDollar, HiOutlineCalendar } from "react-icons/hi2";
 import { FiCreditCard } from "react-icons/fi";
 import { fetchLoansByEmployee, showEmployeeLoans } from "store/slices/loanSlice";
+import { formatAmount } from "global/helper";
 
 // Real loans have no `remainingAmount`/`paidAmount`/`startDate` fields —
 // derived from `emiSchedule` (empty until disbursed) and `createdAt` instead.
@@ -29,8 +30,6 @@ const LoansTab = ({ data }) => {
   useEffect(() => {
     if (data?.id) dispatch(fetchLoansByEmployee(data.id));
   }, [data?.id, dispatch]);
-
-  const formatAmount = (val) => (parseFloat(val) || 0).toLocaleString();
 
   const ACTIVE_STATUSES = ["Pending Manager", "Pending HR", "Pending", "Approved", "Ongoing"];
 

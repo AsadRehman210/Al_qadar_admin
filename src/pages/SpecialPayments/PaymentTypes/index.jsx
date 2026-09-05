@@ -67,14 +67,19 @@ const TypeForm = ({ initial, onSave, onCancel, t }) => {
       {/* Name + icon row */}
       <div className="flex items-start gap-3">
         <div className="shrink-0">
-          <label className="text-xs font-medium text-linkText mb-1 block">{t("payroll:sp_type_icon")}</label>
-          <input {...register("icon")}
-            className="w-14 h-11 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-center text-2xl focus:outline-0 focus:border-teal-500"
-            maxLength={2} />
+          <FormInput
+            label={t("payroll:sp_type_icon")}
+            name="icon"
+            register={register}
+            maxLength={2}
+            inputClass="!w-14 !h-11 !rounded-xl !text-center !text-2xl !p-0"
+            labelClass="!text-xs"
+            wrapperClass="shrink-0"
+          />
         </div>
         <div className="flex-1 min-w-0">
           <FormInput label={t("payroll:sp_type_name")} name="name" register={register} errors={errors} required
-            minLength={2} maxLength={100}
+            pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={100}
             placeholder="e.g. Eid ul-Fitr Bonus" />
         </div>
       </div>

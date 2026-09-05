@@ -73,5 +73,9 @@
   "view_admin": "View Admin",
   "payment_expiry": "Portal Expiry",
   "last_payment": "Last Payment",
-  "expired": "Expired"
+  "expired": "Expired",
+  "unlock_opening_stock": "Unlock opening stock",
+  "unlock_opening_stock_hint": "This merchant has already imported opening stock. Unlocking lets them run the Excel import again.",
+  "opening_stock_unlocked": "Opening stock import unlocked.",
+  "opening_imported_on": "Imported on {{date}}"
 }
