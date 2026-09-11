@@ -11,8 +11,10 @@ const initialState = {
   total: 0,
   listLoading: false,
   summary: { totalMerchants: 0, activeMerchants: 0 },
+  summaryLoading: false,
   current: null,
   paymentHistory: [],
+  paymentHistoryLoading: false,
   loading: false,
   error: null,
 };
@@ -114,9 +116,11 @@ const merchantSlice = createSlice({
   reducers: {
     clearMerchantPaymentHistory: (state) => {
       state.paymentHistory = [];
+      state.paymentHistoryLoading = false;
     },
     clearCurrentMerchant: (state) => {
       state.current = null;
+      state.loading = false;
     },
   },
   extraReducers: (builder) => {
@@ -132,9 +136,12 @@ const merchantSlice = createSlice({
         state.list = [];
         state.total = 0;
       })
+      .addCase(fetchMerchantsSummary.pending, (state) => { state.summaryLoading = true; })
       .addCase(fetchMerchantsSummary.fulfilled, (state, action) => {
+        state.summaryLoading = false;
         if (action.payload) state.summary = action.payload;
       })
+      .addCase(fetchMerchantsSummary.rejected, (state) => { state.summaryLoading = false; })
       .addCase(fetchMerchantById.pending, (state) => { state.loading = true; })
       .addCase(fetchMerchantById.fulfilled, (state, action) => {
         state.loading = false;
@@ -144,15 +151,18 @@ const merchantSlice = createSlice({
       .addCase(createMerchantErp.fulfilled, (state, action) => {
         if (action.payload) state.list.unshift(action.payload);
       })
+      // Tracked separately from `loading` (the detail fetch) so the Payments
+      // tab's table skeleton can't be mistaken for the whole page still
+      // loading, and vice versa.
       .addCase(fetchMerchantPaymentHistory.pending, (state) => {
-        state.loading = true;
+        state.paymentHistoryLoading = true;
       })
       .addCase(fetchMerchantPaymentHistory.fulfilled, (state, action) => {
-        state.loading = false;
+        state.paymentHistoryLoading = false;
         state.paymentHistory = action.payload || [];
       })
       .addCase(fetchMerchantPaymentHistory.rejected, (state) => {
-        state.loading = false;
+        state.paymentHistoryLoading = false;
         state.paymentHistory = [];
       })
       .addMatcher(
@@ -173,6 +183,7 @@ export const showMerchants = (state) => state.merchant.list;
 export const showMerchantsTotal = (state) => state.merchant.total;
 export const showMerchantsListLoading = (state) => state.merchant.listLoading;
 export const showMerchantsSummary = (state) => state.merchant.summary;
+export const showMerchantsSummaryLoading = (state) => state.merchant.summaryLoading;
 export const showCurrentMerchant = (state) => state.merchant.current;
 export const showMerchantLoading = (state) => state.merchant.loading;
 export const showMerchantById = (id) => (state) =>
@@ -180,4 +191,5 @@ export const showMerchantById = (id) => (state) =>
   state.merchant.list.find((m) => m.id === id) ||
   null;
 export const showMerchantPaymentHistory = (state) => state.merchant.paymentHistory;
+export const showMerchantPaymentHistoryLoading = (state) => state.merchant.paymentHistoryLoading;
 export default merchantSlice.reducer;

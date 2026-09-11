@@ -13,6 +13,7 @@ import {
 import Button from "components/Button";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
+import { SkeletonDetail } from "components/Skeleton";
 import {
   CLEARANCE_SECTIONS,
   CLEARANCE_LABELS,
@@ -37,11 +38,14 @@ import {
   processSettlement,
   cancelExit,
 } from "store/slices/offboardingSlice";
-import { formatAmount } from "global/helper";
+import { checkRoleAuth, formatAmount } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+
+const { view_offboarding, edit_offboarding } = alqadar_role_ids;
 
 const STEPS = [EXIT_STATUS.NOTICE_PERIOD, EXIT_STATUS.CLEARANCE, EXIT_STATUS.SETTLEMENT, EXIT_STATUS.COMPLETED];
 
-const ClearanceCard = ({ title, section, item, onCleared, extra }) => {
+const ClearanceCard = ({ title, section, item, onCleared, extra, canEdit }) => {
   const { t } = useTranslation();
   const [notes, setNotes] = useState(item?.notes || "");
   const cleared = item?.status === "Cleared";
@@ -68,7 +72,7 @@ const ClearanceCard = ({ title, section, item, onCleared, extra }) => {
           {t("offboarding:cleared_by")} {item.clearedBy} · {item.clearedOn ? dayjs(item.clearedOn).format("YYYY-MM-DD") : ""}
           {item.notes ? ` — ${item.notes}` : ""}
         </p>
-      ) : (
+      ) : canEdit ? (
         <div className="space-y-2">
           <FormTextarea
             value={notes}
@@ -84,12 +88,12 @@ const ClearanceCard = ({ title, section, item, onCleared, extra }) => {
             className="!w-full !rounded-lg !h-10 !bg-teal-600 hover:!bg-teal-700 !border-0 !text-white !text-sm"
           />
         </div>
-      )}
+      ) : null}
     </div>
   );
 };
 
-const ExitInterviewCard = ({ exit, onSaved }) => {
+const ExitInterviewCard = ({ exit, onSaved, canEdit }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [reasonCategory, setReasonCategory] = useState(exitInterviewReasonOptions[0].id);
@@ -115,6 +119,8 @@ const ExitInterviewCard = ({ exit, onSaved }) => {
       </div>
     );
   }
+
+  if (!canEdit) return null;
 
   return (
     <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-5">
@@ -214,6 +220,8 @@ const ExitDetail = () => {
   const departmentsById = useMemo(() => Object.fromEntries(departments.map((d) => [d.id, d])), [departments]);
   const designationsById = useMemo(() => Object.fromEntries(designations.map((d) => [d.id, d])), [designations]);
 
+  if (!checkRoleAuth(view_offboarding)) return null;
+
   if (exitLoading && !exit) {
     return (
       <div className="space-y-6">
@@ -281,6 +289,7 @@ const ExitDetail = () => {
   };
 
   const settlement = exit.settlement || settlementPreview;
+  const canEdit = checkRoleAuth(edit_offboarding);
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -345,6 +354,10 @@ const ExitDetail = () => {
                 <span className="font-medium text-slate-800 dark:text-white">{exit.noticePeriodDays}</span>
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:reason")}</span>
                 <span className="font-medium text-slate-800 dark:text-white col-span-1">{exit.reason || "—"}</span>
+                <span className="text-slate-500 dark:text-white/50">{t("created_by")}</span>
+                <span className="font-medium text-slate-800 dark:text-white">{exit.createdByName || "—"}</span>
+                <span className="text-slate-500 dark:text-white/50">{t("updated_by")}</span>
+                <span className="font-medium text-slate-800 dark:text-white">{exit.updatedByName || "—"}</span>
               </div>
             </div>
 
@@ -355,12 +368,14 @@ const ExitDetail = () => {
                 section="assets"
                 item={clearance.assets}
                 onCleared={handleClear}
+                canEdit={canEdit}
                 extra={
                   assignedAssets.length > 0 && (
                     <div className="mb-3 space-y-2">
                       {assignedAssets.map((a) => (
                         <div key={a.id} className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-white/5 text-sm">
                           <span className="text-slate-700 dark:text-white/80">{a.name}</span>
+                          {canEdit && (
                           <button
                             type="button"
                             onClick={() => handleReturnAsset(a.id)}
@@ -368,18 +383,19 @@ const ExitDetail = () => {
                           >
                             {t("offboarding:mark_returned")}
                           </button>
+                          )}
                         </div>
                       ))}
                     </div>
                   )
                 }
               />
-              <ClearanceCard title={t("offboarding:finance")} section="finance" item={clearance.finance} onCleared={handleClear} />
-              <ClearanceCard title={t("offboarding:it")} section="it" item={clearance.it} onCleared={handleClear} />
-              <ClearanceCard title={t("offboarding:manager")} section="manager" item={clearance.manager} onCleared={handleClear} />
+              <ClearanceCard title={t("offboarding:finance")} section="finance" item={clearance.finance} onCleared={handleClear} canEdit={canEdit} />
+              <ClearanceCard title={t("offboarding:it")} section="it" item={clearance.it} onCleared={handleClear} canEdit={canEdit} />
+              <ClearanceCard title={t("offboarding:manager")} section="manager" item={clearance.manager} onCleared={handleClear} canEdit={canEdit} />
             </div>
 
-            <ExitInterviewCard exit={exit} onSaved={() => dispatch(fetchExitById(id))} />
+            <ExitInterviewCard exit={exit} onSaved={() => dispatch(fetchExitById(id))} canEdit={canEdit} />
           </div>
 
           {/* Settlement summary */}
@@ -424,6 +440,7 @@ const ExitDetail = () => {
                   </div>
                 ) : (
                   <>
+                    {canEdit && (
                     <Button
                       type="button"
                       title={t("offboarding:process_settlement")}
@@ -432,9 +449,11 @@ const ExitDetail = () => {
                       onClick={handleProcessSettlement}
                       className="!w-full !rounded-md !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] !border-0 !text-white disabled:!opacity-50"
                     />
-                    {!allCleared && (
+                    )}
+                    {canEdit && !allCleared && (
                       <p className="text-xs text-center text-slate-400">{t("offboarding:complete_clearance_hint")}</p>
                     )}
+                    {canEdit && (
                     <button
                       type="button"
                       onClick={handleCancel}
@@ -442,6 +461,7 @@ const ExitDetail = () => {
                     >
                       {t("offboarding:cancel_exit")}
                     </button>
+                    )}
                   </>
                 )}
               </div>

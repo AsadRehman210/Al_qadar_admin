@@ -5,14 +5,15 @@ import { useDispatch, useSelector } from "react-redux";
 import { IoAdd } from "react-icons/io5";
 import { FiEye } from "react-icons/fi";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import TableState from "components/TableState";
+import { SkeletonCards } from "components/Skeleton";
 import { tableRows, payrollRunStatusFilterOptions } from "global/constant";
 import { checkRoleAuth, formatAmount } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { RUN_STATUS_BADGE } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
 import {
@@ -29,8 +30,9 @@ import {
   setSearch,
 } from "store/slices/payrollBatchSlice";
 import dayjs from "dayjs";
+import { labelOf } from "components/AuditMeta";
 
-const { add_employee, view_employee } = rafeeqi_role_ids;
+const { add_payroll_run, view_payroll_run } = alqadar_role_ids;
 
 const PayrollBatch = () => {
   const { t } = useTranslation();
@@ -89,7 +91,7 @@ const PayrollBatch = () => {
     { label: t("payroll:total_disbursed"), value: `SAR ${formatAmount(summary.totalNetPaid)}`, sub: t("payroll:net_salary_paid"), color: "from-teal-500 to-teal-600" },
   ];
 
-  if (!checkRoleAuth(view_employee)) return null;
+  if (!checkRoleAuth(view_payroll_run)) return null;
 
   return (
     <div className="relative min-h-[60vh]">
@@ -102,7 +104,7 @@ const PayrollBatch = () => {
             <p className="text-mutedForeground mt-1">{t("payroll:module_desc")}</p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
-            {checkRoleAuth(add_employee) && (
+            {checkRoleAuth(add_payroll_run) && (
               <Button
                 className="!w-auto !rounded-lg !h-10 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600"
                 onClick={() => navigate("/payroll-batch/create")}
@@ -116,15 +118,21 @@ const PayrollBatch = () => {
         </div>
 
         {/* Stat cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {STAT_CARDS.map((c) => (
-            <div key={c.label} className={`p-5 rounded-2xl bg-gradient-to-br ${c.color} text-white`}>
-              <p className="text-xs font-medium opacity-75 mb-1">{c.label}</p>
-              <p className="text-2xl font-bold">{c.value}</p>
-              <p className="text-xs opacity-70 mt-0.5">{c.sub}</p>
-            </div>
-          ))}
-        </div>
+        {loading ? (
+          <div className="mb-6">
+            <SkeletonCards count={4} columns="grid-cols-2 lg:grid-cols-4" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {STAT_CARDS.map((c) => (
+              <div key={c.label} className={`p-5 rounded-2xl bg-gradient-to-br ${c.color} text-white`}>
+                <p className="text-xs font-medium opacity-75 mb-1">{c.label}</p>
+                <p className="text-2xl font-bold">{c.value}</p>
+                <p className="text-xs opacity-70 mt-0.5">{c.sub}</p>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Filters */}
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
@@ -164,13 +172,13 @@ const PayrollBatch = () => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-[var(--color-teal-500)]">
-                    {[t("payroll:run_number"), t("payroll:month"), t("payroll:employees"), t("payroll:gross"), t("payroll:deductions"), t("payroll:net_pay"), t("payroll:employer_cost"), t("payroll:status"), t("payroll:actions")].map((h) => (
+                    {[t("payroll:run_number"), t("payroll:month"), t("payroll:employees"), t("payroll:gross"), t("payroll:deductions"), t("payroll:net_pay"), t("payroll:employer_cost"), t("payroll:status"), t("created_by"), t("updated_by"), t("payroll:actions")].map((h) => (
                       <th key={h} className="px-4 py-4 text-start font-semibold text-white/95 whitespace-nowrap first:pl-6">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  <TableState loading={loading} data={list} colSpan={9}>
+                  <TableState loading={loading} data={list} colSpan={11}>
                   {list.map((run) => (
                     <tr key={run.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
                       <td className="px-4 py-4 pl-6 font-semibold text-slate-800 dark:text-white">{run.runNumber}</td>
@@ -187,6 +195,12 @@ const PayrollBatch = () => {
                         <span className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
                           {run.status}
                         </span>
+                      </td>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(run, "created") || ""}>
+                        {labelOf(run, "created") || "—"}
+                      </td>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(run, "updated") || ""}>
+                        {labelOf(run, "updated") || "—"}
                       </td>
                       <td className="px-4 py-4 pr-6">
                         <button
@@ -212,7 +226,7 @@ const PayrollBatch = () => {
               <span className="text-sm text-slate-600 dark:text-white/70">{t("per_page")}</span>
             </div>
             <div className="pagination ltr:ml-auto rtl:mr-auto">
-              <ReactPaginate
+              <Pagination
                 breakLabel="..." nextLabel={<FaAngleRight />} previousLabel={<FaAngleLeft />}
                 onPageChange={(e) => dispatch(setCurrentPage(e.selected + 1))}
                 pageRangeDisplayed={3} marginPagesDisplayed={1} pageCount={totalPages}

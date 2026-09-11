@@ -7,6 +7,10 @@ import Button from "components/Button";
 import ExportButton from "components/ExportButton";
 import { SkeletonTable } from "components/Skeleton";
 import { fetchAssets, showAssets, showAssetsLoading } from "store/slices/assetSlice";
+import { checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+
+const { view_asset } = alqadar_role_ids;
 
 const fmt = (n) => `${(parseFloat(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -113,6 +117,8 @@ const AssetReports = () => {
     [assets, t],
   );
 
+  if (!checkRoleAuth(view_asset)) return null;
+
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
       <div className="hidden dark:block absolute inset-0 bg-slate-900 z-0 overflow-hidden" />
@@ -136,8 +142,12 @@ const AssetReports = () => {
         <div className="space-y-6">
           {/* Depreciation summary */}
           <div className={sectionCls}>
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:depreciation_report")}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:depreciation_report")}</h2>
+                <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:post_depreciation_hint")}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
               <ExportButton
                 data={depreciationRows}
                 filename="asset-depreciation-report.xlsx"
@@ -151,6 +161,7 @@ const AssetReports = () => {
                   { label: t("asset:book_value"), value: (r) => fmt(r.bookValue) },
                 ]}
               />
+              </div>
             </div>
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
               <table className="w-full text-sm">

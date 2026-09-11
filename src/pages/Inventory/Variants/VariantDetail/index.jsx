@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import Button from "components/Button";
@@ -12,10 +12,11 @@ import TableState from "components/TableState";
 import { tableRows } from "global/constant";
 import { FaRegEdit } from "react-icons/fa";
 import { fetchVariantById, showCurrentVariant, showCurrentVariantLoading, clearCurrentVariant } from "store/slices/variantSlice";
-import { fetchProductById, showCurrentProduct } from "store/slices/productSlice";
-import { fetchStock, showStock } from "store/slices/stockSlice";
-import { fetchStockBatches, showStockBatches, showStockBatchesTotal, showStockBatchesLoading } from "store/slices/stockBatchSlice";
+import { fetchProductById, showCurrentProduct, clearCurrentProduct } from "store/slices/productSlice";
+import { fetchStock, showStock, clearStockHistory } from "store/slices/stockSlice";
+import { fetchStockBatches, showStockBatches, showStockBatchesTotal, showStockBatchesLoading, clearStockBatchesList } from "store/slices/stockBatchSlice";
 import { SkeletonDetail } from "components/Skeleton";
+import AuditMeta from "components/AuditMeta";
 
 const formatTs = (iso) => {
   if (!iso) return "—";
@@ -42,8 +43,16 @@ const formatDateOnly = (value) => {
 
 const VariantDetail = () => {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const dispatch = useDispatch();
+  useEffect(() => {
+    return () => {
+      dispatch(clearCurrentProduct());
+      dispatch(clearStockBatchesList());
+      dispatch(clearStockHistory());
+    };
+  }, [dispatch]);
+  const navigate = useNavigate();
+
   const { id } = useParams();
 
   const row = useSelector(showCurrentVariant);
@@ -245,6 +254,7 @@ const VariantDetail = () => {
               {formatTs(row.updatedAt)}
             </p>
           </div>
+          <AuditMeta record={row} />
         </div>
 
         <div className={`${panelClass} mt-6`}>
@@ -318,7 +328,7 @@ const VariantDetail = () => {
                 <span className="whitespace-nowrap text-sm text-slate-500 dark:text-white/50">{t("per_page")}</span>
               </div>
               <div className="pagination ltr:ml-auto rtl:mr-auto">
-                <ReactPaginate
+                <Pagination
                   breakLabel="..."
                   nextLabel={<FaAngleRight />}
                   previousLabel={<FaAngleLeft />}

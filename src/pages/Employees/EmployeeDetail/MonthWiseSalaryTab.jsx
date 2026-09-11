@@ -9,7 +9,7 @@ import {
 import { HiOutlineDocumentText, HiOutlineArrowDownTray, HiOutlineCurrencyDollar } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import SelectDropdown from "components/SelectDropdown";
 import { rows } from "global/constant";
 import dayjs from "dayjs";
@@ -235,7 +235,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
         </div>
 
         <div className="pagination ltr:ml-auto rtl:mr-auto">
-          <ReactPaginate
+          <Pagination
             breakLabel="..."
             nextLabel={<FaAngleRight />}
             previousLabel={<FaAngleLeft />}

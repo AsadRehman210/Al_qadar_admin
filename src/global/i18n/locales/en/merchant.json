@@ -77,5 +77,8 @@
   "unlock_opening_stock": "Unlock opening stock",
   "unlock_opening_stock_hint": "This merchant has already imported opening stock. Unlocking lets them run the Excel import again.",
   "opening_stock_unlocked": "Opening stock import unlocked.",
-  "opening_imported_on": "Imported on {{date}}"
+  "opening_imported_on": "Imported on {{date}}",
+  "logo": "Logo",
+  "logo_hint": "PNG, JPG or JPEG. Max {{size}} MB.",
+  "logo_too_large": "Logo must be {{size}} MB or smaller."
 }

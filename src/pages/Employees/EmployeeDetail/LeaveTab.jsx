@@ -10,6 +10,8 @@ import {
   fetchLeaveBalance,
   showLeaveBalance,
   showLeaveBalanceLoading,
+  clearEmployeeLeaves,
+  clearLeaveBalance,
 } from "store/slices/leaveSlice";
 import { fetchLeaveTypes, showLeaveTypes } from "store/slices/leaveTypeSlice";
 import { leaveStatusBadge } from "global/constant";
@@ -30,6 +32,10 @@ const LeaveTab = ({ data }) => {
       dispatch(fetchLeaveBalance(data.id));
     }
     dispatch(fetchLeaveTypes());
+    return () => {
+      dispatch(clearEmployeeLeaves());
+      dispatch(clearLeaveBalance());
+    };
   }, [data?.id, dispatch]);
 
   const leaveTypesById = Object.fromEntries(leaveTypes.map((x) => [x.id, x.name]));

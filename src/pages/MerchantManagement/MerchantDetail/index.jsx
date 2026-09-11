@@ -13,17 +13,25 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import { SkeletonDetail, SkeletonTable } from "components/Skeleton";
 import { PAYMENT_METHOD_OPTS, isMerchantExpired } from "../merchantFakeData";
 import {
   showMerchantById,
   fetchMerchantById,
+  showMerchantLoading,
   recordMerchantPayment,
   fetchMerchantPaymentHistory,
   showMerchantPaymentHistory,
+  showMerchantPaymentHistoryLoading,
   clearMerchantPaymentHistory,
+  clearCurrentMerchant,
   unlockMerchantErp,
   unlockOpeningStockMerchantErp,
 } from "store/slices/merchantSlice";
+import { checkRoleAuth, formatImageUrl } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+
+const { view_merchant_management, edit_merchant_management } = alqadar_role_ids;
 
 const formatTs = (iso) => {
   if (!iso) return "—";
@@ -44,6 +52,21 @@ const InfoRow = ({ label, value }) => (
   <div className="flex flex-col sm:flex-row sm:items-center gap-1 py-3 border-b border-slate-100 dark:border-white/10 last:border-0">
     <span className="text-sm text-slate-500 dark:text-white/50 sm:w-44 shrink-0">{label}</span>
     <span className="text-sm font-medium text-slate-900 dark:text-white">{value || "—"}</span>
+  </div>
+);
+
+const LogoRow = ({ label, src }) => (
+  <div className="flex flex-col sm:flex-row sm:items-center gap-1 py-3 border-b border-slate-100 dark:border-white/10 last:border-0">
+    <span className="text-sm text-slate-500 dark:text-white/50 sm:w-44 shrink-0">{label}</span>
+    {src ? (
+      <img
+        src={formatImageUrl(src)}
+        alt=""
+        className="h-12 w-12 object-contain rounded-md border border-slate-200 dark:border-white/20 bg-white"
+      />
+    ) : (
+      <span className="text-sm font-medium text-slate-900 dark:text-white">—</span>
+    )}
   </div>
 );
 
@@ -221,7 +244,14 @@ const MerchantDetail = () => {
   const isRTL       = i18n.language === "ar";
 
   const merchant = useSelector(showMerchantById(id));
+  const merchantLoading = useSelector(showMerchantLoading);
   const serverPayments = useSelector(showMerchantPaymentHistory);
+  const paymentsLoading = useSelector(showMerchantPaymentHistoryLoading);
+
+  // `merchantLoading` alone can't gate the not-found state: on a direct load
+  // it is still false during the first render, before the fetch below is
+  // dispatched. This flips only once that fetch has actually settled.
+  const [detailSettled, setDetailSettled] = useState(false);
 
   const [showRecordForm, setShowRecordForm] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
@@ -255,7 +285,15 @@ const MerchantDetail = () => {
     // Always fetch full detail — the list page's Redux cache only carries
     // the lighter list DTO (see merchant-service.getAll), missing fields
     // this page needs (country, city, address, phone, etc).
-    dispatch(fetchMerchantById(id));
+    let active = true;
+    setDetailSettled(false);
+    dispatch(fetchMerchantById(id)).finally(() => {
+      if (active) setDetailSettled(true);
+    });
+    return () => {
+      active = false;
+      dispatch(clearCurrentMerchant());
+    };
   }, [dispatch, id]);
 
   useEffect(() => {
@@ -274,7 +312,17 @@ const MerchantDetail = () => {
     status: "Confirmed",
   }));
 
+  if (!checkRoleAuth(view_merchant_management)) return null;
+
   if (!merchant) {
+    // Never claim "not found" while the detail fetch is still in flight.
+    if (merchantLoading || !detailSettled) {
+      return (
+        <div className="space-y-6">
+          <SkeletonDetail fields={10} />
+        </div>
+      );
+    }
     return (
       <div className="flex flex-col items-center justify-center min-h-[40vh] gap-4">
         <FiAlertCircle size={48} className="text-red-400" />
@@ -319,14 +367,16 @@ const MerchantDetail = () => {
           </div>
           <p className="text-slate-500 dark:text-white/50 text-sm">{merchant.code} · {merchant.businessCategory} · {merchant.email}</p>
         </div>
-        <Button
-          type="button"
-          title={t("edit_merchant")}
-          icon={FiEdit2}
-          onClick={() => navigate(`/merchant-management/edit/${id}`)}
-          btn="primary"
-          className="!rounded-md !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] !border-0"
-        />
+        {checkRoleAuth(edit_merchant_management) && (
+          <Button
+            type="button"
+            title={t("edit_merchant")}
+            icon={FiEdit2}
+            onClick={() => navigate(`/merchant-management/edit/${id}`)}
+            btn="primary"
+            className="!rounded-md !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] !border-0"
+          />
+        )}
       </div>
 
       {/* Tabs */}
@@ -357,6 +407,7 @@ const MerchantDetail = () => {
                 <InfoRow label={t("email")} value={merchant.email} />
                 <InfoRow label={t("phone")} value={merchant.phone} />
                 <InfoRow label={t("category")} value={merchant.businessCategory} />
+                <LogoRow label={t("logo", { defaultValue: "Logo" })} src={merchant.logoUrl} />
                 <ThemeColorRow
                   label={t("theme_color", { defaultValue: "Theme color" })}
                   color={merchant.themeColor}
@@ -398,6 +449,8 @@ const MerchantDetail = () => {
                   />
                   <InfoRow label={t("last_payment")} value={merchant.lastPaymentDate ? String(merchant.lastPaymentDate).slice(0, 10) : "—"} />
                   <InfoRow label={t("created_at")} value={merchant.createdAt ? String(merchant.createdAt).slice(0, 10) : "—"} />
+                  <InfoRow label={t("created_by")} value={merchant.createdByName} />
+                  <InfoRow label={t("updated_by")} value={merchant.updatedByName} />
                   <InfoRow label={t("currency")} value={merchant.currency} />
                 </div>
               </div>
@@ -434,7 +487,11 @@ const MerchantDetail = () => {
               <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10">
                 <h3 className="font-semibold text-slate-900 dark:text-white">{t("received_payments")}</h3>
               </div>
-              {displayedPayments.length === 0 ? (
+              {paymentsLoading ? (
+                <div className="p-4">
+                  <SkeletonTable rows={4} columns={7} />
+                </div>
+              ) : displayedPayments.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 gap-2 text-slate-400">
                   <FiCreditCard size={32} />
                   <p className="text-sm">No payments recorded yet</p>
@@ -544,12 +601,14 @@ const MerchantDetail = () => {
                   </div>
                 </div>
                 <div className="mt-5 pt-5 border-t border-slate-100 dark:border-white/10">
-                  <Button
-                    type="button"
-                    title={t("change_password", { ns: "admin" })}
-                    onClick={() => navigate(`/merchant-management/edit/${id}`)}
-                    className="!rounded-md !bg-slate-100 dark:!bg-white/10 !text-slate-700 dark:!text-white !border-slate-200 dark:!border-white/20 text-sm"
-                  />
+                  {checkRoleAuth(edit_merchant_management) && (
+                    <Button
+                      type="button"
+                      title={t("change_password", { ns: "admin" })}
+                      onClick={() => navigate(`/merchant-management/edit/${id}`)}
+                      className="!rounded-md !bg-slate-100 dark:!bg-white/10 !text-slate-700 dark:!text-white !border-slate-200 dark:!border-white/20 text-sm"
+                    />
+                  )}
                 </div>
               </div>
             </div>

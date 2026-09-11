@@ -1,11 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { FiEye } from "react-icons/fi";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SelectDropdown from "components/SelectDropdown";
 import TableState from "components/TableState";
 import { tableRows } from "global/constant";
+import { checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+import { labelOf } from "components/AuditMeta";
+
+const { view_expense } = alqadar_role_ids;
 
 const formatAmount = (val) => (parseFloat(val) || 0).toLocaleString();
 
@@ -80,13 +85,19 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("expenses:notes")}
                 </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("created_by")}
+                </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("updated_by")}
+                </th>
                 <th className="w-[120px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
                   {t("expenses:actions")}
                 </th>
               </tr>
             </thead>
             <tbody>
-              <TableState loading={loading} data={list} colSpan={11}>
+              <TableState loading={loading} data={list} colSpan={13}>
               {list.map((row) => (
                 <tr
                   key={row.id}
@@ -137,15 +148,23 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[120px] truncate">
                     {row.notes || row.description || "-"}
                   </td>
-                  <td className="px-4 py-4 align-middle pr-6">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                    {labelOf(row, "created") || "—"}
+                  </td>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                    {labelOf(row, "updated") || "—"}
+                  </td>
+                    <td className="px-4 py-4 align-middle pr-6">
                     <div className="flex items-center gap-2">
-                      <Link
-                        to={`/expenses/details/${row.id}`}
-                        className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                        title={t("view")}
-                      >
-                        <FiEye className="h-4 w-4" />
-                      </Link>
+                      {checkRoleAuth(view_expense) && (
+                        <Link
+                          to={`/expenses/details/${row.id}`}
+                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                          title={t("view")}
+                        >
+                          <FiEye className="h-4 w-4" />
+                        </Link>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -168,7 +187,7 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
           <span className="whitespace-nowrap">{t("per_page")}</span>
         </div>
         <div className="pagination ltr:ml-auto rtl:mr-auto">
-          <ReactPaginate
+          <Pagination
             breakLabel="..."
             nextLabel={<FaAngleRight />}
             previousLabel={<FaAngleLeft />}

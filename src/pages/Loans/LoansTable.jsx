@@ -1,12 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { FiEye } from "react-icons/fi";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SelectDropdown from "components/SelectDropdown";
 import TableState from "components/TableState";
 import { tableRows, loanStatusBadge } from "global/constant";
-import { formatAmount } from "global/helper";
+import { checkRoleAuth, formatAmount } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+import { labelOf } from "components/AuditMeta";
+
+const { view_loan } = alqadar_role_ids;
 
 const getStatusClass = (status) => {
   return loanStatusBadge[status] || "bg-slate-100 text-slate-700 dark:bg-slate-500/20";
@@ -65,13 +69,19 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("loans:status")}
                 </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("created_by")}
+                </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("updated_by")}
+                </th>
                 <th className="w-[80px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
                   {t("loans:actions")}
                 </th>
               </tr>
             </thead>
             <tbody>
-              <TableState loading={loading} data={list} colSpan={11}>
+              <TableState loading={loading} data={list} colSpan={13}>
               {list.map((row) => (
                 <tr
                   key={row.id}
@@ -118,14 +128,22 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                       {row.status}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-middle pr-6">
-                    <Link
-                      to={`/loans/details/${row.id}`}
-                      className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                      title={t("view")}
-                    >
-                      <FiEye className="h-4 w-4" />
-                    </Link>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                    {labelOf(row, "created") || "—"}
+                  </td>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                    {labelOf(row, "updated") || "—"}
+                  </td>
+                    <td className="px-4 py-4 align-middle pr-6">
+                    {checkRoleAuth(view_loan) && (
+                      <Link
+                        to={`/loans/details/${row.id}`}
+                        className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                        title={t("view")}
+                      >
+                        <FiEye className="h-4 w-4" />
+                      </Link>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -147,7 +165,7 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
           <span className="whitespace-nowrap">{t("per_page")}</span>
         </div>
         <div className="pagination ltr:ml-auto rtl:mr-auto">
-          <ReactPaginate
+          <Pagination
             breakLabel="..."
             nextLabel={<FaAngleRight />}
             previousLabel={<FaAngleLeft />}

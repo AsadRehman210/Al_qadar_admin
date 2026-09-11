@@ -142,6 +142,14 @@ const leaveSlice = createSlice({
     setCurrentPage: (state, action) => { state.currentPage = action.payload; },
     triggerRefresh: (state) => { state.lastUpdated = Date.now(); },
     clearCurrentLeave: (state) => { state.current = null; },
+    clearEmployeeLeaves: (state) => {
+      state.employeeLeaves = [];
+      state.employeeLeavesLoading = false;
+    },
+    clearLeaveBalance: (state) => {
+      state.balance = [];
+      state.balanceLoading = false;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -200,6 +208,8 @@ export const {
   setCurrentPage,
   triggerRefresh,
   clearCurrentLeave,
+  clearEmployeeLeaves,
+  clearLeaveBalance,
 } = leaveSlice.actions;
 
 export const showSearch = (s) => s.leave.search;

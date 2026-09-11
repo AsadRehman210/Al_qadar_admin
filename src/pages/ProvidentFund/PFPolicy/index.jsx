@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -9,10 +9,12 @@ import { FiSave, FiInfo, FiClock } from "react-icons/fi";
 import FormInput from "components/FormInput";
 import Button from "components/Button";
 import { checkRoleAuth } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
-import { fetchPfPolicy, upsertPfPolicy, showPfPolicy } from "store/slices/providentFundSlice";
+import { alqadar_role_ids } from "global/alqadarRoles";
+import { fetchPfPolicy, upsertPfPolicy, showPfPolicy, showPfPolicyLoading } from "store/slices/providentFundSlice";
+import { SkeletonDetail } from "components/Skeleton";
+import AuditMeta from "components/AuditMeta";
 
-const { add_employee } = rafeeqi_role_ids;
+const { edit_provident_fund } = alqadar_role_ids;
 
 const DEFAULTS = { employeeRate: 10, employerRate: 12, employerContributionMultiplier: 1, minServiceMonths: 0, vestingYears: 0, interestRate: 0 };
 
@@ -21,6 +23,7 @@ const PFPolicy = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const policy = useSelector(showPfPolicy);
+  const policyLoading = useSelector(showPfPolicyLoading);
   const [saved, setSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
@@ -65,7 +68,7 @@ const PFPolicy = () => {
     }
   };
 
-  if (!checkRoleAuth(add_employee)) return null;
+  if (!checkRoleAuth(edit_provident_fund)) return null;
 
   // Only the most recent previous version — enough to answer "what did I
   // just change this from", without turning the page into a full audit log.
@@ -94,6 +97,9 @@ const PFPolicy = () => {
             {t("pf:current_policy")}
           </p>
         )}
+        {policyLoading && !policy ? (
+          <SkeletonDetail fields={6} />
+        ) : (
         <form onSubmit={handleSubmit(onSubmit)}
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -119,6 +125,9 @@ const PFPolicy = () => {
             <FormInput label={t("pf:vesting_years")} name="vestingYears" type="number" min={0} max={50} register={register} errors={errors} required />
             <FormInput label={`${t("pf:interest_rate")} (% p.a.)`} name="interestRate" type="number" min={0} max={100} decimal decimalPlaces={2} register={register} errors={errors} required className="md:col-span-2" />
           </div>
+          <div className="grid sm:grid-cols-2 gap-4 pt-2">
+            <AuditMeta record={policy} />
+          </div>
           <div className="flex gap-3 justify-end pt-4 border-t border-slate-200 dark:border-white/20">
             {saved && <p className="text-emerald-600 text-sm self-center">✓ {t("pf:policy_saved")}</p>}
             <Button type="submit" title={t("pf:save_policy")} icon={FiSave} iconClass="h-4 w-4 text-white" btn="primary"
@@ -126,6 +135,7 @@ const PFPolicy = () => {
               className="!rounded-md !h-11 !px-6 !bg-teal-500 !border-0" />
           </div>
         </form>
+        )}
 
         {previousPolicy && (
           <div className="mt-6">

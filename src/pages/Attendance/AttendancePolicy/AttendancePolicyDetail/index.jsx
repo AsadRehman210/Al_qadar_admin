@@ -12,6 +12,10 @@ import {
   clearCurrentAttendancePolicy,
 } from "store/slices/attendancePolicySlice";
 import { SkeletonDetail } from "components/Skeleton";
+import { checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+
+const { view_attendance_policy, edit_attendance_policy } = alqadar_role_ids;
 
 const InfoRow = ({ label, value }) => (
   <div className="flex items-center justify-between py-3 border-b border-slate-100 dark:border-white/10 last:border-b-0">
@@ -38,6 +42,8 @@ const AttendancePolicyDetail = () => {
   // "Current" is simply the one policy with no endDate yet — no separate
   // lookup needed, the fetched record already carries that.
   const isCurrent = policy && policy.id === id && !policy.endDate;
+
+  if (!checkRoleAuth(view_attendance_policy)) return null;
 
   if (policyLoading && (!policy || policy.id !== id)) {
     return (
@@ -81,7 +87,7 @@ const AttendancePolicyDetail = () => {
                   })}
             </p>
           </div>
-          {isCurrent && (
+          {isCurrent && checkRoleAuth(edit_attendance_policy) && (
             <Button
               type="button"
               title={t("edit")}
@@ -153,6 +159,8 @@ const AttendancePolicyDetail = () => {
               <InfoRow label={t("attendance:implemented_date")} value={policy.implementedDate ? new Date(policy.implementedDate).toLocaleDateString() : null} />
               <InfoRow label={t("attendance:end_date")} value={policy.endDate ? new Date(policy.endDate).toLocaleDateString() : t("attendance:current_policy")} />
               <InfoRow label={t("attendance:policy_salary_days_label")} value={policy.salaryCalculationDays} />
+              <InfoRow label={t("created_by")} value={policy.createdByName} />
+              <InfoRow label={t("updated_by")} value={policy.updatedByName} />
             </div>
           </div>
         </div>

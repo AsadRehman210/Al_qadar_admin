@@ -5,12 +5,12 @@ import dayjs from "dayjs";
 import { Receipt } from "lucide-react";
 import { HiOutlineCurrencyDollar } from "react-icons/hi2";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import SelectDropdown from "components/SelectDropdown";
 import { rows } from "global/constant";
 import { formatAmount } from "global/helper";
 import { EXPENSE_STATUS } from "global/constant";
-import { fetchExpensesByEmployee, showEmployeeExpenses, showEmployeeExpensesLoading } from "store/slices/expenseSlice";
+import { fetchExpensesByEmployee, showEmployeeExpenses, showEmployeeExpensesLoading, clearEmployeeExpenses } from "store/slices/expenseSlice";
 import { SkeletonCards, SkeletonTable } from "components/Skeleton";
 
 const ExpensesTab = ({ data }) => {
@@ -24,6 +24,7 @@ const ExpensesTab = ({ data }) => {
 
   useEffect(() => {
     if (data?._id) dispatch(fetchExpensesByEmployee(data._id));
+    return () => dispatch(clearEmployeeExpenses());
   }, [data?._id, dispatch]);
 
   const fullList = employeeExpenses || [];
@@ -247,7 +248,7 @@ const ExpensesTab = ({ data }) => {
             <span className="whitespace-nowrap">{t("per_page")}</span>
           </div>
           <div className="pagination ltr:ml-auto rtl:mr-auto">
-            <ReactPaginate
+            <Pagination
               breakLabel="..."
               nextLabel={<FaAngleRight />}
               previousLabel={<FaAngleLeft />}

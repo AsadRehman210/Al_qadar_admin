@@ -77,5 +77,8 @@
   "unlock_opening_stock": "إلغاء قفل المخزون الافتتاحي",
   "unlock_opening_stock_hint": "استورد هذا التاجر المخزون الافتتاحي مسبقاً. إلغاء القفل يتيح تشغيل استيراد Excel مرة أخرى.",
   "opening_stock_unlocked": "تم إلغاء قفل استيراد المخزون الافتتاحي.",
-  "opening_imported_on": "تم الاستيراد في {{date}}"
+  "opening_imported_on": "تم الاستيراد في {{date}}",
+  "logo": "الشعار",
+  "logo_hint": "PNG أو JPG أو JPEG. الحد الأقصى {{size}} ميجابايت.",
+  "logo_too_large": "يجب ألا يتجاوز الشعار {{size}} ميجابايت."
 }

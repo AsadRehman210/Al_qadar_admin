@@ -96,6 +96,10 @@ const requestSlice = createSlice({
     setCurrentPage: (state, action) => { state.currentPage = action.payload; },
     triggerRefresh: (state) => { state.lastUpdated = Date.now(); },
     clearCurrentRequest: (state) => { state.currentRequest = null; },
+    clearRequestsByEmployee: (state) => {
+      state.requestsByEmployee = [];
+      state.requestsByEmployeeLoading = false;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -153,6 +157,7 @@ export const {
   setCurrentPage,
   triggerRefresh,
   clearCurrentRequest,
+  clearRequestsByEmployee,
 } = requestSlice.actions;
 
 export const showSearch = (s) => s.request.search;

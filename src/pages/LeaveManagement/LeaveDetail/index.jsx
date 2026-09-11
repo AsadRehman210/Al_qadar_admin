@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormTextarea from "components/FormTextarea";
 import { checkRoleAuth } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import {
   fetchLeaveById,
   clearCurrentLeave,
@@ -24,8 +24,9 @@ import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { leaveStatusBadge } from "global/constant";
 import { SkeletonDetail } from "components/Skeleton";
+import AuditMeta from "components/AuditMeta";
 
-const { add_employee } = rafeeqi_role_ids;
+const { view_leave, approve_leave } = alqadar_role_ids;
 
 const Field = ({ label, value }) => (
   <div>
@@ -149,6 +150,8 @@ const LeaveDetail = () => {
       leaveTypeName: leaveTypesById[raw.leaveTypeId] || "—",
     };
   }, [raw, employeesById, departmentsById, leaveTypesById]);
+
+  if (!checkRoleAuth(view_leave)) return null;
 
   if (rawLoading && !item) {
     return (
@@ -305,8 +308,8 @@ const LeaveDetail = () => {
           </div>
         </div>
 
-        {/* Approval action panels — only HR/managers with add_employee can act, the record view itself stays open */}
-        {checkRoleAuth(add_employee) && item.status === "Pending Manager" && (
+        {/* Approval action panels — only HR/managers with add_leave can act, the record view itself stays open */}
+        {checkRoleAuth(approve_leave) && item.status === "Pending Manager" && (
           <ApprovalActionPanel
             title={t("leave:manager_action_title")}
             onApprove={(c) => doManager(true, c)}
@@ -314,7 +317,7 @@ const LeaveDetail = () => {
             color="amber"
           />
         )}
-        {checkRoleAuth(add_employee) && item.status === "Pending HR" && (
+        {checkRoleAuth(approve_leave) && item.status === "Pending HR" && (
           <ApprovalActionPanel
             title={t("leave:hr_action_title")}
             onApprove={(c) => doHr(true, c)}
@@ -337,6 +340,7 @@ const LeaveDetail = () => {
           <Field label={t("leave:handover_to")} value={employeesById[item.handoverToEmployeeId] ? `${employeesById[item.handoverToEmployeeId].first_name || ""} ${employeesById[item.handoverToEmployeeId].last_name || ""}`.trim() : ""} />
           <Field label={t("leave:emergency_contact")} value={item.emergencyContact} />
           <Field label={t("leave:status")} value={item.status} />
+          <AuditMeta record={item} />
           <div className="lg:col-span-3">
             <Field label={t("leave:reason")} value={item.reason} />
           </div>

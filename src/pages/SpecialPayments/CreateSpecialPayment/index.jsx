@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
@@ -9,13 +9,13 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { fetchSpTypes, showSpTypes, createSpecialPayment } from "store/slices/payrollBatchSlice";
 import { specialPaymentTargetOptions, specialPaymentModeOptions } from "global/constant";
 
-const { add_employee } = rafeeqi_role_ids;
+const { add_special_payment } = alqadar_role_ids;
 
 const MODE_BADGE = {
   fixed: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
@@ -109,7 +109,7 @@ const CreateSpecialPayment = () => {
       : `${selType.amountValue}% of each employee's gross salary`
     : "";
 
-  if (!checkRoleAuth(add_employee)) return null;
+  if (!checkRoleAuth(add_special_payment)) return null;
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">

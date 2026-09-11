@@ -2,14 +2,14 @@ import { useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import Button from "components/Button";
 import { IoAdd } from "react-icons/io5";
 import SearchInput from "components/SearchInput";
 import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth, formatAmount } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows } from "global/constant";
 import { fetchBankAccounts, showBankAccounts, showBankAccountsTotal, showBankAccountsLoading } from "store/slices/financeSlice";
 import FinancePage from "../FinancePage";
@@ -18,8 +18,9 @@ import { IoEyeOutline } from "react-icons/io5";
 import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import { useListFilters } from "hooks/useListFilters";
+import { labelOf } from "components/AuditMeta";
 
-const { view_customer, add_customer, edit_customer } = rafeeqi_role_ids;
+const { view_finance_bank, add_finance_bank, edit_finance_bank } = alqadar_role_ids;
 
 
 const BankCash = () => {
@@ -44,7 +45,7 @@ const BankCash = () => {
       title={t("finance:bank_title")}
       description={t("finance:bank_desc")}
       action={
-        checkRoleAuth(add_customer) ? (
+        checkRoleAuth(add_finance_bank) ? (
           <Button
             className="!w-auto !rounded-lg !h-11 !px-5 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600"
             onClick={() => navigate("/finance/bank-cash/add")}
@@ -56,7 +57,7 @@ const BankCash = () => {
         ) : null
       }
     >
-      {checkRoleAuth(view_customer) && (
+      {checkRoleAuth(view_finance_bank) && (
         <>
           <div className="mb-6 max-w-md">
             <SearchInput
@@ -82,6 +83,12 @@ const BankCash = () => {
                     <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:iban")}</th>
                     <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:acct_type")}</th>
                     <th className="px-4 py-4 text-end font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:balance")}</th>
+                    <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                      {t("created_by")}
+                    </th>
+                    <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                      {t("updated_by")}
+                    </th>
                     <th className="w-24 px-4 py-4 text-end font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">{t("actions")}</th>
                   </tr>
                 </thead>
@@ -107,9 +114,15 @@ const BankCash = () => {
                       <td className="px-4 py-4 align-middle text-end tabular-nums font-semibold">
                         {formatAmount(row.currentBalance)} {row.currency}
                       </td>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                        {labelOf(row, "created") || "—"}
+                      </td>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                        {labelOf(row, "updated") || "—"}
+                      </td>
                       <td className="px-4 py-4 align-middle pr-6">
                         <div className="flex items-center justify-end gap-3">
-                          {checkRoleAuth(view_customer) && (
+                          {checkRoleAuth(view_finance_bank) && (
                             <Link
                               to={`/finance/bank-cash/account/${row.id}`}
                               className="text-slate-500 hover:text-teal-600 inline-flex"
@@ -118,7 +131,7 @@ const BankCash = () => {
                               <IoEyeOutline className="h-4 w-4" />
                             </Link>
                           )}
-                          {checkRoleAuth(edit_customer) && (
+                          {checkRoleAuth(edit_finance_bank) && (
                             <Link
                               to={`/finance/bank-cash/edit/${row.id}`}
                               className="text-slate-500 hover:text-teal-600 inline-flex"
@@ -147,7 +160,7 @@ const BankCash = () => {
                 <span className="whitespace-nowrap">{t("per_page")}</span>
               </div>
               <div className="pagination ltr:ml-auto rtl:mr-auto">
-                <ReactPaginate
+                <Pagination
                   breakLabel="..."
                   nextLabel={<FaAngleRight />}
                   previousLabel={<FaAngleLeft />}

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch } from "react-redux";
 import { AiOutlineEdit, AiOutlineDelete } from "react-icons/ai";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { toast } from "react-toastify";
 import SelectDropdown from "components/SelectDropdown";
@@ -12,10 +12,11 @@ import Table from "components/Table";
 import ActionPopup from "components/ActionPopup";
 import { tableRows } from "global/constant";
 import { checkRoleAuth } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { deleteRole } from "store/slices/roleSlice";
+import { labelOf } from "components/AuditMeta";
 
-const { edit_role, delete_role } = rafeeqi_role_ids;
+const { edit_role, delete_role } = alqadar_role_ids;
 
 const RolesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, totalPages, onChanged }) => {
   const { t } = useTranslation();
@@ -57,11 +58,17 @@ const RolesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
               <th className="px-4 py-4 text-start font-semibold text-white/95">{t("permissions")}</th>
               <th className="px-4 py-4 text-center font-semibold text-white/95">{t("users")}</th>
               <th className="px-4 py-4 text-start font-semibold text-white/95">{t("status")}</th>
+              <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                {t("created_by")}
+              </th>
+              <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                {t("updated_by")}
+              </th>
               <th className="px-4 py-4 text-start font-semibold text-white/95 pr-6 rounded-tr-md">{t("actions")}</th>
             </tr>
           </thead>
           <tbody>
-            <TableState loading={loading} data={list} colSpan={5}>
+            <TableState loading={loading} data={list} colSpan={7}>
               {list.map((row) => (
                 <tr
                   key={row.id}
@@ -89,7 +96,13 @@ const RolesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                       {row.status === "active" ? t("active") : t("inactive")}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-middle pr-6">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                    {labelOf(row, "created") || "—"}
+                  </td>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                    {labelOf(row, "updated") || "—"}
+                  </td>
+                    <td className="px-4 py-4 align-middle pr-6">
                     <div className="flex items-center gap-3">
                       {checkRoleAuth(edit_role) && (
                         <button
@@ -124,7 +137,7 @@ const RolesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
           <span className="whitespace-nowrap">{t("per_page")}</span>
         </div>
         <div className="pagination ltr:ml-auto rtl:mr-auto">
-          <ReactPaginate
+          <Pagination
             breakLabel="..."
             nextLabel={<FaAngleRight />}
             previousLabel={<FaAngleLeft />}

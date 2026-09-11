@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { HiOutlineClipboardDocumentList } from "react-icons/hi2";
 import { requestTypeById } from "../../Requests/requestsFakeData";
-import { fetchRequestsByEmployee, showRequestsByEmployee, showRequestsByEmployeeLoading } from "store/slices/requestSlice";
+import { fetchRequestsByEmployee, showRequestsByEmployee, showRequestsByEmployeeLoading, clearRequestsByEmployee } from "store/slices/requestSlice";
 import { APPROVAL_STATUS_BADGE } from "global/approvalEngine";
 import { SkeletonTable } from "components/Skeleton";
 
@@ -16,6 +16,7 @@ const RequestsTab = ({ data }) => {
 
   useEffect(() => {
     if (data?.id) dispatch(fetchRequestsByEmployee(data.id));
+    return () => dispatch(clearRequestsByEmployee());
   }, [data?.id, dispatch]);
 
   return (

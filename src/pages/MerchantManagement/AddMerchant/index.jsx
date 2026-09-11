@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -10,10 +10,23 @@ import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import PhoneNumberInput from "components/PhoneNumberInput";
 import PaginatedSelectBox from "components/PaginatedSelectBox";
+import UploadSingleFile from "components/UploadSingleFile";
+import { SkeletonDetail } from "components/Skeleton";
 import { erpGet, buildQuery } from "api/erpClient";
 import { erpUrls } from "global/config";
 import { businessCategoryOptions } from "global/constant";
-import { createMerchantErp, updateMerchantErp, showMerchantById, fetchMerchantById } from "store/slices/merchantSlice";
+import { accountPayloadWithLogo, LOGO_MAX_BYTES, LOGO_MAX_MB, checkRoleAuth } from "global/helper";
+import {
+  createMerchantErp,
+  updateMerchantErp,
+  showMerchantById,
+  fetchMerchantById,
+  showMerchantLoading,
+  clearCurrentMerchant,
+} from "store/slices/merchantSlice";
+import { alqadar_role_ids } from "global/alqadarRoles";
+
+const { add_merchant_management, edit_merchant_management } = alqadar_role_ids;
 
 const AddMerchant = () => {
   const { t, i18n } = useTranslation();
@@ -24,24 +37,26 @@ const AddMerchant = () => {
   const isEdit = Boolean(id);
 
   const existing = useSelector(showMerchantById(id));
+  const loading = useSelector(showMerchantLoading);
 
   useEffect(() => {
-    // Always fetch full detail when editing — the list page's Redux cache
+    // Always fetch full detail when editing ? the list page's Redux cache
     // only carries the lighter list DTO (see merchant-service.getAll),
     // missing fields this form needs to hydrate (country, city, address,
     // phone, etc).
     if (isEdit) dispatch(fetchMerchantById(id));
+    return () => dispatch(clearCurrentMerchant());
   }, [dispatch, isEdit, id]);
 
   const [selCategory,  setSelCategory]  = useState(businessCategoryOptions[0]);
   const [showChangePw, setShowChangePw] = useState(false);
   const [submitting,   setSubmitting]   = useState(false);
   // Left empty, this Merchant's portal falls back to its parent Admin's
-  // color (or the platform default) — only set via this form at creation,
+  // color (or the platform default) ? only set via this form at creation,
   // never editable by the Merchant themselves.
   const [themeColor, setThemeColor] = useState("");
   const DEFAULT_THEME_COLOR = "#3643AB";
-  // Set at creation, then only ever moved forward via Record Payment —
+  // Set at creation, then only ever moved forward via Record Payment ?
   // locked (disabled) in this form once editing, same as Currency.
   const [portalExpiry, setPortalExpiry] = useState("");
 
@@ -55,7 +70,7 @@ const AddMerchant = () => {
 
   const password = watch("password");
 
-  // Currency, backed by the /geo/currencies endpoint via PaginatedSelectBox —
+  // Currency, backed by the /geo/currencies endpoint via PaginatedSelectBox ?
   // same cascading-picker pattern as country/city below, not a plain
   // SelectDropdown fed by a one-shot fetch.
   const [currencyId, setCurrencyId] = useState(null);
@@ -71,13 +86,13 @@ const AddMerchant = () => {
     const res = await erpGet(`${erpUrls.currencies}?${query}`);
     if (!res?.success) return { options: [], hasNextPage: false };
     return {
-      options: (res.result || []).map((c) => ({ value: c.id, label: `${c.id} — ${c.name}` })),
+      options: (res.result || []).map((c) => ({ value: c.id, label: `${c.id} ? ${c.name}` })),
       hasNextPage: page < (res.total_pages || 0),
     };
   }, []);
 
   // Country -> City, both backed by the /geo endpoints via PaginatedSelectBox
-  // — same cascading pattern as Customers/AddCustomer/BasicInfoTab.
+  // ? same cascading pattern as Customers/AddCustomer/BasicInfoTab.
   const [countryId, setCountryId] = useState(null);
   const [countryLabel, setCountryLabel] = useState(null);
   const [cityId, setCityId] = useState(null);
@@ -143,7 +158,7 @@ const AddMerchant = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existing, reset]);
 
-  // Hydrate the currency picker from a fetched merchant (edit mode) — only
+  // Hydrate the currency picker from a fetched merchant (edit mode) ? only
   // the code is stored on the record, resolved back to a real {value,label}
   // option via a one-off search against /geo/currencies, same as country/city.
   useEffect(() => {
@@ -154,14 +169,14 @@ const AddMerchant = () => {
       if (cancelled || !res?.success) return;
       const match = (res.result || []).find((c) => c.id === existing.currency);
       setCurrencyId(existing.currency);
-      setCurrencyLabel(match ? `${match.id} — ${match.name}` : existing.currency);
+      setCurrencyLabel(match ? `${match.id} ? ${match.name}` : existing.currency);
     });
     return () => {
       cancelled = true;
     };
   }, [existing]);
 
-  // Hydrate the country/city pickers from a fetched merchant (edit mode) —
+  // Hydrate the country/city pickers from a fetched merchant (edit mode) ?
   // only the name strings are stored on the record, so resolve each back to
   // a real {value,label} option via a one-off search against /geo.
   useEffect(() => {
@@ -231,7 +246,7 @@ const AddMerchant = () => {
       if (isEdit) {
         await dispatch(updateMerchantErp({
           id,
-          data: {
+          data: accountPayloadWithLogo({
             name: data.name,
             phone: data.phone,
             country: data.country,
@@ -242,12 +257,12 @@ const AddMerchant = () => {
             businessCategory: selCategory?.id,
             themeColor: themeColor || null,
             ...(showChangePw && data.password ? { password: data.password } : {}),
-          },
+          }, data.logo instanceof File ? data.logo : undefined),
         })).unwrap();
         toast.success(t("merchant:update_success"));
         navigate(`/merchant-management/detail/${id}`);
       } else {
-        const result = await dispatch(createMerchantErp({
+        const result = await dispatch(createMerchantErp(accountPayloadWithLogo({
           name: data.name,
           email: data.email,
           password: data.password,
@@ -261,7 +276,7 @@ const AddMerchant = () => {
           currency: currencyId,
           themeColor: themeColor || undefined,
           portalExpiryDate: portalExpiry || undefined,
-        })).unwrap();
+        }, data.logo instanceof File ? data.logo : undefined))).unwrap();
         toast.success(t("merchant:save_success"));
         navigate(`/merchant-management/detail/${result.id}`);
       }
@@ -274,6 +289,16 @@ const AddMerchant = () => {
 
   const labelCls = "text-sm font-medium text-linkText mb-1 block";
   const sectionTitle = "text-lg font-semibold text-slate-900 dark:text-white pb-2 mb-6 border-b border-slate-200 dark:border-white/10";
+
+  if ((isEdit && !checkRoleAuth(edit_merchant_management)) || (!isEdit && !checkRoleAuth(add_merchant_management))) return null;
+
+  if (isEdit && loading && !existing) {
+    return (
+      <div className="space-y-6">
+        <SkeletonDetail fields={10} />
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -299,8 +324,26 @@ const AddMerchant = () => {
           {/* Basic Info */}
           <div className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]">
             <h3 className={sectionTitle}>{t("merchant:basic_info")}</h3>
+            <div className="mb-6">
+              <label className={labelCls}>{t("merchant:logo", { defaultValue: "Logo" })}</label>
+              <UploadSingleFile
+                name="logo"
+                register={register}
+                errors={errors}
+                setValue={setValue}
+                trigger={trigger}
+                defaultValue={existing?.logoUrl}
+                maxSizeBytes={LOGO_MAX_BYTES}
+              />
+              <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
+                {t("merchant:logo_hint", {
+                  defaultValue: "PNG, JPG or JPEG. Max {{size}} MB.",
+                  size: LOGO_MAX_MB,
+                })}
+              </p>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <FormInput label={t("merchant:name")} name="name" register={register} errors={errors} required={t("merchant:name_required")} placeholder={t("merchant:name")} pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={150} />
+              <FormInput label={t("merchant:name")} name="name" register={register} errors={errors} required={t("merchant:name_required")} placeholder={t("merchant:name")} pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} />
               <FormInput label={t("merchant:email")} name="email" register={register} errors={errors} required={t("merchant:email_required")} type="email" placeholder="merchant@example.com" />
               <PhoneNumberInput
                 label={t("merchant:phone")}

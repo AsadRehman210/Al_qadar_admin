@@ -28,6 +28,8 @@ const GeneralInfoTab = ({ customer }) => {
       label: t("customers:opening_balance"),
       value: `${(parseFloat(customer.openingBalance) || 0).toLocaleString()} SAR`,
     },
+    { label: t("created_by"), value: customer.createdByName },
+    { label: t("updated_by"), value: customer.updatedByName },
   ];
 
   return (
@@ -37,7 +39,7 @@ const GeneralInfoTab = ({ customer }) => {
           <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">
             {f.label}
           </p>
-          <p className="font-semibold text-slate-900 dark:text-white mt-1">
+          <p className="font-semibold text-slate-900 dark:text-white mt-1 break-words">
             {f.value || "-"}
           </p>
         </div>

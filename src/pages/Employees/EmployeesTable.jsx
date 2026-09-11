@@ -6,20 +6,21 @@ import { Link } from "react-router";
 import ImageWithFallback from "components/ImageWithFallback";
 import ActionPopup from "components/ActionPopup";
 import TableState from "components/TableState";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SelectDropdown from "components/SelectDropdown";
 import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import { checkRoleAuth } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows, employeeStatusOptions, employeeStatusBadge } from "global/constant";
 import { deleteEmployee } from "store/slices/employeeSlice";
+import { labelOf } from "components/AuditMeta";
 
 const statusLabel = (id) =>
   employeeStatusOptions.find((s) => s.id === id)?.title || id;
 
-const { view_employee, edit_employee, delete_employee } = rafeeqi_role_ids;
+const { view_employee, edit_employee, delete_employee } = alqadar_role_ids;
 
 const EmployeesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, totalPages, onDeleted }) => {
   const { t } = useTranslation();
@@ -70,13 +71,19 @@ const EmployeesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("status")}
                 </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("created_by")}
+                </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("updated_by")}
+                </th>
                 <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
                   {t("actions")}
                 </th>
               </tr>
             </thead>
             <tbody>
-              <TableState loading={loading} data={list} colSpan={8}>
+              <TableState loading={loading} data={list} colSpan={10}>
                 {list.map((emp) => (
                   <tr
                     key={emp.id}
@@ -118,6 +125,12 @@ const EmployeesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                       >
                         {statusLabel(emp.status)}
                       </span>
+                    </td>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                      {labelOf(row, "created") || "—"}
+                    </td>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                      {labelOf(row, "updated") || "—"}
                     </td>
                     <td className="px-4 py-4 align-middle pr-6">
                       <div className="flex items-center justify-center gap-3">
@@ -172,7 +185,7 @@ const EmployeesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
         </div>
 
         <div className="pagination ltr:ml-auto rtl:mr-auto">
-          <ReactPaginate
+          <Pagination
             breakLabel="..."
             nextLabel={<FaAngleRight />}
             previousLabel={<FaAngleLeft />}

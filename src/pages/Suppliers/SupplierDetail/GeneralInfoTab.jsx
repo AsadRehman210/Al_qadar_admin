@@ -5,7 +5,7 @@ const Field = ({ label, value }) => (
     <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">
       {label}
     </p>
-    <p className="font-semibold text-slate-900 dark:text-white mt-1">
+    <p className="font-semibold text-slate-900 dark:text-white mt-1 break-words">
       {value ?? "-"}
     </p>
   </div>
@@ -60,6 +60,14 @@ const GeneralInfoTab = ({ supplier }) => {
                 ? String(supplier.licenseExpiryDate).slice(0, 10)
                 : null
             }
+          />
+          <Field
+            label={t("created_by")}
+            value={supplier.createdByName}
+          />
+          <Field
+            label={t("updated_by")}
+            value={supplier.updatedByName}
           />
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">

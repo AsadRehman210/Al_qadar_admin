@@ -13,8 +13,12 @@ import Datepicker from "components/Datepicker";
 import Calender from "images/icons/calender.png";
 import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { exitTypeOptions } from "global/constant";
+import { checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { initiateExit, fetchActiveExitForEmployee } from "store/slices/offboardingSlice";
 import { toast } from "react-toastify";
+
+const { add_offboarding } = alqadar_role_ids;
 
 const InitiateExit = () => {
   const { t, i18n } = useTranslation();
@@ -111,6 +115,8 @@ const InitiateExit = () => {
       setSubmitting(false);
     }
   };
+
+  if (!checkRoleAuth(add_offboarding)) return null;
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">

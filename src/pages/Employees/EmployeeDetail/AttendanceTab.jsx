@@ -8,7 +8,7 @@ import "react-calendar/dist/Calendar.css";
 import "./AttendanceTab.css";
 import { buildEmployeeAttendanceMap, getEmployeeSchedule } from "./attendanceResolver";
 import { fetchAttendance, showAttendanceList, showAttendanceLoading } from "store/slices/attendanceSlice";
-import { fetchLeavesByEmployee, showEmployeeLeaves, showEmployeeLeavesLoading } from "store/slices/leaveSlice";
+import { fetchLeavesByEmployee, showEmployeeLeaves, showEmployeeLeavesLoading, clearEmployeeLeaves } from "store/slices/leaveSlice";
 import { fetchHolidays, showHolidays, showHolidaysLoading } from "store/slices/holidaySlice";
 import { SkeletonChart } from "components/Skeleton";
 
@@ -72,6 +72,7 @@ const AttendanceTab = ({ data }) => {
     dispatch(fetchAttendance({ employeeId: data.id, startDate: `${year}-01-01`, endDate: `${year}-12-31` }));
     dispatch(fetchLeavesByEmployee(data.id));
     dispatch(fetchHolidays());
+    return () => dispatch(clearEmployeeLeaves());
   }, [data?.id, year, dispatch]);
 
   const monthlyMap = useMemo(

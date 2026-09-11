@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import Button from "components/Button";
+import { SkeletonCards } from "components/Skeleton";
 import { tableRows } from "global/constant";
 import { IoAdd } from "react-icons/io5";
 import { useListFilters } from "hooks/useListFilters";
@@ -13,9 +14,14 @@ import {
   showMerchantsTotal,
   showMerchantsListLoading,
   showMerchantsSummary,
+  showMerchantsSummaryLoading,
 } from "store/slices/merchantSlice";
 import MerchantsFilter from "./MerchantsFilter";
 import MerchantsTable from "./MerchantsTable";
+import { checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+
+const { view_merchant_management, add_merchant_management } = alqadar_role_ids;
 
 const MerchantManagement = () => {
   const { t } = useTranslation();
@@ -29,6 +35,7 @@ const MerchantManagement = () => {
   const totalRecords = useSelector(showMerchantsTotal);
   const loading = useSelector(showMerchantsListLoading);
   const summary = useSelector(showMerchantsSummary);
+  const summaryLoading = useSelector(showMerchantsSummaryLoading);
 
   useEffect(() => {
     dispatch(fetchMerchants({
@@ -48,6 +55,8 @@ const MerchantManagement = () => {
 
   const handlePageChange = (newPage) => setFilters({ page: newPage });
 
+  if (!checkRoleAuth(view_merchant_management)) return null;
+
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
       <div className="hidden dark:block absolute inset-0 bg-slate-900 z-0 overflow-hidden" />
@@ -57,29 +66,37 @@ const MerchantManagement = () => {
             <h1 className="text-3xl font-bold tracking-tight">{t("merchant:merchants")}</h1>
             <p className="text-mutedForeground">{t("merchant:module_desc")}</p>
           </div>
-          <Button
-            className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700 hover:-translate-y-0.5 shrink-0"
-            onClick={() => navigate("/merchant-management/add")}
-            type="button"
-            title={t("merchant:add_merchant")}
-            icon={IoAdd}
-            btn="primary"
-            iconClass="h-4 w-4 text-white"
-          />
+          {checkRoleAuth(add_merchant_management) && (
+            <Button
+              className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700 hover:-translate-y-0.5 shrink-0"
+              onClick={() => navigate("/merchant-management/add")}
+              type="button"
+              title={t("merchant:add_merchant")}
+              icon={IoAdd}
+              btn="primary"
+              iconClass="h-4 w-4 text-white"
+            />
+          )}
         </div>
 
         {/* Summary cards */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
-          {[
-            { label: t("merchant:total_merchants"), val: summary.totalMerchants, color: "teal" },
-            { label: t("merchant:active_merchants"), val: summary.activeMerchants, color: "emerald" },
-          ].map(({ label, val, color }) => (
-            <div key={label} className="rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 p-4">
-              <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{label}</p>
-              <p className={`text-xl font-bold tabular-nums text-${color}-700 dark:text-${color}-300`}>{val}</p>
-            </div>
-          ))}
-        </div>
+        {summaryLoading ? (
+          <div className="mb-6">
+            <SkeletonCards count={2} columns="grid-cols-2" />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 mb-6">
+            {[
+              { label: t("merchant:total_merchants"), val: summary.totalMerchants, color: "teal" },
+              { label: t("merchant:active_merchants"), val: summary.activeMerchants, color: "emerald" },
+            ].map(({ label, val, color }) => (
+              <div key={label} className="rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 p-4">
+                <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{label}</p>
+                <p className={`text-xl font-bold tabular-nums text-${color}-700 dark:text-${color}-300`}>{val}</p>
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="mt-6 bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7">
           <div className="mb-6">

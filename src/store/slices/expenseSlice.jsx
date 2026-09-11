@@ -103,6 +103,10 @@ const expenseSlice = createSlice({
     clearCurrentExpense: (state) => {
       state.current = null;
     },
+    clearEmployeeExpenses: (state) => {
+      state.employeeExpenses = [];
+      state.employeeExpensesLoading = false;
+    },
   },
   extraReducers: (builder) => {
     const upsertCurrent = (state, action) => {
@@ -165,6 +169,7 @@ export const {
   setCurrentPage,
   triggerRefresh,
   clearCurrentExpense,
+  clearEmployeeExpenses,
 } = expenseSlice.actions;
 export const showSearch = (state) => state.expense.search;
 export const showFilterStatus = (state) => state.expense.filterStatus;

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -8,13 +8,13 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { getAppraisalById, createAppraisal, updateAppraisal } from "../performanceFakeData";
 import { appraisalCycleOptions, kpiCategoryOptions } from "global/constant";
 import { getActiveEmployeeOptions } from "../../Employees/employeesFakeData";
 import { FAKE_DEPARTMENTS } from "../../Departments/departmentFakeData";
 
-const { add_employee } = rafeeqi_role_ids;
+const { add_performance, edit_performance } = alqadar_role_ids;
 
 const deptOpts = (FAKE_DEPARTMENTS || []).map((d) => ({ id: d.name, title: d.name }));
 const empOpts = getActiveEmployeeOptions();
@@ -104,7 +104,7 @@ const AddAppraisal = () => {
 
   const sH = "text-lg font-semibold text-slate-900 dark:text-white pb-2 mb-6 border-b border-slate-200 dark:border-white/10";
 
-  if (!checkRoleAuth(add_employee)) return null;
+  if (isEdit ? !checkRoleAuth(edit_performance) : !checkRoleAuth(add_performance)) return null;
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">

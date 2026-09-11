@@ -2,22 +2,23 @@ import { useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import ReactPaginate from "react-paginate";
+import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import Button from "components/Button";
 import { IoAdd } from "react-icons/io5";
 import SearchInput from "components/SearchInput";
 import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth, formatAmount } from "global/helper";
-import { rafeeqi_role_ids } from "global/rafeeqiRoles";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
 import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import { fetchPayments, showPayments, showPaymentsTotal, showPaymentsLoading } from "store/slices/financeSlice";
 import FinancePage from "../FinancePage";
+import { labelOf } from "components/AuditMeta";
 
-const { view_customer, add_customer } = rafeeqi_role_ids;
+const { view_finance_payment, add_finance_payment } = alqadar_role_ids;
 
 // A real combined feed of every cash-in/cash-out event — every Payment here
 // came from the same shared write path (invoice/bill "record payment" or a
@@ -53,7 +54,7 @@ const Payments = () => {
       title={t("finance:pay_title")}
       description={t("finance:pay_desc")}
       action={
-        checkRoleAuth(add_customer) ? (
+        checkRoleAuth(add_finance_payment) ? (
           <Button
             className="!w-auto !rounded-lg !h-11 !px-5 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600"
             onClick={() => navigate("/finance/payments/add")}
@@ -65,7 +66,7 @@ const Payments = () => {
         ) : null
       }
     >
-      {checkRoleAuth(view_customer) && (
+      {checkRoleAuth(view_finance_payment) && (
         <>
           <div className="mb-6 max-w-md">
             <SearchInput
@@ -92,7 +93,13 @@ const Payments = () => {
                   <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:bank_name")}</th>
                   <th className="px-4 py-4 text-end font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:amount")}</th>
                   <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:reference")}</th>
-                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">{t("finance:allocation")}</th>
+                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:allocation")}</th>
+                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                    {t("created_by")}
+                  </th>
+                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                    {t("updated_by")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -123,12 +130,18 @@ const Payments = () => {
                         {row.direction === "receipt" ? "+" : "-"}{formatAmount(row.amount)}
                       </td>
                       <td className="px-4 py-4 align-middle font-mono text-xs">{row.reference || "—"}</td>
-                      <td className="px-4 py-4 align-middle text-xs pr-6">
+                      <td className="px-4 py-4 align-middle text-xs">
                         {row.billId ? (
                           <Link to={`/finance/payable/${row.billId}`} className="text-teal-700 hover:underline dark:text-teal-400">{allocationLabel(row)}</Link>
                         ) : (
                           allocationLabel(row)
                         )}
+                      </td>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                        {labelOf(row, "created") || "—"}
+                      </td>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                        {labelOf(row, "updated") || "—"}
                       </td>
                     </tr>
                 ))}
@@ -148,7 +161,7 @@ const Payments = () => {
               <span className="whitespace-nowrap">{t("per_page")}</span>
             </div>
             <div className="pagination ltr:ml-auto rtl:mr-auto">
-              <ReactPaginate
+              <Pagination
                 breakLabel="..."
                 nextLabel={<FaAngleRight />}
                 previousLabel={<FaAngleLeft />}
