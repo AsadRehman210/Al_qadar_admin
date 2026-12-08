@@ -92,7 +92,7 @@ const DebitNoteDetail = () => {
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{dn.dnNumber}</h1>
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[dn.status] || ""}`}>{dn.status}</span>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[dn.status] || ""}`}>{dn.status}</span>
             </div>
             <p className="text-mutedForeground text-sm mt-1">{dn.supplierName} · {String(dn.date).slice(0, 10)}</p>
           </div>

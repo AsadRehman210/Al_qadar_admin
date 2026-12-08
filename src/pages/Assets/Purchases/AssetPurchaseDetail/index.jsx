@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ import SelectDropdown from "components/SelectDropdown";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { paymentMethodOptions } from "global/constant";
+import { paymentMethodOptions, paymentStatusBadge } from "global/constant";
 import {
   fetchAssetPurchaseById,
   postAssetPurchase,
@@ -21,6 +21,34 @@ import {
 } from "store/slices/assetPurchaseSlice";
 
 const { view_asset_purchase, edit_asset_purchase } = alqadar_role_ids;
+
+const purchaseStatusClass = (s) =>
+  s === "Posted"
+    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+    : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70";
+
+const purchaseStatusKey = (s) => {
+  if (s === "Posted") return "asset:purchase_st_posted";
+  if (s === "Draft") return "asset:purchase_st_draft";
+  return null;
+};
+
+const paymentLabelKey = (s) => {
+  if (s === "Cleared") return "asset:pay_status_fully_paid";
+  if (s === "Partial") return "asset:pay_status_partial";
+  if (s === "Pending") return "asset:pay_status_pending";
+  return null;
+};
+
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+const translatePaymentMethod = (method, t) => {
+  if (!method) return "";
+  const slug = paymentMethodOptions.find((o) => o.id === method)?.title || method;
+  const pk = `purchase:${slug}`;
+  const label = t(pk);
+  return label !== pk ? label : t(slug, { defaultValue: method });
+};
 
 const AssetPurchaseDetail = () => {
   const { t, i18n } = useTranslation();
@@ -34,13 +62,27 @@ const AssetPurchaseDetail = () => {
   const [paying, setPaying] = useState(false);
   const [payDate, setPayDate] = useState(new Date().toISOString().slice(0, 10));
   const [payAmount, setPayAmount] = useState("");
-  const [payMethod, setPayMethod] = useState(paymentMethodOptions[0]);
+  const [payMethod, setPayMethod] = useState(null);
   const [payRef, setPayRef] = useState("");
+
+  const payMethodOpts = useMemo(
+    () =>
+      paymentMethodOptions.map((o) => {
+        const pk = `purchase:${o.title}`;
+        const label = t(pk);
+        return { id: o.id, title: label !== pk ? label : t(o.title) };
+      }),
+    [t],
+  );
 
   useEffect(() => {
     if (id) dispatch(fetchAssetPurchaseById(id));
     return () => dispatch(clearCurrentAssetPurchase());
   }, [dispatch, id]);
+
+  useEffect(() => {
+    if (!payMethod && payMethodOpts.length) setPayMethod(payMethodOpts[0]);
+  }, [payMethod, payMethodOpts]);
 
   if (!checkRoleAuth(view_asset_purchase)) return null;
   if (loading && current?.id !== id) {
@@ -64,19 +106,34 @@ const AssetPurchaseDetail = () => {
 
   const handlePay = async () => {
     const amount = Number(payAmount);
+    if (!payDate) {
+      toast.error(t("purchase:payment_date_required", { defaultValue: "Payment date is required" }));
+      return;
+    }
     if (!amount || amount <= 0) {
       toast.error(t("purchase:payment_amount_required"));
+      return;
+    }
+    if (!payMethod?.id) {
+      toast.error(t("purchase:payment_method_required", { defaultValue: "Select a payment method" }));
       return;
     }
     setPaying(true);
     try {
       await dispatch(addAssetPurchasePayment({
         id,
-        data: { date: payDate, amount, method: payMethod?.id, reference: payRef || undefined },
+        data: {
+          date: payDate,
+          amount,
+          method: payMethod.id,
+          reference: payRef || undefined,
+        },
       })).unwrap();
       toast.success(t("purchase:payment_recorded"));
       setPayAmount("");
       setPayRef("");
+      setPayDate(new Date().toISOString().slice(0, 10));
+      setPayMethod(payMethodOpts[0] || null);
     } catch (err) {
       toast.error(err?.message || err || "");
     } finally {
@@ -104,7 +161,30 @@ const AssetPurchaseDetail = () => {
 
       <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7 border-l-4 !border-l-[var(--color-teal-500)]">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5 text-sm">
-          <div><p className="text-xs text-slate-500 uppercase">{t("asset:status")}</p><p className="font-semibold mt-1">{current.status}</p></div>
+          <div>
+            <p className="text-xs text-slate-500 uppercase">{t("asset:status")}</p>
+            <p className="mt-1">
+              {purchaseStatusKey(current.status) ? (
+                <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${purchaseStatusClass(current.status)}`}>
+                  {t(purchaseStatusKey(current.status))}
+                </span>
+              ) : (
+                <span className="font-semibold">{current.status}</span>
+              )}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-slate-500 uppercase">{t("asset:payment_status")}</p>
+            <p className="mt-1">
+              {paymentLabelKey(current.paymentStatus) ? (
+                <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${paymentStatusBadge[current.paymentStatus] || paymentStatusBadge.Pending}`}>
+                  {t(paymentLabelKey(current.paymentStatus))}
+                </span>
+              ) : (
+                <span className="text-slate-400">—</span>
+              )}
+            </p>
+          </div>
           <div><p className="text-xs text-slate-500 uppercase">{t("asset:total")}</p><p className="font-semibold mt-1">{fmt(current.total)}</p></div>
           <div><p className="text-xs text-slate-500 uppercase">{t("asset:amount_paid")}</p><p className="font-semibold mt-1">{fmt(current.paidAmount)}</p></div>
           <div><p className="text-xs text-slate-500 uppercase">{t("asset:balance_due")}</p><p className="font-semibold mt-1">{fmt(current.balanceDue)}</p></div>
@@ -118,7 +198,7 @@ const AssetPurchaseDetail = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase text-slate-500">
+              <tr className="text-start text-xs uppercase text-slate-500">
                 <th className="pb-2">{t("asset:asset_name")}</th>
                 <th className="pb-2">{t("asset:category")}</th>
                 <th className="pb-2">{t("asset:qty")}</th>
@@ -158,19 +238,34 @@ const AssetPurchaseDetail = () => {
             <ul className="space-y-2">
               {(current.paymentHistory || []).map((p, i) => (
                 <li key={i} className="flex justify-between text-sm border-b border-slate-100 dark:border-white/10 pb-2">
-                  <span>{String(p.date || "").slice(0, 10)} · {p.method || "—"}{p.reference ? ` · ${p.reference}` : ""}</span>
+                  <span>
+                    {String(p.date || "").slice(0, 10)}
+                    {p.method ? ` · ${translatePaymentMethod(p.method, t)}` : ""}
+                    {p.reference ? ` · ${p.reference}` : ""}
+                  </span>
                   <span className="font-semibold">{fmt(p.amount)}</span>
                 </li>
               ))}
             </ul>
           )}
           {checkRoleAuth(edit_asset_purchase) && (current.balanceDue || 0) > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2">
-              <FormInput label={t("purchase:payment_date")} type="date" value={payDate} onValueChange={setPayDate} />
-              <FormInput label={t("purchase:amount_paid")} type="number" value={payAmount} onValueChange={setPayAmount} />
-              <SelectDropdown label={t("purchase:payment_method")} data={paymentMethodOptions} selected={payMethod} setSelected={setPayMethod} hideClear />
-              <FormInput label={t("purchase:reference")} value={payRef} onValueChange={setPayRef} />
-              <div className="md:col-span-4 flex justify-end">
+            <div className="mt-2 p-5 rounded-2xl border-2 border-teal-200 dark:border-teal-500/30 bg-teal-50/40 dark:bg-teal-500/5 space-y-4">
+              <h3 className="font-semibold text-slate-800 dark:text-white">{t("purchase:record_payment")}</h3>
+              <p className="text-sm text-mutedForeground">{t("asset:record_payment_hint")}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <FormInput label={t("purchase:payment_date")} type="date" value={payDate} onValueChange={setPayDate} max={todayIso()} />
+                <FormInput label={t("purchase:amount_paid")} type="number" value={payAmount} onValueChange={setPayAmount} min={0.01} decimal decimalPlaces={3} />
+                <SelectDropdown
+                  label={t("purchase:payment_method")}
+                  data={payMethodOpts}
+                  selected={payMethod}
+                  setSelected={setPayMethod}
+                  hideClear
+                  classes="!h-[46px] !rounded-lg"
+                />
+                <FormInput label={t("purchase:reference")} value={payRef} onValueChange={setPayRef} maxLength={100} />
+              </div>
+              <div className="flex justify-end">
                 <Button type="button" title={t("purchase:record_payment")} loading={paying} onClick={handlePay}
                   className="!rounded-md !border-0 !text-white !bg-teal-500 hover:!bg-teal-600" />
               </div>

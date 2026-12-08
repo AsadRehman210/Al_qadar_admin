@@ -6,6 +6,7 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import Button from "components/Button";
 import ExportButton from "components/ExportButton";
 import { SkeletonTable } from "components/Skeleton";
+import EmptyState from "components/EmptyState";
 import { fetchAssets, showAssets, showAssetsLoading } from "store/slices/assetSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -145,7 +146,7 @@ const AssetReports = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:depreciation_report")}</h2>
-                <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:post_depreciation_hint")}</p>
+                <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:schedule_estimate_hint")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
               <ExportButton
@@ -163,35 +164,41 @@ const AssetReports = () => {
               />
               </div>
             </div>
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-[var(--color-teal-500)]">
-                    {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:category"), t("asset:purchase_cost"), t("asset:accumulated_dep"), t("asset:book_value")].map((h) => (
-                      <th key={h} className="px-4 py-3 text-start font-semibold text-white/90 text-xs">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {depreciationRows.map((r) => (
-                    <tr key={r.id} className="border-t border-slate-100 dark:border-white/5">
-                      <td className="px-4 py-2.5 font-mono text-xs">{r.assetTag}</td>
-                      <td className="px-4 py-2.5">{r.name}</td>
-                      <td className="px-4 py-2.5 text-xs text-slate-500">{r.categoryName || "—"}</td>
-                      <td className="px-4 py-2.5">{fmt(r.cost)}</td>
-                      <td className="px-4 py-2.5 text-rose-600">{fmt(r.accDep)}</td>
-                      <td className="px-4 py-2.5 text-teal-600 font-semibold">{fmt(r.bookValue)}</td>
+            {!assets.length ? (
+              <EmptyState title={t("asset:list_empty_assets")} />
+            ) : !depreciationRows.length ? (
+              <EmptyState title={t("asset:no_depreciation_report")} />
+            ) : (
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-[var(--color-teal-500)]">
+                      {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:category"), t("asset:purchase_cost"), t("asset:accumulated_dep"), t("asset:book_value")].map((h) => (
+                        <th key={h} className="px-4 py-3 text-start font-semibold text-white/90 text-xs">{h}</th>
+                      ))}
                     </tr>
-                  ))}
-                  <tr className="border-t-2 border-slate-300 dark:border-white/20 font-bold bg-slate-50 dark:bg-white/5">
-                    <td className="px-4 py-3" colSpan={3}>{t("asset:total")}</td>
-                    <td className="px-4 py-3">{fmt(depreciationTotals.cost)}</td>
-                    <td className="px-4 py-3 text-rose-600">{fmt(depreciationTotals.accDep)}</td>
-                    <td className="px-4 py-3 text-teal-600">{fmt(depreciationTotals.bookValue)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {depreciationRows.map((r) => (
+                      <tr key={r.id} className="border-t border-slate-100 dark:border-white/5">
+                        <td className="px-4 py-2.5 font-mono text-xs">{r.assetTag}</td>
+                        <td className="px-4 py-2.5">{r.name}</td>
+                        <td className="px-4 py-2.5 text-xs text-slate-500">{r.categoryName || "—"}</td>
+                        <td className="px-4 py-2.5">{fmt(r.cost)}</td>
+                        <td className="px-4 py-2.5 text-rose-600">{fmt(r.accDep)}</td>
+                        <td className="px-4 py-2.5 text-teal-600 font-semibold">{fmt(r.bookValue)}</td>
+                      </tr>
+                    ))}
+                    <tr className="border-t-2 border-slate-300 dark:border-white/20 font-bold bg-slate-50 dark:bg-white/5">
+                      <td className="px-4 py-3" colSpan={3}>{t("asset:total")}</td>
+                      <td className="px-4 py-3">{fmt(depreciationTotals.cost)}</td>
+                      <td className="px-4 py-3 text-rose-600">{fmt(depreciationTotals.accDep)}</td>
+                      <td className="px-4 py-3 text-teal-600">{fmt(depreciationTotals.bookValue)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
 
           {/* Disposal report */}

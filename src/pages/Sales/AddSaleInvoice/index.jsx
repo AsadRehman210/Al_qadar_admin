@@ -229,11 +229,11 @@ const AddSaleInvoice = () => {
         </div>
 
         {fromQuotationId && (
-          <div className="mb-6 p-4 rounded-2xl border border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10">
-            <p className="text-sm font-semibold text-purple-700 dark:text-purple-300">
+          <div className="mb-6 p-4 rounded-2xl border border-teal-200 dark:border-teal-500/30 bg-teal-50 dark:bg-teal-500/10">
+            <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">
               {t("sales:converting_quotation", { defaultValue: "Converting" })} {fromQuotation?.quoteNumber || ""}
             </p>
-            <p className="text-xs text-purple-600/80 dark:text-purple-300/70 mt-0.5">
+            <p className="text-xs text-teal-600/80 dark:text-teal-300/70 mt-0.5">
               {t("sales:converting_quotation_hint", { defaultValue: "Customer, warehouse and products are locked from the quotation — confirm or change each line's batch below, then save to complete the conversion." })}
             </p>
           </div>

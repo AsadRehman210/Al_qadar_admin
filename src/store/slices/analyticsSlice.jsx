@@ -6,6 +6,9 @@ const initialState = {
   hrOverview: null,
   hrOverviewLoading: false,
 
+  employeeSummary: null,
+  employeeSummaryLoading: false,
+
   attendanceTrend: [],
   attendanceTrendLoading: false,
 
@@ -41,6 +44,16 @@ export const fetchAttendanceTrend = createAsyncThunk(
   async (params, { rejectWithValue }) => {
     const query = buildQuery({ days: 14, ...params });
     const response = await erpGet(`${erpUrls.hrAnalytics}/attendance-trend?${query}`);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+export const fetchEmployeeSummary = createAsyncThunk(
+  "analytics/fetchEmployeeSummary",
+  async (params, { rejectWithValue }) => {
+    const query = buildQuery({ ...params });
+    const response = await erpGet(`${erpUrls.hrAnalytics}/employee-summary?${query}`);
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -115,6 +128,18 @@ const analyticsSlice = createSlice({
         state.hrOverviewLoading = false;
       })
 
+      .addCase(fetchEmployeeSummary.pending, (state) => {
+        state.employeeSummaryLoading = true;
+      })
+      .addCase(fetchEmployeeSummary.fulfilled, (state, action) => {
+        state.employeeSummaryLoading = false;
+        state.employeeSummary = action.payload;
+      })
+      .addCase(fetchEmployeeSummary.rejected, (state) => {
+        state.employeeSummaryLoading = false;
+        state.employeeSummary = { total: 0, active: 0, departments: 0 };
+      })
+
       .addCase(fetchAttendanceTrend.pending, (state) => {
         state.attendanceTrendLoading = true;
       })
@@ -185,6 +210,9 @@ const analyticsSlice = createSlice({
 
 export const showHrOverview = (state) => state.analytics.hrOverview;
 export const showHrOverviewLoading = (state) => state.analytics.hrOverviewLoading;
+
+export const showEmployeeSummary = (state) => state.analytics.employeeSummary;
+export const showEmployeeSummaryLoading = (state) => state.analytics.employeeSummaryLoading;
 
 export const showAttendanceTrend = (state) => state.analytics.attendanceTrend;
 export const showAttendanceTrendLoading = (state) => state.analytics.attendanceTrendLoading;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,6 @@ import {
   showCurrentDesignationLoading,
   clearCurrentDesignation,
 } from "store/slices/designationSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { SkeletonDetail } from "components/Skeleton";
 
 const { edit_designation, view_designation } = alqadar_role_ids;
@@ -28,9 +27,9 @@ const LEVEL_COLORS = {
 };
 
 const InfoRow = ({ label, value }) => (
-  <div className="py-3 border-b border-slate-100 dark:border-white/5 last:border-0 flex gap-3">
+  <div className="py-3 border-b border-slate-100 dark:border-white/5 last:border-0 flex gap-3 min-w-0">
     <span className="w-48 shrink-0 text-sm text-slate-500 dark:text-white/50">{label}</span>
-    <span className="text-sm font-medium text-slate-800 dark:text-white">{value || "—"}</span>
+    <span className="text-sm font-medium text-slate-800 dark:text-white min-w-0 flex-1 break-all">{value || "—"}</span>
   </div>
 );
 
@@ -39,22 +38,17 @@ const DesignationDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
 
   const des = useSelector(showCurrentDesignation);
   const desLoading = useSelector(showCurrentDesignationLoading);
-  const departments = useSelector(showDepartments);
 
   useEffect(() => {
     dispatch(fetchDesignationById(id));
-    dispatch(fetchDepartments());
     return () => dispatch(clearCurrentDesignation());
   }, [id, dispatch]);
 
-  const departmentName = useMemo(
-    () => departments.find((d) => d.id === des?.departmentId)?.name,
-    [departments, des],
-  );
+  const departmentName = des?.departmentName;
 
   if (!checkRoleAuth(view_designation)) return null;
   if (desLoading && (!des || des.id !== id)) {
@@ -65,9 +59,18 @@ const DesignationDetail = () => {
       </div>
     );
   }
-  if (!des || des.id !== id) return (
-    <div className="p-10 text-center text-slate-400">{t("designation:not_found")}</div>
-  );
+  if (!des || des.id !== id) {
+    return (
+      <div className="p-8 text-center">
+        <p className="text-slate-600 dark:text-white/70">{t("designation:not_found")}</p>
+        <Button
+          title={t("back")}
+          onClick={() => navigate("/designations")}
+          className="mt-4"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">

@@ -10,10 +10,9 @@ import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import DataState from "components/DataState";
 import { SkeletonCards } from "components/Skeleton";
-import { cardRows, exitStatusFilterOptions } from "global/constant";
+import { cardRows, exitStatusFilterOptions, exitStatusOptions, exitTypeOptions, EXIT_STATUS_BADGE } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
 import Button from "components/Button";
-import { EXIT_STATUS_BADGE } from "global/constant";
 import {
   fetchExits,
   fetchExitsSummary,
@@ -27,6 +26,11 @@ import { alqadar_role_ids } from "global/alqadarRoles";
 import { AuditLine } from "components/AuditMeta";
 
 const { view_offboarding, add_offboarding } = alqadar_role_ids;
+
+const optionLabel = (options, id, t) => {
+  const opt = options.find((o) => o.id === id);
+  return opt ? t(opt.title) : id || "—";
+};
 
 const STAT_TILES = [
   { key: "total", label: "offboarding:total", from: "from-slate-500", to: "to-slate-600" },
@@ -115,7 +119,7 @@ const Offboarding = () => {
             <SearchInput
               onSearch={(v) => setFilters({ search: v, page: 1 })}
               initialValue={search}
-              placeholder={t("offboarding:search_exits", "Search by employee")}
+              placeholder={t("offboarding:search_exits")}
             />
           </div>
           <div className="w-full sm:w-48">
@@ -124,6 +128,7 @@ const Offboarding = () => {
               selected={statusOpts.find((x) => x.id === (filterStatus || "")) || statusOpts[0]}
               setSelected={(v) => setFilters({ filterStatus: v?.id || null, page: 1 })}
               hideClear
+              classes="!h-10 !rounded-lg"
             />
           </div>
         </div>
@@ -143,18 +148,18 @@ const Offboarding = () => {
                       {(e.employeeName || "?").split(" ").map((n) => n[0]).join("").slice(0, 2)}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-bold text-slate-800 dark:text-white truncate">{e.employeeName || "?"}</p>
+                      <p className="font-bold text-slate-800 dark:text-white">{e.employeeName || "?"}</p>
                       <p className="text-xs text-slate-500 dark:text-white/50 flex items-center gap-1.5">
-                        <LuBriefcase className="h-3.5 w-3.5" /> {e.designation} ? {e.department}
+                        <LuBriefcase className="h-3.5 w-3.5" /> {e.designation} · {e.department}
                       </p>
                     </div>
                   </div>
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${EXIT_STATUS_BADGE[e.status]}`}>
-                    {e.status}
+                    {optionLabel(exitStatusOptions, e.status, t)}
                   </span>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-white/50">
-                  <span>{t("offboarding:exit_type")}: <strong className="text-slate-700 dark:text-white/80">{e.exitType}</strong></span>
+                  <span>{t("offboarding:exit_type")}: <strong className="text-slate-700 dark:text-white/80">{optionLabel(exitTypeOptions, e.exitType, t)}</strong></span>
                   <span className="flex items-center gap-1.5">
                     <LuCalendarDays className="h-3.5 w-3.5" /> {t("offboarding:last_working_day")}: {dayjs(e.lastWorkingDay).format("DD MMM YYYY")}
                   </span>
@@ -169,10 +174,10 @@ const Offboarding = () => {
         </DataState>
 
         {list.length > 0 && (
-          <div className="flex items-center flex-wrap gap-4 pt-6">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center flex-wrap gap-4 mt-6 pt-5 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!border-transparent [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600 [&_.pagination_li_a:hover]:!bg-teal-50 dark:[&_.pagination_li_a:hover]:!border-teal-500 dark:[&_.pagination_li_a:hover]:!text-teal-300 dark:[&_.pagination_li_a:hover]:!bg-teal-500/20">
+            <div className="flex items-center gap-4">
               <SelectDropdown data={cardRows} selected={selRows} setSelected={handleRowsChange} hideClear classes="!h-10 !rounded-lg" />
-              <span className="text-sm text-slate-600 dark:text-white/70">{t("per_page")}</span>
+              <span className="whitespace-nowrap">{t("per_page")}</span>
             </div>
             <div className="pagination ltr:ml-auto rtl:mr-auto">
               <Pagination

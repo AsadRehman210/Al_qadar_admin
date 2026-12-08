@@ -88,7 +88,7 @@ const ProductDetail = () => {
                 {product.productName}
               </h1>
               {product.productType === "Raw Material" && (
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
                   {t("product:raw_material")}
                 </span>
               )}

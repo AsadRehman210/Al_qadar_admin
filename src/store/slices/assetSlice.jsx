@@ -16,16 +16,6 @@ const initialState = {
   assetSummary: { total: 0, totalPurchaseCost: 0, totalBookValue: 0, byStatus: {} },
   assetSummaryLoading: false,
   assetAlertsList: [],
-
-  requestList: [],
-  requestTotal: 0,
-  requestLoading: false,
-
-  auditList: [],
-  auditTotal: 0,
-  auditLoading: false,
-  activeAudit: null,
-  activeAuditLoading: false,
 };
 
 // ─── Asset Categories ───────────────────────────────────────────────────────
@@ -218,6 +208,33 @@ export const disposeAsset = createAsyncThunk(
   },
 );
 
+export const postAssetDepreciation = createAsyncThunk(
+  "asset/postAssetDepreciation",
+  async ({ id, data }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assets}/${id}/post-depreciation`, data);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+export const postAssetAppreciation = createAsyncThunk(
+  "asset/postAssetAppreciation",
+  async ({ id, data }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assets}/${id}/post-appreciation`, data);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+export const addAssetPayment = createAsyncThunk(
+  "asset/addAssetPayment",
+  async ({ id, data }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assets}/${id}/payments`, data);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 export const fetchAssetsByQuery = createAsyncThunk(
   "asset/fetchAssetsByQuery",
   async (params, { rejectWithValue }) => {
@@ -226,94 +243,6 @@ export const fetchAssetsByQuery = createAsyncThunk(
     if (isEmptyListResponse(response)) return [];
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result || [];
-  },
-);
-
-// ─── Asset Requests ─────────────────────────────────────────────────────────
-export const fetchAssetRequests = createAsyncThunk(
-  "asset/fetchAssetRequests",
-  async (params, { rejectWithValue }) => {
-    const query = buildQuery({ page: 1, limit: 50, ...params });
-    const response = await erpGet(`${erpUrls.assetRequests}?${query}`);
-    if (isEmptyListResponse(response)) return { result: [], total_records: 0 };
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response;
-  },
-);
-
-export const createAssetRequest = createAsyncThunk(
-  "asset/createAssetRequest",
-  async (data, { rejectWithValue }) => {
-    const response = await erpPost(erpUrls.assetRequests, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const decideAssetRequest = createAsyncThunk(
-  "asset/decideAssetRequest",
-  async ({ id, data }, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.assetRequests}/${id}/decide`, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const fulfillAssetRequest = createAsyncThunk(
-  "asset/fulfillAssetRequest",
-  async ({ id, assetId }, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.assetRequests}/${id}/fulfill`, { assetId });
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-// ─── Asset Audits (physical stock-take sessions) ───────────────────────────
-export const fetchAssetAudits = createAsyncThunk(
-  "asset/fetchAssetAudits",
-  async (params, { rejectWithValue }) => {
-    const query = buildQuery({ page: 1, limit: 20, ...params });
-    const response = await erpGet(`${erpUrls.assetAudits}?${query}`);
-    if (isEmptyListResponse(response)) return { result: [], total_records: 0 };
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response;
-  },
-);
-
-export const fetchActiveAssetAudit = createAsyncThunk(
-  "asset/fetchActiveAssetAudit",
-  async (_params, { rejectWithValue }) => {
-    const response = await erpGet(`${erpUrls.assetAudits}/active`);
-    if (isEmptyListResponse(response)) return null;
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const startAssetAudit = createAsyncThunk(
-  "asset/startAssetAudit",
-  async (_params, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.assetAudits}/start`, {});
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const recordAssetAuditResult = createAsyncThunk(
-  "asset/recordAssetAuditResult",
-  async ({ id, assetId, data }, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.assetAudits}/${id}/result/${assetId}`, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const completeAssetAudit = createAsyncThunk(
-  "asset/completeAssetAudit",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.assetAudits}/${id}/complete`, {});
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
   },
 );
 
@@ -393,49 +322,6 @@ const assetSlice = createSlice({
         if (action.payload) state.assetList.unshift(action.payload);
       })
 
-      .addCase(fetchAssetRequests.pending, (state) => {
-        state.requestLoading = true;
-      })
-      .addCase(fetchAssetRequests.fulfilled, (state, action) => {
-        state.requestLoading = false;
-        state.requestList = action.payload.result || [];
-        state.requestTotal = action.payload.total_records || 0;
-      })
-      .addCase(fetchAssetRequests.rejected, (state) => {
-        state.requestLoading = false;
-        state.requestList = [];
-      })
-      .addCase(createAssetRequest.fulfilled, (state, action) => {
-        if (action.payload) state.requestList.unshift(action.payload);
-      })
-
-      .addCase(fetchAssetAudits.pending, (state) => {
-        state.auditLoading = true;
-      })
-      .addCase(fetchAssetAudits.fulfilled, (state, action) => {
-        state.auditLoading = false;
-        state.auditList = action.payload.result || [];
-        state.auditTotal = action.payload.total_records || 0;
-      })
-      .addCase(fetchAssetAudits.rejected, (state) => {
-        state.auditLoading = false;
-        state.auditList = [];
-      })
-      .addCase(fetchActiveAssetAudit.pending, (state) => {
-        state.activeAuditLoading = true;
-      })
-      .addCase(fetchActiveAssetAudit.fulfilled, (state, action) => {
-        state.activeAuditLoading = false;
-        state.activeAudit = action.payload;
-      })
-      .addCase(fetchActiveAssetAudit.rejected, (state) => {
-        state.activeAuditLoading = false;
-        state.activeAudit = null;
-      })
-      .addCase(startAssetAudit.fulfilled, (state, action) => {
-        state.activeAudit = action.payload;
-      })
-
       // All addMatcher calls must come after every addCase in the chain —
       // Redux Toolkit throws at store-creation time otherwise.
       .addMatcher(
@@ -450,29 +336,15 @@ const assetSlice = createSlice({
             addAssetDocument.fulfilled.type,
             removeAssetDocument.fulfilled.type,
             disposeAsset.fulfilled.type,
+            postAssetDepreciation.fulfilled.type,
+            postAssetAppreciation.fulfilled.type,
+            addAssetPayment.fulfilled.type,
           ].includes(action.type),
         (state, action) => {
           if (!action.payload) return;
           const idx = state.assetList.findIndex((a) => a.id === action.payload.id);
           if (idx !== -1) state.assetList[idx] = action.payload;
           if (state.assetCurrent?.id === action.payload.id) state.assetCurrent = action.payload;
-        },
-      )
-      .addMatcher(
-        (action) => [decideAssetRequest.fulfilled.type, fulfillAssetRequest.fulfilled.type].includes(action.type),
-        (state, action) => {
-          if (!action.payload) return;
-          const idx = state.requestList.findIndex((r) => r.id === action.payload.id);
-          if (idx !== -1) state.requestList[idx] = action.payload;
-        },
-      )
-      .addMatcher(
-        (action) => [recordAssetAuditResult.fulfilled.type, completeAssetAudit.fulfilled.type].includes(action.type),
-        (state, action) => {
-          if (!action.payload) return;
-          if (state.activeAudit?.id === action.payload.id) {
-            state.activeAudit = action.payload.status === "In Progress" ? action.payload : null;
-          }
         },
       );
   },
@@ -493,14 +365,5 @@ export const showAssetSummaryLoading = (state) => state.asset.assetSummaryLoadin
 export const showAssetAlertsList = (state) => state.asset.assetAlertsList;
 export const showCurrentAsset = (state) => state.asset.assetCurrent;
 export const showCurrentAssetLoading = (state) => state.asset.assetCurrentLoading;
-
-export const showAssetRequests = (state) => state.asset.requestList;
-export const showAssetRequestsTotal = (state) => state.asset.requestTotal;
-export const showAssetRequestsLoading = (state) => state.asset.requestLoading;
-
-export const showAssetAudits = (state) => state.asset.auditList;
-export const showAssetAuditsLoading = (state) => state.asset.auditLoading;
-export const showActiveAssetAudit = (state) => state.asset.activeAudit;
-export const showActiveAssetAuditLoading = (state) => state.asset.activeAuditLoading;
 
 export default assetSlice.reducer;

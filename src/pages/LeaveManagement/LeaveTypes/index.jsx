@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -21,8 +21,11 @@ import {
   showLeaveTypes,
   showLeaveTypesLoading,
 } from "store/slices/leaveTypeSlice";
-import { leaveApplicableGenderOptions, activeInactiveOptions } from "global/constant";
+import { leaveApplicableGenderOptions, activeInactiveOptions, tableRows } from "global/constant";
 import { labelOf } from "components/AuditMeta";
+import Pagination from "components/Pagination";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
+import { useListFilters } from "hooks/useListFilters";
 
 const { view_leave_type, add_leave_type, edit_leave_type, delete_leave_type } = alqadar_role_ids;
 
@@ -151,6 +154,14 @@ const LeaveTypes = () => {
   const isRTL = i18n.language === "ar";
   const list = useSelector(showLeaveTypes);
   const loading = useSelector(showLeaveTypesLoading);
+  const [filters, setFilters] = useListFilters("hr-leave-types", { page: 1, limitId: tableRows[0].id });
+  const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
+  const totalPages = Math.max(1, Math.ceil(list.length / selRows.id));
+  const currentPage = Math.min(filters.page, totalPages);
+  const paginatedList = useMemo(() => {
+    const start = (currentPage - 1) * selRows.id;
+    return list.slice(start, start + selRows.id);
+  }, [list, currentPage, selRows.id]);
 
   useEffect(() => {
     dispatch(fetchLeaveTypes());
@@ -201,13 +212,13 @@ const LeaveTypes = () => {
             <table className="w-full text-sm min-w-[900px]">
               <thead>
                 <tr className="bg-[var(--color-teal-500)]">
-                  {[t("leave:type_name"), t("leave:days_per_year"), t("leave:carry_forward"), t("leave:min_notice"), t("leave:max_at_once"), t("leave:gender"), t("leave:paid_leave"), t("leave:doc_required"), t("status"), t("created_by"), t("updated_by"), t("leave:actions")].map((h) => (
-                    <th key={h} className="px-4 py-4 text-start font-semibold text-white/95 whitespace-nowrap first:pl-6">{h}</th>
+                  {[t("leave:type_name"), t("leave:days_per_year"), t("leave:carry_forward"), t("leave:min_notice"), t("leave:max_at_once"), t("leave:gender"), t("leave:paid_leave"), t("leave:doc_required"), t("status"), t("created_by"), t("updated_by"), t("leave:actions")].map((h, i, arr) => (
+                    <th key={h} className={`px-4 py-4 text-start font-semibold text-white/95 whitespace-nowrap ${i === 0 ? "pl-6 rounded-tl-md" : ""} ${i === arr.length - 1 ? "pr-6 rounded-tr-md" : ""}`}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {list.map((type) => (
+                {paginatedList.map((type) => (
                   <tr key={type.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
                     <td className="px-4 py-4 pl-6 font-semibold text-slate-900 dark:text-white">{type.name}</td>
                     <td className="px-4 py-4 text-center">{type.daysPerYear === 999 ? "∞" : type.daysPerYear}</td>
@@ -226,14 +237,14 @@ const LeaveTypes = () => {
                       </span>
                     </td>
                     <td className="px-4 py-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${type.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                      <span className={`inline-flex whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold ${type.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                         {type.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(type, "created") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(type, "created") || ""}>
                       {labelOf(type, "created") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(type, "updated") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(type, "updated") || ""}>
                       {labelOf(type, "updated") || "—"}
                     </td>
                     <td className="px-4 py-4 pr-6">
@@ -259,6 +270,34 @@ const LeaveTypes = () => {
               </tbody>
             </table>
           </div>
+          )}
+          {!loading && (
+            <div className="flex items-center flex-wrap gap-4 mt-6 pt-5 px-4 pb-4 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600">
+              <div className="flex items-center gap-3">
+                <SelectDropdown
+                  data={tableRows}
+                  selected={selRows}
+                  setSelected={(v) => setFilters({ limitId: v.id, page: 1 })}
+                  hideClear
+                  classes="!h-10 !rounded-lg"
+                />
+                <span className="text-sm text-slate-600 dark:text-white/70">{t("per_page")}</span>
+              </div>
+              <div className="pagination ltr:ml-auto rtl:mr-auto">
+                <Pagination
+                  breakLabel="..."
+                  nextLabel={<FaAngleRight />}
+                  previousLabel={<FaAngleLeft />}
+                  onPageChange={(e) => setFilters({ page: e.selected + 1 })}
+                  pageRangeDisplayed={3}
+                  marginPagesDisplayed={1}
+                  pageCount={totalPages}
+                  forcePage={currentPage - 1}
+                  renderOnZeroPageCount={null}
+                  containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
+                />
+              </div>
+            </div>
           )}
         </div>
 

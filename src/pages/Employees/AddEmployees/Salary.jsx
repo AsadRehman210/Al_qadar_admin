@@ -6,7 +6,7 @@ import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import moment from "moment";
 import FormInput from "components/FormInput";
-import SelectDropdown from "components/SelectDropdown";
+import FormTextarea from "components/FormTextarea";
 import Datepicker from "components/Datepicker";
 import Button from "components/Button";
 import Calender from "images/icons/calender.png";
@@ -24,7 +24,6 @@ import {
 import {
   salaryAllowanceKeys as ALLOWANCE_KEYS,
   salaryDeductionKeys as DEDUCTION_KEYS,
-  salaryPaymentStatusOptions,
 } from "global/constant";
 
 const Salary = ({ setSelectedIndex, id }) => {
@@ -32,8 +31,7 @@ const Salary = ({ setSelectedIndex, id }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { register, watch, getValues, setValue, trigger, formState: { errors } } = useFormContext();
-  const [selPaymentStatus, setSelPaymentStatus] = useState(salaryPaymentStatusOptions[0]);
-  const [selPaymentDate, setSelPaymentDate] = useState("");
+  // Blank on add — only hydrate from currentSalary when editing.
   const [selEffectiveFrom, setSelEffectiveFrom] = useState("");
   const [selEffectiveTo, setSelEffectiveTo] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -77,20 +75,9 @@ const Salary = ({ setSelectedIndex, id }) => {
     setValue("branch_code", currentSalary.branch_code || "");
     setValue("account_no", currentSalary.account_no || "");
     setValue("ifsc", currentSalary.ifsc || "");
-    setValue("pf_number", currentSalary.pf_number || "");
     setValue("salary_notes", currentSalary.salary_notes || "");
 
-    const status =
-      salaryPaymentStatusOptions.find((o) => o.id === currentSalary.payment_status) ||
-      salaryPaymentStatusOptions[0];
-    setSelPaymentStatus(status);
-    setValue("payment_status", status.id);
-
     const toDDMMYYYY = (d) => (d ? moment(d).format("DD-MM-YYYY") : "");
-    const pDate = toDDMMYYYY(currentSalary.payment_date);
-    setSelPaymentDate(pDate);
-    setValue("payment_date", pDate);
-
     const eFrom = toDDMMYYYY(currentSalary.effective_from);
     setSelEffectiveFrom(eFrom);
     setValue("salary_effective_from", eFrom);
@@ -114,7 +101,6 @@ const Salary = ({ setSelectedIndex, id }) => {
   const basicSalary = parseFloat(watchedValues.basic_salary) || 0;
   const grossSalary = basicSalary + totalAllowances;
   const netSalary = grossSalary - totalDeductions;
-  const overtimeRate = parseFloat(watchedValues.designation_overtime_rate) || 0;
 
   // Tax is entered as a % of gross salary — the actual amount (what
   // deductions.tax stores) is always derived, never typed directly.
@@ -201,7 +187,13 @@ const Salary = ({ setSelectedIndex, id }) => {
         nationality: formData.nationality || undefined,
         national_id: formData.national_id || undefined,
         national_id_expiry: toIso(formData.national_id_expiry),
-        nationality_type: formData.nationality_type || undefined,
+        // Derived from nationality (Saudi Arabia → Saudi, else Expatriate) —
+        // Nationality Type field was removed from the form.
+        nationality_type: /saudi/i.test(String(formData.nationality || ""))
+          ? "Saudi"
+          : formData.nationality
+            ? "Expatriate"
+            : undefined,
         work_permit_no: formData.work_permit_no || undefined,
         work_permit_expiry: toIso(formData.work_permit_expiry),
         image,
@@ -281,9 +273,6 @@ const Salary = ({ setSelectedIndex, id }) => {
           branch_code: formData.branch_code || undefined,
           account_no: formData.account_no || undefined,
           ifsc: formData.ifsc || undefined,
-          pf_number: formData.pf_number || undefined,
-          payment_status: formData.payment_status || undefined,
-          payment_date: toIso(formData.payment_date),
           effective_from: toIso(formData.salary_effective_from) || employeePayload.joining_date || moment().format("YYYY-MM-DD"),
           effective_to: toIso(formData.salary_effective_to),
           salary_notes: formData.salary_notes || undefined,
@@ -328,17 +317,6 @@ const Salary = ({ setSelectedIndex, id }) => {
               decimalPlaces={3}
               maxLength={10}
             />
-            <div>
-              <label className="text-sm text-linkText font-medium leading-6 mb-1 flex items-center">
-                {t("employees:overtime_rate")}
-              </label>
-              <div className="h-[46px] rounded-lg border border-[#E0E5F2] bg-slate-50 dark:bg-white/5 dark:border-white/20 flex items-center px-4 text-sm font-semibold text-slate-700 dark:text-white/90">
-                {watchedValues.designationId ? overtimeRate.toLocaleString() : "—"}
-              </div>
-              <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
-                {t("employees:overtime_rate_hint")}
-              </p>
-            </div>
           </div>
         </div>
 
@@ -595,7 +573,7 @@ const Salary = ({ setSelectedIndex, id }) => {
               name="bank_name"
               register={register}
               errors={errors}
-              defaultValue="Al Rajhi Bank"
+              placeholder={t("employees:enter_bank_name", "Enter bank name")}
               pattern={/[a-zA-Z\s.'-]/}
               minLength={2}
               maxLength={100}
@@ -605,7 +583,7 @@ const Salary = ({ setSelectedIndex, id }) => {
               name="branch_name"
               register={register}
               errors={errors}
-              defaultValue="Main Branch – Riyadh"
+              placeholder={t("employees:enter_branch_name", "Enter branch name")}
               pattern={/[a-zA-Z0-9\s.'-]/}
               minLength={2}
               maxLength={100}
@@ -615,7 +593,7 @@ const Salary = ({ setSelectedIndex, id }) => {
               name="branch_code"
               register={register}
               errors={errors}
-              defaultValue="4001"
+              placeholder={t("employees:enter_branch_code", "Enter branch code")}
               pattern={/[A-Za-z0-9\-_]/}
               minLength={2}
               maxLength={100}
@@ -625,7 +603,7 @@ const Salary = ({ setSelectedIndex, id }) => {
               name="account_no"
               register={register}
               errors={errors}
-              defaultValue="****1234"
+              placeholder={t("employees:enter_account_no", "Enter account number")}
               pattern={/[0-9]/}
               minLength={8}
               maxLength={34}
@@ -635,45 +613,11 @@ const Salary = ({ setSelectedIndex, id }) => {
               name="ifsc"
               register={register}
               errors={errors}
+              placeholder={t("employees:enter_ifsc", "Enter IFSC / IBAN")}
               pattern={/[A-Za-z0-9]/}
               minLength={2}
               maxLength={100}
             />
-            <FormInput
-              label={t("employees:pf_number")}
-              name="pf_number"
-              register={register}
-              errors={errors}
-              pattern={/[A-Za-z0-9\-_]/}
-              minLength={2}
-              maxLength={100}
-            />
-            <SelectDropdown
-              label={t("employees:payment_status")}
-              data={salaryPaymentStatusOptions}
-              selected={selPaymentStatus}
-              setSelected={setSelPaymentStatus}
-              name="payment_status"
-              valueKey="id"
-              register={register}
-              setValue={setValue}
-              trigger={trigger}
-            />
-            <div className="relative">
-              <Datepicker
-                label={t("employees:payment_date")}
-                name="payment_date"
-                errors={errors}
-                position="right"
-                Icon={Calender}
-                register={register}
-                trigger={trigger}
-                setValue={setValue}
-                selected={selPaymentDate}
-                setSelected={setSelPaymentDate}
-                isDefaultSelection={false}
-              />
-            </div>
             <div className="relative">
               <Datepicker
                 label={t("employees:salary_effective_from")}
@@ -708,12 +652,14 @@ const Salary = ({ setSelectedIndex, id }) => {
             </div>
           </div>
           <div className="mt-4">
-            <FormInput
+            <FormTextarea
               label={t("employees:notes")}
               name="salary_notes"
               register={register}
               errors={errors}
+              rows={5}
               maxLength={500}
+              placeholder={t("employees:enter_notes", "Enter notes")}
             />
           </div>
         </div>
@@ -724,7 +670,7 @@ const Salary = ({ setSelectedIndex, id }) => {
           type="button"
           title={t("back")}
           className="!rounded-md !border-slate-200"
-          onClick={() => setSelectedIndex(3)}
+          onClick={() => setSelectedIndex(2)}
         />
         <Button
           type="submit"

@@ -16,7 +16,7 @@ import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { APPROVAL_STATUS_BADGE } from "global/approvalEngine";
 import { useListFilters } from "hooks/useListFilters";
-import { REQUEST_TYPES, APPROVAL_STATUS, requestTypeById } from "./requestsFakeData";
+import { REQUEST_TYPES, APPROVAL_STATUS, requestTypeById } from "./requestsCatalog";
 import { labelOf } from "components/AuditMeta";
 import {
   fetchRequests,
@@ -244,12 +244,12 @@ const Requests = () => {
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/70">{r.summary}</td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/70">{r.managerName}</td>
                       <td className="px-4 py-4 align-middle">
-                        <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[r.status]}`}>{r.status}</span>
+                        <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[r.status]}`}>{r.status}</span>
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(r, "created") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "created") || ""}>
                         {labelOf(r, "created") || "—"}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(r, "updated") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "updated") || ""}>
                         {labelOf(r, "updated") || "—"}
                       </td>
                       <td className="px-4 py-4 align-middle text-end pr-6">

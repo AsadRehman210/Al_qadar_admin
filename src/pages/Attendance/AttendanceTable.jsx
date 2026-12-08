@@ -1,19 +1,19 @@
-import { useRef } from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router";
-import { useTranslation } from "react-i18next";
-import { toast } from "react-toastify";
-import { AiOutlineEdit, AiOutlineDelete } from "react-icons/ai";
-import ActionPopup from "components/ActionPopup";
-import Pagination from "components/Pagination";
-import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import SelectDropdown from "components/SelectDropdown";
-import TableState from "components/TableState";
-import { tableRows } from "global/constant";
-import { deleteAttendance } from "store/slices/attendanceSlice";
-import { checkRoleAuth } from "global/helper";
-import { alqadar_role_ids } from "global/alqadarRoles";
-import { labelOf } from "components/AuditMeta";
+import { useRef } from"react";
+import { useDispatch } from"react-redux";
+import { useNavigate } from"react-router";
+import { useTranslation } from"react-i18next";
+import { toast } from"react-toastify";
+import { AiOutlineEdit, AiOutlineDelete } from"react-icons/ai";
+import ActionPopup from"components/ActionPopup";
+import Pagination from"components/Pagination";
+import { FaAngleLeft, FaAngleRight } from"react-icons/fa6";
+import SelectDropdown from"components/SelectDropdown";
+import TableState from"components/TableState";
+import { tableRows } from"global/constant";
+import { deleteAttendance } from"store/slices/attendanceSlice";
+import { checkRoleAuth } from"global/helper";
+import { alqadar_role_ids } from"global/alqadarRoles";
+import { labelOf } from"components/AuditMeta";
 
 const { edit_attendance, delete_attendance } = alqadar_role_ids;
 
@@ -49,8 +49,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
       Present: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
       Absent: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
       Leave: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
-      Holiday: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300",
-      "Half-day": "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
+      Holiday: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300", "Half-day": "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
     };
     return map[status] || "bg-slate-100 text-slate-700 dark:bg-slate-500/20";
   };
@@ -62,7 +61,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                   {t("attendance:employee")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -92,7 +91,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("updated_by")}
                 </th>
-                <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                   {t("attendance:actions")}
                 </th>
               </tr>
@@ -104,7 +103,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                     key={row.id}
                     className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                   >
-                    <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-medium">
+                    <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-medium whitespace-nowrap">
                       <div>
                         <p className="font-semibold text-slate-900 dark:text-white">
                           {row.employeeName}
@@ -114,38 +113,38 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                         </p>
                       </div>
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
-                      {row.date ? new Date(row.date).toLocaleDateString() : "-"}
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
+                      {row.date ? new Date(row.date).toLocaleDateString() :"-"}
                     </td>
-                    <td className="px-4 py-4 align-middle">
+                    <td className="px-4 py-4 align-middle whitespace-nowrap">
                       <span
-                        className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
+                        className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
                       >
                         {row.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.checkIn}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.checkOut}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.overtimeHours || "-"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.shiftType}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[120px] truncate">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.notes || "-"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                       {labelOf(row, "created") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                       {labelOf(row, "updated") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle pr-6">
+                    <td className="px-4 py-4 align-middle pr-6 whitespace-nowrap">
                       <div className="flex items-center gap-2">
                         {checkRoleAuth(edit_attendance) && (
                           <button

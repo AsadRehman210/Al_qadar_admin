@@ -1,6 +1,6 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router";
 import moment from "moment";
@@ -9,13 +9,16 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
+import PaginatedSelectBox from "components/PaginatedSelectBox";
 import Datepicker from "components/Datepicker";
+import ActionPopup from "components/ActionPopup";
 import Calender from "images/icons/calender.png";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { exitTypeOptions } from "global/constant";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { initiateExit, fetchActiveExitForEmployee } from "store/slices/offboardingSlice";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { toast } from "react-toastify";
 
 const { add_offboarding } = alqadar_role_ids;
@@ -25,20 +28,10 @@ const InitiateExit = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const confirmRef = useRef();
+  const pendingFormRef = useRef(null);
 
-  const employees = useSelector(showEmployees);
-  useEffect(() => {
-    dispatch(fetchEmployees());
-  }, [dispatch]);
-
-  const employeeOptions = useMemo(
-    () => employees.filter((e) => ["active", "probation"].includes(e.status)).map((e) => ({
-      id: e.id,
-      title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
-    })),
-    [employees],
-  );
   const preselectId = searchParams.get("employeeId");
 
   const [selEmployee, setSelEmployee] = useState(null);
@@ -47,11 +40,37 @@ const InitiateExit = () => {
   const [selLastWorkingDay, setSelLastWorkingDay] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const loadEmployeeOptions = useCallback(async ({ page, size, search }) => {
+    const query = buildQuery({ page, limit: size, search });
+    const res = await erpGet(`${erpUrls.employees}?${query}`);
+    if (!res?.success) return { options: [], hasNextPage: false };
+    const options = (res.result || [])
+      .filter((e) => ["active", "probation"].includes(String(e.status || "").toLowerCase()))
+      .map((e) => ({
+        value: e.id,
+        label: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
+      }));
+    return {
+      options,
+      hasNextPage: page < (res.total_pages || 0),
+    };
+  }, []);
+
   useEffect(() => {
-    if (preselectId && employeeOptions.length) {
-      setSelEmployee(employeeOptions.find((e) => e.id === preselectId) || null);
-    }
-  }, [preselectId, employeeOptions]);
+    if (!preselectId) return;
+    let cancelled = false;
+    (async () => {
+      const res = await erpGet(`${erpUrls.employees}/${preselectId}`);
+      if (!cancelled && res?.success && res.result) {
+        const e = res.result;
+        setSelEmployee({
+          value: e.id,
+          label: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
+        });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [preselectId]);
 
   const {
     register,
@@ -67,12 +86,6 @@ const InitiateExit = () => {
 
   const noticePeriodDays = watch("noticePeriodDays");
 
-  // Auto-suggest the last working day from resignation date + notice period
-  // (Datepicker's own effect syncs `selected` into the form once set below).
-  // Datepicker stores/expects DD-MM-YYYY (see its own `changeDate`/`pickerValue`
-  // logic) — parsing/formatting with that same format here, not the default
-  // ISO-ish parse, is what keeps this suggestion (and the calendar it feeds)
-  // actually valid instead of silently producing "Invalid Date".
   useEffect(() => {
     if (selResignationDate && noticePeriodDays) {
       const suggested = moment(selResignationDate, "DD-MM-YYYY").add(Number(noticePeriodDays) || 0, "day").format("DD-MM-YYYY");
@@ -80,27 +93,33 @@ const InitiateExit = () => {
     }
   }, [selResignationDate, noticePeriodDays]);
 
-  const onSubmit = async (data) => {
-    if (!selEmployee?.id) {
+  const onSubmit = (data) => {
+    if (!selEmployee?.value) {
       toast.error(t("offboarding:select_employee_error"));
       return;
     }
     if (selResignationDate && selLastWorkingDay
       && moment(selLastWorkingDay, "DD-MM-YYYY").isBefore(moment(selResignationDate, "DD-MM-YYYY"))) {
-      toast.error(t("offboarding:last_working_after_resignation", "Last working day must be on or after resignation date"));
+      toast.error(t("offboarding:last_working_after_resignation"));
       return;
     }
+    pendingFormRef.current = data;
+    queueMicrotask(() => confirmRef.current?.openModal?.(data));
+  };
+
+  const onConfirmInitiate = async () => {
+    const data = pendingFormRef.current;
+    if (!data || !selEmployee?.value) return;
     setSubmitting(true);
     try {
-      const active = await dispatch(fetchActiveExitForEmployee(selEmployee.id)).unwrap();
+      const active = await dispatch(fetchActiveExitForEmployee(selEmployee.value)).unwrap();
       if (active) {
         toast.error(t("offboarding:already_in_progress"));
         return;
       }
-      // Datepicker stores DD-MM-YYYY; the backend's Date-typed fields need ISO.
       const toIso = (d) => (d ? moment(d, "DD-MM-YYYY").format("YYYY-MM-DD") : undefined);
       const exit = await dispatch(initiateExit({
-        employeeId: selEmployee.id,
+        employeeId: selEmployee.value,
         exitType: selExitType?.id,
         reason: data.reason,
         noticePeriodDays: Number(data.noticePeriodDays) || 0,
@@ -113,6 +132,8 @@ const InitiateExit = () => {
       toast.error(err || t("offboarding:already_in_progress"));
     } finally {
       setSubmitting(false);
+      confirmRef.current?.closeModal?.();
+      pendingFormRef.current = null;
     }
   };
 
@@ -127,113 +148,98 @@ const InitiateExit = () => {
             type="button"
             onClick={() => navigate("/offboarding")}
             icon={isRTL ? FiArrowRight : FiArrowLeft}
-            className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20 dark:text-white/90 transition-all"
+            className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 dark:bg-white/10 dark:border-white/20 dark:text-white/90"
             iconClass="!text-lg"
           />
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{t("offboarding:initiate_exit")}</h1>
-            <p className="text-mutedForeground text-sm mt-1">{t("offboarding:initiate_exit_desc")}</p>
+            <p className="text-slate-500 dark:text-white/50 text-sm mt-1">{t("offboarding:initiate_exit_desc")}</p>
           </div>
         </div>
 
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
+          className="bg-white dark:bg-white/10 rounded-3xl border border-slate-200 dark:border-white/20 p-8 border-l-4 !border-l-[var(--color-teal-500)] space-y-6"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <SelectDropdown
+            <PaginatedSelectBox
               label={t("offboarding:employee")}
-              data={employeeOptions}
-              selected={selEmployee || {}}
-              setSelected={(v) => setSelEmployee(v?.id ? v : null)}
-              name="employeeId"
-              register={register}
-              setValue={setValue}
-              trigger={trigger}
               required
+              loadOptions={loadEmployeeOptions}
+              value={selEmployee?.value || null}
+              selectedOption={selEmployee}
+              onOptionChange={setSelEmployee}
+              placeholder={t("offboarding:select_employee")}
+              searchable
             />
             <SelectDropdown
               label={t("offboarding:exit_type")}
               data={exitTypeOptions}
               selected={selExitType}
-              setSelected={(v) => setSelExitType(v || exitTypeOptions[0])}
-              name="exitType"
-              register={register}
-              setValue={setValue}
-              trigger={trigger}
-              required
+              setSelected={setSelExitType}
+              hideClear
+              classes="!h-[46px] !rounded-md"
             />
             <FormInput
               label={t("offboarding:notice_period_days")}
               name="noticePeriodDays"
-              type="number"
               register={register}
               errors={errors}
-              required
+              type="number"
               min={0}
               max={365}
-            />
-            <div className="relative">
-              <Datepicker
-                label={t("offboarding:resignation_date")}
-                name="resignationDate"
-                errors={errors}
-                position="right"
-                Icon={Calender}
-                register={register}
-                trigger={trigger}
-                setValue={setValue}
-                selected={selResignationDate}
-                setSelected={setSelResignationDate}
-                defaultValue={false}
-                required
-              />
-            </div>
-            <div className="relative">
-              <Datepicker
-                label={t("offboarding:last_working_day")}
-                name="lastWorkingDay"
-                errors={errors}
-                position="right"
-                Icon={Calender}
-                register={register}
-                trigger={trigger}
-                setValue={setValue}
-                selected={selLastWorkingDay}
-                setSelected={setSelLastWorkingDay}
-                defaultValue={false}
-                required
-                min={selResignationDate || undefined}
-                minErrorMessage={t("offboarding:last_working_after_resignation", "Last working day must be on or after resignation date")}
-              />
-              <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
-                {t("offboarding:last_working_day_hint")}
-              </p>
-            </div>
-            <FormTextarea
-              wrapperClass="lg:col-span-2"
-              label={t("offboarding:reason")}
               required
-              name="reason"
-              register={register}
-              errors={errors}
-              rows={3}
-              minLength={5}
-              maxLength={{ value: 500, message: "Maximum length is 500 characters" }}
-              placeholder={t("offboarding:reason_placeholder")}
             />
-            <div className="lg:col-span-2">
-              <FormInput
+            <Datepicker
+              label={t("offboarding:resignation_date")}
+              name="resignationDate"
+              errors={errors}
+              position="right"
+              Icon={Calender}
+              register={register}
+              trigger={trigger}
+              setValue={setValue}
+              selected={selResignationDate}
+              setSelected={setSelResignationDate}
+              defaultValue={false}
+            />
+            <Datepicker
+              label={t("offboarding:last_working_day")}
+              name="lastWorkingDay"
+              errors={errors}
+              position="right"
+              Icon={Calender}
+              register={register}
+              trigger={trigger}
+              setValue={setValue}
+              selected={selLastWorkingDay}
+              setSelected={setSelLastWorkingDay}
+              defaultValue={false}
+            />
+            <div className="md:col-span-2">
+              <FormTextarea
+                label={t("offboarding:reason")}
+                name="reason"
+                register={register}
+                errors={errors}
+                required
+                rows={3}
+                maxLength={500}
+              />
+            </div>
+            <div className="md:col-span-2">
+              <FormTextarea
                 label={t("offboarding:notes")}
                 name="notes"
                 register={register}
                 errors={errors}
+                rows={2}
                 maxLength={500}
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3 justify-end mt-7 pt-6 border-t border-slate-200 dark:border-white/20">
+          <div className="flex flex-wrap gap-3 justify-end">
             <Button
               type="button"
               title={t("cancel")}
@@ -244,12 +250,22 @@ const InitiateExit = () => {
               type="submit"
               title={t("offboarding:initiate_exit")}
               btn="primary"
-              disabled={submitting}
+              loading={submitting}
               className="!rounded-md !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] !border-0"
             />
           </div>
         </form>
       </div>
+
+      <ActionPopup
+        ref={confirmRef}
+        title={t("offboarding:confirm_initiate_title")}
+        description={t("offboarding:confirm_initiate_desc")}
+        confirm={t("yes")}
+        cancel={t("cancel")}
+        loading={submitting}
+        onClick={onConfirmInitiate}
+      />
     </div>
   );
 };

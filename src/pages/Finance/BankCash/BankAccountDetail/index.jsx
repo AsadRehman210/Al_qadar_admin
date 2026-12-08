@@ -144,7 +144,7 @@ const BankAccountDetail = () => {
                       className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                     >
                       <td className="px-4 py-4 align-middle pl-6 whitespace-nowrap">{row.date ? new Date(row.date).toLocaleDateString() : ""}</td>
-                      <td className="px-4 py-4 align-middle max-w-[220px]">{row.source}</td>
+                      <td className="px-4 py-4 align-middle">{row.source}</td>
                       <td className="px-4 py-4 align-middle font-mono text-xs">{row.ref || "�"}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{row.debit ? formatAmount(row.debit) : "�"}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{row.credit ? formatAmount(row.credit) : "�"}</td>

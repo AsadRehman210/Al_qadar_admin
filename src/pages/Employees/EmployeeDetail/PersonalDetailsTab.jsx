@@ -76,12 +76,16 @@ const PersonalDetailsTab = ({ data }) => {
     return new Date(dateStr) < new Date();
   };
 
-  const workPermitFields = data?.nationality_type === "Expatriate" || data?.work_permit_no
-    ? [
-        { icon: FiShield, label: t("employees:work_permit_no"), value: data?.work_permit_no, expiry: false },
-        { icon: FiCalendar, label: t("employees:work_permit_expiry"), value: data?.work_permit_expiry, expiry: true },
-      ]
-    : [];
+  const isSaudiNational =
+    data?.nationality_type === "Saudi" ||
+    /saudi/i.test(String(data?.nationality || ""));
+  const workPermitFields =
+    (!isSaudiNational && (data?.nationality || data?.work_permit_no)) || data?.work_permit_no
+      ? [
+          { icon: FiShield, label: t("employees:work_permit_no"), value: data?.work_permit_no, expiry: false },
+          { icon: FiCalendar, label: t("employees:work_permit_expiry"), value: data?.work_permit_expiry, expiry: true },
+        ]
+      : [];
 
   return (
     <div className="space-y-6">
@@ -179,12 +183,12 @@ const PersonalDetailsTab = ({ data }) => {
                       : soon
                       ? "bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30"
                       : "bg-slate-50/80 dark:bg-white/5 border-transparent hover:border-emerald-500/20 hover:bg-emerald-50/20 dark:hover:bg-emerald-500/5"
-                  }`}
+                }`}
                 >
                   <Icon className={`h-5 w-5 shrink-0 ${expired ? "text-rose-500" : soon ? "text-amber-500" : "text-emerald-600 dark:text-emerald-400"}`} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-slate-500 dark:text-white/60 truncate">{label}</p>
-                    <p className="font-medium text-slate-900 dark:text-white truncate">{value || "-"}</p>
+                    <p className="text-xs font-medium text-slate-500 dark:text-white/60">{label}</p>
+                    <p className="font-medium text-slate-900 dark:text-white">{value || "-"}</p>
                     {expired && <p className="text-xs text-rose-600 font-semibold">⚠ {t("orgHr:expired")}</p>}
                     {soon && <p className="text-xs text-amber-600 font-semibold">⚠ {t("orgHr:expiring_soon")}</p>}
                   </div>
@@ -196,7 +200,7 @@ const PersonalDetailsTab = ({ data }) => {
       </div>
 
       {/* Identity & Work Authorization Card */}
-      {(data?.nationality_type || data?.work_permit_no) && (
+      {(data?.nationality || data?.work_permit_no) && (
         <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/5 p-6 shadow-sm">
           <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-blue-500/20 dark:bg-blue-500/30 translate-x-1/4 -translate-y-1/4" />
           <h3 className="relative flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white mb-4">
@@ -204,8 +208,8 @@ const PersonalDetailsTab = ({ data }) => {
               <FiShield className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </span>
             {t("employees:work_authorization")}
-            <span className={`ltr:ml-auto rtl:mr-auto px-3 py-1 rounded-full text-xs font-semibold ${data?.nationality_type === "Expatriate" ? "bg-purple-100 text-purple-700" : "bg-emerald-100 text-emerald-700"}`}>
-              {data?.nationality_type || "Saudi"}
+            <span className={`ltr:ml-auto rtl:mr-auto whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${!isSaudiNational ? "bg-purple-100 text-purple-700" : "bg-emerald-100 text-emerald-700"}`}>
+              {isSaudiNational ? "Saudi" : "Expatriate"}
             </span>
           </h3>
           {workPermitFields.length === 0 ? (
@@ -224,12 +228,12 @@ const PersonalDetailsTab = ({ data }) => {
                         : soon
                         ? "bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30"
                         : "bg-slate-50/80 dark:bg-white/5 border-transparent hover:border-blue-500/20"
-                    }`}
+                  }`}
                   >
                     <Icon className={`h-5 w-5 shrink-0 ${expired ? "text-rose-500" : soon ? "text-amber-500" : "text-blue-600 dark:text-blue-400"}`} />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-medium text-slate-500 dark:text-white/60 truncate">{label}</p>
-                      <p className="font-semibold text-slate-900 dark:text-white truncate">{value || "-"}</p>
+                      <p className="text-xs font-medium text-slate-500 dark:text-white/60">{label}</p>
+                      <p className="font-semibold text-slate-900 dark:text-white">{value || "-"}</p>
                       {expired && <p className="text-xs text-rose-600 font-bold flex items-center gap-1"><FiAlertTriangle className="h-3 w-3" /> {t("orgHr:expired")}</p>}
                       {soon && <p className="text-xs text-amber-600 font-bold flex items-center gap-1"><FiAlertTriangle className="h-3 w-3" /> {t("orgHr:expiring_soon")}</p>}
                     </div>

@@ -90,35 +90,42 @@ const Designations = () => {
                     initialValue={filters.search}
                   />
                 </div>
-                <div className="min-w-[160px]">
+                <div className="w-full sm:w-48">
                   <SelectDropdown
                     data={levelOpts}
                     selected={filterLevel}
                     setSelected={(v) => setFilters({ levelId: v?.id || "", page: 1 })}
-                    classes="!h-[40px] !rounded-lg"
+                    hideClear
+                    classes="!h-10 !rounded-lg"
                   />
                 </div>
-                <div className="min-w-[160px]">
+                <div className="w-full sm:w-48">
                   <SelectDropdown
                     data={statusOpts}
                     selected={filterStatus}
                     setSelected={(v) => setFilters({ statusId: v?.id || "", page: 1 })}
-                    classes="!h-[40px] !rounded-lg"
+                    hideClear
+                    classes="!h-10 !rounded-lg"
                   />
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 dark:border-white/10 overflow-hidden">
-                <DesignationsTable
-                  data={designations}
-                  loading={loading}
-                  page={filters.page}
-                  setPage={(p) => setFilters({ page: p })}
-                  selRows={selRows}
-                  setSelRows={(v) => setFilters({ limitId: v.id, page: 1 })}
-                  totalPages={totalPages}
-                />
-              </div>
+              <DesignationsTable
+                data={designations}
+                loading={loading}
+                page={filters.page}
+                setPage={(p) => setFilters({ page: p })}
+                selRows={selRows}
+                setSelRows={(v) => setFilters({ limitId: v.id, page: 1 })}
+                totalPages={totalPages}
+                onDeleted={() => dispatch(fetchDesignations({
+                  page: filters.page,
+                  limit: selRows.id,
+                  search: filters.search || undefined,
+                  level: filterLevel?.id || undefined,
+                  status: filterStatus?.id || undefined,
+                }))}
+              />
             </>
           )}
         </div>

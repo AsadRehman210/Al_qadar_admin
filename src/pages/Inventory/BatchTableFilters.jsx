@@ -61,7 +61,7 @@ const BatchTableFilters = ({
   return (
     <div className="mb-4 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 dark:bg-white/5 p-3 sm:p-4">
       <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-        <div className="min-w-[200px] flex-1 sm:max-w-[240px]">
+        <div className="min-w-[200px] flex-1 sm:">
           <SelectDropdown
             label="product:batch_sort_by"
             labelClass={filterLabelClass}
@@ -73,7 +73,7 @@ const BatchTableFilters = ({
           />
         </div>
         {showWarehouse && (
-          <div className="min-w-[180px] flex-1 sm:max-w-[240px]">
+          <div className="min-w-[180px] flex-1 sm:">
             <PaginatedSelectBox
               label={t("product:warehouse")}
               className="[&_label]:!text-slate-500 [&_label]:dark:!text-white/50 [&_label]:!text-xs [&_label]:!font-medium"

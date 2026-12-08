@@ -70,6 +70,7 @@
   "pending": "معلق",
   "partial": "جزئي",
   "cash": "نقدي",
+  "credit_card": "بطاقة ائتمان",
   "bank_transfer": "تحويل بنكي",
   "other": "أخرى",
   "save_success": "تم حفظ الشراء بنجاح",

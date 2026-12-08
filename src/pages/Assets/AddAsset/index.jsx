@@ -12,13 +12,12 @@ import SelectDropdown from "components/SelectDropdown";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth, toDateInput } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { assetDepreciationMethodOptions } from "global/constant";
+import { assetDepreciationMethodOptions, paymentMethodOptions } from "global/constant";
 import {
   fetchAssetCategories,
   fetchAssetById,
   createAsset,
   updateAsset,
-  updateAssetInsurance,
   showAssetCategories,
   showCurrentAsset,
   showCurrentAssetLoading,
@@ -49,12 +48,52 @@ const AddAsset = () => {
   }, [dispatch, id]);
 
   const categoryOpts = useMemo(
-    () => categories.filter((c) => c.status === "Active").map((c) => ({ id: c.id, title: `${c.code} � ${c.name}` })),
+    () => categories.filter((c) => c.status === "Active").map((c) => ({ id: c.id, title: `${c.code} — ${c.name}` })),
     [categories],
+  );
+
+  const paymentStatusOpts = useMemo(
+    () => [
+      { id: "Pending", title: t("asset:pay_status_pending") },
+      { id: "Partial", title: t("asset:pay_status_partial") },
+      { id: "Cleared", title: t("asset:pay_status_fully_paid") },
+    ],
+    [t],
+  );
+
+  const payMethodOpts = useMemo(
+    () =>
+      paymentMethodOptions.map((o) => {
+        const pk = `purchase:${o.title}`;
+        const label = t(pk);
+        return { id: o.id, title: label !== pk ? label : t(o.title) };
+      }),
+    [t],
   );
 
   const [selCategory, setSelCategory] = useState(null);
   const [selDeprMethod, setSelDeprMethod] = useState(assetDepreciationMethodOptions[0]);
+  const [selPayStatus, setSelPayStatus] = useState(null);
+  const [selPayMethod, setSelPayMethod] = useState(null);
+
+  useEffect(() => {
+    if (!selPayMethod && payMethodOpts.length) setSelPayMethod(payMethodOpts[0]);
+  }, [selPayMethod, payMethodOpts]);
+
+  useEffect(() => {
+    if (!selPayMethod?.id) return;
+    const match = payMethodOpts.find((o) => o.id === selPayMethod.id);
+    if (match && match.title !== selPayMethod.title) setSelPayMethod(match);
+  }, [payMethodOpts, selPayMethod]);
+
+  useEffect(() => {
+    if (!id && !selPayStatus && paymentStatusOpts.length) setSelPayStatus(paymentStatusOpts[0]);
+  }, [id, paymentStatusOpts, selPayStatus]);
+
+  const isOpeningCreate = !id;
+  const isOpeningEdit = Boolean(id && existing?.acquisitionType === "opening");
+  const needsPaidFields =
+    isOpeningCreate && (selPayStatus?.id === "Partial" || selPayStatus?.id === "Cleared");
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const { register, handleSubmit, reset, setValue, trigger, getValues, watch, formState: { errors } } = useForm({
@@ -62,12 +101,25 @@ const AddAsset = () => {
     defaultValues: {
       name: "", categoryId: "", serialNumber: "", location: "",
       purchaseDate: "", warrantyUntil: "",
-      purchaseCost: "", currentValue: "", currency: "SAR",
+      purchaseCost: "", currentValue: "",
       usefulLifeYears: 5, salvageValue: 0,
-      insPolicyNo: "", insProvider: "", insStartDate: "", insExpiryDate: "", insPremium: "", insCoverage: "",
       notes: "",
+      paidAmount: "",
+      paymentDate: todayStr,
+      paymentReference: "",
     },
   });
+
+  const applyCategoryDefaults = (categoryId) => {
+    if (id || !categoryId) return;
+    const cat = categories.find((c) => c.id === categoryId);
+    if (!cat) return;
+    const method =
+      assetDepreciationMethodOptions.find((o) => o.id === cat.defaultDepreciationMethod) ||
+      assetDepreciationMethodOptions[0];
+    setSelDeprMethod(method);
+    setValue("usefulLifeYears", cat.defaultUsefulLifeYears ?? 5);
+  };
 
   useEffect(() => {
     if (id && existing && existing.id === id) {
@@ -80,90 +132,99 @@ const AddAsset = () => {
         warrantyUntil: toDateInput(existing.warrantyUntil),
         purchaseCost: existing.purchaseCost ?? "",
         currentValue: existing.currentValue ?? "",
-        currency: existing.currency || "SAR",
         usefulLifeYears: existing.usefulLifeYears ?? 5,
         salvageValue: existing.salvageValue ?? 0,
-        insPolicyNo: existing.insurance?.policyNo || "",
-        insProvider: existing.insurance?.provider || "",
-        insStartDate: toDateInput(existing.insurance?.startDate),
-        insExpiryDate: toDateInput(existing.insurance?.expiryDate),
-        insPremium: existing.insurance?.premiumAmount || "",
-        insCoverage: existing.insurance?.coverageAmount || "",
         notes: existing.notes || "",
+        paidAmount: "",
+        paymentDate: todayStr,
+        paymentReference: "",
       });
       setSelCategory(categoryOpts.find((o) => o.id === existing.categoryId) || null);
-      setSelDeprMethod(assetDepreciationMethodOptions.find((o) => o.id === existing.depreciationMethod) || assetDepreciationMethodOptions[0]);
+      setSelDeprMethod(
+        assetDepreciationMethodOptions.find((o) => o.id === existing.depreciationMethod) ||
+          assetDepreciationMethodOptions[0],
+      );
     }
-  }, [id, existing, reset, categoryOpts]);
+  }, [id, existing, reset, categoryOpts, todayStr]);
 
   useEffect(() => {
     if (id && !checkRoleAuth(edit_asset)) { toast.error(t("asset:not_authorized")); navigate("/assets"); }
     else if (!id && !checkRoleAuth(add_asset)) { toast.error(t("asset:not_authorized")); navigate("/assets"); }
   }, [id, navigate, t]);
 
-  const insuranceTouched = (d) =>
-    [d.insPolicyNo, d.insProvider, d.insStartDate, d.insExpiryDate, d.insPremium, d.insCoverage]
-      .some((x) => String(x ?? "").trim() !== "");
+  const purchaseCostWatch = watch("purchaseCost");
+  const currentValueWatch = watch("currentValue");
+  const payableHint = Number(purchaseCostWatch) > 0 ? Number(purchaseCostWatch) : Number(currentValueWatch) || 0;
+
+  useEffect(() => {
+    if (needsPaidFields && selPayStatus?.id === "Cleared") {
+      setValue("paidAmount", payableHint ? String(payableHint) : "");
+    }
+  }, [needsPaidFields, selPayStatus?.id, payableHint, setValue]);
+
   const costLocked = Boolean(id && (existing?.acquisitionJournalEntryId || existing?.purchaseInvoiceId || existing?.assetPurchaseId));
   const purchaseDate = watch("purchaseDate");
-  const insStartDate = watch("insStartDate");
-  const requireIfInsurance = (v) => {
-    if (!insuranceTouched(getValues())) return true;
-    return String(v ?? "").trim()
-      ? true
-      : t("asset:insurance_fields_required", { defaultValue: "Required when insurance is filled" });
-  };
 
   const onSubmit = async (data) => {
     if (!selCategory?.id) { toast.error(t("asset:category_required")); return; }
     if (!selDeprMethod?.id) { toast.error(t("asset:depr_method_required", { defaultValue: "Depreciation method is required" })); return; }
     if (!String(data.name || "").trim()) { toast.error(t("asset:name_required")); return; }
-    if (insuranceTouched(data) && (!String(data.insPolicyNo || "").trim() || !String(data.insProvider || "").trim() || !data.insStartDate || !data.insExpiryDate)) {
-      toast.error(t("asset:insurance_fields_required", { defaultValue: "Policy no, insurer and both dates are required when insurance is filled" }));
+    if (isOpeningCreate && (data.currentValue === "" || Number(data.currentValue) <= 0)) {
+      toast.error(t("asset:opening_book_value"));
       return;
+    }
+
+    const payable =
+      Number(data.purchaseCost) > 0 ? Number(data.purchaseCost) : Number(data.currentValue) || 0;
+
+    if (isOpeningCreate && needsPaidFields) {
+      const paid = Number(data.paidAmount);
+      if (selPayStatus.id === "Partial" && (!(paid > 0) || paid >= payable)) {
+        toast.error(t("asset:partial_amount_hint"));
+        return;
+      }
+      if (selPayStatus.id === "Cleared" && !(paid >= payable - 0.001)) {
+        toast.error(t("asset:full_amount_hint"));
+        return;
+      }
     }
 
     const payload = {
       name: data.name,
       categoryId: selCategory.id,
+      acquisitionType: id ? undefined : "opening",
       serialNumber: data.serialNumber || undefined,
       location: data.location || undefined,
       purchaseDate: data.purchaseDate || undefined,
       warrantyUntil: data.warrantyUntil || undefined,
       purchaseCost: costLocked || data.purchaseCost === "" ? undefined : parseFloat(data.purchaseCost),
-      currentValue: data.currentValue === "" ? undefined : parseFloat(data.currentValue),
-      currency: (data.currency || "SAR").toUpperCase(),
+      currentValue:
+        isOpeningCreate && data.currentValue !== ""
+          ? parseFloat(data.currentValue)
+          : undefined,
+      currency: "SAR",
       depreciationMethod: selDeprMethod?.id || "straight_line",
       usefulLifeYears: data.usefulLifeYears === "" ? undefined : parseInt(data.usefulLifeYears, 10),
       salvageValue: data.salvageValue === "" ? undefined : parseFloat(data.salvageValue),
       notes: data.notes || undefined,
     };
 
+    if (isOpeningCreate) {
+      payload.paymentStatus = selPayStatus?.id || "Pending";
+      if (needsPaidFields) {
+        payload.paidAmount = parseFloat(data.paidAmount);
+        payload.paymentMethod = selPayMethod?.id;
+        payload.paymentDate = data.paymentDate || data.purchaseDate || undefined;
+        payload.paymentReference = data.paymentReference || undefined;
+      }
+    }
+
     setSubmitting(true);
     try {
-      let assetId = id;
       if (id) {
         await dispatch(updateAsset({ id, data: payload })).unwrap();
       } else {
-        const created = await dispatch(createAsset(payload)).unwrap();
-        assetId = created?.id;
-      }
-      // Insurance is set through its own endpoint (updateAssetInsurance) �
-      // only call it if the user actually filled something in, so a bare
-      // create doesn't post an empty insurance object.
-      const hasInsurance = data.insPolicyNo || data.insProvider || data.insExpiryDate || data.insPremium || data.insCoverage;
-      if (assetId && hasInsurance) {
-        await dispatch(updateAssetInsurance({
-          id: assetId,
-          data: {
-            policyNo: data.insPolicyNo || undefined,
-            provider: data.insProvider || undefined,
-            startDate: data.insStartDate || undefined,
-            expiryDate: data.insExpiryDate || undefined,
-            premiumAmount: data.insPremium === "" ? undefined : parseFloat(data.insPremium),
-            coverageAmount: data.insCoverage === "" ? undefined : parseFloat(data.insCoverage),
-          },
-        })).unwrap();
+        await dispatch(createAsset(payload)).unwrap();
       }
       toast.success(id ? t("asset:update_success") : t("asset:save_success"));
       navigate("/assets");
@@ -177,8 +238,6 @@ const AddAsset = () => {
   if (id && !checkRoleAuth(edit_asset)) return null;
   if (!id && !checkRoleAuth(add_asset)) return null;
 
-  // Edit mode renders an empty form until fetchAssetById lands and reset()
-  // hydrates it — show the skeleton instead of that blank flash.
   if (id && loading && existing?.id !== id) {
     return (
       <div className="space-y-6">
@@ -204,7 +263,6 @@ const AddAsset = () => {
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {/* Basic Info */}
           <div className={sectionCls}>
             <h3 className="text-base font-bold text-slate-800 dark:text-white mb-5">{t("asset:basic_info")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -214,7 +272,11 @@ const AddAsset = () => {
                 label={t("asset:category")}
                 data={categoryOpts}
                 selected={selCategory}
-                setSelected={(opt) => { setSelCategory(opt || null); setValue("categoryId", opt?.id ?? ""); }}
+                setSelected={(opt) => {
+                  setSelCategory(opt || null);
+                  setValue("categoryId", opt?.id ?? "");
+                  applyCategoryDefaults(opt?.id);
+                }}
                 placeholder={t("asset:select_category")}
                 hideClear
                 classes="!h-[46px] !rounded-lg"
@@ -235,8 +297,6 @@ const AddAsset = () => {
               <FormInput label={t("asset:warranty_until")} name="warrantyUntil" type="date" register={register} errors={errors}
                 min={purchaseDate || undefined}
                 validate={(v) => !v || !purchaseDate || v >= purchaseDate || t("asset:warranty_after_purchase", { defaultValue: "Must be on or after purchase date" })} />
-              <FormInput label={t("asset:currency")} name="currency" register={register} errors={errors}
-                placeholder="SAR" pattern={/[A-Za-z]/} minLength={3} maxLength={3} required />
               <FormTextarea
                 wrapperClass="md:col-span-2"
                 label={t("asset:notes")}
@@ -249,25 +309,56 @@ const AddAsset = () => {
             </div>
           </div>
 
-          {/* Valuation & Depreciation */}
-          <div className={sectionCls.replace("!border-l-[var(--color-teal-500)]", "!border-l-purple-500")}>
+          <div className={sectionCls}>
             <h3 className="text-base font-bold text-slate-800 dark:text-white mb-5">{t("asset:valuation_depreciation")}</h3>
+            {isOpeningCreate && (
+              <p className="text-sm text-slate-500 dark:text-white/60 mb-4">{t("asset:acq_opening")}</p>
+            )}
+            {id && existing?.acquisitionType && existing.acquisitionType !== "opening" && (
+              <p className="text-sm text-slate-500 dark:text-white/60 mb-4">
+                {existing.acquisitionType === "from_purchase"
+                  ? t("asset:from_asset_purchase", { defaultValue: "From asset purchase" })
+                  : t("asset:acq_purchased")}
+              </p>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <div>
-              <FormInput label={t("asset:purchase_cost")} name="purchaseCost" type="number" register={register} errors={errors}
-                placeholder="0" min={0.01} decimal decimalPlaces={3} maxLength={10} required disabled={costLocked} />
-              {costLocked && (
-                <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:cost_locked_hint")}</p>
+              {(isOpeningCreate || id) && (
+                <FormInput
+                  label={isOpeningCreate ? t("asset:opening_book_value") : t("asset:book_value")}
+                  name="currentValue"
+                  type="number"
+                  register={register}
+                  errors={errors}
+                  placeholder="0"
+                  min={0.01}
+                  decimal
+                  decimalPlaces={3}
+                  maxLength={10}
+                  required={isOpeningCreate}
+                  disabled={!isOpeningCreate}
+                />
               )}
+              <div>
+                <FormInput
+                  label={t("asset:purchase_cost")}
+                  name="purchaseCost"
+                  type="number"
+                  register={register}
+                  errors={errors}
+                  placeholder="0"
+                  min={0}
+                  decimal
+                  decimalPlaces={3}
+                  maxLength={10}
+                  disabled={costLocked || (id && isOpeningEdit)}
+                />
+                {isOpeningCreate && (
+                  <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:original_cost_hint")}</p>
+                )}
+                {costLocked && (
+                  <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:cost_locked_hint")}</p>
+                )}
               </div>
-              <FormInput label={t("asset:current_value")} name="currentValue" type="number" register={register} errors={errors}
-                placeholder="0" min={0} decimal decimalPlaces={3} maxLength={10}
-                validate={(v) => {
-                  if (v === "" || v == null) return true;
-                  const cost = Number(getValues("purchaseCost"));
-                  if (!Number.isNaN(cost) && Number(v) > cost) return t("asset:value_exceeds_cost", { defaultValue: "Cannot exceed purchase cost" });
-                  return true;
-                }} />
               <SelectDropdown
                 label={t("asset:depr_method")}
                 data={assetDepreciationMethodOptions}
@@ -282,52 +373,84 @@ const AddAsset = () => {
                 placeholder="0" min={0} decimal decimalPlaces={3} maxLength={10}
                 validate={(v) => {
                   if (v === "" || v == null) return true;
-                  const cost = Number(getValues("purchaseCost"));
+                  const cost = Number(getValues("purchaseCost") || getValues("currentValue"));
                   if (!Number.isNaN(cost) && Number(v) > cost) return t("asset:value_exceeds_cost", { defaultValue: "Cannot exceed purchase cost" });
                   return true;
                 }} />
             </div>
-            <div className="mt-4 p-3 rounded-xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200 text-xs text-purple-700 dark:text-purple-300">
-              {t("asset:depr_hint")}
-            </div>
-            {!id && (
+            {isOpeningCreate && (
               <div className="mt-4 p-3 rounded-xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 text-xs text-teal-700 dark:text-teal-300">
-                {t("asset:acquisition_journal_hint")}
+                {t("asset:opening_journal_hint")}
               </div>
             )}
           </div>
 
-          {/* Insurance */}
-          <div className={sectionCls.replace("!border-l-[var(--color-teal-500)]", "!border-l-blue-500")}>
-            <h3 className="text-base font-bold text-slate-800 dark:text-white mb-1">{t("asset:insurance")}</h3>
-            <p className="text-sm text-mutedForeground mb-5">{t("asset:insurance_optional")}</p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              <FormInput label={t("asset:policy_no")}      name="insPolicyNo"  register={register} errors={errors}
-                pattern={/[A-Za-z0-9\-_/]/} minLength={2} maxLength={100} validate={requireIfInsurance} />
-              <FormInput label={t("asset:insurer")}         name="insProvider"  register={register} errors={errors}
-                pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={100} validate={requireIfInsurance} />
-              <FormInput label={t("asset:policy_start")}    name="insStartDate" type="date" register={register} errors={errors}
-                validate={requireIfInsurance} />
-              <FormInput label={t("asset:policy_expiry")}   name="insExpiryDate" type="date" register={register} errors={errors}
-                min={insStartDate || undefined}
-                validate={(v) => {
-                  const insuranceReq = requireIfInsurance(v);
-                  if (insuranceReq !== true) return insuranceReq;
-                  if (!v || !insStartDate) return true;
-                  return v >= insStartDate || t("asset:expiry_after_start", { defaultValue: "Must be on or after start date" });
-                }} />
-              <FormInput label={t("asset:premium_amount")}  name="insPremium"   type="number" register={register} errors={errors}
-                min={0} decimal decimalPlaces={3} maxLength={10} />
-              <FormInput label={t("asset:coverage_amount")} name="insCoverage"  type="number" register={register} errors={errors}
-                min={0} decimal decimalPlaces={3} maxLength={10}
-                validate={(v) => {
-                  if (v === "" || v == null) return true;
-                  const prem = Number(getValues("insPremium"));
-                  if (!Number.isNaN(prem) && Number(v) < prem) return t("asset:coverage_below_premium", { defaultValue: "Coverage should be at least the premium" });
-                  return true;
-                }} />
+          {isOpeningCreate && (
+            <div className={sectionCls.replace("!border-l-[var(--color-teal-500)]", "!border-l-amber-500")}>
+              <h3 className="text-base font-bold text-slate-800 dark:text-white mb-1">{t("asset:payment_status")}</h3>
+              <p className="text-sm text-mutedForeground mb-5">{t("asset:opening_payment_hint")}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <SelectDropdown
+                  label={t("asset:payment_status")}
+                  data={paymentStatusOpts}
+                  selected={selPayStatus}
+                  setSelected={setSelPayStatus}
+                  hideClear
+                  classes="!h-[46px] !rounded-lg"
+                />
+                {needsPaidFields && (
+                  <>
+                    <FormInput
+                      label={t("asset:amount_paid")}
+                      name="paidAmount"
+                      type="number"
+                      register={register}
+                      errors={errors}
+                      required
+                      min={0.01}
+                      decimal
+                      decimalPlaces={3}
+                      maxLength={10}
+                      disabled={selPayStatus?.id === "Cleared"}
+                    />
+                    <FormInput
+                      label={t("purchase:payment_date")}
+                      name="paymentDate"
+                      type="date"
+                      register={register}
+                      errors={errors}
+                      required
+                      max={todayStr}
+                    />
+                    <SelectDropdown
+                      label={t("purchase:payment_method")}
+                      data={payMethodOpts}
+                      selected={selPayMethod}
+                      setSelected={setSelPayMethod}
+                      hideClear
+                      classes="!h-[46px] !rounded-lg"
+                    />
+                    <FormInput
+                      label={t("purchase:reference")}
+                      name="paymentReference"
+                      register={register}
+                      errors={errors}
+                      maxLength={100}
+                    />
+                  </>
+                )}
+              </div>
+              {selPayStatus?.id === "Pending" && (
+                <p className="mt-4 text-xs text-amber-700 dark:text-amber-200">{t("asset:opening_pay_pending_note")}</p>
+              )}
+              {selPayStatus?.id === "Partial" && (
+                <p className="mt-4 text-xs text-blue-700 dark:text-blue-200">{t("asset:opening_pay_partial_note")}</p>
+              )}
+              {selPayStatus?.id === "Cleared" && (
+                <p className="mt-4 text-xs text-emerald-700 dark:text-emerald-200">{t("asset:opening_pay_cleared_note")}</p>
+              )}
             </div>
-          </div>
+          )}
 
           <div className="flex flex-wrap gap-3 justify-end pt-2">
             <Button type="button" title={t("cancel")} onClick={() => navigate("/assets")}

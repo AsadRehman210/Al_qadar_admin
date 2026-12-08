@@ -48,7 +48,7 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
           <>
             <Button type="button" title={t("payroll:submit_approval")} btn="primary"
               onClick={() => onAction(submitPayrollRun({ id: run.id }))}
-              className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-amber-500 hover:!bg-amber-600" />
+              className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-amber-500 hover:!bg-amber-600" />
             <Button type="button" title={t("payroll:cancel_run")}
               onClick={() => onAction(cancelPayrollRun({ id: run.id }))}
               className="!w-auto !rounded-lg !h-9 !px-4 !bg-rose-100 !text-rose-700 dark:!bg-rose-500/20 dark:!text-rose-300" />
@@ -58,7 +58,7 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
           <>
             <Button type="button" title={t("payroll:approve")} btn="primary"
               onClick={() => onAction(approvePayrollRun({ id: run.id }))}
-              className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-blue-500 hover:!bg-blue-600" />
+              className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-blue-500 hover:!bg-blue-600" />
             <Button type="button" title={t("payroll:reject")}
               onClick={() => setShowReject(true)}
               className="!w-auto !rounded-lg !h-9 !px-4 !bg-rose-100 !text-rose-700 dark:!bg-rose-500/20 dark:!text-rose-300" />
@@ -67,12 +67,12 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
         {showProcess && (
           <Button type="button" title={t("payroll:process_payroll")} btn="primary"
             onClick={() => onAction(processPayrollRun({ id: run.id }))}
-            className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-purple-500 hover:!bg-purple-600" />
+            className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-teal-500 hover:!bg-teal-600" />
         )}
         {showMarkPaid && (
           <Button type="button" title={t("payroll:mark_paid")} btn="primary"
             onClick={() => onAction(markPayrollRunPaid({ id: run.id }))}
-            className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-emerald-500 hover:!bg-emerald-600" />
+            className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-emerald-500 hover:!bg-emerald-600" />
         )}
       </div>
       {showPending && showReject && (
@@ -200,7 +200,7 @@ const RunDetail = () => {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold tracking-tight">{run.runNumber}</h1>
-              <span className={`inline-flex px-3 py-1 rounded-full text-sm font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
+              <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
                 {run.status}
               </span>
             </div>
@@ -220,7 +220,7 @@ const RunDetail = () => {
             { label: t("payroll:total_gross"), value: `SAR ${formatAmount(run.totalGross)}`, cls: "text-slate-700 dark:text-white" },
             { label: t("payroll:total_deductions"), value: `SAR ${formatAmount(run.totalDeductions)}`, cls: "text-rose-600" },
             { label: t("payroll:total_net"), value: `SAR ${formatAmount(run.totalNet)}`, cls: "text-emerald-600 text-lg font-bold" },
-            { label: t("payroll:employer_cost"), value: `SAR ${formatAmount(run.totalEmployerCost)}`, cls: "text-purple-600" },
+            { label: t("payroll:employer_cost"), value: `SAR ${formatAmount(run.totalEmployerCost)}`, cls: "text-teal-600" },
           ].map((c) => (
             <div key={c.label} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{c.label}</p>
@@ -262,7 +262,7 @@ const RunDetail = () => {
                   activeTab === tab.id
                     ? "bg-white dark:bg-white/20 text-teal-600 shadow"
                     : "text-slate-600 dark:text-white/60 hover:text-slate-800"
-                }`}
+              }`}
               >
                 {tab.label}
               </button>
@@ -347,10 +347,10 @@ const RunDetail = () => {
                               </div>
                             ) : (
                               <span className="flex items-center gap-1 group">
-                                <span className="font-semibold text-purple-600 dark:text-purple-400">SAR {formatAmount(e.bonus)}</span>
+                                <span className="font-semibold text-teal-600 dark:text-teal-400">SAR {formatAmount(e.bonus)}</span>
                                 {canEditLine && (
                                   <button type="button" onClick={() => { setEditingBonusId(e.employeeId); setEditingBonusVal(String(e.bonus ?? 0)); }}
-                                    className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-purple-500 transition-opacity">
+                                    className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-teal-500 transition-opacity">
                                     <FiEdit2 className="h-3 w-3" />
                                   </button>
                                 )}
@@ -433,8 +433,8 @@ const RunDetail = () => {
                   { label: "HRA", value: lines.reduce((s, e) => s + (e.hra || 0), 0), cls: "text-teal-500" },
                   { label: t("payroll:medical"), value: lines.reduce((s, e) => s + (e.medical || 0), 0), cls: "text-teal-400" },
                   { label: t("payroll:transport"), value: lines.reduce((s, e) => s + (e.transport || 0), 0), cls: "text-teal-400" },
-                  { label: t("payroll:overtime"), value: lines.reduce((s, e) => s + (e.overtime || 0), 0), cls: "text-purple-600" },
-                  { label: t("payroll:bonus"), value: lines.reduce((s, e) => s + (e.bonus || 0), 0), cls: "text-purple-500" },
+                  { label: t("payroll:overtime"), value: lines.reduce((s, e) => s + (e.overtime || 0), 0), cls: "text-amber-600" },
+                  { label: t("payroll:bonus"), value: lines.reduce((s, e) => s + (e.bonus || 0), 0), cls: "text-teal-600" },
                   { label: "PF (Emp)", value: lines.reduce((s, e) => s + (e.pfEmployee || 0), 0), cls: "text-rose-500" },
                   { label: "PF (Emp'r)", value: lines.reduce((s, e) => s + (e.pfEmployer || 0), 0), cls: "text-rose-400" },
                   { label: t("payroll:loan_ded"), value: lines.reduce((s, e) => s + (e.loanDeduction || 0), 0), cls: "text-rose-500" },

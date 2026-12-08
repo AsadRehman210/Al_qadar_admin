@@ -121,7 +121,7 @@ const SalarySlipPopup = ({ isOpen, onClose, row }) => {
             leaveFrom="opacity-100 scale-100"
             leaveTo="opacity-0 scale-95"
           >
-            <DialogPanel className="relative w-full max-w-[210mm] rounded-2xl bg-white shadow-xl overflow-hidden">
+            <DialogPanel className="relative w-full rounded-2xl bg-white shadow-xl overflow-hidden">
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
                 <h3 className="text-lg font-semibold text-slate-900">
                   {t("salary:salary_slip")} - {row.monthLabel}

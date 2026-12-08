@@ -75,7 +75,7 @@ const GeneralInfoTab = ({ supplier }) => {
             </p>
             {supplier.status ? (
               <span
-                className={`inline-flex mt-1 px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`inline-flex mt-1 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   STATUS_BADGE[supplier.status] ||
                   "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300 ring-1 ring-inset ring-slate-200 dark:ring-slate-500/30"
                 }`}

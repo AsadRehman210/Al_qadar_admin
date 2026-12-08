@@ -13,7 +13,7 @@ const DocumentRow = ({ label, doc }) => {
               href={doc.url}
               target="_blank"
               rel="noreferrer"
-              className="font-medium text-slate-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-300 hover:underline truncate block"
+              className="font-medium text-slate-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-300 hover:underline block"
             >
               {doc.name}
             </a>

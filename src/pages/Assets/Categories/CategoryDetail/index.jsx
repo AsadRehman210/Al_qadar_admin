@@ -18,9 +18,22 @@ import { assetStatusBadge } from "global/constant";
 import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 
-const statusClass = (s) => {
-  return assetStatusBadge[s] || assetStatusBadge["In use"];
+const statusClass = (s) => assetStatusBadge[s] || assetStatusBadge["In use"];
+
+const assetStatusKey = (s) => {
+  const map = {
+    "In use": "asset:st_in_use",
+    "In storage": "asset:st_storage",
+    Maintenance: "asset:st_maintenance",
+    Disposed: "asset:st_disposed",
+  };
+  return map[s] || "asset:st_in_use";
 };
+
+const categoryStatusClass = (status) =>
+  status === "Active"
+    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300"
+    : "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300";
 
 const { edit_asset_category } = alqadar_role_ids;
 
@@ -74,12 +87,12 @@ const CategoryDetail = () => {
             iconClass="!text-lg"
           />
           <div className="flex flex-col space-y-2 min-w-0 flex-1">
-            <h1 className="text-3xl font-bold tracking-tight">{row.name}</h1>
-            <p className="text-mutedForeground text-sm">
-              {row.code} •{" "}
-              {row.status === "Active"
-                ? t("asset:active")
-                : t("asset:inactive")}
+            <h1 className="text-3xl font-bold tracking-tight break-all">{row.name}</h1>
+            <p className="text-mutedForeground text-sm flex items-center gap-2 flex-wrap">
+              <span>{row.code}</span>
+              <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${categoryStatusClass(row.status)}`}>
+                {row.status === "Active" ? t("asset:active") : t("asset:inactive")}
+              </span>
             </p>
           </div>
           {checkRoleAuth(edit_asset_category) && (
@@ -100,16 +113,30 @@ const CategoryDetail = () => {
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
               <dt className="text-mutedForeground">{t("asset:code")}</dt>
-              <dd className="font-medium text-slate-800 dark:text-white/90 mt-1">
+              <dd className="font-medium text-slate-800 dark:text-white/90 mt-1 break-all">
                 {row.code}
               </dd>
             </div>
             <div>
               <dt className="text-mutedForeground">{t("asset:status")}</dt>
               <dd className="font-medium mt-1">
-                {row.status === "Active"
-                  ? t("asset:active")
-                  : t("asset:inactive")}
+                <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${categoryStatusClass(row.status)}`}>
+                  {row.status === "Active" ? t("asset:active") : t("asset:inactive")}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-mutedForeground">{t("asset:default_depr_method", { defaultValue: "Default depreciation method" })}</dt>
+              <dd className="font-medium text-slate-800 dark:text-white/90 mt-1">
+                {row.defaultDepreciationMethod === "declining"
+                  ? t("asset:declining_balance")
+                  : t("asset:straight_line")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-mutedForeground">{t("asset:default_useful_life", { defaultValue: "Default useful life (years)" })}</dt>
+              <dd className="font-medium text-slate-800 dark:text-white/90 mt-1">
+                {row.defaultUsefulLifeYears ?? 5}
               </dd>
             </div>
             <div>
@@ -134,7 +161,7 @@ const CategoryDetail = () => {
             <h2 className="text-lg font-semibold text-slate-800 dark:text-white">
               {t("asset:assets_in_category")}
             </h2>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
+            <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300">
               {linkedAssets.length}
             </span>
           </div>
@@ -145,11 +172,14 @@ const CategoryDetail = () => {
             <EmptyState title={t("asset:no_assets_in_category")} />
           ) : (
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 dark:bg-white/5">
-                    {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:location"), t("asset:status"), ""].map((h) => (
-                      <th key={h} className="px-4 py-2.5 text-start text-xs font-semibold text-slate-600 dark:text-white/70">
+                  <tr className="bg-[var(--color-teal-500)] border-none">
+                    {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:location"), t("asset:status"), ""].map((h, i, arr) => (
+                      <th
+                        key={h || "actions"}
+                        className={`px-4 py-3 text-start text-xs font-semibold text-white/95 border-none whitespace-nowrap ${i === 0 ? "rounded-tl-md pl-6" : ""} ${i === arr.length - 1 ? "rounded-tr-md pr-6" : ""}`}
+                      >
                         {h}
                       </th>
                     ))}
@@ -157,12 +187,12 @@ const CategoryDetail = () => {
                 </thead>
                 <tbody>
                   {linkedAssets.map((a) => (
-                    <tr key={a.id} className="border-t border-slate-100 dark:border-white/5">
-                      <td className="px-4 py-2.5 font-mono text-xs">{a.assetTag}</td>
+                    <tr key={a.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0">
+                      <td className="px-4 py-2.5 font-mono text-xs pl-6">{a.assetTag}</td>
                       <td className="px-4 py-2.5 font-medium">{a.name}</td>
                       <td className="px-4 py-2.5 text-xs text-slate-500">{a.location || "—"}</td>
                       <td className="px-4 py-2.5">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${statusClass(a.status)}`}>{a.status}</span>
+                        <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusClass(a.status)}`}>{t(assetStatusKey(a.status))}</span>
                       </td>
                       <td className="px-4 py-2.5 text-end">
                         <Link to={`/assets/detail/${a.id}`} className="text-slate-500 dark:text-white/80 hover:text-teal-600 dark:hover:text-teal-300" title={t("view")}>

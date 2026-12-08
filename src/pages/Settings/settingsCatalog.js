@@ -1,17 +1,18 @@
-// Settings fake data — mutable in-memory store
+// Settings — mutable in-memory store. No seeded company/tax rows: values start
+// blank/neutral and are filled in by the user from the Settings page.
 let _settings = {
   company: {
-    name:        "Rafeeqi Enterprise",
-    legalName:   "Rafeeqi Enterprise Co. Ltd.",
+    name:        "",
+    legalName:   "",
     logo:        "",
-    email:       "info@rafeeqi.com",
-    phone:       "+966 11 XXX XXXX",
-    website:     "https://rafeeqi.com",
-    address:     "King Fahd Road, Riyadh 11461, Saudi Arabia",
-    taxNumber:   "300XXXXXXXXX",
-    crNumber:    "1010XXXXXX",
-    country:     "Saudi Arabia",
-    city:        "Riyadh",
+    email:       "",
+    phone:       "",
+    website:     "",
+    address:     "",
+    taxNumber:   "",
+    crNumber:    "",
+    country:     "",
+    city:        "",
     currency:    "SAR",
   },
   financial: {
@@ -21,16 +22,10 @@ let _settings = {
     decimalPlaces:    2,
     dateFormat:       "DD/MM/YYYY",
     autoJournalEntry: true,
-    vatRegistered:    true,
-    vatNumber:        "300XXXXXXXXX",
+    vatRegistered:    false,
+    vatNumber:        "",
   },
-  taxRates: [
-    { id: "tax1", name: "Standard VAT",   rate: 15,  type: "VAT",        status: "Active",   isDefault: true  },
-    { id: "tax2", name: "Zero Rated",     rate: 0,   type: "VAT",        status: "Active",   isDefault: false },
-    { id: "tax3", name: "Exempt",         rate: 0,   type: "Exempt",     status: "Active",   isDefault: false },
-    { id: "tax4", name: "WHT — Services", rate: 5,   type: "Withholding",status: "Active",   isDefault: false },
-    { id: "tax5", name: "Import Duty",    rate: 5,   type: "Customs",    status: "Inactive", isDefault: false },
-  ],
+  taxRates: [],
   notifications: {
     emailAlerts:       true,
     lowStockAlert:     true,
@@ -39,7 +34,7 @@ let _settings = {
     payrollReminder:   true,
     assetWarranty:     true,
     budgetOverrun:     true,
-    alertEmail:        "alerts@rafeeqi.com",
+    alertEmail:        "",
   },
   system: {
     language:    "en",
@@ -81,4 +76,3 @@ export {
   settingsLanguageOptions as LANGUAGE_OPTS,
   settingsTimeFormatOptions as TIME_FORMAT_OPTS,
 } from "global/constant";
-

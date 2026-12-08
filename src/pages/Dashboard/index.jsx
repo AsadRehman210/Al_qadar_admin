@@ -71,7 +71,6 @@ const { view_dashboard } = alqadar_role_ids;
 const COLORS = ["#14b8a6", "#3b82f6", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#22c55e", "#06b6d4"];
 
 const fmtNum = (n) => (parseFloat(n) || 0).toLocaleString();
-const fmtMoney = (n) => `${(parseFloat(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })} SAR`;
 
 const KpiCard = ({ icon: Icon, label, value, sub, color = "teal", onClick }) => {
   const clr = {
@@ -79,7 +78,6 @@ const KpiCard = ({ icon: Icon, label, value, sub, color = "teal", onClick }) => 
     blue: "bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-500/10 dark:border-blue-500/20 dark:text-blue-300",
     amber: "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-300",
     red: "bg-red-50 border-red-200 text-red-700 dark:bg-red-500/10 dark:border-red-500/20 dark:text-red-300",
-    purple: "bg-purple-50 border-purple-200 text-purple-700 dark:bg-purple-500/10 dark:border-purple-500/20 dark:text-purple-300",
     emerald: "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-300",
   };
   const Comp = onClick ? "button" : "div";
@@ -87,7 +85,7 @@ const KpiCard = ({ icon: Icon, label, value, sub, color = "teal", onClick }) => 
     <Comp
       type={onClick ? "button" : undefined}
       onClick={onClick}
-      className={`rounded-2xl border p-4 text-left w-full ${clr[color]} ${onClick ? "hover:-translate-y-0.5 transition-transform cursor-pointer" : ""}`}
+      className={`rounded-2xl border p-4 text-start w-full ${clr[color]} ${onClick ? "hover:-translate-y-0.5 transition-transform cursor-pointer" : ""}`}
     >
       <div className="flex items-center justify-between mb-1">
         <p className="text-xs opacity-70">{label}</p>
@@ -134,6 +132,9 @@ const Dashboard = () => {
   const topProducts = useSelector(showTopProducts);
   const topProductsLoading = useSelector(showTopProductsLoading);
 
+  const fmtMoney = (n) =>
+    `${(parseFloat(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${t("sar")}`;
+
   // Skeletons only stand in for the very first load — once a panel has data,
   // refetches keep the previous numbers on screen instead of flashing back
   // to placeholders.
@@ -159,7 +160,7 @@ const Dashboard = () => {
     return (
       <div>
         <div className="relative md:size-[480px] h-[480px] flex items-center justify-center bg-bottom m-auto">
-          <h1 className="text-center text-xl text-black tracking-[0.2px] font-bold">
+          <h1 className="text-center text-xl text-black dark:text-white tracking-[0.2px] font-bold">
             {t("dashboard:welcome_admin_dashboard")}
           </h1>
         </div>
@@ -178,14 +179,14 @@ const Dashboard = () => {
   return (
     <>
       <Helmet>
-        <title>Rafeeqi | {t("dashboard")}</title>
+        <title>{t("dashboard")}</title>
       </Helmet>
 
       <div className="space-y-6">
         <div className="flex items-center justify-between mb-2 gap-6 flex-wrap">
           <div className="flex flex-col space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">{t("dashboard")}</h1>
-            <p className="text-mutedForeground font-inter">
+            <h1 className="md:hidden text-3xl font-bold tracking-tight">{t("dashboard")}</h1>
+            <p className="text-mutedForeground text-sm sm:text-base">
               {t("dashboard:welcome_back_to")}{" "}
               <span className="capitalize">{userData?.organizationData?.name}</span>
             </p>
@@ -194,9 +195,9 @@ const Dashboard = () => {
 
         {/* KPI row 1 — HR */}
         {hrPending ? (
-          <SkeletonCards count={5} columns="grid-cols-2 lg:grid-cols-5" />
+          <SkeletonCards count={5} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <KpiCard
               icon={FiUsers}
               label={t("dashboard:total_employees")}
@@ -234,9 +235,9 @@ const Dashboard = () => {
 
         {/* KPI row 2 — Inventory + Finance */}
         {inventoryPending && salesPending ? (
-          <SkeletonCards count={5} columns="grid-cols-2 lg:grid-cols-5" />
+          <SkeletonCards count={5} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <KpiCard
               icon={FiPackage}
               label={t("dashboard:total_products")}
@@ -256,7 +257,7 @@ const Dashboard = () => {
               color="amber"
             />
             <KpiCard icon={FiTrendingUp} label={t("dashboard:total_profit")} value={salesPending ? "…" : fmtMoney(sales?.totalProfit)} color="emerald" />
-            <KpiCard icon={FiDollarSign} label={t("dashboard:total_revenue")} value={salesPending ? "…" : fmtMoney(sales?.totalRevenue)} color="purple" />
+            <KpiCard icon={FiDollarSign} label={t("dashboard:total_revenue")} value={salesPending ? "…" : fmtMoney(sales?.totalRevenue)} color="teal" />
           </div>
         )}
 
@@ -264,6 +265,8 @@ const Dashboard = () => {
         <Panel title={t("dashboard:expiry_overview")}>
           {expiryLoading && !expiry ? (
             <SkeletonCards count={4} />
+          ) : !(expiry?.buckets || []).length ? (
+            <p className="text-sm text-slate-400 dark:text-white/50 text-center py-8">{t("dashboard:no_data")}</p>
           ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {(expiry?.buckets || []).map((b) => (
@@ -271,7 +274,7 @@ const Dashboard = () => {
                 key={b.key}
                 type="button"
                 onClick={() => openExpiryDrilldown(b.key, b.label)}
-                className={`text-left rounded-2xl border p-4 transition-transform hover:-translate-y-0.5 ${
+                className={`text-start rounded-2xl border p-4 transition-transform hover:-translate-y-0.5 ${
                   b.key === "expired" ? "bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/20" :
                   b.key === "within_1_month" ? "bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" :
                   "bg-slate-50 border-slate-200 dark:bg-white/5 dark:border-white/10"
@@ -442,13 +445,13 @@ const Dashboard = () => {
                     key={p.variantId}
                     type="button"
                     onClick={() => navigate(`/inventory/stock/detail/${p.variantId}`)}
-                    className="w-full flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl p-2 -m-2 transition-colors"
+                    className="w-full flex items-center gap-3 text-start hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl p-2 -m-2 transition-colors"
                   >
-                    <span className="text-sm text-slate-600 dark:text-white/70 w-40 shrink-0 truncate">{p.productName}</span>
+                    <span className="text-sm text-slate-600 dark:text-white/70 min-w-0 flex-1">{p.productName}</span>
                     <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                       <div className="h-full bg-teal-400 rounded-full" style={{ width: `${Math.min(100, Math.round((p.qtySold / (topProducts[0]?.qtySold || 1)) * 100))}%` }} />
                     </div>
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white w-16 text-right shrink-0">{fmtNum(p.qtySold)}</span>
+                    <span className="text-sm font-semibold text-slate-900 dark:text-white w-16 text-end shrink-0">{fmtNum(p.qtySold)}</span>
                   </button>
                 ))}
               </div>

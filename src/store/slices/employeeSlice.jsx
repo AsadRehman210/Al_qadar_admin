@@ -98,8 +98,13 @@ const employeeSlice = createSlice({
         state.list = [];
         state.error = action.payload;
       })
-      .addCase(fetchEmployeeById.pending, (state) => {
+      .addCase(fetchEmployeeById.pending, (state, action) => {
         state.currentLoading = true;
+        // Keep the cached record when re-fetching the same id — clearing it
+        // was remounting Add Employee tabs and re-firing every dropdown API.
+        if (state.currentEmployee?.id !== action.meta.arg) {
+          state.currentEmployee = null;
+        }
       })
       .addCase(fetchEmployeeById.fulfilled, (state, action) => {
         state.currentLoading = false;
@@ -107,6 +112,7 @@ const employeeSlice = createSlice({
       })
       .addCase(fetchEmployeeById.rejected, (state) => {
         state.currentLoading = false;
+        state.currentEmployee = null;
       })
       .addCase(createEmployee.fulfilled, (state, action) => {
         if (action.payload) state.list.unshift(action.payload);

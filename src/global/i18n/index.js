@@ -60,6 +60,8 @@ import orgHrEN from "./locales/en/orgHr.json";
 import orgHrAR from "./locales/ar/orgHr.json";
 import performanceEN from "./locales/en/performance.json";
 import performanceAR from "./locales/ar/performance.json";
+import recruitmentEN from "./locales/en/recruitment.json";
+import recruitmentAR from "./locales/ar/recruitment.json";
 
 const resources = {
   en: {
@@ -93,6 +95,7 @@ const resources = {
     offboarding: offboardingEN,
     orgHr: orgHrEN,
     performance: performanceEN,
+    recruitment: recruitmentEN,
   },
   ar: {
     translation: translationAR,
@@ -125,6 +128,7 @@ const resources = {
     offboarding: offboardingAR,
     orgHr: orgHrAR,
     performance: performanceAR,
+    recruitment: recruitmentAR,
   },
 };
 
@@ -163,6 +167,7 @@ i18n.use(initReactI18next).init({
     "offboarding",
     "orgHr",
     "performance",
+    "recruitment",
   ],
   defaultNS: "translation",
   interpolation: { escapeValue: false },

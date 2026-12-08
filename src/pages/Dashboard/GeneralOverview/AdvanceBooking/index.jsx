@@ -6,7 +6,7 @@ import AdvanceBookingTable from "./AdvanceBookingTable";
 const AdvanceBooking = () => {
   const { t } = useTranslation();
   return (
-    <Card className="bg-white dark:bg-gray-900 rounded-xl p-6 ">
+    <Card className="bg-white dark:bg-gray-900 rounded-xl p-6">
       <div className="pb-4">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-2xl font-semibold text-gray-900">

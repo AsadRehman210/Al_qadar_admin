@@ -52,8 +52,6 @@ import {
   BadgeDollarSign,
   HandCoins,
   Stamp,
-  PackageSearch,
-  ScanLine,
   FilePenLine,
   FileMinus,
   FilePlus,
@@ -301,14 +299,6 @@ const {
   add_asset_category,
   edit_asset_category,
   delete_asset_category,
-  view_asset_request,
-  add_asset_request,
-  edit_asset_request,
-  delete_asset_request,
-  view_asset_audit,
-  add_asset_audit,
-  edit_asset_audit,
-  delete_asset_audit,
   view_asset_purchase,
   add_asset_purchase,
   edit_asset_purchase,
@@ -536,7 +526,7 @@ export const menuSections = [
     title: "Asset Management",
     titleKey: "sidebar_asset_management",
     icon: Archive,
-    role: `${view_asset},${view_asset_category},${view_asset_request},${view_asset_audit},${view_asset_purchase}`,
+    role: `${view_asset},${view_asset_category},${view_asset_purchase}`,
     items: [
       {
         name: "Assets",
@@ -551,20 +541,6 @@ export const menuSections = [
         href: "/assets-categories",
         icon: Tags,
         role: `${view_asset_category},${add_asset_category},${edit_asset_category},${delete_asset_category}`,
-      },
-      {
-        name: "Asset requests",
-        nameKey: "sidebar_asset_requests",
-        href: "/assets/requests",
-        icon: PackageSearch,
-        role: `${view_asset_request},${add_asset_request},${edit_asset_request},${delete_asset_request}`,
-      },
-      {
-        name: "Asset audits",
-        nameKey: "sidebar_asset_audits",
-        href: "/assets/audits",
-        icon: ScanLine,
-        role: `${view_asset_audit},${add_asset_audit},${edit_asset_audit},${delete_asset_audit}`,
       },
       {
         name: "Asset purchases",
@@ -1006,16 +982,6 @@ export const breadcrumbs = [
     title: "sidebar_assets_register",
     url: "/assets",
     description: "Company assets register",
-  },
-  {
-    title: "sidebar_asset_requests",
-    url: "/assets/requests",
-    description: "Employee asset requests and approvals",
-  },
-  {
-    title: "sidebar_asset_audits",
-    url: "/assets/audits",
-    description: "Physical asset verification / stock-take",
   },
   {
     title: "sidebar_asset_reports",
@@ -1681,7 +1647,7 @@ export const quotationStatusBadge = {
   Accepted: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
   Rejected: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
   Expired: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
-  Converted: "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300",
+  Converted: "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
 };
 
 // Purchase invoice lifecycle (Draft → Received) pill classes.
@@ -2083,33 +2049,6 @@ export const assetActiveInactiveFilterOptions = [
   ...assetActiveInactiveOptions,
 ];
 
-export const assetRequestStatusOptions = [
-  { id: "Pending", title: "Pending" },
-  { id: "Approved", title: "Approved" },
-  { id: "Rejected", title: "Rejected" },
-  { id: "Fulfilled", title: "Fulfilled" },
-];
-
-export const assetRequestStatusFilterOptions = [
-  { id: "all", title: "asset:filter_all" },
-  ...assetRequestStatusOptions,
-];
-
-export const assetRequestPriorityOptions = [
-  { id: "Low", title: "Low" },
-  { id: "Normal", title: "Normal" },
-  { id: "High", title: "High" },
-  { id: "Urgent", title: "Urgent" },
-];
-
-export const assetAuditResultOptions = [
-  { id: "Pending", title: "Pending" },
-  { id: "Verified", title: "Verified" },
-  { id: "Missing", title: "Missing" },
-  { id: "Damaged", title: "Damaged" },
-];
-export const assetAuditResultList = assetAuditResultOptions.map((o) => o.id);
-
 export const assetMaintenanceTypeOptions = [
   { id: "Scheduled", title: "Scheduled" },
   { id: "Breakdown", title: "Breakdown" },
@@ -2173,12 +2112,12 @@ export const partyTypeOptions = [
 // ─── HR / Employee Management dropdown options ───────────────────────────────
 
 export const employeeStatusOptions = [
-  { id: "probation", title: "Probation" },
-  { id: "active", title: "Active" },
-  { id: "resigned", title: "Resigned" },
-  { id: "retired", title: "Retired" },
-  { id: "terminated", title: "Terminated" },
-  { id: "absconding", title: "Absconding" },
+  { id: "probation", title: "employees:status_probation" },
+  { id: "active", title: "employees:status_active" },
+  { id: "resigned", title: "employees:status_resigned" },
+  { id: "retired", title: "employees:status_retired" },
+  { id: "terminated", title: "employees:status_terminated" },
+  { id: "absconding", title: "employees:status_absconding" },
 ];
 
 export const employeeStatusBadge = {
@@ -2191,7 +2130,7 @@ export const employeeStatusBadge = {
 };
 
 export const employeeStatusFilterOptions = [
-  { id: "all", title: "All Status" },
+  { id: "all", title: "employees:all_status" },
   ...employeeStatusOptions,
 ];
 
@@ -2358,75 +2297,75 @@ export const loanStatusFilterOptions = [
 ];
 
 export const jobStatusOptions = [
-  { id: "Open", title: "Open" },
-  { id: "On Hold", title: "On Hold" },
-  { id: "Closed", title: "Closed" },
+  { id: "Open", title: "recruitment:status_open" },
+  { id: "On Hold", title: "recruitment:status_on_hold" },
+  { id: "Closed", title: "recruitment:status_closed" },
 ];
 
 export const recruitmentStageOptions = [
-  { id: "Applied", title: "Applied" },
-  { id: "Screening", title: "Screening" },
-  { id: "Interview", title: "Interview" },
-  { id: "Offer", title: "Offer" },
-  { id: "Hired", title: "Hired" },
-  { id: "Rejected", title: "Rejected" },
+  { id: "Applied", title: "recruitment:stage_applied" },
+  { id: "Screening", title: "recruitment:stage_screening" },
+  { id: "Interview", title: "recruitment:stage_interview" },
+  { id: "Offer", title: "recruitment:stage_offer" },
+  { id: "Hired", title: "recruitment:stage_hired" },
+  { id: "Rejected", title: "recruitment:stage_rejected" },
 ];
 
 export const jobExperienceOptions = [
-  { id: "0–1 years", title: "0–1 years" },
-  { id: "1+ years", title: "1+ years" },
-  { id: "2+ years", title: "2+ years" },
-  { id: "3+ years", title: "3+ years" },
-  { id: "5+ years", title: "5+ years" },
-  { id: "7+ years", title: "7+ years" },
+  { id: "0–1 years", title: "recruitment:exp_0_1" },
+  { id: "1+ years", title: "recruitment:exp_1_plus" },
+  { id: "2+ years", title: "recruitment:exp_2_plus" },
+  { id: "3+ years", title: "recruitment:exp_3_plus" },
+  { id: "5+ years", title: "recruitment:exp_5_plus" },
+  { id: "7+ years", title: "recruitment:exp_7_plus" },
 ];
 
 export const appraisalStatusOptions = [
-  { id: "Draft", title: "Draft" },
-  { id: "Submitted", title: "Submitted" },
-  { id: "Under Review", title: "Under Review" },
-  { id: "Finalized", title: "Finalized" },
+  { id: "Draft", title: "performance:status_draft" },
+  { id: "Submitted", title: "performance:status_submitted" },
+  { id: "Under Review", title: "performance:status_under_review" },
+  { id: "Finalized", title: "performance:status_finalized" },
 ];
 
 export const appraisalCycleOptions = [
-  { id: "Q1", title: "Q1 (Jan–Mar)" },
-  { id: "Q2", title: "Q2 (Apr–Jun)" },
-  { id: "Q3", title: "Q3 (Jul–Sep)" },
-  { id: "Q4", title: "Q4 (Oct–Dec)" },
-  { id: "Annual", title: "Annual" },
-  { id: "H1", title: "H1 (Jan–Jun)" },
-  { id: "H2", title: "H2 (Jul–Dec)" },
+  { id: "Q1", title: "performance:cycle_q1" },
+  { id: "Q2", title: "performance:cycle_q2" },
+  { id: "Q3", title: "performance:cycle_q3" },
+  { id: "Q4", title: "performance:cycle_q4" },
+  { id: "Annual", title: "performance:cycle_annual" },
+  { id: "H1", title: "performance:cycle_h1" },
+  { id: "H2", title: "performance:cycle_h2" },
 ];
 
 export const kpiCategoryOptions = [
-  { id: "Productivity", title: "Productivity" },
-  { id: "Quality", title: "Quality" },
-  { id: "Collaboration", title: "Collaboration" },
-  { id: "Initiative", title: "Initiative" },
-  { id: "Attendance", title: "Attendance" },
-  { id: "Innovation", title: "Innovation" },
-  { id: "Leadership", title: "Leadership" },
-  { id: "Customer Focus", title: "Customer Focus" },
+  { id: "Productivity", title: "performance:kpi_productivity" },
+  { id: "Quality", title: "performance:kpi_quality" },
+  { id: "Collaboration", title: "performance:kpi_collaboration" },
+  { id: "Initiative", title: "performance:kpi_initiative" },
+  { id: "Attendance", title: "performance:kpi_attendance" },
+  { id: "Innovation", title: "performance:kpi_innovation" },
+  { id: "Leadership", title: "performance:kpi_leadership" },
+  { id: "Customer Focus", title: "performance:kpi_customer_focus" },
 ];
 
 export const exitTypeOptions = [
-  { id: "Resignation", title: "Resignation" },
-  { id: "Retirement", title: "Retirement" },
-  { id: "Termination", title: "Termination" },
-  { id: "Absconding", title: "Absconding" },
-  { id: "Contract End", title: "Contract End" },
+  { id: "Resignation", title: "offboarding:type_resignation" },
+  { id: "Retirement", title: "offboarding:type_retirement" },
+  { id: "Termination", title: "offboarding:type_termination" },
+  { id: "Absconding", title: "offboarding:type_absconding" },
+  { id: "Contract End", title: "offboarding:type_contract_end" },
 ];
 
 export const exitStatusOptions = [
-  { id: "Notice Period", title: "Notice Period" },
-  { id: "Clearance", title: "Clearance" },
-  { id: "Settlement", title: "Settlement" },
-  { id: "Completed", title: "Completed" },
-  { id: "Cancelled", title: "Cancelled" },
+  { id: "Notice Period", title: "offboarding:status_notice_period" },
+  { id: "Clearance", title: "offboarding:status_clearance" },
+  { id: "Settlement", title: "offboarding:status_settlement" },
+  { id: "Completed", title: "offboarding:status_completed" },
+  { id: "Cancelled", title: "offboarding:status_cancelled" },
 ];
 
 export const exitStatusFilterOptions = [
-  { id: "", title: "All Status" },
+  { id: "", title: "offboarding:all_status" },
   ...exitStatusOptions,
 ];
 
@@ -2457,29 +2396,29 @@ export const CLEARANCE_LABELS = {
 };
 
 export const exitInterviewReasonOptions = [
-  { id: "Better Opportunity", title: "Better Opportunity" },
-  { id: "Compensation", title: "Compensation" },
-  { id: "Career Growth", title: "Career Growth" },
-  { id: "Work-Life Balance", title: "Work-Life Balance" },
-  { id: "Management / Culture", title: "Management / Culture" },
-  { id: "Relocation", title: "Relocation" },
-  { id: "Retirement", title: "Retirement" },
-  { id: "Contract End", title: "Contract End" },
-  { id: "Other", title: "Other" },
+  { id: "Better Opportunity", title: "offboarding:reason_better_opportunity" },
+  { id: "Compensation", title: "offboarding:reason_compensation" },
+  { id: "Career Growth", title: "offboarding:reason_career_growth" },
+  { id: "Work-Life Balance", title: "offboarding:reason_work_life" },
+  { id: "Management / Culture", title: "offboarding:reason_management" },
+  { id: "Relocation", title: "offboarding:reason_relocation" },
+  { id: "Retirement", title: "offboarding:reason_retirement" },
+  { id: "Contract End", title: "offboarding:reason_contract_end" },
+  { id: "Other", title: "offboarding:reason_other" },
 ];
 
 export const wouldRehireOptions = [
-  { id: "Yes", title: "Yes" },
-  { id: "No", title: "No" },
-  { id: "Maybe", title: "Maybe" },
+  { id: "Yes", title: "offboarding:yes" },
+  { id: "No", title: "offboarding:no" },
+  { id: "Maybe", title: "offboarding:maybe" },
 ];
 
 export const onboardingTaskCategoryOptions = [
-  { id: "documentation", title: "Documentation" },
-  { id: "it_access", title: "IT & Access" },
-  { id: "workplace", title: "Workplace Setup" },
-  { id: "payroll", title: "Payroll & Compliance" },
-  { id: "orientation", title: "Orientation" },
+  { id: "documentation", title: "hrhub:cat_documentation" },
+  { id: "it_access", title: "hrhub:cat_it_access" },
+  { id: "workplace", title: "hrhub:cat_workplace" },
+  { id: "payroll", title: "hrhub:cat_payroll" },
+  { id: "orientation", title: "hrhub:cat_orientation" },
 ];
 
 export const ONBOARDING_STATUS = {

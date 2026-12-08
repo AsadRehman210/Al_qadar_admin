@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { HiOutlineClipboardDocumentList } from "react-icons/hi2";
-import { requestTypeById } from "../../Requests/requestsFakeData";
+import { requestTypeById } from "../../Requests/requestsCatalog";
 import { fetchRequestsByEmployee, showRequestsByEmployee, showRequestsByEmployeeLoading, clearRequestsByEmployee } from "store/slices/requestSlice";
 import { APPROVAL_STATUS_BADGE } from "global/approvalEngine";
 import { SkeletonTable } from "components/Skeleton";
@@ -79,13 +79,13 @@ const RequestsTab = ({ data }) => {
                   >
                     <td className="py-2.5 px-4 text-slate-800 dark:text-white/90">{r.requestNumber}</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{requestTypeById(r.type)?.name || r.type}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70 max-w-[220px] truncate">{r.summary}</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{r.summary}</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{r.createdAt ? new Date(r.createdAt).toLocaleDateString() : ""}</td>
                     <td className="py-2.5 px-4">
                       <span
-                        className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${
+                        className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${
                           APPROVAL_STATUS_BADGE[r.status] || "bg-slate-100 text-slate-700"
-                        }`}
+                      }`}
                       >
                         {r.status}
                       </span>

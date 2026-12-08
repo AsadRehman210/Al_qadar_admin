@@ -15,7 +15,7 @@ import { cardRows } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
 import { SkeletonCards } from "components/Skeleton";
 import { TYPE_ICON } from "../index";
-import { REQUEST_TYPES, requestTypeById } from "../requestsFakeData";
+import { REQUEST_TYPES, requestTypeById } from "../requestsCatalog";
 import { LuClipboardList } from "react-icons/lu";
 import {
   fetchRequests,
@@ -189,7 +189,7 @@ const Approvals = ({ stage = "manager" }) => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[req.status]}`}>{req.status}</span>
+                    <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[req.status]}`}>{req.status}</span>
                     <p className="text-xs text-slate-400 mt-0.5">{req.requestNumber}</p>
                   </div>
                 </div>

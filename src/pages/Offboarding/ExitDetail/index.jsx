@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
@@ -13,19 +13,18 @@ import {
 import Button from "components/Button";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
+import ActionPopup from "components/ActionPopup";
 import { SkeletonDetail } from "components/Skeleton";
 import {
   CLEARANCE_SECTIONS,
-  CLEARANCE_LABELS,
   EXIT_STATUS,
   EXIT_STATUS_BADGE,
+  exitStatusOptions,
+  exitTypeOptions,
   exitInterviewReasonOptions,
   wouldRehireOptions,
 } from "global/constant";
 import { fetchAssets, showAssets, returnAsset } from "store/slices/assetSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
-import { fetchDesignations, showDesignations } from "store/slices/designationSlice";
 import {
   fetchExitById,
   showCurrentExit,
@@ -45,6 +44,11 @@ const { view_offboarding, edit_offboarding } = alqadar_role_ids;
 
 const STEPS = [EXIT_STATUS.NOTICE_PERIOD, EXIT_STATUS.CLEARANCE, EXIT_STATUS.SETTLEMENT, EXIT_STATUS.COMPLETED];
 
+const optionLabel = (options, id, t) => {
+  const opt = options.find((o) => o.id === id);
+  return opt ? t(opt.title) : id || "—";
+};
+
 const ClearanceCard = ({ title, section, item, onCleared, extra, canEdit }) => {
   const { t } = useTranslation();
   const [notes, setNotes] = useState(item?.notes || "");
@@ -61,7 +65,7 @@ const ClearanceCard = ({ title, section, item, onCleared, extra, canEdit }) => {
               : "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
           }`}
         >
-          {item?.status || "Pending"}
+          {cleared ? t("offboarding:cleared") : t("offboarding:pending")}
         </span>
       </div>
 
@@ -106,9 +110,9 @@ const ExitInterviewCard = ({ exit, onSaved, canEdit }) => {
         <h3 className="font-semibold text-slate-900 dark:text-white mb-3">{t("offboarding:exit_interview")}</h3>
         <div className="grid grid-cols-2 gap-y-2 text-sm">
           <span className="text-slate-500 dark:text-white/50">{t("offboarding:exit_reason_category")}</span>
-          <span className="font-medium text-slate-800 dark:text-white">{exit.exitInterview.reasonCategory}</span>
+          <span className="font-medium text-slate-800 dark:text-white">{optionLabel(exitInterviewReasonOptions, exit.exitInterview.reasonCategory, t)}</span>
           <span className="text-slate-500 dark:text-white/50">{t("offboarding:would_rehire")}</span>
-          <span className="font-medium text-slate-800 dark:text-white">{exit.exitInterview.wouldRehire ? "Yes" : "No"}</span>
+          <span className="font-medium text-slate-800 dark:text-white">{exit.exitInterview.wouldRehire ? t("offboarding:yes") : t("offboarding:no")}</span>
         </div>
         {exit.exitInterview.comments && (
           <p className="text-sm text-slate-600 dark:text-white/70 mt-3 italic">&quot;{exit.exitInterview.comments}&quot;</p>
@@ -149,7 +153,7 @@ const ExitInterviewCard = ({ exit, onSaved, canEdit }) => {
                     : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/70 hover:bg-slate-200"
                 }`}
               >
-                {opt.title}
+                {t(opt.title)}
               </button>
             ))}
           </div>
@@ -173,7 +177,7 @@ const ExitInterviewCard = ({ exit, onSaved, canEdit }) => {
               })).unwrap();
               await onSaved();
             } catch (err) {
-              toast.error(err || "Failed to save exit interview.");
+              toast.error(err || t("offboarding:interview_save_failed"));
             }
           }}
           className="!w-full !rounded-lg !h-10 !bg-teal-600 hover:!bg-teal-700 !border-0 !text-white !text-sm"
@@ -188,21 +192,18 @@ const ExitDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const confirmRef = useRef();
+  const [pendingAction, setPendingAction] = useState(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const exit = useSelector(showCurrentExit);
   const exitLoading = useSelector(showCurrentExitLoading);
   const settlementPreview = useSelector(showSettlementPreview);
-  const employees = useSelector(showEmployees);
-  const departments = useSelector(showDepartments);
-  const designations = useSelector(showDesignations);
   const assignedAssets = useSelector(showAssets);
 
   useEffect(() => {
     dispatch(fetchExitById(id));
-    dispatch(fetchEmployees());
-    dispatch(fetchDepartments());
-    dispatch(fetchDesignations());
     return () => dispatch(clearCurrentExit());
   }, [dispatch, id]);
 
@@ -215,10 +216,6 @@ const ExitDetail = () => {
   useEffect(() => {
     if (exit?.employeeId) dispatch(fetchAssets({ assignedToId: exit.employeeId }));
   }, [dispatch, exit?.employeeId]);
-
-  const employeesById = useMemo(() => Object.fromEntries(employees.map((e) => [e.id, e])), [employees]);
-  const departmentsById = useMemo(() => Object.fromEntries(departments.map((d) => [d.id, d])), [departments]);
-  const designationsById = useMemo(() => Object.fromEntries(designations.map((d) => [d.id, d])), [designations]);
 
   if (!checkRoleAuth(view_offboarding)) return null;
 
@@ -237,54 +234,85 @@ const ExitDetail = () => {
     );
   }
 
-  const emp = employeesById[exit.employeeId];
-  const employeeName = emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—";
-  const department = emp ? departmentsById[emp.departmentId]?.name || "—" : "—";
-  const designation = emp ? designationsById[emp.designationId]?.title || "—" : "—";
+  const employeeName = exit.employeeName || "—";
+  const department = exit.department || "—";
+  const designation = exit.designation || "—";
 
   const clearance = exit.clearance || {};
   const allCleared = CLEARANCE_SECTIONS.every((s) => clearance[s]?.status === "Cleared");
   const currentStepIdx = STEPS.indexOf(exit.status);
 
-  const handleClear = async (section, notes) => {
-    try {
-      await dispatch(updateClearanceItem({ id: exit.id, section, data: { status: "Cleared", notes } })).unwrap();
-      await dispatch(fetchExitById(id));
-      toast.success(t("offboarding:section_cleared", { section: CLEARANCE_LABELS[section] }));
-    } catch (err) {
-      toast.error(err || "Failed to clear section.");
-    }
+  const openConfirm = (action) => {
+    setPendingAction(action);
+    queueMicrotask(() => confirmRef.current?.openModal?.(action));
   };
 
-  const handleReturnAsset = async (assetId) => {
-    try {
-      await dispatch(returnAsset({
-        id: assetId,
-        data: { returnDate: dayjs().format("YYYY-MM-DD"), notes: t("offboarding:returned_on_exit") },
-      })).unwrap();
-      dispatch(fetchAssets({ assignedToId: exit.employeeId }));
-    } catch (err) {
-      toast.error(err || "Failed to return asset.");
+  const confirmCopy = useMemo(() => {
+    if (!pendingAction) return { title: "", description: "", confirmClass: "" };
+    if (pendingAction.type === "cancel") {
+      return {
+        title: t("offboarding:confirm_cancel_title"),
+        description: t("offboarding:confirm_cancel_desc"),
+        confirmClass: "",
+      };
     }
-  };
-
-  const handleProcessSettlement = async () => {
-    try {
-      await dispatch(processSettlement(exit.id)).unwrap();
-      await dispatch(fetchExitById(id));
-      toast.success(t("offboarding:exit_completed"));
-    } catch (err) {
-      toast.error(err || "Failed to process settlement.");
+    if (pendingAction.type === "settlement") {
+      return {
+        title: t("offboarding:confirm_settlement_title"),
+        description: t("offboarding:confirm_settlement_desc"),
+        confirmClass: "!bg-[var(--color-teal-500)] !border-[var(--color-teal-500)]",
+      };
     }
-  };
+    if (pendingAction.type === "clear") {
+      return {
+        title: t("offboarding:confirm_clear_title"),
+        description: t("offboarding:confirm_clear_desc", { section: t(`offboarding:${pendingAction.section}`) }),
+        confirmClass: "!bg-[var(--color-teal-500)] !border-[var(--color-teal-500)]",
+      };
+    }
+    return {
+      title: t("offboarding:confirm_return_asset_title"),
+      description: t("offboarding:confirm_return_asset_desc"),
+      confirmClass: "!bg-[var(--color-teal-500)] !border-[var(--color-teal-500)]",
+    };
+  }, [pendingAction, t]);
 
-  const handleCancel = async () => {
+  const onConfirmAction = async () => {
+    if (!pendingAction) return;
+    setActionLoading(true);
     try {
-      await dispatch(cancelExit(exit.id)).unwrap();
-      await dispatch(fetchExitById(id));
-      toast.success(t("offboarding:exit_cancelled"));
+      if (pendingAction.type === "clear") {
+        await dispatch(updateClearanceItem({
+          id: exit.id,
+          section: pendingAction.section,
+          data: { status: "Cleared", notes: pendingAction.notes },
+        })).unwrap();
+        await dispatch(fetchExitById(id));
+        toast.success(t("offboarding:section_cleared", { section: t(`offboarding:${pendingAction.section}`) }));
+      } else if (pendingAction.type === "return_asset") {
+        await dispatch(returnAsset({
+          id: pendingAction.assetId,
+          data: { returnDate: dayjs().format("YYYY-MM-DD"), notes: t("offboarding:returned_on_exit") },
+        })).unwrap();
+        dispatch(fetchAssets({ assignedToId: exit.employeeId }));
+      } else if (pendingAction.type === "settlement") {
+        await dispatch(processSettlement(exit.id)).unwrap();
+        await dispatch(fetchExitById(id));
+        toast.success(t("offboarding:exit_completed"));
+      } else if (pendingAction.type === "cancel") {
+        await dispatch(cancelExit(exit.id)).unwrap();
+        await dispatch(fetchExitById(id));
+        toast.success(t("offboarding:exit_cancelled"));
+      }
     } catch (err) {
-      toast.error(err || "Failed to cancel exit.");
+      if (pendingAction.type === "clear") toast.error(err || t("offboarding:clear_failed"));
+      else if (pendingAction.type === "return_asset") toast.error(err || t("offboarding:return_asset_failed"));
+      else if (pendingAction.type === "settlement") toast.error(err || t("offboarding:settlement_failed"));
+      else toast.error(err || t("offboarding:cancel_failed"));
+    } finally {
+      setActionLoading(false);
+      confirmRef.current?.closeModal?.();
+      setPendingAction(null);
     }
   };
 
@@ -312,7 +340,7 @@ const ExitDetail = () => {
             </div>
           </div>
           <span className={`px-3 py-1.5 rounded-full text-sm font-semibold ${EXIT_STATUS_BADGE[exit.status]}`}>
-            {exit.status}
+            {optionLabel(exitStatusOptions, exit.status, t)}
           </span>
         </div>
 
@@ -330,7 +358,7 @@ const ExitDetail = () => {
                 {idx + 1}
               </div>
               <span className="ltr:ml-2 rtl:mr-2 text-xs font-medium text-slate-600 dark:text-white/70 whitespace-nowrap">
-                {step}
+                {optionLabel(exitStatusOptions, step, t)}
               </span>
               {idx < STEPS.length - 1 && (
                 <div className={`h-0.5 flex-1 mx-3 ${idx < currentStepIdx ? "bg-teal-500" : "bg-slate-100 dark:bg-white/10"}`} />
@@ -345,7 +373,7 @@ const ExitDetail = () => {
               <h2 className="font-semibold text-slate-800 dark:text-white mb-4">{t("offboarding:exit_info")}</h2>
               <div className="grid grid-cols-2 gap-y-3 text-sm">
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:exit_type")}</span>
-                <span className="font-medium text-slate-800 dark:text-white">{exit.exitType}</span>
+                <span className="font-medium text-slate-800 dark:text-white">{optionLabel(exitTypeOptions, exit.exitType, t)}</span>
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:resignation_date")}</span>
                 <span className="font-medium text-slate-800 dark:text-white">{exit.resignationDate ? dayjs(exit.resignationDate).format("YYYY-MM-DD") : "—"}</span>
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:last_working_day")}</span>
@@ -367,7 +395,7 @@ const ExitDetail = () => {
                 title={t("offboarding:assets")}
                 section="assets"
                 item={clearance.assets}
-                onCleared={handleClear}
+                onCleared={(section, notes) => openConfirm({ type: "clear", section, notes })}
                 canEdit={canEdit}
                 extra={
                   assignedAssets.length > 0 && (
@@ -378,7 +406,7 @@ const ExitDetail = () => {
                           {canEdit && (
                           <button
                             type="button"
-                            onClick={() => handleReturnAsset(a.id)}
+                            onClick={() => openConfirm({ type: "return_asset", assetId: a.id })}
                             className="text-xs font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-300"
                           >
                             {t("offboarding:mark_returned")}
@@ -390,9 +418,9 @@ const ExitDetail = () => {
                   )
                 }
               />
-              <ClearanceCard title={t("offboarding:finance")} section="finance" item={clearance.finance} onCleared={handleClear} canEdit={canEdit} />
-              <ClearanceCard title={t("offboarding:it")} section="it" item={clearance.it} onCleared={handleClear} canEdit={canEdit} />
-              <ClearanceCard title={t("offboarding:manager")} section="manager" item={clearance.manager} onCleared={handleClear} canEdit={canEdit} />
+              <ClearanceCard title={t("offboarding:finance")} section="finance" item={clearance.finance} onCleared={(section, notes) => openConfirm({ type: "clear", section, notes })} canEdit={canEdit} />
+              <ClearanceCard title={t("offboarding:it")} section="it" item={clearance.it} onCleared={(section, notes) => openConfirm({ type: "clear", section, notes })} canEdit={canEdit} />
+              <ClearanceCard title={t("offboarding:manager")} section="manager" item={clearance.manager} onCleared={(section, notes) => openConfirm({ type: "clear", section, notes })} canEdit={canEdit} />
             </div>
 
             <ExitInterviewCard exit={exit} onSaved={() => dispatch(fetchExitById(id))} canEdit={canEdit} />
@@ -446,7 +474,7 @@ const ExitDetail = () => {
                       title={t("offboarding:process_settlement")}
                       icon={FiCheckCircle}
                       disabled={!allCleared}
-                      onClick={handleProcessSettlement}
+                      onClick={() => openConfirm({ type: "settlement" })}
                       className="!w-full !rounded-md !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] !border-0 !text-white disabled:!opacity-50"
                     />
                     )}
@@ -456,7 +484,7 @@ const ExitDetail = () => {
                     {canEdit && (
                     <button
                       type="button"
-                      onClick={handleCancel}
+                      onClick={() => openConfirm({ type: "cancel" })}
                       className="w-full text-center text-xs font-medium text-slate-400 hover:text-rose-500"
                     >
                       {t("offboarding:cancel_exit")}
@@ -469,6 +497,17 @@ const ExitDetail = () => {
           </div>
         </div>
       </div>
+
+      <ActionPopup
+        ref={confirmRef}
+        title={confirmCopy.title}
+        description={confirmCopy.description}
+        confirm={t("yes")}
+        cancel={t("cancel")}
+        loading={actionLoading}
+        confirmClass={confirmCopy.confirmClass}
+        onClick={onConfirmAction}
+      />
     </div>
   );
 };

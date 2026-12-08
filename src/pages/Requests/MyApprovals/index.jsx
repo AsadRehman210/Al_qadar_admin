@@ -8,7 +8,7 @@ import { APPROVAL_STATUS_BADGE } from "global/approvalEngine";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { LOAN_STATUS, EXPENSE_STATUS, RUN_STATUS, SP_STATUS } from "global/constant";
-import { APPROVAL_STATUS, requestTypeById } from "pages/Requests/requestsFakeData";
+import { APPROVAL_STATUS, requestTypeById } from "pages/Requests/requestsCatalog";
 import { SkeletonCards } from "components/Skeleton";
 import {
   showLastUpdated as requestUpdated,
@@ -131,8 +131,8 @@ const ApprovalCard = ({ item, onOpen }) => {
           <span className="text-[10px] uppercase font-bold tracking-wide text-slate-400">{meta.label}</span>
           <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${APPROVAL_STATUS_BADGE[item.status] || "bg-slate-100 text-slate-600"}`}>{item.status}</span>
         </div>
-        <p className="font-semibold text-slate-800 dark:text-white truncate">{item.title}</p>
-        <p className="text-xs text-slate-500 dark:text-white/60 truncate">{item.employeeName} · {item.sub}</p>
+        <p className="font-semibold text-slate-800 dark:text-white">{item.title}</p>
+        <p className="text-xs text-slate-500 dark:text-white/60">{item.employeeName} · {item.sub}</p>
       </div>
     </button>
   );

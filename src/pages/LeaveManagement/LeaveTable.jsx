@@ -1,18 +1,18 @@
-import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
-import { FiEye } from "react-icons/fi";
-import Pagination from "components/Pagination";
-import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import SelectDropdown from "components/SelectDropdown";
-import TableState from "components/TableState";
-import { tableRows, leaveStatusBadge } from "global/constant";
-import { labelOf } from "components/AuditMeta";
+import { useTranslation } from"react-i18next";
+import { Link } from"react-router";
+import { FiEye } from"react-icons/fi";
+import Pagination from"components/Pagination";
+import { FaAngleLeft, FaAngleRight } from"react-icons/fa6";
+import SelectDropdown from"components/SelectDropdown";
+import TableState from"components/TableState";
+import { tableRows, leaveStatusBadge } from"global/constant";
+import { labelOf } from"components/AuditMeta";
 
 // No PUT/DELETE endpoint exists for leave requests on the backend — only
 // apply/approve/reject/cancel — so Edit/Delete row actions were removed
 // (cancel lives on the Detail page instead, matching the Loan/Expense
 // precedent of dropping UI capabilities the backend doesn't support).
-const LeaveTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows, totalPages, baseUrl = "/leave-management" }) => {
+const LeaveTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows, totalPages, baseUrl ="/leave-management" }) => {
   const { t } = useTranslation();
   const list = data;
 
@@ -35,10 +35,10 @@ const LeaveTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows
                   t("created_by"),
                   t("updated_by"),
                   t("leave:actions"),
-                ].map((h, i) => (
+                ].map((h, i, arr) => (
                   <th
                     key={h}
-                    className={`px-4 py-4 text-start font-semibold text-white/95 whitespace-nowrap ${i === 0 ? "pl-6" : ""}`}
+                    className={`px-4 py-4 text-start font-semibold text-white/95 whitespace-nowrap ${i === 0 ? "pl-6 rounded-tl-md" :""} ${i === arr.length - 1 ? "pr-6 rounded-tr-md" :""}`}
                   >
                     {h}
                   </th>
@@ -52,45 +52,45 @@ const LeaveTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows
                   key={row.id}
                   className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10"
                 >
-                  <td className="px-4 py-4 pl-6 font-semibold text-slate-800 dark:text-white">
+                  <td className="px-4 py-4 pl-6 font-semibold text-slate-800 dark:text-white whitespace-nowrap">
                     {row.leaveNumber}
                   </td>
-                  <td className="px-4 py-4">
+                  <td className="px-4 py-4 whitespace-nowrap">
                     <p className="font-semibold text-slate-900 dark:text-white">{row.employeeName}</p>
                     <p className="text-xs text-slate-500 dark:text-white/60">{row.employeeCode}</p>
                     <p className="text-xs text-slate-400 dark:text-white/40">{row.department}</p>
                   </td>
-                  <td className="px-4 py-4 text-slate-700 dark:text-white/80">{row.leaveTypeName}</td>
-                  <td className="px-4 py-4 text-slate-600 dark:text-white/80">{row.fromDate}</td>
-                  <td className="px-4 py-4 text-slate-600 dark:text-white/80">{row.toDate}</td>
-                  <td className="px-4 py-4 font-semibold text-slate-700 dark:text-white">{row.days}</td>
-                  <td className="px-4 py-4">
+                  <td className="px-4 py-4 text-slate-700 dark:text-white/80 whitespace-nowrap">{row.leaveTypeName}</td>
+                  <td className="px-4 py-4 text-slate-600 dark:text-white/80 whitespace-nowrap">{row.fromDate}</td>
+                  <td className="px-4 py-4 text-slate-600 dark:text-white/80 whitespace-nowrap">{row.toDate}</td>
+                  <td className="px-4 py-4 font-semibold text-slate-700 dark:text-white whitespace-nowrap">{row.days}</td>
+                  <td className="px-4 py-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex px-2.5 py-1 rounded-full text-xs font-medium ${
+                      className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-medium ${
                         row.appliedVia === "employee"
-                          ? "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300"
+                          ? "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300"
                           : "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300"
-                      }`}
+                    }`}
                     >
                       {row.appliedVia === "employee" ? t("leave:self_applied") : t("leave:hr_applied")}
                     </span>
                   </td>
-                  <td className="px-4 py-4">
+                  <td className="px-4 py-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
+                      className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                         leaveStatusBadge[row.status] || "bg-slate-100 text-slate-700"
-                      }`}
+                    }`}
                     >
                       {row.status}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                     {labelOf(row, "created") || "—"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                     {labelOf(row, "updated") || "—"}
                   </td>
-                    <td className="px-4 py-4 pr-6">
+                    <td className="px-4 py-4 pr-6 whitespace-nowrap">
                     <div className="flex items-center gap-2 text-slate-500 dark:text-white/70">
                       <Link to={`${baseUrl}/details/${row.id}`} title={t("view")} className="hover:text-teal-600">
                         <FiEye className="h-4 w-4" />

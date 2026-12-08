@@ -70,6 +70,7 @@
   "pending": "Pending",
   "partial": "Partial",
   "cash": "Cash",
+  "credit_card": "Credit card",
   "bank_transfer": "Bank transfer",
   "other": "Other",
   "save_success": "Purchase saved successfully",

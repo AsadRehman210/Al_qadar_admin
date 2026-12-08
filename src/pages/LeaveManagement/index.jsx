@@ -79,7 +79,7 @@ const LeaveManagement = () => {
           <div className="flex flex-wrap gap-2 shrink-0">
             {checkRoleAuth(view_leave_type) && (
               <Button
-                className="!w-auto !rounded-lg !h-10 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white hover:!bg-slate-50"
+                className="!w-auto !rounded-lg !h-11 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white hover:!bg-slate-50"
                 onClick={() => navigate("/leave-management/leave-types")}
                 type="button"
                 title={t("leave:leave_types")}
@@ -87,7 +87,7 @@ const LeaveManagement = () => {
             )}
             {checkRoleAuth(view_leave) && (
               <Button
-                className="!w-auto !rounded-lg !h-10 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white hover:!bg-slate-50"
+                className="!w-auto !rounded-lg !h-11 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white hover:!bg-slate-50"
                 onClick={() => navigate("/leave-management/balances")}
                 type="button"
                 title={t("leave:leave_balances")}
@@ -95,7 +95,7 @@ const LeaveManagement = () => {
             )}
             {/* Employee self-service: apply own leave */}
             <Button
-              className="!w-auto !rounded-lg !h-10 !px-4 !border-0 !text-white !bg-gradient-to-br !from-purple-500 !to-purple-600 hover:!from-purple-600 hover:!to-purple-700"
+              className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700"
               onClick={() => navigate("/leave-management/apply")}
               type="button"
               title={t("leave:apply_leave")}
@@ -104,7 +104,7 @@ const LeaveManagement = () => {
             />
             {checkRoleAuth(add_leave) && (
               <Button
-                className="!w-auto !rounded-lg !h-10 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600"
+                className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700"
                 onClick={() => navigate("/leave-management/add")}
                 type="button"
                 title={t("leave:add_leave_hr")}
@@ -140,14 +140,14 @@ const LeaveManagement = () => {
           <button
             type="button"
             onClick={() => navigate("/leave-management/apply")}
-            className="flex items-center gap-4 p-4 rounded-2xl border-2 border-purple-200 bg-purple-50 dark:bg-purple-500/10 dark:border-purple-500/30 hover:border-purple-400 transition-all text-start"
+            className="flex items-center gap-4 p-4 rounded-2xl border-2 border-teal-200 bg-teal-50 dark:bg-teal-500/10 dark:border-teal-500/30 hover:border-teal-400 transition-all text-start"
           >
-            <div className="w-11 h-11 rounded-xl bg-purple-500 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-teal-500 flex items-center justify-center shrink-0">
               <LuCalendarPlus className="h-5 w-5 text-white" />
             </div>
             <div>
-              <p className="font-semibold text-purple-800 dark:text-purple-300">{t("leave:apply_leave")}</p>
-              <p className="text-xs text-purple-600 dark:text-purple-400 mt-0.5">{t("leave:apply_leave_sub")}</p>
+              <p className="font-semibold text-teal-800 dark:text-teal-300">{t("leave:apply_leave")}</p>
+              <p className="text-xs text-teal-600 dark:text-teal-400 mt-0.5">{t("leave:apply_leave_sub")}</p>
             </div>
           </button>
 

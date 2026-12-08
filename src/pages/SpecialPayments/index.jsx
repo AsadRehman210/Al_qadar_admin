@@ -89,7 +89,7 @@ const SpecialPayments = () => {
     { label: t("payroll:sp_total_paid"), value: `SAR ${formatAmount(summary.totalPaid)}`, sub: `${summary.paidCount} payments`, color: "from-emerald-500 to-emerald-600" },
     { label: t("payroll:sp_pending_payment"), value: `SAR ${formatAmount(summary.totalPending)}`, sub: `${summary.pendingCount} approved`, color: "from-blue-500 to-blue-600" },
     { label: t("payroll:sp_draft"), value: summary.draftCount, sub: t("payroll:sp_awaiting_submission"), color: "from-slate-500 to-slate-600" },
-    { label: t("payroll:sp_total_count"), value: summary.totalCount, sub: t("payroll:sp_all_time"), color: "from-purple-500 to-purple-600" },
+    { label: t("payroll:sp_total_count"), value: summary.totalCount, sub: t("payroll:sp_all_time"), color: "from-teal-500 to-teal-600" },
   ];
 
   if (!checkRoleAuth(view_special_payment)) return null;
@@ -197,10 +197,10 @@ const SpecialPayments = () => {
                   <tr key={p.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/5 transition-colors">
                     <td className="px-4 py-4 pl-5">
                       <p className="font-semibold text-slate-800 dark:text-white">{p.title}</p>
-                      {p.notes && <p className="text-xs text-slate-400 truncate max-w-[180px]">{p.notes}</p>}
+                      {p.notes && <p className="text-xs text-slate-400">{p.notes}</p>}
                     </td>
                     <td className="px-4 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 whitespace-nowrap">{p.typeName}</span>
+                      <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300 whitespace-nowrap">{p.typeName}</span>
                     </td>
                     <td className="px-4 py-4 text-sm text-slate-600 dark:text-white/70 capitalize">
                       {p.target === "department" ? `Dept: ${p.departmentName}` : p.target === "individual" ? "Individual" : p.target === "custom" ? "Custom" : "All Employees"}
@@ -212,10 +212,10 @@ const SpecialPayments = () => {
                     <td className="px-4 py-4">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${SP_STATUS_BADGE[p.status] || ""}`}>{p.status}</span>
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(p, "created") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(p, "created") || ""}>
                       {labelOf(p, "created") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(p, "updated") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(p, "updated") || ""}>
                       {labelOf(p, "updated") || "—"}
                     </td>
                     <td className="px-4 py-4 pr-5">

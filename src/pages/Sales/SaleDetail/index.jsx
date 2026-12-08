@@ -107,14 +107,14 @@ const SaleDetail = () => {
                 {invoice.invoiceNumber}
               </h1>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   salePaymentStatusBadge[invoice.paymentStatus] || salePaymentStatusBadge.Pending
                 }`}
               >
                 {invoice.paymentStatus}
               </span>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   saleDeliveryStatusBadge[invoice.deliveryStatus] || saleDeliveryStatusBadge.Pending
                 }`}
               >
@@ -123,7 +123,7 @@ const SaleDetail = () => {
               {invoice.convertedFromQuotationId && (
                 <Link
                   to={`/quotation/detail/${invoice.convertedFromQuotationId}`}
-                  className="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:hover:bg-purple-500/25 transition-colors"
+                  className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-700 hover:bg-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:hover:bg-teal-500/25 transition-colors"
                 >
                   {t("sales:from_quotation", { defaultValue: "From Quotation" })} {invoice.convertedFromQuoteNumber || ""}
                 </Link>
@@ -144,7 +144,7 @@ const SaleDetail = () => {
                 • {invoice.date ? String(invoice.date).slice(0, 10) : "-"}
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   (Number(invoice.balanceDue) || 0) > 0
                     ? "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300 ring-1 ring-inset ring-rose-200 dark:ring-rose-500/25"
                     : "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/25"
@@ -153,7 +153,7 @@ const SaleDetail = () => {
                 {t("sales:balance_due")}: {formatAmount(invoice.balanceDue)} {invoice.currency || "SAR"}
               </span>
               {(Number(invoice.refundDue) || 0) > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 ring-1 ring-inset ring-amber-200 dark:ring-amber-500/25">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 ring-1 ring-inset ring-amber-200 dark:ring-amber-500/25">
                   {t("sales:refund_due", { defaultValue: "Refund due" })}: {formatAmount(invoice.refundDue)} {invoice.currency || "SAR"}
                 </span>
               )}

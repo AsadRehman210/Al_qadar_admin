@@ -7,7 +7,7 @@ export function AgencyMap() {
   return (
     <div className="relative w-full h-full flex items-center justify-center bg-muted/30 rounded-lg bg-gray-100">
       <div className="text-center flex flex-col gap-1">
-        <p className=" text-gray-500">Interactive map will be displayed here</p>
+        <p className="text-gray-500">Interactive map will be displayed here</p>
         <p className="text-xs text-gray-500">
           Showing 142 agencies across 28 countries
         </p>

@@ -63,14 +63,14 @@ const EntryTable = ({ columns, rows, minWidth, onEdit, onDelete, editingIndex })
                 editingIndex === idx
                   ? "bg-teal-50 dark:bg-teal-500/10"
                   : "hover:bg-slate-50 dark:hover:bg-white/5"
-              }`}
+            }`}
             >
               {row.map((cell, cIdx) => (
                 <td
                   key={cIdx}
                   className={`px-4 py-3 align-middle text-slate-700 dark:text-white/90 whitespace-nowrap first:pl-5 ${
                     cIdx === 0 ? "font-medium text-slate-900 dark:text-white" : ""
-                  }`}
+                }`}
                 >
                   {cell || "-"}
                 </td>
@@ -218,6 +218,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
 
   const onNext = (e) => {
     e.preventDefault();
+    // Documents tab removed — Qualification → Salary (index 3).
     setValidValues(3);
     setSelectedIndex(3);
   };
@@ -236,15 +237,17 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
           {educationFields.fields.length > 0 && (
             <EntryTable
               columns={[
+                t("sr_no"),
                 t("employees:degree_name"),
                 t("employees:field_major"),
                 t("employees:board_university"),
                 t("employees:end_date_passing_year"),
                 t("employees:percentage_cgpa"),
               ]}
-              minWidth="min-w-[700px]"
+              minWidth="min-w-[760px]"
               editingIndex={eduEditIndex}
-              rows={educationFields.fields.map((e) => [
+              rows={educationFields.fields.map((e, idx) => [
+                idx + 1,
                 e.degree_name,
                 e.field_major,
                 [e.institute_university, e.board_university].filter(Boolean).join(" • "),
@@ -363,15 +366,17 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
           {certificateFields.fields.length > 0 && (
             <EntryTable
               columns={[
+                t("sr_no"),
                 t("employees:certificate_name"),
                 t("employees:issuing_organization"),
                 t("employees:certificate_id"),
                 t("employees:issue_date"),
                 t("employees:expiry_date"),
               ]}
-              minWidth="min-w-[680px]"
+              minWidth="min-w-[740px]"
               editingIndex={certEditIndex}
-              rows={certificateFields.fields.map((c) => [
+              rows={certificateFields.fields.map((c, idx) => [
+                idx + 1,
                 c.certificate_name,
                 c.issuing_organization,
                 c.certificate_id,
@@ -501,14 +506,16 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
           {skillFields.fields.length > 0 && (
             <EntryTable
               columns={[
+                t("sr_no"),
                 t("employees:skill_name"),
                 t("employees:proficiency_level"),
                 t("employees:skill_type"),
                 t("employees:years_experience"),
               ]}
-              minWidth="min-w-[560px]"
+              minWidth="min-w-[620px]"
               editingIndex={skillEditIndex}
-              rows={skillFields.fields.map((s) => [
+              rows={skillFields.fields.map((s, idx) => [
+                idx + 1,
                 s.skill_name,
                 s.proficiency_level,
                 s.skill_type ? s.skill_type.replace("_", " ") : "",

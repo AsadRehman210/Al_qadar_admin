@@ -268,7 +268,7 @@ const AddLoan = ({ selfService = false }) => {
                     <div key={doc.id} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
                       <FiFileText className="h-5 w-5 text-teal-600 shrink-0" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-slate-800 dark:text-white truncate">{doc.name}</p>
+                        <p className="text-sm font-medium text-slate-800 dark:text-white">{doc.name}</p>
                         <p className="text-xs text-slate-400">{Math.round(doc.size / 1024)} KB</p>
                       </div>
                       <button type="button" onClick={() => setAttachedDocs((prev) => prev.filter((d) => d.id !== doc.id))}

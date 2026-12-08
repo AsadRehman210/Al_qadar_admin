@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { erpUrls } from "global/config";
-import { erpGet, erpPost, erpPut, isEmptyListResponse , buildQuery } from "api/erpClient";
+import { erpGet, erpPost, erpPut, erpDelete, isEmptyListResponse , buildQuery } from "api/erpClient";
 import { DROPDOWN_PAGE_LIMIT } from "global/constant";
 
 const initialState = {
@@ -71,6 +71,15 @@ export const updateDesignation = createAsyncThunk(
   },
 );
 
+export const deleteDesignation = createAsyncThunk(
+  "designation/delete",
+  async (id, { rejectWithValue }) => {
+    const response = await erpDelete(`${erpUrls.designations}/${id}`);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return id;
+  },
+);
+
 const designationSlice = createSlice({
   name: "designation",
   initialState,
@@ -125,6 +134,11 @@ const designationSlice = createSlice({
         const idx = state.list.findIndex((d) => d.id === action.payload?.id);
         if (idx !== -1) state.list[idx] = action.payload;
         state.current = action.payload;
+      })
+      .addCase(deleteDesignation.fulfilled, (state, action) => {
+        state.list = state.list.filter((d) => d.id !== action.payload);
+        state.totalRecords = Math.max(0, (state.totalRecords || 0) - 1);
+        if (state.current?.id === action.payload) state.current = null;
       });
   },
 });

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { FiArrowLeft, FiArrowRight, FiCheck } from "react-icons/fi";
@@ -110,13 +110,13 @@ const CreateRun = () => {
                     : i < step
                     ? "bg-emerald-100 text-emerald-700"
                     : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50"
-                }`}
+              }`}
                 onClick={() => i < step && setStep(i)}
               >
                 <span
                   className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${
                     i < step ? "bg-emerald-500 text-white" : i === step ? "bg-white/30 text-white" : "bg-slate-300 text-slate-600"
-                  }`}
+                }`}
                 >
                   {i < step ? <FiCheck /> : i + 1}
                 </span>
@@ -218,7 +218,7 @@ const CreateRun = () => {
                       checked
                         ? "border-teal-400 bg-teal-50 dark:bg-teal-500/10"
                         : "border-slate-200 dark:border-white/10 hover:border-slate-300"
-                    }`}
+                  }`}
                   >
                     <input
                       type="checkbox"

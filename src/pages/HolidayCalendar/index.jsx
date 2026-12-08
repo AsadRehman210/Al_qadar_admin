@@ -187,7 +187,7 @@ const HolidayCalendar = () => {
           </div>
           <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white col-span-2 lg:col-span-1">
             <p className="text-sm font-medium opacity-80">{t("hrhub:next_holiday")}</p>
-            <p className="text-lg font-bold mt-1 truncate">{summary.next ? summary.next.name : "�"}</p>
+            <p className="text-lg font-bold mt-1">{summary.next ? summary.next.name : "�"}</p>
             {summary.next && <p className="text-xs opacity-80">{dayjs(summary.next.date).format("ddd, DD MMM YYYY")}</p>}
           </div>
         </div>
@@ -261,17 +261,17 @@ const HolidayCalendar = () => {
                       <span className="text-[10px] uppercase">{dayjs(h.date).format("MMM")}</span>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-800 dark:text-white truncate">{h.name}</p>
+                      <p className="font-semibold text-slate-800 dark:text-white">{h.name}</p>
                       <p className="text-xs text-slate-500 dark:text-white/50 flex items-center gap-1.5">
                         <LuCalendarDays className="h-3.5 w-3.5" />
                         {dayjs(h.date).format("dddd, DD MMM YYYY")}
                         {h.recurring && <span className="ml-1">� {t("hrhub:recurring")}</span>}
                       </p>
                     </div>
-                    <AuditLine record={h} className="max-w-[180px]" />
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${HOLIDAY_TYPE_BADGE[h.type]}`}>{typeLabel(h.type)}</span>
+                    <AuditLine record={h} className="" />
+                    <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${HOLIDAY_TYPE_BADGE[h.type]}`}>{typeLabel(h.type)}</span>
                     {past && (
-                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50">
+                      <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50">
                         {t("hrhub:past_holiday")}
                       </span>
                     )}

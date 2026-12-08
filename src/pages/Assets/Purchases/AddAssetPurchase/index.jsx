@@ -15,7 +15,7 @@ import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown"
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { purchaseTaxRecoverableOptions } from "global/constant";
+import { purchaseTaxRecoverableOptions, paymentMethodOptions } from "global/constant";
 import {
   fetchSuppliersDropdown,
   showSupplierDropdownOptions,
@@ -53,6 +53,27 @@ const AddAssetPurchase = () => {
   const supplierHasMore = useSelector(showSupplierDropdownHasMore);
   const supplierLoading = useSelector(showSupplierDropdownLoading);
 
+  const paymentStatusOpts = useMemo(
+    () => [
+      { id: "Pending", title: t("asset:pay_status_pending") },
+      { id: "Partial", title: t("asset:pay_status_partial") },
+      { id: "Cleared", title: t("asset:pay_status_fully_paid") },
+    ],
+    [t],
+  );
+
+  const payMethodOpts = useMemo(
+    () =>
+      paymentMethodOptions.map((o) => {
+        const pk = `purchase:${o.title}`;
+        const label = t(pk);
+        return { id: o.id, title: label !== pk ? label : t(o.title) };
+      }),
+    [t],
+  );
+
+  const todayStr = dayjs().format("YYYY-MM-DD");
+
   const methods = useForm({
     mode: "onChange",
     defaultValues: {
@@ -62,6 +83,9 @@ const AddAssetPurchase = () => {
       taxRecoverable: "yes",
       notes: "",
       lines: [emptyLine()],
+      paidAmount: "",
+      paymentDate: dayjs().format("YYYY-MM-DD"),
+      paymentReference: "",
     },
   });
   const { handleSubmit, reset, control, register, setValue, watch, formState: { errors, isSubmitting } } = methods;
@@ -72,6 +96,22 @@ const AddAssetPurchase = () => {
   const [selSupplier, setSelSupplier] = useState(null);
   const [selTaxRecoverable, setSelTaxRecoverable] = useState(purchaseTaxRecoverableOptions[0]);
   const [supplierSearch, setSupplierSearch] = useState("");
+  const [selPayStatus, setSelPayStatus] = useState(null);
+  const [selPayMethod, setSelPayMethod] = useState(null);
+
+  useEffect(() => {
+    if (!selPayStatus && paymentStatusOpts.length) setSelPayStatus(paymentStatusOpts[0]);
+  }, [paymentStatusOpts, selPayStatus]);
+
+  useEffect(() => {
+    if (!selPayMethod && payMethodOpts.length) setSelPayMethod(payMethodOpts[0]);
+  }, [selPayMethod, payMethodOpts]);
+
+  useEffect(() => {
+    if (!selPayMethod?.id) return;
+    const match = payMethodOpts.find((o) => o.id === selPayMethod.id);
+    if (match && match.title !== selPayMethod.title) setSelPayMethod(match);
+  }, [payMethodOpts, selPayMethod]);
 
   useEffect(() => {
     dispatch(fetchAssetCategories({ limit: 200 }));
@@ -101,9 +141,22 @@ const AddAssetPurchase = () => {
               location: l.location || "",
             }))
           : [emptyLine()],
+        paidAmount: current.initialPaidAmount ?? "",
+        paymentDate: current.initialPaymentDate
+          ? String(current.initialPaymentDate).slice(0, 10)
+          : dayjs().format("YYYY-MM-DD"),
+        paymentReference: current.initialPaymentReference || "",
       });
+      setSelPayStatus(
+        paymentStatusOpts.find((o) => o.id === (current.paymentStatus || "Pending")) || paymentStatusOpts[0],
+      );
+      if (current.initialPaymentMethod) {
+        setSelPayMethod(
+          payMethodOpts.find((m) => m.id === current.initialPaymentMethod) || payMethodOpts[0] || null,
+        );
+      }
     }
-  }, [id, current, reset]);
+  }, [id, current, reset, paymentStatusOpts, payMethodOpts]);
 
   const supplierId = watch("supplierId");
   useEffect(() => {
@@ -133,6 +186,15 @@ const AddAssetPurchase = () => {
     return { subtotal: sub, taxAmount: tax, total: sub + tax };
   }, [lines, taxPercent]);
 
+  const needsInitialPayment =
+    selPayStatus?.id === "Partial" || selPayStatus?.id === "Cleared";
+
+  useEffect(() => {
+    if (selPayStatus?.id === "Cleared") {
+      setValue("paidAmount", total ? String(Number(total.toFixed(3))) : "");
+    }
+  }, [selPayStatus?.id, total, setValue]);
+
   const fmt = (n) => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   useEffect(() => {
@@ -154,6 +216,19 @@ const AddAssetPurchase = () => {
       toast.error(t("asset:purchase_lines_required"));
       return;
     }
+
+    if (needsInitialPayment) {
+      const paid = Number(data.paidAmount);
+      if (selPayStatus.id === "Partial" && (!(paid > 0) || paid >= total)) {
+        toast.error(t("asset:partial_amount_hint"));
+        return;
+      }
+      if (selPayStatus.id === "Cleared" && !(paid >= total - 0.001)) {
+        toast.error(t("asset:full_amount_hint"));
+        return;
+      }
+    }
+
     const payload = {
       supplierId: data.supplierId,
       date: data.date,
@@ -168,6 +243,15 @@ const AddAssetPurchase = () => {
         serialNumber: l.serialNumber || undefined,
         location: l.location || undefined,
       })),
+      paymentStatus: selPayStatus?.id || "Pending",
+      ...(needsInitialPayment
+        ? {
+            paidAmount: Number(data.paidAmount),
+            paymentMethod: selPayMethod?.id,
+            paymentDate: data.paymentDate || data.date,
+            paymentReference: data.paymentReference || undefined,
+          }
+        : {}),
     };
     try {
       if (id) {
@@ -313,6 +397,72 @@ const AddAssetPurchase = () => {
           </div>
 
           <FormTextarea label={t("asset:notes")} name="notes" register={register} errors={errors} rows={3} maxLength={500} disabled={locked} />
+
+          {!locked && (
+            <div className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/50 dark:bg-amber-500/5 p-6 space-y-4">
+              <div>
+                <h3 className="text-base font-semibold text-slate-800 dark:text-white">{t("asset:payment_status")}</h3>
+                <p className="text-sm text-mutedForeground mt-1">{t("asset:purchase_payment_hint")}</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <SelectDropdown
+                  label={t("asset:payment_status")}
+                  data={paymentStatusOpts}
+                  selected={selPayStatus}
+                  setSelected={setSelPayStatus}
+                  hideClear
+                />
+                {needsInitialPayment && (
+                  <>
+                    <FormInput
+                      label={t("asset:amount_paid")}
+                      name="paidAmount"
+                      type="number"
+                      register={register}
+                      errors={errors}
+                      required
+                      min={0.01}
+                      decimal
+                      decimalPlaces={3}
+                      disabled={selPayStatus?.id === "Cleared"}
+                    />
+                    <FormInput
+                      label={t("purchase:payment_date")}
+                      name="paymentDate"
+                      type="date"
+                      register={register}
+                      errors={errors}
+                      required
+                      max={todayStr}
+                    />
+                    <SelectDropdown
+                      label={t("purchase:payment_method")}
+                      data={payMethodOpts}
+                      selected={selPayMethod}
+                      setSelected={setSelPayMethod}
+                      hideClear
+                    />
+                    <FormInput
+                      label={t("purchase:reference")}
+                      name="paymentReference"
+                      register={register}
+                      errors={errors}
+                      maxLength={100}
+                    />
+                  </>
+                )}
+              </div>
+              {selPayStatus?.id === "Pending" && (
+                <p className="text-xs text-amber-700 dark:text-amber-200">{t("asset:pay_pending_note")}</p>
+              )}
+              {selPayStatus?.id === "Partial" && (
+                <p className="text-xs text-blue-700 dark:text-blue-200">{t("asset:partial_amount_hint")}</p>
+              )}
+              {selPayStatus?.id === "Cleared" && (
+                <p className="text-xs text-emerald-700 dark:text-emerald-200">{t("asset:full_amount_hint")}</p>
+              )}
+            </div>
+          )}
 
           <div className="flex justify-end gap-3">
             <Button type="button" title={t("cancel")} onClick={() => navigate("/assets/purchases")} className="!rounded-md !bg-slate-200 dark:!bg-white/20 !text-slate-700 dark:!text-white" />

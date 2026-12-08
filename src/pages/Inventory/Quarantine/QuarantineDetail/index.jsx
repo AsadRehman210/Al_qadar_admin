@@ -68,7 +68,7 @@ const QuarantineDetail = () => {
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{lot.lotNumber}</h1>
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[lot.status] || ""}`}>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[lot.status] || ""}`}>
                 {t(`product:quarantine_st_${(lot.status || "").toLowerCase()}`)}
               </span>
             </div>

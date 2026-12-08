@@ -31,7 +31,7 @@ const Group = ({ icon: Icon, title, rows, emptyLabel, dueLabel, t }) => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-3 p-4 text-left"
+        className="w-full flex items-center gap-3 p-4 text-start"
       >
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 shrink-0">
           <Icon className="h-4 w-4" />
@@ -51,7 +51,7 @@ const Group = ({ icon: Icon, title, rows, emptyLabel, dueLabel, t }) => {
               className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-amber-100/60 dark:hover:bg-amber-500/10 transition-colors"
             >
               <div className="min-w-0">
-                <p className="font-medium text-slate-800 dark:text-white truncate">{asset.name}</p>
+                <p className="font-medium text-slate-800 dark:text-white break-all">{asset.name}</p>
                 <p className="text-xs text-slate-500 dark:text-white/50 font-mono">{asset.assetTag}</p>
               </div>
               <div className="text-end shrink-0">
@@ -81,7 +81,11 @@ const AssetAlerts = ({ assets = [] }) => {
     () =>
       assets
         .filter((a) => a.status !== "Disposed" && a.insurance?.expiryDate)
-        .map((a) => ({ asset: a, dueDate: a.insurance.expiryDate, daysLeft: daysUntil(a.insurance.expiryDate) }))
+        .map((a) => ({
+          asset: a,
+          dueDate: a.insurance.expiryDate ? String(a.insurance.expiryDate).slice(0, 10) : "",
+          daysLeft: daysUntil(a.insurance.expiryDate),
+        }))
         .filter((r) => r.daysLeft <= 60)
         .sort((a, b) => a.daysLeft - b.daysLeft),
     [assets],
@@ -90,7 +94,11 @@ const AssetAlerts = ({ assets = [] }) => {
     () =>
       assets
         .filter((a) => a.status !== "Disposed" && a.warrantyUntil)
-        .map((a) => ({ asset: a, dueDate: a.warrantyUntil, daysLeft: daysUntil(a.warrantyUntil) }))
+        .map((a) => ({
+          asset: a,
+          dueDate: a.warrantyUntil ? String(a.warrantyUntil).slice(0, 10) : "",
+          daysLeft: daysUntil(a.warrantyUntil),
+        }))
         .filter((r) => r.daysLeft <= 60)
         .sort((a, b) => a.daysLeft - b.daysLeft),
     [assets],
@@ -99,7 +107,13 @@ const AssetAlerts = ({ assets = [] }) => {
     () =>
       assets
         .filter((a) => a.status !== "Disposed" && (a.maintenanceHistory || [])[0]?.nextMaintenanceDate)
-        .map((a) => ({ asset: a, dueDate: a.maintenanceHistory[0].nextMaintenanceDate, daysLeft: daysUntil(a.maintenanceHistory[0].nextMaintenanceDate) }))
+        .map((a) => ({
+          asset: a,
+          dueDate: a.maintenanceHistory[0].nextMaintenanceDate
+            ? String(a.maintenanceHistory[0].nextMaintenanceDate).slice(0, 10)
+            : "",
+          daysLeft: daysUntil(a.maintenanceHistory[0].nextMaintenanceDate),
+        }))
         .filter((r) => r.daysLeft <= 30)
         .sort((a, b) => a.daysLeft - b.daysLeft),
     [assets],

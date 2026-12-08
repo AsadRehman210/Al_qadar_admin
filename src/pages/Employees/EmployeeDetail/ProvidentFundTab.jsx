@@ -187,7 +187,7 @@ const ProvidentFundTab = ({ data }) => {
                         <td className="px-4 py-3 pl-5 text-slate-600 dark:text-white/70">{wd.createdAt ? new Date(wd.createdAt).toLocaleDateString() : "-"}</td>
                         <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">SAR {formatAmount(wd.amount)}</td>
                         <td className="px-4 py-3 text-slate-600 dark:text-white/70">{wd.type}</td>
-                        <td className="px-4 py-3 text-slate-700 dark:text-white/80 max-w-[200px] truncate">{wd.reason}</td>
+                        <td className="px-4 py-3 text-slate-700 dark:text-white/80">{wd.reason}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status] || "bg-slate-100 text-slate-600"}`}>{wd.status}</span>
                         </td>

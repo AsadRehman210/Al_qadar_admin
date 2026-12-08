@@ -36,9 +36,9 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
   const onDelete = (row) => popupRef.current?.openModal?.(row);
   const onConfirmDelete = async (row) => {
     try {
-      await dispatch(deleteCategory(row.id)).unwrap();
+      const deleted = await dispatch(deleteCategory(row.id)).unwrap();
       await onDeleted?.();
-      toast.success(t("product:delete_success"));
+      toast.success(deleted.message || t("product:delete_success"));
     } catch (err) {
       toast.error(err || t("product:delete_failed"));
     }
@@ -47,7 +47,7 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
 
   return (
     <>
-      <Table className="overflow-hidden">
+      <Table>
         <div className="min-w-[960px]">
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
@@ -79,19 +79,19 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                     key={row.id}
                     className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                   >
-                    <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-semibold">
+                    <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-semibold whitespace-nowrap">
                       {row.name}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[320px] truncate">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.description || "—"}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-500 dark:text-white/70 text-xs whitespace-nowrap">
                       {formatTs(row.updatedAt)}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                       {labelOf(row, "created") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                       {labelOf(row, "updated") || "—"}
                     </td>
                     <td className="px-4 py-4 align-middle pr-6">
@@ -110,14 +110,16 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                         >
                           <AiOutlineEdit className="h-4 w-4" />
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => onDelete(row)}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
-                          title={t("delete")}
-                        >
-                          <AiOutlineDelete className="h-4 w-4" />
-                        </button>
+                        {row.canDelete === true && (
+                          <button
+                            type="button"
+                            onClick={() => onDelete(row)}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
+                            title={t("delete")}
+                          >
+                            <AiOutlineDelete className="h-4 w-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

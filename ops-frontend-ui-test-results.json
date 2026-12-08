@@ -1,0 +1,3851 @@
+{
+  "summary": {
+    "pass": 437,
+    "fail": 26,
+    "skip": 17,
+    "total": 480,
+    "frontend": "http://127.0.0.1:5175"
+  },
+  "results": [
+    {
+      "id": "CAT-desktop-L01",
+      "module": "Categories",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Blank page"
+    },
+    {
+      "id": "CAT-desktop-L01e",
+      "module": "Categories",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CAT-desktop-L02",
+      "module": "Categories",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Categories"
+    },
+    {
+      "id": "CAT-desktop-L03",
+      "module": "Categories",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "CAT-desktop-R01",
+      "module": "Categories",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CAT-desktop-U01",
+      "module": "Categories",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "CAT-desktop-A01",
+      "module": "Categories",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/categories/add"
+    },
+    {
+      "id": "CAT-desktop-A01e",
+      "module": "Categories",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CAT-desktop-U02",
+      "module": "Categories",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "CAT-desktop-N01",
+      "module": "Categories",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "CAT-desktop-R02",
+      "module": "Categories",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/categories"
+    },
+    {
+      "id": "PRD-desktop-L01",
+      "module": "Products",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Blank page"
+    },
+    {
+      "id": "PRD-desktop-L01e",
+      "module": "Products",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRD-desktop-L02",
+      "module": "Products",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Products"
+    },
+    {
+      "id": "PRD-desktop-L03",
+      "module": "Products",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "PRD-desktop-R01",
+      "module": "Products",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRD-desktop-U01",
+      "module": "Products",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PRD-desktop-A01",
+      "module": "Products",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/products/add"
+    },
+    {
+      "id": "PRD-desktop-A01e",
+      "module": "Products",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRD-desktop-U02",
+      "module": "Products",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PRD-desktop-N01",
+      "module": "Products",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "PRD-desktop-R02",
+      "module": "Products",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/products"
+    },
+    {
+      "id": "VAR-desktop-L01",
+      "module": "Variants",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/variants"
+    },
+    {
+      "id": "VAR-desktop-L01e",
+      "module": "Variants",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "VAR-desktop-L02",
+      "module": "Variants",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Variants"
+    },
+    {
+      "id": "VAR-desktop-L03",
+      "module": "Variants",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "VAR-desktop-R01",
+      "module": "Variants",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "VAR-desktop-U01",
+      "module": "Variants",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "VAR-desktop-A01",
+      "module": "Variants",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/variants/add"
+    },
+    {
+      "id": "VAR-desktop-A01e",
+      "module": "Variants",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "VAR-desktop-U02",
+      "module": "Variants",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "VAR-desktop-N01",
+      "module": "Variants",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "VAR-desktop-R02",
+      "module": "Variants",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/variants"
+    },
+    {
+      "id": "STK-desktop-L01",
+      "module": "Stock",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Blank page"
+    },
+    {
+      "id": "STK-desktop-L01e",
+      "module": "Stock",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "STK-desktop-L02",
+      "module": "Stock",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Stock"
+    },
+    {
+      "id": "STK-desktop-L03",
+      "module": "Stock",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "STK-desktop-R01",
+      "module": "Stock",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "STK-desktop-U01",
+      "module": "Stock",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "STK-desktop-A01",
+      "module": "Stock",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/stock/opening-import"
+    },
+    {
+      "id": "STK-desktop-A01e",
+      "module": "Stock",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "STK-desktop-U02",
+      "module": "Stock",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "STK-desktop-N01",
+      "module": "Stock",
+      "type": "Negative",
+      "name": "Empty submit validation",
+      "status": "SKIP",
+      "detail": "No standard submit form"
+    },
+    {
+      "id": "STK-desktop-R02",
+      "module": "Stock",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/stock"
+    },
+    {
+      "id": "QUA-desktop-L01",
+      "module": "Quarantine",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/quarantine"
+    },
+    {
+      "id": "QUA-desktop-L01e",
+      "module": "Quarantine",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "QUA-desktop-L02",
+      "module": "Quarantine",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Not For Sale"
+    },
+    {
+      "id": "QUA-desktop-L03",
+      "module": "Quarantine",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "QUA-desktop-R01",
+      "module": "Quarantine",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "QUA-desktop-U01",
+      "module": "Quarantine",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "QUA-desktop-A00",
+      "module": "Quarantine",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "PRO-desktop-L01",
+      "module": "Production",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/inventory/production"
+    },
+    {
+      "id": "PRO-desktop-L01e",
+      "module": "Production",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRO-desktop-L02",
+      "module": "Production",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Production"
+    },
+    {
+      "id": "PRO-desktop-L03",
+      "module": "Production",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "PRO-desktop-R01",
+      "module": "Production",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRO-desktop-U01",
+      "module": "Production",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PRO-desktop-A01",
+      "module": "Production",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "FAIL",
+      "detail": "Blank"
+    },
+    {
+      "id": "WH-desktop-L01",
+      "module": "Warehouses",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/warehouse"
+    },
+    {
+      "id": "WH-desktop-L01e",
+      "module": "Warehouses",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "WH-desktop-L02",
+      "module": "Warehouses",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Warehouses"
+    },
+    {
+      "id": "WH-desktop-L03",
+      "module": "Warehouses",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "unclear"
+    },
+    {
+      "id": "WH-desktop-R01",
+      "module": "Warehouses",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "WH-desktop-U01",
+      "module": "Warehouses",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "WH-desktop-A01",
+      "module": "Warehouses",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/warehouse/add"
+    },
+    {
+      "id": "WH-desktop-A01e",
+      "module": "Warehouses",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "WH-desktop-U02",
+      "module": "Warehouses",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "WH-desktop-N01",
+      "module": "Warehouses",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "inline errors"
+    },
+    {
+      "id": "WH-desktop-R02",
+      "module": "Warehouses",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/warehouse"
+    },
+    {
+      "id": "TRN-desktop-L01",
+      "module": "Stock Transfers",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/warehouse_transfers"
+    },
+    {
+      "id": "TRN-desktop-L01e",
+      "module": "Stock Transfers",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TRN-desktop-L02",
+      "module": "Stock Transfers",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Stock Transfers"
+    },
+    {
+      "id": "TRN-desktop-L03",
+      "module": "Stock Transfers",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "TRN-desktop-R01",
+      "module": "Stock Transfers",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TRN-desktop-U01",
+      "module": "Stock Transfers",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "TRN-desktop-A01",
+      "module": "Stock Transfers",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/warehouse_transfers/add"
+    },
+    {
+      "id": "TRN-desktop-A01e",
+      "module": "Stock Transfers",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TRN-desktop-U02",
+      "module": "Stock Transfers",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "TRN-desktop-N01",
+      "module": "Stock Transfers",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "TRN-desktop-R02",
+      "module": "Stock Transfers",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/warehouse_transfers"
+    },
+    {
+      "id": "ISS-desktop-L01",
+      "module": "Stock Issues",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/warehouse_issues"
+    },
+    {
+      "id": "ISS-desktop-L01e",
+      "module": "Stock Issues",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ISS-desktop-L02",
+      "module": "Stock Issues",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Stock Issues"
+    },
+    {
+      "id": "ISS-desktop-L03",
+      "module": "Stock Issues",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "ISS-desktop-R01",
+      "module": "Stock Issues",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ISS-desktop-U01",
+      "module": "Stock Issues",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ISS-desktop-A01",
+      "module": "Stock Issues",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "FAIL",
+      "detail": "Crash"
+    },
+    {
+      "id": "CUS-desktop-L01",
+      "module": "Customers",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/customers"
+    },
+    {
+      "id": "CUS-desktop-L01e",
+      "module": "Customers",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CUS-desktop-L02",
+      "module": "Customers",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Customers"
+    },
+    {
+      "id": "CUS-desktop-L03",
+      "module": "Customers",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "CUS-desktop-R01",
+      "module": "Customers",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CUS-desktop-U01",
+      "module": "Customers",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "CUS-desktop-A01",
+      "module": "Customers",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "FAIL",
+      "detail": "Blank"
+    },
+    {
+      "id": "SUP-desktop-L01",
+      "module": "Suppliers",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/suppliers"
+    },
+    {
+      "id": "SUP-desktop-L01e",
+      "module": "Suppliers",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SUP-desktop-L02",
+      "module": "Suppliers",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Suppliers"
+    },
+    {
+      "id": "SUP-desktop-L03",
+      "module": "Suppliers",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "SUP-desktop-R01",
+      "module": "Suppliers",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SUP-desktop-U01",
+      "module": "Suppliers",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "SUP-desktop-A01",
+      "module": "Suppliers",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/suppliers/add"
+    },
+    {
+      "id": "SUP-desktop-A01e",
+      "module": "Suppliers",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SUP-desktop-U02",
+      "module": "Suppliers",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "SUP-desktop-N01",
+      "module": "Suppliers",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "submit disabled"
+    },
+    {
+      "id": "SUP-desktop-R02",
+      "module": "Suppliers",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/suppliers"
+    },
+    {
+      "id": "SAL-desktop-L01",
+      "module": "Sales",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Blank page"
+    },
+    {
+      "id": "SAL-desktop-L01e",
+      "module": "Sales",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SAL-desktop-L02",
+      "module": "Sales",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Sales"
+    },
+    {
+      "id": "SAL-desktop-L03",
+      "module": "Sales",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "SAL-desktop-R01",
+      "module": "Sales",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SAL-desktop-U01",
+      "module": "Sales",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "SAL-desktop-A01",
+      "module": "Sales",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/sales/add"
+    },
+    {
+      "id": "SAL-desktop-A01e",
+      "module": "Sales",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SAL-desktop-U02",
+      "module": "Sales",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "SAL-desktop-N01",
+      "module": "Sales",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "inline errors"
+    },
+    {
+      "id": "SAL-desktop-R02",
+      "module": "Sales",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/sales"
+    },
+    {
+      "id": "QUO-desktop-L01",
+      "module": "Quotations",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/quotation"
+    },
+    {
+      "id": "QUO-desktop-L01e",
+      "module": "Quotations",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "QUO-desktop-L02",
+      "module": "Quotations",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Quotations"
+    },
+    {
+      "id": "QUO-desktop-L03",
+      "module": "Quotations",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "QUO-desktop-R01",
+      "module": "Quotations",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "QUO-desktop-U01",
+      "module": "Quotations",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "QUO-desktop-A01",
+      "module": "Quotations",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/quotation/add"
+    },
+    {
+      "id": "QUO-desktop-A01e",
+      "module": "Quotations",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "QUO-desktop-U02",
+      "module": "Quotations",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "QUO-desktop-N01",
+      "module": "Quotations",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "QUO-desktop-R02",
+      "module": "Quotations",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/quotation"
+    },
+    {
+      "id": "CRN-desktop-L01",
+      "module": "Credit Notes",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/credit-notes"
+    },
+    {
+      "id": "CRN-desktop-L01e",
+      "module": "Credit Notes",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CRN-desktop-L02",
+      "module": "Credit Notes",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Credit Notes"
+    },
+    {
+      "id": "CRN-desktop-L03",
+      "module": "Credit Notes",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "CRN-desktop-R01",
+      "module": "Credit Notes",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CRN-desktop-U01",
+      "module": "Credit Notes",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "CRN-desktop-A01",
+      "module": "Credit Notes",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/credit-notes/add"
+    },
+    {
+      "id": "CRN-desktop-A01e",
+      "module": "Credit Notes",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CRN-desktop-U02",
+      "module": "Credit Notes",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "CRN-desktop-N01",
+      "module": "Credit Notes",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "CRN-desktop-R02",
+      "module": "Credit Notes",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/credit-notes"
+    },
+    {
+      "id": "PUR-desktop-L01",
+      "module": "Purchases",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/purchases"
+    },
+    {
+      "id": "PUR-desktop-L01e",
+      "module": "Purchases",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PUR-desktop-L02",
+      "module": "Purchases",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Purchases"
+    },
+    {
+      "id": "PUR-desktop-L03",
+      "module": "Purchases",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "PUR-desktop-R01",
+      "module": "Purchases",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PUR-desktop-U01",
+      "module": "Purchases",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PUR-desktop-A01",
+      "module": "Purchases",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/purchases/add"
+    },
+    {
+      "id": "PUR-desktop-A01e",
+      "module": "Purchases",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PUR-desktop-U02",
+      "module": "Purchases",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PUR-desktop-N01",
+      "module": "Purchases",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "PUR-desktop-R02",
+      "module": "Purchases",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/purchases"
+    },
+    {
+      "id": "DBN-desktop-L01",
+      "module": "Debit Notes",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/debit-notes"
+    },
+    {
+      "id": "DBN-desktop-L01e",
+      "module": "Debit Notes",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DBN-desktop-L02",
+      "module": "Debit Notes",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Debit Notes"
+    },
+    {
+      "id": "DBN-desktop-L03",
+      "module": "Debit Notes",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "DBN-desktop-R01",
+      "module": "Debit Notes",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DBN-desktop-U01",
+      "module": "Debit Notes",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "DBN-desktop-A01",
+      "module": "Debit Notes",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/debit-notes/add"
+    },
+    {
+      "id": "DBN-desktop-A01e",
+      "module": "Debit Notes",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DBN-desktop-U02",
+      "module": "Debit Notes",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "DBN-desktop-N01",
+      "module": "Debit Notes",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "DBN-desktop-R02",
+      "module": "Debit Notes",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/debit-notes"
+    },
+    {
+      "id": "COA-desktop-L01",
+      "module": "Chart of Accounts",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/coa"
+    },
+    {
+      "id": "COA-desktop-L01e",
+      "module": "Chart of Accounts",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "COA-desktop-L02",
+      "module": "Chart of Accounts",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Chart Of Accounts"
+    },
+    {
+      "id": "COA-desktop-L03",
+      "module": "Chart of Accounts",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "COA-desktop-R01",
+      "module": "Chart of Accounts",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "COA-desktop-U01",
+      "module": "Chart of Accounts",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "COA-desktop-A01",
+      "module": "Chart of Accounts",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/coa/add"
+    },
+    {
+      "id": "COA-desktop-A01e",
+      "module": "Chart of Accounts",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "COA-desktop-U02",
+      "module": "Chart of Accounts",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "COA-desktop-N01",
+      "module": "Chart of Accounts",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "COA-desktop-R02",
+      "module": "Chart of Accounts",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/coa"
+    },
+    {
+      "id": "LED-desktop-L01",
+      "module": "Ledger",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/ledger"
+    },
+    {
+      "id": "LED-desktop-L01e",
+      "module": "Ledger",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LED-desktop-L02",
+      "module": "Ledger",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Ledger"
+    },
+    {
+      "id": "LED-desktop-L03",
+      "module": "Ledger",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "LED-desktop-R01",
+      "module": "Ledger",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LED-desktop-U01",
+      "module": "Ledger",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "LED-desktop-A00",
+      "module": "Ledger",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "JNL-desktop-L01",
+      "module": "Journal entries",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/journal"
+    },
+    {
+      "id": "JNL-desktop-L01e",
+      "module": "Journal entries",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "JNL-desktop-L02",
+      "module": "Journal entries",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Journal Entries"
+    },
+    {
+      "id": "JNL-desktop-L03",
+      "module": "Journal entries",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "cards"
+    },
+    {
+      "id": "JNL-desktop-R01",
+      "module": "Journal entries",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "JNL-desktop-U01",
+      "module": "Journal entries",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "JNL-desktop-A01",
+      "module": "Journal entries",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/journal/add"
+    },
+    {
+      "id": "JNL-desktop-A01e",
+      "module": "Journal entries",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "JNL-desktop-U02",
+      "module": "Journal entries",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "JNL-desktop-N01",
+      "module": "Journal entries",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "submit disabled"
+    },
+    {
+      "id": "JNL-desktop-R02",
+      "module": "Journal entries",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/journal"
+    },
+    {
+      "id": "AR-desktop-L01",
+      "module": "Accounts Receivable",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/receivable"
+    },
+    {
+      "id": "AR-desktop-L01e",
+      "module": "Accounts Receivable",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AR-desktop-L02",
+      "module": "Accounts Receivable",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Accounts Receivable"
+    },
+    {
+      "id": "AR-desktop-L03",
+      "module": "Accounts Receivable",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "AR-desktop-R01",
+      "module": "Accounts Receivable",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AR-desktop-U01",
+      "module": "Accounts Receivable",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "AR-desktop-A00",
+      "module": "Accounts Receivable",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "AP-desktop-L01",
+      "module": "Accounts Payable",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/payable"
+    },
+    {
+      "id": "AP-desktop-L01e",
+      "module": "Accounts Payable",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AP-desktop-L02",
+      "module": "Accounts Payable",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Accounts Payable"
+    },
+    {
+      "id": "AP-desktop-L03",
+      "module": "Accounts Payable",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "AP-desktop-R01",
+      "module": "Accounts Payable",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AP-desktop-U01",
+      "module": "Accounts Payable",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "AP-desktop-A01",
+      "module": "Accounts Payable",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/payable/add"
+    },
+    {
+      "id": "AP-desktop-A01e",
+      "module": "Accounts Payable",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "AP-desktop-U02",
+      "module": "Accounts Payable",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "AP-desktop-N01",
+      "module": "Accounts Payable",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "AP-desktop-R02",
+      "module": "Accounts Payable",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/payable"
+    },
+    {
+      "id": "FEX-desktop-L01",
+      "module": "Expense management",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/expenses"
+    },
+    {
+      "id": "FEX-desktop-L01e",
+      "module": "Expense management",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "FEX-desktop-L02",
+      "module": "Expense management",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Expense Management"
+    },
+    {
+      "id": "FEX-desktop-L03",
+      "module": "Expense management",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "cards"
+    },
+    {
+      "id": "FEX-desktop-R01",
+      "module": "Expense management",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "FEX-desktop-U01",
+      "module": "Expense management",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "FEX-desktop-A01",
+      "module": "Expense management",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/expenses/add"
+    },
+    {
+      "id": "FEX-desktop-A01e",
+      "module": "Expense management",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "FEX-desktop-U02",
+      "module": "Expense management",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "FEX-desktop-N01",
+      "module": "Expense management",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "FEX-desktop-R02",
+      "module": "Expense management",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/expenses"
+    },
+    {
+      "id": "INC-desktop-L01",
+      "module": "Income / Revenue",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/income"
+    },
+    {
+      "id": "INC-desktop-L01e",
+      "module": "Income / Revenue",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "INC-desktop-L02",
+      "module": "Income / Revenue",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Income / Revenue"
+    },
+    {
+      "id": "INC-desktop-L03",
+      "module": "Income / Revenue",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "INC-desktop-R01",
+      "module": "Income / Revenue",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "INC-desktop-U01",
+      "module": "Income / Revenue",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "INC-desktop-A01",
+      "module": "Income / Revenue",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/income/add"
+    },
+    {
+      "id": "INC-desktop-A01e",
+      "module": "Income / Revenue",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "INC-desktop-U02",
+      "module": "Income / Revenue",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "INC-desktop-N01",
+      "module": "Income / Revenue",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "INC-desktop-R02",
+      "module": "Income / Revenue",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/income"
+    },
+    {
+      "id": "PAY-desktop-L01",
+      "module": "Payments",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/payments"
+    },
+    {
+      "id": "PAY-desktop-L01e",
+      "module": "Payments",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PAY-desktop-L02",
+      "module": "Payments",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Payments"
+    },
+    {
+      "id": "PAY-desktop-L03",
+      "module": "Payments",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "PAY-desktop-R01",
+      "module": "Payments",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PAY-desktop-U01",
+      "module": "Payments",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PAY-desktop-A01",
+      "module": "Payments",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/payments/add"
+    },
+    {
+      "id": "PAY-desktop-A01e",
+      "module": "Payments",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PAY-desktop-U02",
+      "module": "Payments",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PAY-desktop-N01",
+      "module": "Payments",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "PAY-desktop-R02",
+      "module": "Payments",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/payments"
+    },
+    {
+      "id": "BNK-desktop-L01",
+      "module": "Bank & Cash",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/bank-cash"
+    },
+    {
+      "id": "BNK-desktop-L01e",
+      "module": "Bank & Cash",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "BNK-desktop-L02",
+      "module": "Bank & Cash",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Bank & Cash"
+    },
+    {
+      "id": "BNK-desktop-L03",
+      "module": "Bank & Cash",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "BNK-desktop-R01",
+      "module": "Bank & Cash",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "BNK-desktop-U01",
+      "module": "Bank & Cash",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "BNK-desktop-A01",
+      "module": "Bank & Cash",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/bank-cash/add"
+    },
+    {
+      "id": "BNK-desktop-A01e",
+      "module": "Bank & Cash",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "BNK-desktop-U02",
+      "module": "Bank & Cash",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "BNK-desktop-N01",
+      "module": "Bank & Cash",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "BNK-desktop-R02",
+      "module": "Bank & Cash",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/bank-cash"
+    },
+    {
+      "id": "FRP-desktop-L01",
+      "module": "Financial reports",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/reports"
+    },
+    {
+      "id": "FRP-desktop-L01e",
+      "module": "Financial reports",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "FRP-desktop-L02",
+      "module": "Financial reports",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Financial Reports"
+    },
+    {
+      "id": "FRP-desktop-L03",
+      "module": "Financial reports",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "FRP-desktop-U01",
+      "module": "Financial reports",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "FRP-desktop-A00",
+      "module": "Financial reports",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "REC-desktop-L01",
+      "module": "Bank Reconciliation",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/bank-reconciliation"
+    },
+    {
+      "id": "REC-desktop-L01e",
+      "module": "Bank Reconciliation",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "REC-desktop-L02",
+      "module": "Bank Reconciliation",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Bank Reconciliation"
+    },
+    {
+      "id": "REC-desktop-L03",
+      "module": "Bank Reconciliation",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "cards"
+    },
+    {
+      "id": "REC-desktop-R01",
+      "module": "Bank Reconciliation",
+      "type": "Regression",
+      "name": "Search control present",
+      "status": "FAIL",
+      "detail": "No search input"
+    },
+    {
+      "id": "REC-desktop-U01",
+      "module": "Bank Reconciliation",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "REC-desktop-A00",
+      "module": "Bank Reconciliation",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "RTX-desktop-L01",
+      "module": "Recoverable Tax",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/recoverable-tax"
+    },
+    {
+      "id": "RTX-desktop-L01e",
+      "module": "Recoverable Tax",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "RTX-desktop-L02",
+      "module": "Recoverable Tax",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Recoverable Tax"
+    },
+    {
+      "id": "RTX-desktop-L03",
+      "module": "Recoverable Tax",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "RTX-desktop-R01",
+      "module": "Recoverable Tax",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "RTX-desktop-U01",
+      "module": "Recoverable Tax",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "RTX-desktop-A00",
+      "module": "Recoverable Tax",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "CTX-desktop-L01",
+      "module": "Collected Tax",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/collected-tax"
+    },
+    {
+      "id": "CTX-desktop-L01e",
+      "module": "Collected Tax",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTX-desktop-L02",
+      "module": "Collected Tax",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Collected Tax"
+    },
+    {
+      "id": "CTX-desktop-L03",
+      "module": "Collected Tax",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "CTX-desktop-R01",
+      "module": "Collected Tax",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CTX-desktop-U01",
+      "module": "Collected Tax",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "CTX-desktop-A00",
+      "module": "Collected Tax",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "TPY-desktop-L01",
+      "module": "Tax Payment",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/finance/tax-payment"
+    },
+    {
+      "id": "TPY-desktop-L01e",
+      "module": "Tax Payment",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "TPY-desktop-L02",
+      "module": "Tax Payment",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Tax Payment"
+    },
+    {
+      "id": "TPY-desktop-L03",
+      "module": "Tax Payment",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "cards"
+    },
+    {
+      "id": "TPY-desktop-R01",
+      "module": "Tax Payment",
+      "type": "Regression",
+      "name": "Search control present",
+      "status": "FAIL",
+      "detail": "No search input"
+    },
+    {
+      "id": "TPY-desktop-U01",
+      "module": "Tax Payment",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "TPY-desktop-A00",
+      "module": "Tax Payment",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "JOB-desktop-L01",
+      "module": "Recruitment",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/recruitment"
+    },
+    {
+      "id": "JOB-desktop-L01e",
+      "module": "Recruitment",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "JOB-desktop-L02",
+      "module": "Recruitment",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Recruitment"
+    },
+    {
+      "id": "JOB-desktop-L03",
+      "module": "Recruitment",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "unclear"
+    },
+    {
+      "id": "JOB-desktop-R01",
+      "module": "Recruitment",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "JOB-desktop-U01",
+      "module": "Recruitment",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "JOB-desktop-A01",
+      "module": "Recruitment",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "FAIL",
+      "detail": "Blank"
+    },
+    {
+      "id": "ONB-desktop-L01",
+      "module": "Onboarding",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/onboarding"
+    },
+    {
+      "id": "ONB-desktop-L01e",
+      "module": "Onboarding",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ONB-desktop-L02",
+      "module": "Onboarding",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Onboarding"
+    },
+    {
+      "id": "ONB-desktop-L03",
+      "module": "Onboarding",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "unclear"
+    },
+    {
+      "id": "ONB-desktop-R01",
+      "module": "Onboarding",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ONB-desktop-U01",
+      "module": "Onboarding",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ONB-desktop-A00",
+      "module": "Onboarding",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "PRF-desktop-L01",
+      "module": "Performance",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Crash text on page"
+    },
+    {
+      "id": "PRF-desktop-L01e",
+      "module": "Performance",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRF-desktop-L02",
+      "module": "Performance",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Oops Something went wrong"
+    },
+    {
+      "id": "PRF-desktop-L03",
+      "module": "Performance",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "FAIL",
+      "detail": "unclear"
+    },
+    {
+      "id": "PRF-desktop-R01",
+      "module": "Performance",
+      "type": "Regression",
+      "name": "Search control present",
+      "status": "FAIL",
+      "detail": "No search input"
+    },
+    {
+      "id": "PRF-desktop-U01",
+      "module": "Performance",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PRF-desktop-A01",
+      "module": "Performance",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "FAIL",
+      "detail": "Crash"
+    },
+    {
+      "id": "OFB-desktop-L01",
+      "module": "Offboarding",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/offboarding"
+    },
+    {
+      "id": "OFB-desktop-L01e",
+      "module": "Offboarding",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "OFB-desktop-L02",
+      "module": "Offboarding",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Offboarding"
+    },
+    {
+      "id": "OFB-desktop-L03",
+      "module": "Offboarding",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "unclear"
+    },
+    {
+      "id": "OFB-desktop-R01",
+      "module": "Offboarding",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "OFB-desktop-U01",
+      "module": "Offboarding",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "OFB-desktop-A01",
+      "module": "Offboarding",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/offboarding/add"
+    },
+    {
+      "id": "OFB-desktop-A01e",
+      "module": "Offboarding",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "OFB-desktop-U02",
+      "module": "Offboarding",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "OFB-desktop-N01",
+      "module": "Offboarding",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "OFB-desktop-R02",
+      "module": "Offboarding",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/offboarding"
+    },
+    {
+      "id": "DEP-desktop-L01",
+      "module": "Departments",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/departments"
+    },
+    {
+      "id": "DEP-desktop-L01e",
+      "module": "Departments",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DEP-desktop-L02",
+      "module": "Departments",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Departments"
+    },
+    {
+      "id": "DEP-desktop-L03",
+      "module": "Departments",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "DEP-desktop-R01",
+      "module": "Departments",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DEP-desktop-U01",
+      "module": "Departments",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "DEP-desktop-A01",
+      "module": "Departments",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/departments/add"
+    },
+    {
+      "id": "DEP-desktop-A01e",
+      "module": "Departments",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DEP-desktop-U02",
+      "module": "Departments",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "DEP-desktop-N01",
+      "module": "Departments",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "DEP-desktop-R02",
+      "module": "Departments",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/departments"
+    },
+    {
+      "id": "EMP-desktop-L01",
+      "module": "Employees",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/employees"
+    },
+    {
+      "id": "EMP-desktop-L01e",
+      "module": "Employees",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "EMP-desktop-L02",
+      "module": "Employees",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Employees"
+    },
+    {
+      "id": "EMP-desktop-L03",
+      "module": "Employees",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "EMP-desktop-R01",
+      "module": "Employees",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "FAIL",
+      "detail": ""
+    },
+    {
+      "id": "EMP-desktop-EX",
+      "module": "Employees",
+      "type": "Positive",
+      "name": "Module run",
+      "status": "FAIL",
+      "detail": "locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('input[placeholder*=\"earch\" i]').first()\n"
+    },
+    {
+      "id": "DES-desktop-L01",
+      "module": "Designations",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/designations"
+    },
+    {
+      "id": "DES-desktop-L01e",
+      "module": "Designations",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DES-desktop-L02",
+      "module": "Designations",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Designations"
+    },
+    {
+      "id": "DES-desktop-L03",
+      "module": "Designations",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "DES-desktop-R01",
+      "module": "Designations",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DES-desktop-U01",
+      "module": "Designations",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "DES-desktop-A01",
+      "module": "Designations",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/designations/add"
+    },
+    {
+      "id": "DES-desktop-A01e",
+      "module": "Designations",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "DES-desktop-U02",
+      "module": "Designations",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "DES-desktop-N01",
+      "module": "Designations",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "DES-desktop-R02",
+      "module": "Designations",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/designations"
+    },
+    {
+      "id": "ORG-desktop-L01",
+      "module": "Org Chart",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Crash text on page"
+    },
+    {
+      "id": "ORG-desktop-L01e",
+      "module": "Org Chart",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ORG-desktop-L02",
+      "module": "Org Chart",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Oops Something went wrong"
+    },
+    {
+      "id": "ORG-desktop-L03",
+      "module": "Org Chart",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "FAIL",
+      "detail": "unclear"
+    },
+    {
+      "id": "ORG-desktop-U01",
+      "module": "Org Chart",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ORG-desktop-A00",
+      "module": "Org Chart",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "CMP-desktop-L01",
+      "module": "Compliance",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Crash text on page"
+    },
+    {
+      "id": "CMP-desktop-L01e",
+      "module": "Compliance",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "CMP-desktop-L02",
+      "module": "Compliance",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Oops Something went wrong"
+    },
+    {
+      "id": "CMP-desktop-L03",
+      "module": "Compliance",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "FAIL",
+      "detail": "unclear"
+    },
+    {
+      "id": "CMP-desktop-R01",
+      "module": "Compliance",
+      "type": "Regression",
+      "name": "Search control present",
+      "status": "FAIL",
+      "detail": "No search input"
+    },
+    {
+      "id": "CMP-desktop-U01",
+      "module": "Compliance",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "CMP-desktop-A00",
+      "module": "Compliance",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "ATT-desktop-L01",
+      "module": "Attendance",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/attendance"
+    },
+    {
+      "id": "ATT-desktop-L01e",
+      "module": "Attendance",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-desktop-L02",
+      "module": "Attendance",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Attendance"
+    },
+    {
+      "id": "ATT-desktop-L03",
+      "module": "Attendance",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "ATT-desktop-R01",
+      "module": "Attendance",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-desktop-U01",
+      "module": "Attendance",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ATT-desktop-A01",
+      "module": "Attendance",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/attendance/add"
+    },
+    {
+      "id": "ATT-desktop-A01e",
+      "module": "Attendance",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATT-desktop-U02",
+      "module": "Attendance",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ATT-desktop-N01",
+      "module": "Attendance",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "ATT-desktop-R02",
+      "module": "Attendance",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/attendance"
+    },
+    {
+      "id": "LVE-desktop-L01",
+      "module": "Leave Management",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/leave-management"
+    },
+    {
+      "id": "LVE-desktop-L01e",
+      "module": "Leave Management",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LVE-desktop-L02",
+      "module": "Leave Management",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Leave Management"
+    },
+    {
+      "id": "LVE-desktop-L03",
+      "module": "Leave Management",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "LVE-desktop-R01",
+      "module": "Leave Management",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LVE-desktop-U01",
+      "module": "Leave Management",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "LVE-desktop-A01",
+      "module": "Leave Management",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/leave-management/add"
+    },
+    {
+      "id": "LVE-desktop-A01e",
+      "module": "Leave Management",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LVE-desktop-U02",
+      "module": "Leave Management",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "LVE-desktop-N01",
+      "module": "Leave Management",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "LVE-desktop-R02",
+      "module": "Leave Management",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/leave-management"
+    },
+    {
+      "id": "HOL-desktop-L01",
+      "module": "Holiday Calendar",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/holiday-calendar"
+    },
+    {
+      "id": "HOL-desktop-L01e",
+      "module": "Holiday Calendar",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "HOL-desktop-L02",
+      "module": "Holiday Calendar",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Holiday Calendar"
+    },
+    {
+      "id": "HOL-desktop-L03",
+      "module": "Holiday Calendar",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "unclear"
+    },
+    {
+      "id": "HOL-desktop-U01",
+      "module": "Holiday Calendar",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "HOL-desktop-A00",
+      "module": "Holiday Calendar",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "ATP-desktop-L01",
+      "module": "Attendance Policies",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/attendance-policy"
+    },
+    {
+      "id": "ATP-desktop-L01e",
+      "module": "Attendance Policies",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATP-desktop-L02",
+      "module": "Attendance Policies",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Attendance Policies"
+    },
+    {
+      "id": "ATP-desktop-L03",
+      "module": "Attendance Policies",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "unclear"
+    },
+    {
+      "id": "ATP-desktop-R01",
+      "module": "Attendance Policies",
+      "type": "Regression",
+      "name": "Search control present",
+      "status": "FAIL",
+      "detail": "No search input"
+    },
+    {
+      "id": "ATP-desktop-U01",
+      "module": "Attendance Policies",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ATP-desktop-A01",
+      "module": "Attendance Policies",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/attendance-policy/add"
+    },
+    {
+      "id": "ATP-desktop-A01e",
+      "module": "Attendance Policies",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ATP-desktop-U02",
+      "module": "Attendance Policies",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ATP-desktop-N01",
+      "module": "Attendance Policies",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "inline errors"
+    },
+    {
+      "id": "ATP-desktop-R02",
+      "module": "Attendance Policies",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/attendance-policy"
+    },
+    {
+      "id": "SALR-desktop-L01",
+      "module": "Salary",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/salary"
+    },
+    {
+      "id": "SALR-desktop-L01e",
+      "module": "Salary",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SALR-desktop-L02",
+      "module": "Salary",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Salary"
+    },
+    {
+      "id": "SALR-desktop-L03",
+      "module": "Salary",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "SALR-desktop-R01",
+      "module": "Salary",
+      "type": "Regression",
+      "name": "Search control present",
+      "status": "FAIL",
+      "detail": "No search input"
+    },
+    {
+      "id": "SALR-desktop-U01",
+      "module": "Salary",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "SALR-desktop-A00",
+      "module": "Salary",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "PRB-desktop-L01",
+      "module": "Payroll Processing",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/payroll-batch"
+    },
+    {
+      "id": "PRB-desktop-L01e",
+      "module": "Payroll Processing",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRB-desktop-L02",
+      "module": "Payroll Processing",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Payroll Processing"
+    },
+    {
+      "id": "PRB-desktop-L03",
+      "module": "Payroll Processing",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "PRB-desktop-R01",
+      "module": "Payroll Processing",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRB-desktop-U01",
+      "module": "Payroll Processing",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PRB-desktop-A01",
+      "module": "Payroll Processing",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/payroll-batch/create"
+    },
+    {
+      "id": "PRB-desktop-A01e",
+      "module": "Payroll Processing",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PRB-desktop-U02",
+      "module": "Payroll Processing",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PRB-desktop-N01",
+      "module": "Payroll Processing",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "PRB-desktop-R02",
+      "module": "Payroll Processing",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/payroll-batch"
+    },
+    {
+      "id": "PF-desktop-L01",
+      "module": "Provident Fund",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/provident-fund"
+    },
+    {
+      "id": "PF-desktop-L01e",
+      "module": "Provident Fund",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PF-desktop-L02",
+      "module": "Provident Fund",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Provident Fund"
+    },
+    {
+      "id": "PF-desktop-L03",
+      "module": "Provident Fund",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "PF-desktop-R01",
+      "module": "Provident Fund",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "PF-desktop-U01",
+      "module": "Provident Fund",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "PF-desktop-A00",
+      "module": "Provident Fund",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "SPP-desktop-L01",
+      "module": "Special Payments",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/special-payments"
+    },
+    {
+      "id": "SPP-desktop-L01e",
+      "module": "Special Payments",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SPP-desktop-L02",
+      "module": "Special Payments",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Special Payments"
+    },
+    {
+      "id": "SPP-desktop-L03",
+      "module": "Special Payments",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "SPP-desktop-R01",
+      "module": "Special Payments",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SPP-desktop-U01",
+      "module": "Special Payments",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "SPP-desktop-A01",
+      "module": "Special Payments",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/special-payments/create"
+    },
+    {
+      "id": "SPP-desktop-A01e",
+      "module": "Special Payments",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "SPP-desktop-U02",
+      "module": "Special Payments",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "SPP-desktop-N01",
+      "module": "Special Payments",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "submit disabled"
+    },
+    {
+      "id": "SPP-desktop-R02",
+      "module": "Special Payments",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/special-payments"
+    },
+    {
+      "id": "LON-desktop-L01",
+      "module": "Loans",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/loans"
+    },
+    {
+      "id": "LON-desktop-L01e",
+      "module": "Loans",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LON-desktop-L02",
+      "module": "Loans",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Loans"
+    },
+    {
+      "id": "LON-desktop-L03",
+      "module": "Loans",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "LON-desktop-R01",
+      "module": "Loans",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LON-desktop-U01",
+      "module": "Loans",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "LON-desktop-A01",
+      "module": "Loans",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/loans/add"
+    },
+    {
+      "id": "LON-desktop-A01e",
+      "module": "Loans",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "LON-desktop-U02",
+      "module": "Loans",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "LON-desktop-N01",
+      "module": "Loans",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "LON-desktop-R02",
+      "module": "Loans",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/loans"
+    },
+    {
+      "id": "HEX-desktop-L01",
+      "module": "HR Expenses",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/expenses"
+    },
+    {
+      "id": "HEX-desktop-L01e",
+      "module": "HR Expenses",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "HEX-desktop-L02",
+      "module": "HR Expenses",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Expenses"
+    },
+    {
+      "id": "HEX-desktop-L03",
+      "module": "HR Expenses",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "HEX-desktop-R01",
+      "module": "HR Expenses",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "HEX-desktop-U01",
+      "module": "HR Expenses",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "HEX-desktop-A01",
+      "module": "HR Expenses",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/expenses/add"
+    },
+    {
+      "id": "HEX-desktop-A01e",
+      "module": "HR Expenses",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "HEX-desktop-U02",
+      "module": "HR Expenses",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "HEX-desktop-N01",
+      "module": "HR Expenses",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "toast"
+    },
+    {
+      "id": "HEX-desktop-R02",
+      "module": "HR Expenses",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/expenses"
+    },
+    {
+      "id": "REQ-desktop-L01",
+      "module": "Employee Requests",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/requests"
+    },
+    {
+      "id": "REQ-desktop-L01e",
+      "module": "Employee Requests",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "REQ-desktop-L02",
+      "module": "Employee Requests",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Employee Requests"
+    },
+    {
+      "id": "REQ-desktop-L03",
+      "module": "Employee Requests",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "table"
+    },
+    {
+      "id": "REQ-desktop-R01",
+      "module": "Employee Requests",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "REQ-desktop-U01",
+      "module": "Employee Requests",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "REQ-desktop-A01",
+      "module": "Employee Requests",
+      "type": "Positive",
+      "name": "Add page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/requests/add"
+    },
+    {
+      "id": "REQ-desktop-A01e",
+      "module": "Employee Requests",
+      "type": "Positive",
+      "name": "Add page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "REQ-desktop-U02",
+      "module": "Employee Requests",
+      "type": "UI/Responsive",
+      "name": "desktop add-form overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "REQ-desktop-N01",
+      "module": "Employee Requests",
+      "type": "Negative",
+      "name": "Empty submit blocked / validated",
+      "status": "PASS",
+      "detail": "submit disabled"
+    },
+    {
+      "id": "REQ-desktop-R02",
+      "module": "Employee Requests",
+      "type": "Regression",
+      "name": "Return to list after add",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/requests"
+    },
+    {
+      "id": "APR-desktop-L01",
+      "module": "My Approvals",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "FAIL",
+      "detail": "Crash text on page"
+    },
+    {
+      "id": "APR-desktop-L01e",
+      "module": "My Approvals",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "APR-desktop-L02",
+      "module": "My Approvals",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Oops Something went wrong"
+    },
+    {
+      "id": "APR-desktop-L03",
+      "module": "My Approvals",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "FAIL",
+      "detail": "unclear"
+    },
+    {
+      "id": "APR-desktop-R01",
+      "module": "My Approvals",
+      "type": "Regression",
+      "name": "Search control present",
+      "status": "FAIL",
+      "detail": "No search input"
+    },
+    {
+      "id": "APR-desktop-U01",
+      "module": "My Approvals",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "APR-desktop-A00",
+      "module": "My Approvals",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    },
+    {
+      "id": "ANN-desktop-L01",
+      "module": "Announcements",
+      "type": "Positive",
+      "name": "List page loads",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5175/announcements"
+    },
+    {
+      "id": "ANN-desktop-L01e",
+      "module": "Announcements",
+      "type": "Positive",
+      "name": "List page no JS exception",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ANN-desktop-L02",
+      "module": "Announcements",
+      "type": "Positive",
+      "name": "Page heading visible",
+      "status": "PASS",
+      "detail": "Announcements"
+    },
+    {
+      "id": "ANN-desktop-L03",
+      "module": "Announcements",
+      "type": "Positive",
+      "name": "List content or empty state",
+      "status": "PASS",
+      "detail": "unclear"
+    },
+    {
+      "id": "ANN-desktop-R01",
+      "module": "Announcements",
+      "type": "Regression",
+      "name": "Search does not crash",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "ANN-desktop-U01",
+      "module": "Announcements",
+      "type": "UI/Responsive",
+      "name": "desktop list horizontal overflow",
+      "status": "PASS",
+      "detail": "0px"
+    },
+    {
+      "id": "ANN-desktop-A00",
+      "module": "Announcements",
+      "type": "Positive",
+      "name": "Add route",
+      "status": "SKIP",
+      "detail": "Read-only module"
+    }
+  ]
+}

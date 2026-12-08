@@ -99,18 +99,18 @@ const PurchaseInvoicePreviewModal = ({ isOpen, onClose, invoice }) => {
             leaveFrom="opacity-100 scale-100"
             leaveTo="opacity-0 scale-95"
           >
-            <DialogPanel className="relative w-full max-w-[210mm] rounded-2xl bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <DialogPanel className="relative w-full rounded-2xl bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
               <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-teal-50/50 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="flex items-center justify-center w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 shrink-0">
                     <HiOutlineDocumentText className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-slate-900 truncate">
+                    <h3 className="text-lg font-semibold text-slate-900">
                       {t("purchase:preview_invoice")}
                     </h3>
                     {invoice?.invoiceNumber && (
-                      <p className="text-xs text-slate-500 font-mono truncate">
+                      <p className="text-xs text-slate-500 font-mono">
                         {invoice.invoiceNumber}
                       </p>
                     )}

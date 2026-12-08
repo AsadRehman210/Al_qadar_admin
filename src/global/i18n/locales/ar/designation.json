@@ -32,5 +32,9 @@
   "basic_info": "المعلومات الأساسية",
   "summary": "ملخص",
   "department_required": "يرجى اختيار القسم",
-  "save_failed": "فشل حفظ المسمى الوظيفي"
+  "save_failed": "فشل حفظ المسمى الوظيفي",
+  "delete_designation": "حذف المسمى",
+  "confirm_delete_designation": "هل أنت متأكد من حذف هذا المسمى الوظيفي؟",
+  "delete_success": "تم حذف المسمى بنجاح",
+  "delete_failed": "فشل حذف المسمى الوظيفي"
 }

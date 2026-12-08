@@ -85,7 +85,7 @@ const CustomerDetail = () => {
                 {customer.name}
               </h1>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   STATUS_BADGE[customer.status] ||
                   "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300 ring-1 ring-inset ring-slate-200 dark:ring-slate-500/30"
                 }`}
@@ -102,7 +102,7 @@ const CustomerDetail = () => {
                 const isRefund = bal < 0;
                 return (
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                    className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                       isRefund || bal === 0
                         ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/25"
                         : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300 ring-1 ring-inset ring-rose-200 dark:ring-rose-500/25"

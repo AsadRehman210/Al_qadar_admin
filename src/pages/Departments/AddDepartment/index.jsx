@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
@@ -11,6 +11,7 @@ import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import Datepicker from "components/Datepicker";
 import SelectDropdown from "components/SelectDropdown";
+import PaginatedSelectBox from "components/PaginatedSelectBox";
 import { SkeletonDetail } from "components/Skeleton";
 import Calender from "images/icons/calender.png";
 import { checkRoleAuth } from "global/helper";
@@ -23,8 +24,9 @@ import {
   showCurrentDepartmentLoading,
   clearCurrentDepartment,
 } from "store/slices/departmentSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { departmentStatusOptions } from "global/constant";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 
 const { add_department, edit_department } = alqadar_role_ids;
 
@@ -35,24 +37,27 @@ const AddDepartment = () => {
   const { id } = useParams();
   const [selStatus, setSelStatus] = useState(departmentStatusOptions[0]);
   const [selEstablishedDate, setSelEstablishedDate] = useState("");
-  const [selHod, setSelHod] = useState(null);
+  const [selHodOpt, setSelHodOpt] = useState(null);
 
   const existing = useSelector(showCurrentDepartment);
   const loading = useSelector(showCurrentDepartmentLoading);
-  const employees = useSelector(showEmployees);
 
-  // Only an active employee can be Head of Department — matches the
-  // backend's own validation (department-service.ts hodEmployeeIsActive).
-  const hodOptions = useMemo(
-    () =>
-      employees
-        .filter((e) => e.status === "active")
-        .map((e) => ({ id: e.id, title: `${e.first_name || ""} ${e.last_name || ""}`.trim() || e.employeeCode })),
-    [employees],
-  );
+  // Local paginated/searchable fetch — never touches employees list Redux.
+  // Only active employees can be HOD (department-service.ts hodEmployeeIsActive).
+  const loadHodOptions = useCallback(async ({ page, size, search }) => {
+    const query = buildQuery({ page, limit: size, search, status: "active" });
+    const res = await erpGet(`${erpUrls.employees}?${query}`);
+    if (!res?.success) return { options: [], hasNextPage: false };
+    return {
+      options: (res.result || []).map((e) => ({
+        value: e.id,
+        label: `${e.first_name || ""} ${e.last_name || ""}`.trim() || e.employeeCode || e.id,
+      })),
+      hasNextPage: page < (res.total_pages || 0),
+    };
+  }, []);
 
   useEffect(() => {
-    dispatch(fetchEmployees());
     if (id) dispatch(fetchDepartmentById(id));
     return () => dispatch(clearCurrentDepartment());
   }, [id, dispatch]);
@@ -92,8 +97,10 @@ const AddDepartment = () => {
       setSelEstablishedDate(establishedFmt);
       const st = departmentStatusOptions.find((o) => o.id === existing.status);
       if (st) setSelStatus(st);
-      setSelHod(
-        existing.hodEmployeeId ? { id: existing.hodEmployeeId, title: existing.hodName || "" } : null,
+      setSelHodOpt(
+        existing.hodEmployeeId
+          ? { value: existing.hodEmployeeId, label: existing.hodName || "" }
+          : null,
       );
     }
   }, [existing, id, reset]);
@@ -102,7 +109,7 @@ const AddDepartment = () => {
     const payload = {
       ...data,
       status: selStatus?.id,
-      hodEmployeeId: selHod?.id || null,
+      hodEmployeeId: selHodOpt?.value || null,
       establishedDate: data.establishedDate
         ? moment(data.establishedDate, "DD-MM-YYYY").format("YYYY-MM-DD")
         : undefined,
@@ -131,7 +138,7 @@ const AddDepartment = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
   const maxEstablished = moment().format("DD-MM-YYYY");
 
   return (
@@ -184,13 +191,16 @@ const AddDepartment = () => {
               minLength={2}
               maxLength={100}
             />
-            <SelectDropdown
+            <PaginatedSelectBox
               label={t("department:hod_name")}
-              data={hodOptions}
-              selected={selHod}
-              setSelected={setSelHod}
+              loadOptions={loadHodOptions}
+              value={selHodOpt?.value || null}
+              selectedOption={selHodOpt}
+              onOptionChange={setSelHodOpt}
               placeholder={t("department:select_hod")}
               emptyMessage={t("department:no_active_employees")}
+              clearable
+              searchable
             />
             <FormInput
               label={t("department:location")}
@@ -226,6 +236,7 @@ const AddDepartment = () => {
               trigger={trigger}
               valueKey="id"
               required
+              classes="!h-10 !rounded-lg"
             />
             <FormTextarea
               wrapperClass="lg:col-span-3"

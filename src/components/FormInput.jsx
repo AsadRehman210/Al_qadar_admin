@@ -1,7 +1,7 @@
-import Error from "images/icons/error.png";
 import EyeOf from "images/icons/eye-off.png";
 import { useState } from "react";
 import { IoEyeOutline } from "react-icons/io5";
+import { MdError } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { formatCnic } from "global/helper";
 import DOMPurify from "dompurify";
@@ -239,7 +239,9 @@ export default function FormInput({
       return;
     }
 
-    if (type === "number") {
+    // `decimal` inputs use type="text" (see input below) so trailing "." is
+    // keepable while typing — native type="number" drops it and blocks frac digits.
+    if (type === "number" || decimal) {
       const keepMinus = allowNegative && value.trimStart().startsWith("-");
       if (decimal) {
         value = value.replace(/[^0-9.]/g, "");
@@ -253,7 +255,7 @@ export default function FormInput({
         value = value.replace(/[^0-9]/g, "");
       }
       if (keepMinus) value = value ? `-${value}` : "-";
-      if (value < 0 && !allowNegative) {
+      if (value !== "" && value !== "-" && Number(value) < 0 && !allowNegative) {
         value = "";
       }
       e.target.value = value;
@@ -327,7 +329,7 @@ export default function FormInput({
       return ibanError;
     }
 
-    return error?.message;
+    return error?.message || (error ? t("this_field_is_required") : null);
   };
 
   const isControlled = typeof register !== "function";
@@ -368,7 +370,12 @@ export default function FormInput({
 
   const registered = isControlled
     ? { onBlur: () => {} }
-    : register(name, { required, validate: runValidate });
+    : register(name, {
+        required: required
+          ? (typeof required === "string" ? required : t("this_field_is_required"))
+          : false,
+        validate: runValidate,
+      });
   const { onBlur: rhfOnBlur, ...registerRest } = registered;
 
   const isSignedIntValidate =
@@ -449,18 +456,17 @@ export default function FormInput({
           placeholder={placeholder}
           readOnly={readonly}
           disabled={disabled}
-          type={inType === "time" ? "time" : inType}
+          type={inType === "time" ? "time" : decimal ? "text" : inType}
+          inputMode={type === "number" || decimal ? (decimal ? "decimal" : "numeric") : undefined}
           onInput={handleInput}
           onPaste={handlePaste}
-          max={max ?? null}
-          min={min ?? null}
+          max={decimal ? undefined : (max ?? null)}
+          min={decimal ? undefined : (min ?? null)}
           step={
             step != null
               ? step
-              : type === "number"
-                ? decimal
-                  ? `0.${"0".repeat(Math.max(decimalPlaces - 1, 0))}1`
-                  : 1
+              : type === "number" && !decimal
+                ? 1
                 : undefined
           }
           maxLength={maxLength || null}
@@ -487,8 +493,8 @@ export default function FormInput({
         )}
       </div>
       {!isErrorHide && getErrorMessage() && (
-        <p className="text-red text-xs flex items-center gap-2 mt-1 font-medium">
-          <img src={Error} className="" />
+        <p className="text-[#EF4444] text-xs flex items-center gap-2 mt-1 font-medium">
+          <MdError size={16} className="shrink-0 text-[#EF4444]" />
           {getErrorMessage()}
         </p>
       )}

@@ -110,12 +110,12 @@ const Warehouse = () => {
         </div>
         <div className="flex flex-wrap gap-2">
           {checkRoleAuth(view_warehouse_transfer) && (
-            <button onClick={() => navigate("/warehouse_transfers")} className="flex items-center gap-2 h-10 px-4 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-slate-700 dark:text-white text-sm font-medium hover:bg-slate-50 dark:hover:bg-white/15 transition-colors">
+            <button onClick={() => navigate("/warehouse_transfers")} className="flex items-center gap-2 h-11 px-4 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-slate-700 dark:text-white text-sm font-medium hover:bg-slate-50 dark:hover:bg-white/15 transition-colors">
               <FiTruck size={15} />{t("stock_transfers")}
             </button>
           )}
           {checkRoleAuth(add_warehouse) && (
-            <button onClick={() => navigate("/warehouse/add")} className="flex items-center gap-2 h-10 px-4 rounded-xl bg-[var(--color-teal-500)] hover:bg-[var(--color-teal-600)] text-white text-sm font-medium transition-colors">
+            <button onClick={() => navigate("/warehouse/add")} className="flex items-center gap-2 h-11 px-4 rounded-xl bg-[var(--color-teal-500)] hover:bg-[var(--color-teal-600)] text-white text-sm font-medium transition-colors">
               <FiPlus size={15} />{t("add_warehouse")}
             </button>
           )}
@@ -130,7 +130,7 @@ const Warehouse = () => {
           <SummaryCard icon={FiArchive}   label={t("total_warehouses")} value={summary.totalWarehouses || 0}  color="bg-teal-500" />
           <SummaryCard icon={FiRefreshCw} label={t("active")}           value={summary.activeWarehouses || 0} color="bg-emerald-500" />
           <SummaryCard icon={FiPackage}   label={t("total_capacity")}   value={`${(summary.totalCapacity || 0).toLocaleString()} sqm`} color="bg-blue-500" />
-          <SummaryCard icon={FiTruck}     label={t("total_stock_items")} value={summary.totalStockItems || 0} color="bg-purple-500" />
+          <SummaryCard icon={FiTruck}     label={t("total_stock_items")} value={summary.totalStockItems || 0} color="bg-teal-500" />
         </div>
       )}
 
@@ -169,7 +169,7 @@ const Warehouse = () => {
             </div>
             <p className="font-mono text-xs text-slate-400 mb-1">{wh.code}</p>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{wh.name}</h3>
-            <p className="text-xs text-slate-500 dark:text-white/50 mb-1 truncate">{wh.location}</p>
+            <p className="text-xs text-slate-500 dark:text-white/50 mb-1">{wh.location}</p>
             <p className="text-xs text-slate-400">Manager: {wh.manager}</p>
             <AuditLine record={wh} className="mt-2" />
             <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">

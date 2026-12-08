@@ -412,10 +412,10 @@ const BankReconciliation = () => {
                       <td className="px-4 py-4 align-middle">
                         <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${financeReconciliationStatusBadge[s.status] || ""}`}>{s.status}</span>
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(s, "created") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(s, "created") || ""}>
                         {labelOf(s, "created") || "—"}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(s, "updated") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(s, "updated") || ""}>
                         {labelOf(s, "updated") || "—"}
                       </td>
                       <td className="px-4 py-4 align-middle pr-6">

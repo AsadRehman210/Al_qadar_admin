@@ -1,15 +1,21 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
 import { LuShieldAlert, LuCalendarClock } from "react-icons/lu";
-import { fetchEmployees, showEmployees, showEmployeesLoading } from "store/slices/employeeSlice";
-import { fetchDepartments, showDepartments, showDepartmentsLoading } from "store/slices/departmentSlice";
-import { SkeletonCards, SkeletonTable } from "components/Skeleton";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
+import { SkeletonCards } from "components/Skeleton";
+import SelectDropdown from "components/SelectDropdown";
+import SearchInput from "components/SearchInput";
+import Pagination from "components/Pagination";
+import Table from "components/Table";
+import TableState from "components/TableState";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { useListFilters } from "hooks/useListFilters";
+import { tableRows } from "global/constant";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 
 const { view_employee } = alqadar_role_ids;
 
@@ -22,29 +28,49 @@ const DOC_FIELDS = [
 
 const Compliance = () => {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [filters, setFilters] = useListFilters("hr-compliance", { windowDays: 60, docFilter: "all" });
-  const { windowDays, docFilter } = filters;
+  const [filters, setFilters] = useListFilters("hr-compliance", {
+    search: "",
+    windowDays: 60,
+    docFilter: "all",
+    page: 1,
+    limitId: tableRows[0].id,
+  });
+  const { windowDays, docFilter, search } = filters;
+  const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 
-  const employees = useSelector(showEmployees);
-  const departments = useSelector(showDepartments);
-  // Every row is an employee document joined to its department name, so both
-  // fetches have to land before the counts mean anything.
-  const loading = useSelector(showEmployeesLoading) || useSelector(showDepartmentsLoading);
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchActiveEmployees = useCallback(async () => {
+    setLoading(true);
+    try {
+      let page = 1;
+      const all = [];
+      while (true) {
+        const query = buildQuery({ page, limit: 200, status: "active" });
+        const res = await erpGet(`${erpUrls.employees}?${query}`);
+        if (!res?.success) break;
+        const batch = res.result || [];
+        all.push(...batch);
+        if (page >= (res.total_pages || 1) || !batch.length) break;
+        page += 1;
+      }
+      setEmployees(all);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    dispatch(fetchEmployees());
-    dispatch(fetchDepartments());
-  }, [dispatch]);
-
-  const departmentsById = useMemo(() => Object.fromEntries(departments.map((d) => [d.id, d])), [departments]);
+    fetchActiveEmployees();
+  }, [fetchActiveEmployees]);
 
   const today = dayjs();
 
   const rows = useMemo(() => {
     const out = [];
-    employees.filter((e) => e.status === "active").forEach((emp) => {
+    employees.forEach((emp) => {
       DOC_FIELDS.forEach(({ key, labelKey }) => {
         const dateStr = emp[key];
         if (!dateStr) return;
@@ -55,7 +81,7 @@ const Compliance = () => {
           employeeId: emp.id,
           employeeName: `${emp.first_name || ""} ${emp.last_name || ""}`.trim(),
           employeeIdNo: emp.employeeCode,
-          department: departmentsById[emp.departmentId]?.name || "—",
+          department: emp.departmentName || "—",
           docKey: key,
           docLabel: t(labelKey),
           expiryDate: dayjs(dateStr).format("YYYY-MM-DD"),
@@ -64,9 +90,28 @@ const Compliance = () => {
       });
     });
     return out.sort((a, b) => a.daysLeft - b.daysLeft);
-  }, [employees, departmentsById, windowDays, today, t]);
+  }, [employees, windowDays, today, t]);
 
-  const filtered = docFilter === "all" ? rows : rows.filter((r) => r.docKey === docFilter);
+  const filtered = useMemo(() => {
+    let list = docFilter === "all" ? rows : rows.filter((r) => r.docKey === docFilter);
+    const q = (search || "").trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (r) =>
+          r.employeeName.toLowerCase().includes(q) ||
+          String(r.employeeIdNo || "").toLowerCase().includes(q) ||
+          String(r.department || "").toLowerCase().includes(q),
+      );
+    }
+    return list;
+  }, [rows, docFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / selRows.id));
+  const currentPage = Math.min(filters.page, totalPages);
+  const paginatedFiltered = useMemo(() => {
+    const start = (currentPage - 1) * selRows.id;
+    return filtered.slice(start, start + selRows.id);
+  }, [filtered, currentPage, selRows.id]);
   const expiredCount = filtered.filter((r) => r.daysLeft < 0).length;
   const soonCount = filtered.filter((r) => r.daysLeft >= 0).length;
 
@@ -87,9 +132,9 @@ const Compliance = () => {
         </div>
 
         {loading ? (
-          <SkeletonCards count={2} columns="grid-cols-2 lg:grid-cols-4" />
+          <SkeletonCards count={2} columns="grid-cols-2" />
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white">
               <p className="text-xs font-medium opacity-80 mb-1">{t("orgHr:expired")}</p>
               <p className="text-2xl font-bold flex items-center gap-2"><LuShieldAlert className="h-5 w-5" /> {expiredCount}</p>
@@ -110,7 +155,7 @@ const Compliance = () => {
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => setFilters({ docFilter: opt.id })}
+                    onClick={() => setFilters({ docFilter: opt.id, page: 1 })}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${docFilter === opt.id ? "bg-white dark:bg-white/20 text-teal-600 shadow" : "text-slate-600 dark:text-white/60 hover:text-slate-800"}`}
                   >
                     {opt.label}
@@ -122,7 +167,7 @@ const Compliance = () => {
                   <button
                     key={d}
                     type="button"
-                    onClick={() => setFilters({ windowDays: d })}
+                    onClick={() => setFilters({ windowDays: d, page: 1 })}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${windowDays === d ? "bg-white dark:bg-white/20 text-teal-600 shadow" : "text-slate-600 dark:text-white/60 hover:text-slate-800"}`}
                   >
                     {t("orgHr:within_days", { count: d })}
@@ -132,49 +177,91 @@ const Compliance = () => {
             </div>
           </div>
 
-          {loading ? (
-            <SkeletonTable rows={6} columns={6} />
-          ) : filtered.length === 0 ? (
-            <p className="text-center text-slate-500 dark:text-white/60 py-12">{t("orgHr:no_expiring_documents")}</p>
-          ) : (
-            <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
-              <table className="w-full text-sm min-w-[750px]">
+          <div className="flex flex-wrap items-center gap-3 mb-5">
+            <div className="flex-1 min-w-[220px] max-w-xs">
+              <SearchInput
+                placeholder={`${t("search")}...`}
+                onSearch={(v) => setFilters({ search: v, page: 1 })}
+                initialValue={search}
+              />
+            </div>
+          </div>
+
+          <Table className="overflow-hidden">
+            <div className="min-w-[750px]">
+              <table className="w-full border-collapse text-sm mb-0">
                 <thead>
-                  <tr className="bg-[var(--color-teal-500)]">
-                    {[t("employees:employee_name"), t("employees:department"), t("orgHr:document_type"), t("orgHr:expiry_date"), t("orgHr:days_left"), t("status")].map((h) => (
-                      <th key={h} className="px-4 py-4 text-start font-semibold text-white/95 whitespace-nowrap first:pl-6">{h}</th>
+                  <tr className="bg-[var(--color-teal-500)] border-none">
+                    {[t("employees:employee_name"), t("employees:department"), t("orgHr:document_type"), t("orgHr:expiry_date"), t("orgHr:days_left"), t("status")].map((h, i) => (
+                      <th
+                        key={h}
+                        className={`px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap ${i === 0 ? "pl-6 rounded-tl-md" : ""} ${i === 5 ? "pr-6 rounded-tr-md" : ""}`}
+                      >
+                        {h}
+                      </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((r) => {
-                    const status = statusFor(r.daysLeft);
-                    return (
-                      <tr
-                        key={`${r.employeeId}-${r.docKey}`}
-                        className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 cursor-pointer"
-                        onClick={() => navigate(`/employees/details/${r.employeeId}`)}
-                      >
-                        <td className="px-4 py-4 pl-6">
-                          <p className="font-semibold text-slate-900 dark:text-white">{r.employeeName}</p>
-                          <p className="text-xs text-slate-500 dark:text-white/60">{r.employeeIdNo}</p>
-                        </td>
-                        <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.department}</td>
-                        <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.docLabel}</td>
-                        <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.expiryDate}</td>
-                        <td className={`px-4 py-4 font-semibold ${r.daysLeft < 0 ? "text-rose-600" : "text-amber-600"}`}>
-                          {r.daysLeft < 0 ? `${Math.abs(r.daysLeft)}d ago` : `${r.daysLeft}d`}
-                        </td>
-                        <td className="px-4 py-4">
-                          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${status.cls}`}>{status.label}</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  <TableState loading={loading} data={paginatedFiltered} colSpan={6}>
+                    {paginatedFiltered.map((r) => {
+                      const status = statusFor(r.daysLeft);
+                      return (
+                        <tr
+                          key={`${r.employeeId}-${r.docKey}`}
+                          className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 cursor-pointer last:[&_td]:border-b-0"
+                          onClick={() => navigate(`/employees/details/${r.employeeId}`)}
+                        >
+                          <td className="px-4 py-4 pl-6">
+                            <p className="font-semibold text-slate-900 dark:text-white">{r.employeeName}</p>
+                            <p className="text-xs text-slate-500 dark:text-white/60">{r.employeeIdNo}</p>
+                          </td>
+                          <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.department}</td>
+                          <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.docLabel}</td>
+                          <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.expiryDate}</td>
+                          <td className={`px-4 py-4 font-semibold ${r.daysLeft < 0 ? "text-rose-600" : "text-amber-600"}`}>
+                            {r.daysLeft < 0
+                              ? t("orgHr:days_ago", { count: Math.abs(r.daysLeft) })
+                              : t("orgHr:days_remaining", { count: r.daysLeft })}
+                          </td>
+                          <td className="px-4 py-4 pr-6">
+                            <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${status.cls}`}>{status.label}</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </TableState>
                 </tbody>
               </table>
             </div>
-          )}
+          </Table>
+
+          <div className="flex items-center flex-wrap gap-4 mt-6 pt-5 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!border-transparent [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600 [&_.pagination_li_a:hover]:!bg-teal-50 dark:[&_.pagination_li_a:hover]:!border-teal-500 dark:[&_.pagination_li_a:hover]:!text-teal-300 dark:[&_.pagination_li_a:hover]:!bg-teal-500/20">
+            <div className="flex items-center gap-4">
+              <SelectDropdown
+                data={tableRows}
+                selected={selRows}
+                setSelected={(v) => setFilters({ limitId: v.id, page: 1 })}
+                hideClear
+                classes="!h-10 !rounded-lg"
+              />
+              <span className="whitespace-nowrap">{t("per_page")}</span>
+            </div>
+            <div className="pagination ltr:ml-auto rtl:mr-auto">
+              <Pagination
+                breakLabel="..."
+                nextLabel={<FaAngleRight />}
+                previousLabel={<FaAngleLeft />}
+                onPageChange={(e) => setFilters({ page: e.selected + 1 })}
+                pageRangeDisplayed={3}
+                marginPagesDisplayed={1}
+                pageCount={totalPages}
+                forcePage={currentPage - 1}
+                renderOnZeroPageCount={null}
+                containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

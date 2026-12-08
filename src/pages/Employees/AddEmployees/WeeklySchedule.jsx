@@ -60,7 +60,7 @@ const WeeklySchedule = ({ value, onChange }) => {
                 d.isWorking
                   ? "bg-teal-500/10 text-teal-700 dark:text-teal-300"
                   : "bg-slate-200 dark:bg-white/10 text-slate-500 dark:text-white/50"
-              }`}
+            }`}
             >
               {d.isWorking ? t("employees:working") : t("employees:day_off")}
             </button>

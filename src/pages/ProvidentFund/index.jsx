@@ -67,7 +67,7 @@ const ProvidentFund = () => {
   const STAT_CARDS = [
     { label: t("pf:total_fund"), value: `SAR ${formatAmount(summary.totalFund)}`, sub: t("pf:current_balance"), color: "from-teal-500 to-teal-600" },
     { label: t("pf:employee_contributions"), value: `SAR ${formatAmount(summary.totalEmployeeContrib)}`, sub: policy ? `${policy.employeeRate}% of basic` : "", color: "from-blue-500 to-blue-600" },
-    { label: t("pf:employer_contributions"), value: `SAR ${formatAmount(summary.totalEmployerContrib)}`, sub: policy ? `${policy.employerRate}% of basic` : "", color: "from-purple-500 to-purple-600" },
+    { label: t("pf:employer_contributions"), value: `SAR ${formatAmount(summary.totalEmployerContrib)}`, sub: policy ? `${policy.employerRate}% of basic` : "", color: "from-teal-400 to-teal-600" },
     { label: t("pf:total_withdrawn"), value: `SAR ${formatAmount(summary.totalWithdrawn)}`, sub: t("pf:all_time_withdrawals"), color: "from-rose-500 to-rose-600" },
   ];
 
@@ -95,7 +95,7 @@ const ProvidentFund = () => {
                 icon={FiSettings}
                 iconClass="h-4 w-4"
                 onClick={() => navigate("/provident-fund/policy")}
-                className="!w-auto !rounded-lg !h-10 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
+                className="!w-auto !rounded-lg !h-11 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
               />
             </div>
           )}
@@ -170,10 +170,10 @@ const ProvidentFund = () => {
                         {r.status}
                       </span>
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(r, "created") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "created") || ""}>
                       {labelOf(r, "created") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(r, "updated") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "updated") || ""}>
                       {labelOf(r, "updated") || "—"}
                     </td>
                     <td className="px-3 py-4 pr-5">

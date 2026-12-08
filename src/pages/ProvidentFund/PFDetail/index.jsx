@@ -227,7 +227,7 @@ const PFDetail = () => {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: t("pf:total_employee_contrib"), value: `SAR ${formatAmount(totalEmployeeContrib)}`, color: "text-blue-600" },
-            { label: t("pf:total_employer_contrib"), value: `SAR ${formatAmount(totalEmployerContrib)}`, color: "text-purple-600" },
+            { label: t("pf:total_employer_contrib"), value: `SAR ${formatAmount(totalEmployerContrib)}`, color: "text-teal-600" },
             { label: t("pf:total_contributions"), value: `SAR ${formatAmount(totalContrib)}`, color: "text-slate-700 dark:text-white" },
             { label: t("pf:current_balance"), value: `SAR ${formatAmount(currentBalance)}`, color: "text-emerald-600 font-bold text-lg" },
           ].map((c) => (
@@ -307,7 +307,7 @@ const PFDetail = () => {
                         <td className="px-4 py-3 font-semibold text-slate-800 dark:text-white">{m.month}</td>
                         <td className="px-4 py-3 text-slate-600 dark:text-white/70">SAR {formatAmount(m.basic)}</td>
                         <td className="px-4 py-3 text-blue-600">SAR {formatAmount(m.employeeContribution)}</td>
-                        <td className="px-4 py-3 text-purple-600">SAR {formatAmount(m.employerContribution)}</td>
+                        <td className="px-4 py-3 text-teal-600">SAR {formatAmount(m.employerContribution)}</td>
                         <td className="px-4 py-3 font-semibold">SAR {formatAmount(m.totalContribution)}</td>
                         <td className="px-4 py-3 font-bold text-emerald-600">SAR {formatAmount(m.balanceAfter)}</td>
                         <td className="px-4 py-3">
@@ -368,7 +368,7 @@ const PFDetail = () => {
                           <p className="text-sm text-slate-700 dark:text-white/80 mt-1">{wd.reason}</p>
                         </div>
                         <div className="text-right">
-                          <span className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status]}`}>{wd.status}</span>
+                          <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status]}`}>{wd.status}</span>
                           {wd.approvedOn && <p className="text-xs text-slate-400 mt-1">{new Date(wd.approvedOn).toLocaleDateString()}</p>}
                           {wd.paidOn && <p className="text-xs text-emerald-600 mt-0.5">{t("pf:mark_paid")}: {new Date(wd.paidOn).toLocaleDateString()}</p>}
                           {wd.remarks && <p className="text-xs italic text-slate-400 mt-0.5">&quot;{wd.remarks}&quot;</p>}
@@ -403,7 +403,7 @@ const PFDetail = () => {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {[
                   { label: t("pf:total_employee_contrib"), value: `SAR ${formatAmount(totalEmployeeContrib)}`, color: "bg-blue-50 border-blue-200 text-blue-700" },
-                  { label: t("pf:total_employer_contrib"), value: `SAR ${formatAmount(totalEmployerContrib)}`, color: "bg-purple-50 border-purple-200 text-purple-700" },
+                  { label: t("pf:total_employer_contrib"), value: `SAR ${formatAmount(totalEmployerContrib)}`, color: "bg-teal-50 border-teal-200 text-teal-700" },
                   { label: t("pf:total_contributions"), value: `SAR ${formatAmount(totalContrib)}`, color: "bg-teal-50 border-teal-200 text-teal-700" },
                   { label: t("pf:total_withdrawn"), value: `SAR ${formatAmount(account?.totalWithdrawn || 0)}`, color: "bg-rose-50 border-rose-200 text-rose-700" },
                   { label: t("pf:current_balance"), value: `SAR ${formatAmount(currentBalance)}`, color: "bg-emerald-50 border-emerald-200 text-emerald-700" },

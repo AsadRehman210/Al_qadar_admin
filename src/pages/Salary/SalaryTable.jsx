@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { HiOutlineDocumentText } from "react-icons/hi2";
-import Pagination from "components/Pagination";
-import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import dayjs from "dayjs";
-import SelectDropdown from "components/SelectDropdown";
-import { tableRows } from "global/constant";
-import SalarySlipPopup from "./SalarySlipPopup";
-import { labelOf } from "components/AuditMeta";
+import { useState } from"react";
+import { useTranslation } from"react-i18next";
+import { HiOutlineDocumentText } from"react-icons/hi2";
+import Pagination from"components/Pagination";
+import { FaAngleLeft, FaAngleRight } from"react-icons/fa6";
+import dayjs from"dayjs";
+import SelectDropdown from"components/SelectDropdown";
+import { tableRows } from"global/constant";
+import SalarySlipPopup from"./SalarySlipPopup";
+import { labelOf } from"components/AuditMeta";
 
-const fmtMonth = (m) => (m ? dayjs(`${m}-01`).format("MMMM YYYY") : "-");
+const fmtMonth = (m) => (m ? dayjs(`${m}-01`).format("MMMM YYYY") :"-");
 
 const PAYMENT_BADGE = {
   Paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
@@ -51,7 +51,7 @@ const SalaryTable = ({
   const handlePageClick = (event) => setPage?.(event.selected + 1);
 
   const formatAmount = (val) => (parseFloat(val) || 0).toLocaleString();
-  const nameOf = (emp) => (emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "");
+  const nameOf = (emp) => (emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() :"");
 
   const openSlip = (record) => {
     const line = record.line || {};
@@ -94,14 +94,14 @@ const SalaryTable = ({
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
                 {showEmployeeColumn && (
-                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                     {t("salary:employee")}
                   </th>
                 )}
                 <th
                   className={`px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap ${
-                    showEmployeeColumn ? "" : "pl-6 rounded-tl-2xl"
-                  }`}
+                    showEmployeeColumn ? "" :"pl-6 rounded-tl-md"
+                }`}
                 >
                   {t("salary:month")}
                 </th>
@@ -126,7 +126,7 @@ const SalaryTable = ({
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("updated_by")}
                 </th>
-                <th className="w-[80px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                <th className="w-[80px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                   {t("salary:actions")}
                 </th>
               </tr>
@@ -153,39 +153,39 @@ const SalaryTable = ({
                       )}
                       <td
                         className={`px-4 py-4 align-middle text-slate-700 dark:text-white/90 font-medium ${
-                          showEmployeeColumn ? "" : "pl-6"
-                        }`}
+                          showEmployeeColumn ? "" :"pl-6"
+                      }`}
                       >
                         {fmtMonth(record.month)}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                         {formatAmount(line.basic)}
                       </td>
-                      <td className="px-4 py-4 align-middle text-emerald-600 dark:text-emerald-400">
+                      <td className="px-4 py-4 align-middle text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                         {formatAmount(line.grossEarnings)}
                       </td>
-                      <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400">
+                      <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400 whitespace-nowrap">
                         -{formatAmount(line.totalDeductions)}
                       </td>
-                      <td className="px-4 py-4 align-middle font-semibold text-teal-600 dark:text-teal-400">
+                      <td className="px-4 py-4 align-middle font-semibold text-teal-600 dark:text-teal-400 whitespace-nowrap">
                         {formatAmount(line.netPay)}
                       </td>
-                      <td className="px-4 py-4 align-middle">
+                      <td className="px-4 py-4 align-middle whitespace-nowrap">
                         <span
-                          className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
+                          className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                             PAYMENT_BADGE[line.paymentStatus] || PAYMENT_BADGE.Pending
-                          }`}
+                        }`}
                         >
                           {line.paymentStatus || "Pending"}
                         </span>
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(record, "created") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(record, "created") || ""}>
                         {labelOf(record, "created") || "—"}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(record, "updated") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(record, "updated") || ""}>
                         {labelOf(record, "updated") || "—"}
                       </td>
-                    <td className="px-4 py-4 align-middle pr-6">
+                    <td className="px-4 py-4 align-middle pr-6 whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openSlip(record)}

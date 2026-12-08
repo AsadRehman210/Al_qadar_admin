@@ -34,6 +34,7 @@ const Datepicker = ({
   // the same value as `max` so a DOB field opens near the most recent
   // allowed birth year instead of the current month (irrelevant for DOB).
   currentDate,
+  placeholder,
 }) => {
   const calendarIcon = Icon ?? icon;
   const dateRef = useRef();
@@ -41,6 +42,12 @@ const Datepicker = ({
   const { t, i18n } = useTranslation();
   const isRTL = i18n.language === "ar";
   const [hasValidationError, setHasValidationError] = useState(false);
+  const [localError, setLocalError] = useState(null);
+  const applyError = (msg) => {
+    if (setCustomError) setCustomError(msg);
+    else setLocalError(msg);
+  };
+  const displayError = customError || localError;
   const initialView = currentDate
     ? new DateObject(moment(currentDate, "DD-MM-YYYY hh:mm A").toDate())
     : undefined;
@@ -99,13 +106,13 @@ const Datepicker = ({
     }
   }, [defaultValue, selected, setSelected, isDefaultSelection]);
 
-  // Update form value when selected changes
+  // Update form value when selected changes (skip invalid min picks —
+  // changeDate already wrote "" + error for those).
   useEffect(() => {
-    if (selected && setValue && trigger) {
-      setValue(name, selected);
-      trigger(name);
-    }
-  }, [selected, setValue, trigger, name]);
+    if (!selected || !setValue || !trigger || hasValidationError || displayError) return;
+    setValue(name, selected);
+    trigger(name);
+  }, [selected, setValue, trigger, name, hasValidationError, displayError]);
 
   // Reset validation error state when custom error is cleared
   useEffect(() => {
@@ -147,39 +154,36 @@ const Datepicker = ({
   const changeDate = (val) => {
     if (!val) {
       setSelected(null);
-      if (setCustomError) {
-        setCustomError(null);
-      }
+      applyError(null);
       return null;
     }
 
     let pickedDate = moment(val.toDate());
     let minDate = min ? moment(min, "DD-MM-YYYY hh:mm A") : null;
 
-    // Agar first time aur isDefaultSelection = false hai → defaultValue set karo
-    if (!selected && defaultValue && !isDefaultSelection) {
+    // Only apply a real string/date defaultValue — boolean `false` must not autofill.
+    if (!selected && defaultValue && typeof defaultValue === "string" && !isDefaultSelection) {
       setSelected(defaultValue);
-      if (setCustomError) {
-        setCustomError(null);
-      }
+      applyError(null);
       return defaultValue;
     }
 
     // Check if picked date/time is before minimum date/time
-    if (minDate && pickedDate.isBefore(minDate)) {
-      // If selected date/time is before minimum, show error and set to null
-      setSelected(null);
+    if (minDate && pickedDate.isBefore(minDate, isTime ? undefined : "day")) {
+      // Keep the invalid pick visible so the user sees what failed, and show
+      // the min message (not just a blank required icon).
+      const formattedInvalid = isTime
+        ? pickedDate.format("DD-MM-YYYY hh:mm A")
+        : pickedDate.format("DD-MM-YYYY");
+      setSelected(formattedInvalid);
       setHasValidationError(true);
-      if (setCustomError) {
-        setCustomError(minErrorMessage);
-      }
+      applyError(minErrorMessage);
+      if (setValue && name) setValue(name, "", { shouldValidate: true });
+      if (trigger && name) trigger(name);
       return null;
     }
 
-    // Clear any custom error if validation passes
-    if (setCustomError) {
-      setCustomError(null);
-    }
+    applyError(null);
 
     // Normal flow → picked date set karo
     let formattedDate = isTime
@@ -192,11 +196,11 @@ const Datepicker = ({
 
   const changeDefaultDate = () => {
     // Don't set any default value if there's a custom error or validation error
-    if (customError || hasValidationError) {
+    if (displayError || hasValidationError) {
       return;
     }
 
-    if (!selected && defaultValue) {
+    if (!selected && defaultValue && typeof defaultValue === "string") {
       let minDate = min ? moment(min, "DD-MM-YYYY hh:mm A") : null;
       let defaultDate = moment(defaultValue, "DD-MM-YYYY hh:mm A");
 
@@ -206,14 +210,16 @@ const Datepicker = ({
       } else {
         setSelected(defaultValue);
       }
-    } else if (!selected && isTime) {
+    } else if (!selected && isTime && isDefaultSelection) {
       // If no default value and time picker is enabled, set current time
       const currentTime = moment().format("DD-MM-YYYY hh:mm A");
       setSelected(currentTime);
     } else if (!selected) {
-      // Flag the stray "today" autofill (see needsClearRef above) to be
-      // wiped the moment the user actually starts typing.
+      // Wipe react-multi-date-picker's silent "today" text immediately so
+      // Probation End / other empty fields don't look pre-filled.
       needsClearRef.current = true;
+      const inputEl = wrapperRef.current?.querySelector(".custom-date-input");
+      if (inputEl) inputEl.value = "";
     }
   };
 
@@ -243,7 +249,7 @@ const Datepicker = ({
           maxDate={max}
           currentDate={!pickerValue && initialView ? initialView : undefined}
           format={`${isTime ? "DD-MM-YYYY hh:mm A" : "DD-MM-YYYY"}`}
-          placeholder={t("select_here")}
+          placeholder={placeholder || t("select_here")}
           onOpen={changeDefaultDate}
           onChange={changeDate}
           mapDays={({ date }) => {
@@ -277,8 +283,12 @@ const Datepicker = ({
 
         {name ? (
           <input
-            value={selected || ""}
-            {...register(name, { required })}
+            value={hasValidationError || displayError ? "" : (selected || "")}
+            {...register(name, {
+              required: required
+                ? (typeof required === "string" ? required : t("this_field_is_required"))
+                : false,
+            })}
             type="hidden"
           />
         ) : null}
@@ -302,10 +312,10 @@ const Datepicker = ({
         ) : null}
       </div>
 
-      {(errors[name] || customError) && (
+      {(errors?.[name] || displayError) && (
         <p className="text-red text-xs flex items-center gap-2 mt-1 font-medium">
-          <img src={Error} className="" />
-          {customError || errors[name].message}
+          <img src={Error} className="" alt="" />
+          {displayError || errors?.[name]?.message || t("this_field_is_required")}
         </p>
       )}
     </div>

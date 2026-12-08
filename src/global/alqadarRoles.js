@@ -114,9 +114,6 @@ export const alqadar_role_ids = {
   ...crud("asset-category"),
   ...crud("asset"),
   import_asset: "asset.import",
-  ...crud("asset-request"),
-  approve_asset_request: "asset-request.approve",
-  ...crud("asset-audit"),
   ...crud("asset-purchase"),
   status_asset_purchase: "asset-purchase.status",
 
@@ -213,11 +210,6 @@ export const alqadar_roles = [
       [alqadar_role_ids.import_asset, "Import Assets", "import_asset"],
     ]),
     grp("Asset Categories", "sidebar_asset_categories", crudRows("asset-category", "Asset Category")),
-    grp("Asset Requests", "sidebar_asset_requests", [
-      ...crudRows("asset-request", "Asset Request"),
-      [alqadar_role_ids.approve_asset_request, "Approve Asset Request", "approve_asset_request"],
-    ]),
-    grp("Asset Audits", "sidebar_asset_audits", crudRows("asset-audit", "Asset Audit")),
     grp("Asset Purchases", "sidebar_asset_purchases", [
       ...crudRows("asset-purchase", "Asset Purchase"),
       [alqadar_role_ids.status_asset_purchase, "Post Asset Purchase", "status_asset_purchase"],

@@ -100,14 +100,14 @@ const PurchaseDetail = () => {
                 {invoice.invoiceNumber}
               </h1>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   purchaseStatusBadge[invoice.status] || purchaseStatusBadge.Draft
                 }`}
               >
                 {invoice.status || "—"}
               </span>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   paymentStatusBadge[invoice.paymentStatus] || paymentStatusBadge.Pending
                 }`}
               >
@@ -129,7 +129,7 @@ const PurchaseDetail = () => {
                 • {invoice.date ? String(invoice.date).slice(0, 10) : "-"}
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   (Number(invoice.balanceDue) || 0) > 0
                     ? "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300 ring-1 ring-inset ring-rose-200 dark:ring-rose-500/25"
                     : "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/25"
@@ -138,7 +138,7 @@ const PurchaseDetail = () => {
                 {t("purchase:balance_due")}: {formatAmount(invoice.balanceDue)} {invoice.currency || "SAR"}
               </span>
               {(Number(invoice.refundDue) || 0) > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 ring-1 ring-inset ring-amber-200 dark:ring-amber-500/25">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 ring-1 ring-inset ring-amber-200 dark:ring-amber-500/25">
                   {t("purchase:refund_due", { defaultValue: "Refund due" })}: {formatAmount(invoice.refundDue)} {invoice.currency || "SAR"}
                 </span>
               )}

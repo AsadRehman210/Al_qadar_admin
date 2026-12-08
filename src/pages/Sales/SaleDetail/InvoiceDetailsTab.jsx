@@ -63,7 +63,7 @@ const InvoiceDetailsTab = ({
             {t("sales:tax_type")}
           </p>
           <span
-            className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
+            className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
               invoice.taxRecoverable === false
                 ? "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70 ring-1 ring-inset ring-slate-200 dark:ring-white/15"
                 : "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300 ring-1 ring-inset ring-teal-200 dark:ring-teal-500/25"
@@ -133,7 +133,7 @@ const InvoiceDetailsTab = ({
           </p>
           {invoice.paymentStatus ? (
             <span
-              className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
+              className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                 salePaymentStatusBadge[invoice.paymentStatus] || salePaymentStatusBadge.Pending
               }`}
             >
@@ -156,7 +156,7 @@ const InvoiceDetailsTab = ({
             {t("sales:delivery_status")}
           </p>
           <span
-            className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
+            className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
               saleDeliveryStatusBadge[invoice.deliveryStatus] || saleDeliveryStatusBadge.Pending
             }`}
           >

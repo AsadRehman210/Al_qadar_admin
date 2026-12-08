@@ -165,7 +165,7 @@ const ManagerApprovals = () => {
                       <p className="text-xs text-slate-500 dark:text-white/60">{leave.employeeCode} · {leave.department}</p>
                     </div>
                     <div className="text-right">
-                      <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${leaveStatusBadge[leave.status]}`}>
+                      <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${leaveStatusBadge[leave.status]}`}>
                         {leave.status}
                       </span>
                       <p className="text-xs text-slate-400 dark:text-white/40 mt-0.5">{leave.leaveNumber}</p>

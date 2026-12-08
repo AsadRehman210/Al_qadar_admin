@@ -19,6 +19,10 @@ import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import { useListFilters } from "hooks/useListFilters";
 import { labelOf } from "components/AuditMeta";
+import SelectDropdown from "components/SelectDropdown";
+import Pagination from "components/Pagination";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
+import { tableRows } from "global/constant";
 
 const { view_finance_coa, add_finance_coa } = alqadar_role_ids;
 
@@ -32,7 +36,13 @@ const ChartOfAccounts = () => {
   const dispatch = useDispatch();
   const accounts = useSelector(showChartOfAccounts);
   const loading = useSelector(showChartOfAccountsLoading);
-  const [filters, setFilters] = useListFilters("finance-chart-of-accounts", { search: "", filterType: "All" });
+  const [filters, setFilters] = useListFilters("finance-chart-of-accounts", {
+    search: "",
+    filterType: "All",
+    page: 1,
+    limitId: tableRows[0].id,
+  });
+  const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 
   useEffect(() => {
     dispatch(fetchChartOfAccounts());
@@ -49,6 +59,13 @@ const ChartOfAccounts = () => {
     }
     return buildCoaTree(accounts);
   }, [filters.search, filters.filterType, accounts]);
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / selRows.id));
+  const currentPage = Math.min(filters.page, totalPages);
+  const paginatedRows = useMemo(() => {
+    const start = (currentPage - 1) * selRows.id;
+    return rows.slice(start, start + selRows.id);
+  }, [rows, currentPage, selRows.id]);
 
   return (
     <FinancePage
@@ -72,13 +89,13 @@ const ChartOfAccounts = () => {
         <>
           <div className="mb-5 flex flex-wrap gap-3 items-center">
             <div className="flex-1 min-w-[200px] max-w-xs">
-              <SearchInput placeholder={t("finance:search_placeholder")} onSearch={(v) => setFilters({ search: v })} initialValue={filters.search} />
+              <SearchInput placeholder={t("finance:search_placeholder")} onSearch={(v) => setFilters({ search: v, page: 1 })} initialValue={filters.search} />
             </div>
             <div className="flex flex-wrap gap-2">
               {coaAccountTypeFilterOptions.map((opt) => (
                 <button
                   key={opt.id}
-                  onClick={() => setFilters({ filterType: opt.id })}
+                  onClick={() => setFilters({ filterType: opt.id, page: 1 })}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${filters.filterType === opt.id ? "bg-teal-600 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/70 hover:bg-teal-50"}`}
                 >
                   {opt.title}
@@ -91,6 +108,7 @@ const ChartOfAccounts = () => {
           ) : rows.length === 0 ? (
             <EmptyState />
           ) : (
+            <>
             <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
               <table className="w-full border-collapse text-sm mb-0">
                 <thead>
@@ -111,7 +129,7 @@ const ChartOfAccounts = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((row) => {
+                  {paginatedRows.map((row) => {
                     const parentAcc = row.parentId ? accounts.find((a) => a.id === row.parentId) : null;
                     return (
                       <tr key={row.id} className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0">
@@ -130,10 +148,10 @@ const ChartOfAccounts = () => {
                         <td className="px-4 py-4 align-middle">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${row.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{row.status}</span>
                         </td>
-                        <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                        <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                           {labelOf(row, "created") || "—"}
                         </td>
-                        <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                        <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                           {labelOf(row, "updated") || "—"}
                         </td>
                         <td className="px-4 py-4 align-middle pr-6">
@@ -149,6 +167,33 @@ const ChartOfAccounts = () => {
                 </tbody>
               </table>
             </div>
+            <div className="flex items-center flex-wrap gap-4 mt-6 pt-5 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!border-transparent [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600 [&_.pagination_li_a:hover]:!bg-teal-50 dark:[&_.pagination_li_a:hover]:!border-teal-500 dark:[&_.pagination_li_a:hover]:!text-teal-300 dark:[&_.pagination_li_a:hover]:!bg-teal-500/20">
+              <div className="flex items-center gap-4">
+                <SelectDropdown
+                  data={tableRows}
+                  selected={selRows}
+                  setSelected={(v) => setFilters({ limitId: v.id, page: 1 })}
+                  hideClear
+                  classes="!h-10 !rounded-lg"
+                />
+                <span className="whitespace-nowrap">{t("per_page")}</span>
+              </div>
+              <div className="pagination ltr:ml-auto rtl:mr-auto">
+                <Pagination
+                  breakLabel="..."
+                  nextLabel={<FaAngleRight />}
+                  previousLabel={<FaAngleLeft />}
+                  onPageChange={(e) => setFilters({ page: e.selected + 1 })}
+                  pageRangeDisplayed={3}
+                  marginPagesDisplayed={1}
+                  pageCount={totalPages}
+                  forcePage={currentPage - 1}
+                  renderOnZeroPageCount={null}
+                  containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
+                />
+              </div>
+            </div>
+            </>
           )}
         </>
       )}

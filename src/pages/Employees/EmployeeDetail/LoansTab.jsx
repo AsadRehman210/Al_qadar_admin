@@ -139,7 +139,7 @@ const LoansTab = ({ data }) => {
                         : loan.status === "Rejected"
                         ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
                         : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                    }`}
+                  }`}
                   >
                     {loan.status}
                   </span>
@@ -229,7 +229,7 @@ const LoansTab = ({ data }) => {
                                   inst.paid
                                     ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                                     : "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-                                }`}
+                              }`}
                               >
                                 {inst.paid ? t("employees:paid") : t("employees:pending")}
                               </span>

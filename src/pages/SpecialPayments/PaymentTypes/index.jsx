@@ -35,7 +35,7 @@ const EMOJI_PRESETS = ["🌙", "🐑", "✨", "🏆", "🎯", "🤝", "💰", "�
 
 const modeBadge = (mode) => {
   if (mode === "fixed") return "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300";
-  if (mode === "pct_basic") return "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300";
+  if (mode === "pct_basic") return "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300";
   return "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300";
 };
 
@@ -273,7 +273,7 @@ const PaymentTypes = () => {
                     <p className="font-semibold text-slate-900 dark:text-white">{type.name}</p>
                     <AuditLine record={type} className="mt-0.5" />
                     {type.description && (
-                      <p className="text-xs text-slate-500 dark:text-white/60 truncate mt-0.5">{type.description}</p>
+                      <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">{type.description}</p>
                     )}
                   </div>
 

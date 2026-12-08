@@ -28,7 +28,13 @@ const EmployeesFilter = ({ filters, setFilters }) => {
         />
       </div>
       <div className="w-full sm:w-48">
-        <SelectDropdown data={employeeStatusFilterOptions} selected={selectedStatus} setSelected={handleStatusChange} classes="!h-10 !rounded-lg" />
+        <SelectDropdown
+          data={employeeStatusFilterOptions}
+          selected={selectedStatus}
+          setSelected={handleStatusChange}
+          hideClear
+          classes="!h-10 !rounded-lg"
+        />
       </div>
     </div>
   );

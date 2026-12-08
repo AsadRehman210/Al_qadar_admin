@@ -15,7 +15,7 @@ import {
   addTaxRate, updateTaxRate, deleteTaxRate,
   TAX_TYPE_OPTS, CURRENCY_OPTS, DATE_FORMAT_OPTS, TIMEZONE_OPTS,
   LANGUAGE_OPTS, TIME_FORMAT_OPTS,
-} from "./settingsFakeData";
+} from "./settingsCatalog";
 
 const { view_settings, edit_settings } = alqadar_role_ids;
 

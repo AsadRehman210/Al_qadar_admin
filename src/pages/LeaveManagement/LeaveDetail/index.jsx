@@ -221,7 +221,7 @@ const LeaveDetail = () => {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold tracking-tight">{item.leaveNumber}</h1>
-              <span className={`inline-flex px-3 py-1 rounded-full text-sm font-semibold ${leaveStatusBadge[item.status] || ""}`}>
+              <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold ${leaveStatusBadge[item.status] || ""}`}>
                 {item.status}
               </span>
             </div>
@@ -285,7 +285,7 @@ const LeaveDetail = () => {
                         : step.active
                         ? "bg-amber-400 text-white"
                         : "bg-slate-200 text-slate-500 dark:bg-white/10 dark:text-white/40"
-                    }`}
+                  }`}
                   >
                     {step.icon}
                   </div>
@@ -294,7 +294,7 @@ const LeaveDetail = () => {
                     {step.sublabel && <p className="text-xs text-slate-500 dark:text-white/50 mt-0.5">{step.sublabel}</p>}
                     {step.by && <p className="text-xs text-slate-400 dark:text-white/40">{step.by}</p>}
                     {step.comments && (
-                      <p className="text-xs text-slate-500 dark:text-white/50 italic mt-0.5 max-w-[120px]">
+                      <p className="text-xs text-slate-500 dark:text-white/50 italic mt-0.5">
                         &quot;{step.comments}&quot;
                       </p>
                     )}

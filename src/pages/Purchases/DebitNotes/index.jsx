@@ -8,6 +8,8 @@ import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import { tableRows } from "global/constant";
 import TableState from "components/TableState";
+import Pagination from "components/Pagination";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { useListFilters } from "hooks/useListFilters";
 import { fetchDebitNotes, showDebitNotes, showDebitNotesTotal, showDebitNotesLoading, clearDebitNotesList } from "store/slices/debitNoteSlice";
 import { checkRoleAuth } from "global/helper";
@@ -38,6 +40,7 @@ const DebitNotes = () => {
   const rows = useSelector(showDebitNotes);
   const total = useSelector(showDebitNotesTotal);
   const loading = useSelector(showDebitNotesLoading);
+  const totalPages = Math.ceil(total / selRows.id) || 1;
 
   useEffect(() => {
     dispatch(fetchDebitNotes({ page, limit: selRows.id, search: search || undefined }));
@@ -59,42 +62,42 @@ const DebitNotes = () => {
           )}
         </div>
 
-        <div className="mb-5 max-w-sm">
-          <SearchInput
-            placeholder={t("purchase:search_dn")}
-            onSearch={(v) => setFilters({ search: v, page: 1 })}
-            initialValue={search}
-          />
-        </div>
+        <div className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7">
+          <div className="mb-6 max-w-sm">
+            <SearchInput
+              placeholder={t("purchase:search_dn")}
+              onSearch={(v) => setFilters({ search: v, page: 1 })}
+              initialValue={search}
+            />
+          </div>
 
-        <div className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-md overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-[var(--color-teal-500)]">
                   {[t("purchase:dn_number"), t("purchase:supplier"), t("purchase:original_invoice"), t("purchase:reason"), t("purchase:date"), t("purchase:total"), t("purchase:status"), t("created_by"), t("updated_by"), ""].map((h) => (
-                    <th key={h} className="px-4 py-3 text-start font-semibold text-white/90 text-xs">{h}</th>
+                    <th key={h} className="px-4 py-4 text-start font-semibold text-white/90 text-xs">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 <TableState loading={loading} data={rows} colSpan={10}>
                 {rows.map((r) => (
-                  <tr key={r.id} className="border-t border-slate-100 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer"
+                  <tr key={r.id} className="border-t border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 cursor-pointer transition-colors"
                     onClick={() => navigate(`/debit-notes/detail/${r.id}`)}>
                     <td className="px-4 py-3 font-mono text-teal-600">{r.dnNumber}</td>
                     <td className="px-4 py-3">{r.supplierName}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.originalInvoiceNumber || "—"}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500 max-w-[140px] truncate">{r.reason}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{r.reason}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{String(r.date).slice(0, 10)}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{r.currency} {fmt(r.total)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[r.status] || ""}`}>{r.status}</span>
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(r, "created") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "created") || ""}>
                       {labelOf(r, "created") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(r, "updated") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "updated") || ""}>
                       {labelOf(r, "updated") || "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -108,23 +111,30 @@ const DebitNotes = () => {
             </table>
           </div>
           {rows.length > 0 && (
-            <div className="flex items-center flex-wrap gap-4 p-4">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center flex-wrap gap-4 mt-6 pt-5 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!border-transparent [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600 [&_.pagination_li_a:hover]:!bg-teal-50 dark:[&_.pagination_li_a:hover]:!border-teal-500 dark:[&_.pagination_li_a:hover]:!text-teal-300 dark:[&_.pagination_li_a:hover]:!bg-teal-500/20">
+              <div className="flex items-center gap-4">
                 <SelectDropdown
                   data={tableRows}
                   selected={selRows}
                   setSelected={(v) => setFilters({ limitId: v.id, page: 1 })}
                   hideClear
-                  classes="!h-9 !rounded-lg !min-w-[80px]"
+                  classes="!h-10 !rounded-lg"
                 />
-                <span className="text-xs text-slate-500 dark:text-white/50 whitespace-nowrap">{t("per_page")}</span>
+                <span className="whitespace-nowrap">{t("per_page")}</span>
               </div>
-              <div className="flex justify-end gap-2 ml-auto">
-                <button type="button" disabled={page === 1} onClick={() => setFilters({ page: page - 1 })}
-                  className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/20 text-sm disabled:opacity-40">{t("prev")}</button>
-                <span className="px-3 py-1 text-sm text-slate-500">{page} / {Math.ceil(total / selRows.id) || 1}</span>
-                <button type="button" disabled={page >= Math.ceil(total / selRows.id)} onClick={() => setFilters({ page: page + 1 })}
-                  className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/20 text-sm disabled:opacity-40">{t("next")}</button>
+              <div className="pagination ltr:ml-auto rtl:mr-auto">
+                <Pagination
+                  breakLabel="..."
+                  nextLabel={<FaAngleRight />}
+                  previousLabel={<FaAngleLeft />}
+                  onPageChange={(e) => setFilters({ page: e.selected + 1 })}
+                  pageRangeDisplayed={3}
+                  marginPagesDisplayed={1}
+                  pageCount={totalPages}
+                  forcePage={page - 1}
+                  renderOnZeroPageCount={null}
+                  containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
+                />
               </div>
             </div>
           )}

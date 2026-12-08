@@ -53,7 +53,7 @@ const RouteTable = () => {
                 return (
                   <tr
                     key={idx}
-                    className="hover:bg-gray-100 last:[&_td]:border-b-0 [&_td]:border-b [&_td]:border-gray-300 [&_td]:px-4 [&_td]:py-2 [&_td]:font-medium "
+                    className="hover:bg-gray-100 last:[&_td]:border-b-0 [&_td]:border-b [&_td]:border-gray-300 [&_td]:px-4 [&_td]:py-2 [&_td]:font-medium"
                   >
                     <td className="font-medium text-sm text-linkText">
                       {idx + 1}

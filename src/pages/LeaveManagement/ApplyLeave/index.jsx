@@ -142,7 +142,7 @@ const ApplyLeave = () => {
                         i === 0
                           ? "bg-teal-500 text-white"
                           : "bg-blue-200 text-blue-700 dark:bg-blue-500/30 dark:text-blue-300"
-                      }`}
+                    }`}
                     >
                       {i + 1}
                     </div>
@@ -235,7 +235,7 @@ const ApplyLeave = () => {
                   totalDays > 0
                     ? "border-teal-400 bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300"
                     : "border-slate-200 bg-slate-50 text-slate-500"
-                }`}
+              }`}
               >
                 {totalDays} {t("leave:days")}
               </div>

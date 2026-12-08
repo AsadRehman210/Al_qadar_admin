@@ -347,7 +347,7 @@ const SaleInvoiceForm = ({ isEdit = false, currentDeliveryStatus = null, lockPro
             </p>
           )}
           {lockProductFields && !linesLocked && (
-            <p className="text-xs text-purple-600 dark:text-purple-300">
+            <p className="text-xs text-teal-600 dark:text-teal-300">
               {t("sales:product_fields_locked_hint", {
                 defaultValue: "Product, quantity and price are locked from the quotation — only each line's batch can be changed here.",
               })}

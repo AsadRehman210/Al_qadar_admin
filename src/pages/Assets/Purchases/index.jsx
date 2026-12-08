@@ -65,26 +65,28 @@ const AssetPurchases = () => {
             />
           )}
         </div>
-        <div className="mb-5 max-w-md">
-          <SearchInput
-            placeholder={t("asset:search_purchases")}
-            onSearch={(v) => setFilters({ search: v, page: 1 })}
-            initialValue={search}
+        <div className="mt-6 bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 animate-[partners-cardIn_0.5s_ease-out_0.1s_both]">
+          <div className="mb-6 max-w-md">
+            <SearchInput
+              placeholder={t("asset:search_purchases")}
+              onSearch={(v) => setFilters({ search: v, page: 1 })}
+              initialValue={search}
+            />
+          </div>
+          <AssetPurchasesTable
+            data={rows}
+            loading={loading}
+            page={page}
+            setPage={(p) => setFilters({ page: p })}
+            selRows={selRows}
+            setSelRows={(opt) => setFilters({ limitId: opt.id, page: 1 })}
+            totalPages={totalPages}
+            onDeleteConfirmed={async (row) => {
+              await dispatch(deleteAssetPurchase(row.id)).unwrap();
+              refreshList();
+            }}
           />
         </div>
-        <AssetPurchasesTable
-          data={rows}
-          loading={loading}
-          page={page}
-          setPage={(p) => setFilters({ page: p })}
-          selRows={selRows}
-          setSelRows={(opt) => setFilters({ limitId: opt.id, page: 1 })}
-          totalPages={totalPages}
-          onDeleteConfirmed={async (row) => {
-            await dispatch(deleteAssetPurchase(row.id)).unwrap();
-            refreshList();
-          }}
-        />
       </div>
     </div>
   );

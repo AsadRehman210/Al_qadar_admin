@@ -41,10 +41,8 @@ const Header = () => {
           </div>
           <div className="ms-auto gap-3 flex items-center">
             <ThemeSwitcher />
-
-            {/* <LanguageDropdown className="!h-9 !min-h-9 !py-1.5 !px-2.5" />
-            <NotificationDropdown /> */}
-
+            <LanguageDropdown className="!h-9 !min-h-9 !py-1.5 !px-2.5" />
+            {/* <NotificationDropdown /> */}
             <UserNav />
             <div className="lg:hidden flex">
               <IoMenu

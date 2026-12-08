@@ -9,7 +9,6 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import PersonalDetails from "./PersonalDetails";
 import OfficialDetails from "./OfficialDetails";
 import Qualification from "./Qualification";
-import Documents from "./Documents";
 import Salary from "./Salary";
 import { useParams, useNavigate } from "react-router";
 import { SkeletonDetail } from "components/Skeleton";
@@ -34,6 +33,10 @@ const AddEmployees = () => {
   const dispatch = useDispatch();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [validValues, setValidValues] = useState(0);
+  // Mount each tab body only after the user opens it — static TabPanels used
+  // to mount Official/Salary immediately and fire department/employee/pf APIs
+  // on every edit open.
+  const [visitedTabs, setVisitedTabs] = useState({ 0: true });
   const navigate = useNavigate();
   const { id } = useParams();
   const isRTL = i18n.language === "ar";
@@ -81,10 +84,19 @@ const AddEmployees = () => {
             }))
           : undefined,
       });
-      setValidValues(4);
+      // Tabs: Personal(0) → Official(1) → Qualification(2) → Salary(3)
+      setValidValues(3);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [existing, id]);
+
+  // Next/Back buttons call setSelectedIndex directly (not TabGroup onChange),
+  // so mark the active tab visited whenever the index changes.
+  useEffect(() => {
+    setVisitedTabs((prev) =>
+      prev[selectedIndex] ? prev : { ...prev, [selectedIndex]: true },
+    );
+  }, [selectedIndex]);
 
   const handleTabChange = (index) => {
     setSelectedIndex(index);
@@ -94,10 +106,15 @@ const AddEmployees = () => {
   if (id && !checkRoleAuth(edit_employee)) return null;
   if (!id && !checkRoleAuth(add_employee)) return null;
 
-  if (id && loading && !existing) {
+  // Wait for the record before mounting tab bodies — avoids an empty-form
+  // mount → skeleton unmount → remount cycle that duplicated every API call.
+  if (id && !existing) {
     return (
       <div className="space-y-6">
         <SkeletonDetail fields={10} />
+        {!loading ? (
+          <p className="text-sm text-slate-500">{t("employees:save_failed")}</p>
+        ) : null}
       </div>
     );
   }
@@ -132,7 +149,7 @@ const AddEmployees = () => {
         </div>
 
         <FormProvider {...methods}>
-          <TabGroup key={id && existing?.id !== id ? "loading" : id || "new"} selectedIndex={selectedIndex} onChange={handleTabChange}>
+          <TabGroup selectedIndex={selectedIndex} onChange={handleTabChange}>
             <div className="overflow-x-auto">
               <TabList className="inline-flex items-center gap-1.5 p-1.5 bg-slate-100 dark:bg-white/10 rounded-lg border border-slate-200 dark:border-white/20 mb-7">
                 <Tab className={TAB_CLASS}>{t("employees:personal_details")}</Tab>
@@ -143,9 +160,6 @@ const AddEmployees = () => {
                   {t("employees:qualification")}
                 </Tab>
                 <Tab disabled={validValues < 3} className={TAB_CLASS}>
-                  {t("employees:documents")}
-                </Tab>
-                <Tab disabled={validValues < 4} className={TAB_CLASS}>
                   {t("employees:salary")}
                 </Tab>
               </TabList>
@@ -157,11 +171,13 @@ const AddEmployees = () => {
                 className={selectedIndex === 0 ? "block" : "hidden"}
               >
                 <div className={panelClass}>
-                  <PersonalDetails
-                    setSelectedIndex={setSelectedIndex}
-                    setValidValues={setValidValues}
-                    existing={id ? existing : null}
-                  />
+                  {visitedTabs[0] ? (
+                    <PersonalDetails
+                      setSelectedIndex={setSelectedIndex}
+                      setValidValues={setValidValues}
+                      existing={id ? existing : null}
+                    />
+                  ) : null}
                 </div>
               </TabPanel>
               <TabPanel
@@ -169,11 +185,13 @@ const AddEmployees = () => {
                 className={selectedIndex === 1 ? "block" : "hidden"}
               >
                 <div className={panelClass}>
-                  <OfficialDetails
-                    setSelectedIndex={setSelectedIndex}
-                    setValidValues={setValidValues}
-                    existing={id ? existing : null}
-                  />
+                  {visitedTabs[1] ? (
+                    <OfficialDetails
+                      setSelectedIndex={setSelectedIndex}
+                      setValidValues={setValidValues}
+                      existing={id ? existing : null}
+                    />
+                  ) : null}
                 </div>
               </TabPanel>
               <TabPanel
@@ -181,10 +199,12 @@ const AddEmployees = () => {
                 className={selectedIndex === 2 ? "block" : "hidden"}
               >
                 <div className={panelClass}>
-                  <Qualification
-                    setSelectedIndex={setSelectedIndex}
-                    setValidValues={setValidValues}
-                  />
+                  {visitedTabs[2] ? (
+                    <Qualification
+                      setSelectedIndex={setSelectedIndex}
+                      setValidValues={setValidValues}
+                    />
+                  ) : null}
                 </div>
               </TabPanel>
               <TabPanel
@@ -192,18 +212,9 @@ const AddEmployees = () => {
                 className={selectedIndex === 3 ? "block" : "hidden"}
               >
                 <div className={panelClass}>
-                  <Documents
-                    setSelectedIndex={setSelectedIndex}
-                    setValidValues={setValidValues}
-                  />
-                </div>
-              </TabPanel>
-              <TabPanel
-                static
-                className={selectedIndex === 4 ? "block" : "hidden"}
-              >
-                <div className={panelClass}>
-                  <Salary setSelectedIndex={setSelectedIndex} id={id} />
+                  {visitedTabs[3] ? (
+                    <Salary setSelectedIndex={setSelectedIndex} id={id} />
+                  ) : null}
                 </div>
               </TabPanel>
             </TabPanels>

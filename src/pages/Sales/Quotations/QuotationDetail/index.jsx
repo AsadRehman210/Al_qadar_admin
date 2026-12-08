@@ -105,7 +105,7 @@ const QuotationDetail = () => {
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{quote.quoteNumber}</h1>
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[quote.status] || ""}`}>{quote.status}</span>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[quote.status] || ""}`}>{quote.status}</span>
               {isExpired && quote.status !== "Converted" && (
                 <span className="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-600">Expired</span>
               )}
@@ -124,7 +124,7 @@ const QuotationDetail = () => {
             {/* Convert to Invoice */}
             {canConvert && (
               <button type="button" onClick={() => setShowConvert(!showConvert)}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-500 text-white text-sm font-semibold hover:bg-purple-600 transition-colors">
+                className="flex items-center gap-2 h-11 px-4 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600 transition-colors">
                 <FiRefreshCw className="h-4 w-4" /> {t("sales:convert_to_invoice")}
               </button>
             )}
@@ -136,33 +136,33 @@ const QuotationDetail = () => {
             )}
             <Button title={t("edit")} icon={FaRegEdit} type="button"
               onClick={() => navigate(`/quotation/edit/${quote.id}`)}
-              className="!w-auto !rounded-md !h-10 !px-4 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-teal-600 dark:hover:!bg-white/20"
+              className="!w-auto !rounded-md !h-11 !px-4 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-teal-600 dark:hover:!bg-white/20"
               btn="primary" />
           </div>
         </div>
 
         {/* Convert panel */}
         {showConvert && (
-          <div className="mb-5 p-5 rounded-2xl border-2 border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/5">
-            <p className="font-semibold text-purple-700 dark:text-purple-300 mb-2">{t("sales:convert_confirm")}</p>
+          <div className="mb-5 p-5 rounded-2xl border-2 border-teal-200 dark:border-teal-500/30 bg-teal-50 dark:bg-teal-500/5">
+            <p className="font-semibold text-teal-700 dark:text-teal-300 mb-2">{t("sales:convert_confirm")}</p>
             <p className="text-sm text-slate-600 dark:text-white/70 mb-4">{t("sales:convert_hint")}</p>
             <div className="flex gap-2">
               <Button type="button" title={t("sales:continue_to_invoice", { defaultValue: "Continue to Sale Invoice" })} onClick={handleContinueToInvoice}
-                className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-purple-500 hover:!bg-purple-600" />
+                className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-teal-500 hover:!bg-teal-600" />
               <Button type="button" title={t("cancel")} onClick={() => setShowConvert(false)}
-                className="!w-auto !rounded-lg !h-9 !px-4 !bg-slate-100 dark:!bg-white/10 !text-slate-600 dark:!text-white" />
+                className="!w-auto !rounded-lg !h-11 !px-4 !bg-slate-100 dark:!bg-white/10 !text-slate-600 dark:!text-white" />
             </div>
           </div>
         )}
 
         {/* Already converted banner */}
         {quote.status === "Converted" && quote.convertedInvoiceId && (
-          <div className="mb-5 p-4 rounded-2xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200 flex items-center justify-between flex-wrap gap-2">
-            <p className="text-sm font-semibold text-purple-700 dark:text-purple-300">
+          <div className="mb-5 p-4 rounded-2xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/30 flex items-center justify-between flex-wrap gap-2">
+            <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">
               {t("sales:already_converted")}
             </p>
             <button type="button" onClick={() => navigate(`/sales/detail/${quote.convertedInvoiceId}`)}
-              className="text-sm text-purple-600 underline">{t("sales:view_invoice")}</button>
+              className="text-sm text-teal-600 underline">{t("sales:view_invoice")}</button>
           </div>
         )}
 

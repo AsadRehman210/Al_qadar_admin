@@ -10,49 +10,80 @@ import Datepicker from "components/Datepicker";
 import Checkboxes from "components/Checkboxes";
 import Button from "components/Button";
 import Calender from "images/icons/calender.png";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
-import { fetchDesignations, showDesignations } from "store/slices/designationSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import {
+  fetchDesignationsDropdown,
+  showDesignationDropdownOptions,
+} from "store/slices/designationSlice";
 import { defaultWeeklySchedule, isWeeklyScheduleValid } from "global/helper";
 import {
   employeeStatusOptions,
   employmentTypeOptions,
   noManagerOption,
 } from "global/constant";
+import { erpGet, buildQuery, isEmptyListResponse } from "api/erpClient";
+import { erpUrls } from "global/config";
 import WeeklySchedule from "./WeeklySchedule";
+
+const HOD_ALLOWED_STATUSES = ["active", "probation"];
+const MANAGER_ALLOWED_STATUSES = ["active", "probation"];
 
 const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
-  const departments = useSelector(showDepartments);
-  const designations = useSelector(showDesignations);
-  const employees = useSelector(showEmployees);
+  const designationDropdownOptions = useSelector(showDesignationDropdownOptions);
+  const [deptOptions, setDeptOptions] = useState([]);
+  const [managerOptions, setManagerOptions] = useState([noManagerOption]);
 
-  // The wizard remounts this whole tab tree once the edited employee's real
-  // data has loaded (see AddEmployees/index.jsx's TabGroup key), so this
-  // effect runs a second time on the same page load — skip refetching
-  // whatever the store already has instead of calling all 3 APIs twice.
+  // Local fetches — never stomp departments/employees list Redux used by list pages.
   useEffect(() => {
-    if (!departments.length) dispatch(fetchDepartments());
-    if (!designations.length) dispatch(fetchDesignations());
-    if (!employees.length) dispatch(fetchEmployees());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch]);
+    let cancelled = false;
+    (async () => {
+      const query = buildQuery({ page: 1, limit: 500 });
+      const res = await erpGet(`${erpUrls.departments}?${query}`);
+      if (!cancelled && res?.success) {
+        setDeptOptions((res.result || []).map((d) => ({ id: d.id, title: d.name })));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
 
-  const deptOptions = useMemo(
-    () => departments.map((d) => ({ id: d.id, title: d.name })),
-    [departments],
-  );
-  const managerOptions = useMemo(
-    () => [
-      noManagerOption,
-      ...employees
-        .filter((e) => e.id !== existing?.id)
-        .map((e) => ({ id: e.id, title: `${e.first_name || ""} ${e.last_name || ""}`.trim() || e.employeeCode })),
-    ],
-    [employees, existing],
-  );
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const all = [];
+      let page = 1;
+      // No status filter on the request — empty "active-only" pages used to
+      // short-circuit as !success (MSG_NO_RECORD) and leave the dropdown empty
+      // even when probation employees existed. Filter client-side instead.
+      while (true) {
+        const query = buildQuery({ page, limit: 200 });
+        const res = await erpGet(`${erpUrls.employees}?${query}`);
+        if (isEmptyListResponse(res)) break;
+        if (!res?.success) break;
+        const batch = res.result || [];
+        all.push(...batch);
+        if (page >= (res.total_pages || 1) || !batch.length) break;
+        page += 1;
+      }
+      if (!cancelled) {
+        setManagerOptions([
+          noManagerOption,
+          ...all
+            .filter(
+              (e) =>
+                e.id !== existing?.id &&
+                MANAGER_ALLOWED_STATUSES.includes(String(e.status || "").toLowerCase()),
+            )
+            .map((e) => ({
+              id: e.id,
+              title: `${e.first_name || ""} ${e.last_name || ""}`.trim() || e.employeeCode,
+            })),
+        ]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [existing?.id]);
 
   const [selDept, setSelDept] = useState(
     () => deptOptions.find((d) => d.id === existing?.departmentId) || deptOptions[0],
@@ -106,6 +137,15 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
     setValue("setAsHod", setAsHod);
   }, [setAsHod, setValue]);
 
+  // HOD is only valid for active/probation — drop the flag when status leaves that set.
+  useEffect(() => {
+    if (setAsHod && !HOD_ALLOWED_STATUSES.includes(selStatus?.id)) {
+      setSetAsHod(false);
+    }
+  }, [selStatus?.id, setAsHod]);
+
+  const [lifecycleDateError, setLifecycleDateError] = useState(null);
+
   // Exactly one lifecycle date makes sense per status — show only that one.
   const LIFECYCLE_DATE_FIELD = {
     probation: "probation_end",
@@ -116,6 +156,18 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
   };
   const currentStatus = watch("status") || selStatus?.id;
   const lifecycleField = LIFECYCLE_DATE_FIELD[currentStatus];
+
+  // Switching status remounts the lifecycle Datepicker — clear any stale error/date
+  // so Probation End doesn't keep a wrong auto-filled value from a prior open.
+  useEffect(() => {
+    setLifecycleDateError(null);
+    if (lifecycleField === "probation_end" && !existing?.probation_end) {
+      setSelProbation("");
+      setValue("probation_end", "");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lifecycleField]);
+
   const LIFECYCLE_DATE_LABEL = {
     probation_end: t("employees:probation_end"),
     resignation_date: t("employees:resignation_date"),
@@ -144,13 +196,18 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deptOptions]);
 
-  // Designation list cascades off the selected department.
+  useEffect(() => {
+    if (selDept?.id) dispatch(fetchDesignationsDropdown({ page: 1, departmentId: selDept.id }));
+  }, [dispatch, selDept?.id]);
+
+  // Designation list cascades off the selected department only — never fall
+  // back to other departments' titles (cross-dept pairing is invalid).
   const designationOptions = useMemo(() => {
-    const activeDesignations = designations.filter((d) => d.status === "Active");
-    const filtered = activeDesignations.filter((d) => d.departmentId === selDept?.id);
-    const list = filtered.length ? filtered : activeDesignations;
-    return list.map((d) => ({ id: d.id, title: d.title, overtimeRate: d.overtimeRate }));
-  }, [designations, selDept]);
+    if (!selDept?.id) return [];
+    return (designationDropdownOptions || [])
+      .filter((d) => d.status === "Active" || !d.status)
+      .map((d) => ({ id: d.id, title: d.title, overtimeRate: d.overtimeRate }));
+  }, [designationDropdownOptions, selDept]);
 
   const [selRole, setSelRole] = useState(null);
 
@@ -161,7 +218,12 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
   // department is deliberately changed away, that id won't be in the new
   // department's list, so this naturally falls through to "first available".
   useEffect(() => {
-    if (!designationOptions.length) return;
+    if (!designationOptions.length) {
+      if (selRole) setSelRole(null);
+      setValue("designationId", "");
+      setValue("designation_overtime_rate", 0);
+      return;
+    }
     const preferred = existing?.designationId && designationOptions.find((d) => d.id === existing.designationId);
     const stillValid = designationOptions.some((d) => d.id === selRole?.id);
     const next = preferred || (stillValid ? selRole : designationOptions[0]);
@@ -277,15 +339,17 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           setValue={setValue}
           trigger={trigger}
           required
+          emptyMessage={t("employees:no_designations_for_department")}
+          disabled={!selDept?.id}
         />
         <div className="md:col-span-2">
           <Checkboxes
             enabled={setAsHod}
             onChange={setSetAsHod}
             label={t("employees:set_as_hod")}
-            disabled={!selDept?.id || selStatus?.id !== "active"}
+            disabled={!selDept?.id || !HOD_ALLOWED_STATUSES.includes(selStatus?.id)}
           />
-          {selDept?.id && selStatus?.id !== "active" && (
+          {selDept?.id && !HOD_ALLOWED_STATUSES.includes(selStatus?.id) && (
             <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
               {t("employees:set_as_hod_requires_active")}
             </p>
@@ -364,9 +428,15 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
               trigger={trigger}
               setValue={setValue}
               selected={LIFECYCLE_DATE_STATE[lifecycleField][0]}
-              setSelected={LIFECYCLE_DATE_STATE[lifecycleField][1]}
+              setSelected={(v) => {
+                setLifecycleDateError(null);
+                LIFECYCLE_DATE_STATE[lifecycleField][1](v);
+              }}
               isDefaultSelection={false}
-              required
+              defaultValue={false}
+              required={t("this_field_is_required")}
+              customError={lifecycleDateError}
+              setCustomError={setLifecycleDateError}
               min={selJoin ? moment(selJoin, "DD-MM-YYYY").add(1, "day").format("DD-MM-YYYY") : undefined}
               minErrorMessage={t("employees:lifecycle_after_joining", "This date must be after the joining date")}
             />

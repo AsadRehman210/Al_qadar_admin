@@ -109,8 +109,6 @@ const HREF_VIEW_PERMISSION = {
   "/warehouse_issues": "warehouse-issue.view",
   "/assets": "asset.view",
   "/assets-categories": "asset-category.view",
-  "/assets/requests": "asset-request.view",
-  "/assets/audits": "asset-audit.view",
   "/assets/reports": "asset.view",
   "/assets/purchases": "asset-purchase.view",
   "/finance/coa": "finance-coa.view",

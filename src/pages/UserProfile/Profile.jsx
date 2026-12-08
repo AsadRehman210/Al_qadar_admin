@@ -88,7 +88,7 @@ const PersonalInformation = () => {
     <>
       <form
         onSubmit={handleSubmit(handleUpdateUserInfo)}
-        className="lg:max-w-[96%] w-full"
+        className="lg: w-full"
       >
         <div className="grid md:grid-cols-2 grid-cols-1 gap-3.5">
           <div className="md:col-span-2 flex md:justify-start justify-center">

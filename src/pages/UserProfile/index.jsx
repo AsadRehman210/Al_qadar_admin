@@ -7,7 +7,7 @@ const UserProfile = () => {
   return (
     <>
       <Helmet>
-        <title>Rafeeqi | Add Company</title>
+        <title>Admin | Add Company</title>
       </Helmet>
       <TabGroup className="">
         <div className="overflow-x-auto mb-4">

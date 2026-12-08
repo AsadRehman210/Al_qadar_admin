@@ -138,7 +138,7 @@ const SPDetail = () => {
           </div>
           <Button type="button" title={t("payroll:export_csv")} icon={FiDownload} iconClass="h-4 w-4"
             onClick={exportCSV}
-            className="!w-auto !rounded-lg !h-10 !px-4 !border border-slate-200 dark:!border-white/20 !text-slate-700 dark:!text-white !bg-white dark:!bg-white/10" />
+            className="!w-auto !rounded-lg !h-11 !px-4 !border border-slate-200 dark:!border-white/20 !text-slate-700 dark:!text-white !bg-white dark:!bg-white/10" />
         </div>
 
         {/* Flow tracker */}
@@ -201,7 +201,7 @@ const SPDetail = () => {
         {/* Summary */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           {[
-            { label: t("payroll:sp_type"), value: type?.name || "—", cls: "text-purple-600 dark:text-purple-400" },
+            { label: t("payroll:sp_type"), value: type?.name || "—", cls: "text-teal-600 dark:text-teal-400" },
             { label: t("payroll:sp_target"), value: sp.target === "department" ? `Dept: ${department?.name || "—"}` : sp.target === "individual" ? "Individual" : sp.target === "custom" ? "Custom" : "All Employees", cls: "text-slate-700 dark:text-white" },
             { label: t("payroll:sp_employees"), value: lines.length, cls: "text-slate-700 dark:text-white" },
             { label: t("payroll:sp_per_employee"), value: `SAR ${formatAmount(lines.length ? sp.totalAmount / lines.length : 0)}`, cls: "text-teal-600" },
@@ -264,7 +264,7 @@ const SPDetail = () => {
                       <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                       <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
                     </td>
-                    <td className="px-4 py-3 font-bold text-purple-600 dark:text-purple-400">SAR {formatAmount(e.amount)}</td>
+                    <td className="px-4 py-3 font-bold text-teal-600 dark:text-teal-400">SAR {formatAmount(e.amount)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
                         {e.paymentStatus}
@@ -276,7 +276,7 @@ const SPDetail = () => {
               <tfoot>
                 <tr className="bg-slate-50 dark:bg-white/5 font-bold border-t-2 border-slate-200">
                   <td colSpan={2} className="px-4 py-3 pl-5 text-slate-700 dark:text-white">{t("payroll:total")}</td>
-                  <td className="px-4 py-3 text-purple-600 font-bold">SAR {formatAmount(sp.totalAmount)}</td>
+                  <td className="px-4 py-3 text-teal-600 font-bold">SAR {formatAmount(sp.totalAmount)}</td>
                   <td className="px-4 py-3 text-xs text-slate-400">
                     {lines.filter((e) => e.paymentStatus === "Paid").length}/{lines.length} paid
                   </td>

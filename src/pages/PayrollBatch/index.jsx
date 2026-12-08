@@ -106,7 +106,7 @@ const PayrollBatch = () => {
           <div className="flex flex-wrap gap-2 shrink-0">
             {checkRoleAuth(add_payroll_run) && (
               <Button
-                className="!w-auto !rounded-lg !h-10 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600"
+                className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700"
                 onClick={() => navigate("/payroll-batch/create")}
                 type="button"
                 title={t("payroll:new_run")}
@@ -192,14 +192,14 @@ const PayrollBatch = () => {
                       <td className="px-4 py-4 font-bold text-emerald-600">SAR {formatAmount(run.totalNet)}</td>
                       <td className="px-4 py-4 text-slate-600 dark:text-white/70">SAR {formatAmount(run.totalEmployerCost)}</td>
                       <td className="px-4 py-4">
-                        <span className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
+                        <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
                           {run.status}
                         </span>
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(run, "created") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(run, "created") || ""}>
                         {labelOf(run, "created") || "—"}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(run, "updated") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(run, "updated") || ""}>
                         {labelOf(run, "updated") || "—"}
                       </td>
                       <td className="px-4 py-4 pr-6">

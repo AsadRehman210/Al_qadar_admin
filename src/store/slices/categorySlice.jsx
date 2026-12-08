@@ -69,7 +69,7 @@ export const deleteCategory = createAsyncThunk(
   async (id, { rejectWithValue }) => {
     const response = await erpDelete(`${erpUrls.categories}/${id}`);
     if (!response?.success) return rejectWithValue(response?.message);
-    return id;
+    return { id, message: response.message };
   },
 );
 
@@ -142,7 +142,7 @@ const categorySlice = createSlice({
         state.current = action.payload;
       })
       .addCase(deleteCategory.fulfilled, (state, action) => {
-        state.list = state.list.filter((c) => c.id !== action.payload);
+        state.list = state.list.filter((c) => c.id !== action.payload?.id);
       });
   },
 });

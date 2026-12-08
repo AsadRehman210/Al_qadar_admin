@@ -55,7 +55,7 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                   {t("expenses:expense_number")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -91,7 +91,7 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("updated_by")}
                 </th>
-                <th className="w-[120px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                <th className="w-[120px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                   {t("expenses:actions")}
                 </th>
               </tr>
@@ -119,10 +119,10 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                     {row.department || "-"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[120px] truncate">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                     {row.projectName || "-"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[180px] truncate">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                     {row.expenseType ? t(`expenses:${row.expenseType}`) : "-"}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
@@ -133,25 +133,25 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                   </td>
                   <td className="px-4 py-4 align-middle">
                     <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.approvalStatus)}`}
+                      className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.approvalStatus)}`}
                     >
                       {row.approvalStatus}
                     </span>
                   </td>
                   <td className="px-4 py-4 align-middle">
                     <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${getPaymentStatusClass(row.paymentStatus)}`}
+                      className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getPaymentStatusClass(row.paymentStatus)}`}
                     >
                       {row.paymentStatus}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[120px] truncate">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                     {row.notes || row.description || "-"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                     {labelOf(row, "created") || "—"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                     {labelOf(row, "updated") || "—"}
                   </td>
                     <td className="px-4 py-4 align-middle pr-6">

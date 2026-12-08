@@ -106,7 +106,7 @@ const ProductionTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                     <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-semibold whitespace-nowrap">
                       {row.orderNumber}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[220px] truncate">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                       {row.outputVariantName || "—"}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 tabular-nums">
@@ -121,7 +121,7 @@ const ProductionTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                     </td>
                     <td className="px-4 py-4 align-middle">
                       <span
-                        className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
+                        className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
                       >
                         {statusLabel(row.status, t)}
                       </span>
@@ -129,10 +129,10 @@ const ProductionTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 tabular-nums">
                       {fmtNum(row.unitCost)}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                       {labelOf(row, "created") || "—"}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                       {labelOf(row, "updated") || "—"}
                     </td>
                     <td className="px-4 py-4 align-middle pr-6">

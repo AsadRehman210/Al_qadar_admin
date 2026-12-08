@@ -1,15 +1,31 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { HiOutlineStar } from "react-icons/hi2";
-import { getAppraisals } from "../../Performance/performanceFakeData";
+import {
+  fetchAppraisals,
+  showAppraisals,
+  showAppraisalsLoading,
+} from "store/slices/performanceSlice";
+import { appraisalStatusOptions } from "global/constant";
 import { statusColor, ratingLabelKey, weightedScore } from "../../Performance/performanceHelpers";
+import { SkeletonTable } from "components/Skeleton";
+
+const statusTitle = (status) =>
+  appraisalStatusOptions.find((o) => o.id === status)?.title || status;
 
 const PerformanceTab = ({ data }) => {
   const { t } = useTranslation();
-  const employeeId = data?._id;
-  const history = getAppraisals()
-    .filter((a) => a.employeeId === employeeId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const dispatch = useDispatch();
+  const employeeId = data?.id || data?._id;
+  const history = useSelector(showAppraisals);
+  const loading = useSelector(showAppraisalsLoading);
+
+  useEffect(() => {
+    if (!employeeId) return;
+    dispatch(fetchAppraisals({ page: 1, limit: 50, employeeId }));
+  }, [dispatch, employeeId]);
 
   return (
     <div className="space-y-6">
@@ -32,7 +48,9 @@ const PerformanceTab = ({ data }) => {
       </div>
 
       <div className="bg-white dark:bg-white/5 border border-slate-200 dark:border-white/20 rounded-md overflow-hidden">
-        {history.length === 0 ? (
+        {loading ? (
+          <SkeletonTable rows={4} columns={5} />
+        ) : history.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-500 dark:text-white/60">
             {t("no_record_found")}
           </p>
@@ -78,9 +96,9 @@ const PerformanceTab = ({ data }) => {
                       </td>
                       <td className="py-2.5 px-4">
                         <span
-                          className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor(a.status)}`}
+                          className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor(a.status)}`}
                         >
-                          {a.status}
+                          {t(statusTitle(a.status))}
                         </span>
                       </td>
                       <td className="py-2.5 px-4">

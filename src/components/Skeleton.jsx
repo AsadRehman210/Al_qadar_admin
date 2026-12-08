@@ -50,7 +50,7 @@ export const SkeletonCards = ({ count = 4, columns = "grid-cols-2 lg:grid-cols-4
 
 // A single panel's worth of chart placeholder (Dashboard graphs).
 export const SkeletonChart = ({ height = 240 }) => (
-  <div className="rounded-2xl border border-slate-200 dark:border-white/10 p-6">
+  <div className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-6">
     <Block className="h-3 w-40 mb-5" />
     <Block className="w-full" style={{ height }} />
   </div>

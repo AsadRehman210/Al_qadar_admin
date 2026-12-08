@@ -20,5 +20,7 @@
   "work_permit": "تصريح العمل",
   "no_expiring_documents": "لا توجد مستندات تنتهي صلاحيتها خلال الفترة المحددة",
   "within_days": "خلال {{count}} يوم",
+  "days_ago": "منذ {{count}} يوم",
+  "days_remaining": "{{count}} يوم",
   "view_employee": "عرض الموظف"
 }

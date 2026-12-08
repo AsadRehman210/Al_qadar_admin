@@ -7,10 +7,11 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
+import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { assetActiveInactiveOptions } from "global/constant";
+import { assetActiveInactiveOptions, assetDepreciationMethodOptions } from "global/constant";
 import {
   fetchAssetCategories,
   createAssetCategory,
@@ -42,6 +43,7 @@ const AddAssetCategory = () => {
   );
 
   const [selStatus, setSelStatus] = useState(assetActiveInactiveOptions[0]);
+  const [selDeprMethod, setSelDeprMethod] = useState(assetDepreciationMethodOptions[0]);
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
     mode: "onChange",
@@ -49,6 +51,7 @@ const AddAssetCategory = () => {
       code: "",
       name: "",
       description: "",
+      defaultUsefulLifeYears: 5,
     },
   });
 
@@ -58,9 +61,14 @@ const AddAssetCategory = () => {
         code: existing.code || "",
         name: existing.name || "",
         description: existing.description || "",
+        defaultUsefulLifeYears: existing.defaultUsefulLifeYears ?? 5,
       });
       const st = assetActiveInactiveOptions.find((x) => x.id === existing.status);
       setSelStatus(st || assetActiveInactiveOptions[0]);
+      setSelDeprMethod(
+        assetDepreciationMethodOptions.find((x) => x.id === existing.defaultDepreciationMethod) ||
+          assetDepreciationMethodOptions[0],
+      );
     }
   }, [existing, reset]);
 
@@ -85,7 +93,15 @@ const AddAssetCategory = () => {
     }
     setSubmitting(true);
     try {
-      const payload = { ...data, status: selStatus?.id || "Active" };
+      const payload = {
+        code: data.code,
+        name: data.name,
+        description: data.description || undefined,
+        status: selStatus?.id || "Active",
+        defaultDepreciationMethod: selDeprMethod?.id || "straight_line",
+        defaultUsefulLifeYears:
+          data.defaultUsefulLifeYears === "" ? 5 : parseInt(data.defaultUsefulLifeYears, 10),
+      };
       if (id) {
         await dispatch(updateAssetCategory({ id, data: payload })).unwrap();
       } else {
@@ -141,7 +157,7 @@ const AddAssetCategory = () => {
               register={register}
               errors={errors}
               required
-              placeholder="IT"
+              placeholder={t("asset:category_code_placeholder")}
               pattern={/[A-Za-z0-9\-_/]/}
               minLength={2}
               maxLength={20}
@@ -152,20 +168,11 @@ const AddAssetCategory = () => {
               register={register}
               errors={errors}
               required
+              placeholder={t("asset:category_name_placeholder")}
               pattern={/[a-zA-Z0-9\s.'-]/}
               minLength={2}
               maxLength={100}
             />
-            <div className="md:col-span-2">
-              <FormInput
-                label={t("asset:description")}
-                name="description"
-                register={register}
-                errors={errors}
-                placeholder=""
-                maxLength={500}
-              />
-            </div>
             <SelectDropdown
               label={t("asset:status")}
               data={assetActiveInactiveOptions}
@@ -173,6 +180,35 @@ const AddAssetCategory = () => {
               setSelected={setSelStatus}
               hideClear
               classes="!h-[46px] !rounded-lg"
+            />
+            <SelectDropdown
+              label={t("asset:default_depr_method", { defaultValue: "Default depreciation method" })}
+              data={assetDepreciationMethodOptions}
+              selected={selDeprMethod}
+              setSelected={setSelDeprMethod}
+              hideClear
+              classes="!h-[46px] !rounded-lg"
+            />
+            <FormInput
+              label={t("asset:default_useful_life", { defaultValue: "Default useful life (years)" })}
+              name="defaultUsefulLifeYears"
+              type="number"
+              register={register}
+              errors={errors}
+              required
+              min={1}
+              max={50}
+              placeholder="5"
+            />
+            <FormTextarea
+              wrapperClass="md:col-span-2"
+              label={t("asset:description")}
+              name="description"
+              register={register}
+              errors={errors}
+              rows={3}
+              placeholder={t("asset:category_description_placeholder")}
+              maxLength={{ value: 500, message: t("asset:max_length_500", { defaultValue: "Maximum length is 500 characters" }) }}
             />
           </div>
 

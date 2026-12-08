@@ -173,7 +173,7 @@ const StockTransfer = () => {
                   <tr key={r} className="border-b border-slate-50 dark:border-white/5">
                     {Array.from({ length: 12 }).map((__, c) => (
                       <td key={c} className="px-4 py-3">
-                        <Block className="h-4 w-full max-w-[120px]" />
+                        <Block className="h-4 w-full" />
                       </td>
                     ))}
                   </tr>
@@ -203,10 +203,10 @@ const StockTransfer = () => {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-400">{tr.approvedBy || "—"}</td>
-                      <td className="px-4 py-3 text-slate-500 whitespace-nowrap max-w-[140px] truncate" title={labelOf(tr, "created") || ""}>
+                      <td className="px-4 py-3 text-slate-500 whitespace-nowrap" title={labelOf(tr, "created") || ""}>
                         {labelOf(tr, "created") || "—"}
                       </td>
-                      <td className="px-4 py-3 text-slate-500 whitespace-nowrap max-w-[140px] truncate" title={labelOf(tr, "updated") || ""}>
+                      <td className="px-4 py-3 text-slate-500 whitespace-nowrap" title={labelOf(tr, "updated") || ""}>
                         {labelOf(tr, "updated") || "—"}
                       </td>
                       <td className="px-4 py-3">

@@ -7,8 +7,8 @@ import { FiArrowLeft, FiArrowRight, FiRotateCcw } from "react-icons/fi";
 import Button from "components/Button";
 import ActionPopup from "components/ActionPopup";
 import { SkeletonDetail } from "components/Skeleton";
-import {
 import AuditMeta from "components/AuditMeta";
+import {
   fetchStockIssueById,
   clearCurrentStockIssue,
   reverseStockIssue,
@@ -99,11 +99,11 @@ const StockIssueDetail = () => {
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight">{issue.issueNo || t("issue_details")}</h1>
-            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusBadge(status)}`}>
+            <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusBadge(status)}`}>
               {status === "Reversed" ? t("status_reversed") : t("status_issued")}
             </span>
             {issue.issueType && (
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${typeBadge(issue.issueType)}`}>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${typeBadge(issue.issueType)}`}>
                 {issue.issueType}
               </span>
             )}

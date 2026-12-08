@@ -13,7 +13,7 @@ import { logoutErp, showStatus } from "store/slices/authSlice";
 import { showUserData } from "store/slices/uniqueSlice";
 import { toast } from "react-toastify";
 import ImageWithFallback from "./ImageWithFallback";
-import Logo from "assets/images/rafeeqi_logo_pdf.png";
+import Logo from "assets/images/logo.png";
 import { useSocket } from "../context/SocketContext";
 
 // An item is visible when its explicit `role` passes, or — for the many items
@@ -53,7 +53,7 @@ const GROUP_ACCENTS = [
 const RAIL_GROUPS = [
   { key: "main", sectionTitles: ["MAIN"] },
   { key: "hr", sectionTitles: ["HR Management"] },
-  { key: "operations", label: "Operations", sectionTitles: ["Products & Inventory", "Warehouse", "Clients & Vendors", "Asset Management"] },
+  { key: "operations", labelKey: "sidebar_operations", sectionTitles: ["Products & Inventory", "Warehouse", "Clients & Vendors", "Asset Management"] },
   { key: "admin", sectionTitles: ["Merchants"] },
   { key: "finance", sectionTitles: ["Finance Management"] },
   { key: "reports", sectionTitles: ["Reports"] },
@@ -66,10 +66,10 @@ function SidebarNavLink({ href, icon: Icon, label, active, onNavigate, iconSize 
     <Link
       to={href}
       onClick={onNavigate}
-      className={`group/item flex items-center gap-3 rounded-lg border-l-4 px-3 py-2 text-sm font-medium transition-all duration-150 ${
+      className={`group/item flex items-center gap-3 rounded-lg border-s-4 px-3 py-2 text-sm font-medium transition-all duration-150 ${
         active
-          ? "border-l-[var(--color-teal-500)] bg-[var(--color-teal-500)]/10 dark:bg-[var(--color-teal-500)]/15 text-[var(--color-teal-500)] font-semibold"
-          : "border-l-transparent text-linkText dark:text-white/80 hover:bg-white/70 dark:hover:bg-white/10 hover:text-teal-700 dark:hover:text-teal-300"
+          ? "border-s-[var(--color-teal-500)] bg-[var(--color-teal-500)]/10 dark:bg-[var(--color-teal-500)]/15 text-[var(--color-teal-500)] font-semibold"
+          : "border-s-transparent text-linkText dark:text-white/80 hover:bg-white/70 dark:hover:bg-white/10 hover:text-teal-700 dark:hover:text-teal-300"
       }`}
     >
       <Icon
@@ -159,7 +159,7 @@ export default function Sidebar() {
     }
     disconnect();
     logOut(navigate, false);
-    toast.success("Logged out successfully.");
+    toast.success(t("logout_success"));
   };
 
   const openPopup = () => {
@@ -226,7 +226,12 @@ export default function Sidebar() {
     .map((group) => {
       const blocks = group.sectionTitles.map((title) => sectionBlockByTitle.get(title)).filter(Boolean);
       if (!blocks.length) return null;
-      return { key: group.key, icon: blocks[0].icon, label: group.label || blocks[0].label, blocks };
+      return {
+        key: group.key,
+        icon: blocks[0].icon,
+        label: group.labelKey ? t(group.labelKey) : group.label || blocks[0].label,
+        blocks,
+      };
     })
     .filter(Boolean);
 

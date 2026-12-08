@@ -163,7 +163,7 @@ const LoanDetail = () => {
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{loan.loanNumber} — {employeeName}</h1>
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[loan.status] || ""}`}>{loan.status}</span>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[loan.status] || ""}`}>{loan.status}</span>
             </div>
             <p className="text-mutedForeground text-sm mt-1">{loan.loanType} · {loan.loanPurpose} · {loan.numberOfInstallments} months</p>
           </div>
@@ -383,7 +383,7 @@ const LoanDetail = () => {
                           <FiFileText className="h-5 w-5 text-teal-600" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-slate-800 dark:text-white text-sm truncate">{doc.name}</p>
+                          <p className="font-semibold text-slate-800 dark:text-white text-sm">{doc.name}</p>
                           <p className="text-xs text-slate-400">{doc.type}</p>
                         </div>
                       </div>

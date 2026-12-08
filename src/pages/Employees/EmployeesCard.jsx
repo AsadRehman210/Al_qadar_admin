@@ -18,9 +18,9 @@ const StatCard = ({ label, value, icon: Icon }) => (
 export default function EmployeesCard({ data }) {
   const { t } = useTranslation();
   const stats = [
-    { label: t("employees:total_employees"), value: data?.total ?? 5, icon: LuUsers },
-    { label: t("employees:active_employees"), value: data?.active ?? 4, icon: LuUserCheck },
-    { label: t("employees:departments"), value: data?.departments ?? 4, icon: LuBuilding2 },
+    { label: t("employees:total_employees"), value: data.total, icon: LuUsers },
+    { label: t("employees:active_employees"), value: data.active, icon: LuUserCheck },
+    { label: t("employees:departments"), value: data.departments, icon: LuBuilding2 },
   ];
 
   return (

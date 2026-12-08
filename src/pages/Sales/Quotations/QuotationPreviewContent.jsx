@@ -34,7 +34,7 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
               </div>
               <span className="text-lg font-semibold tracking-tight">{letter.companyName}</span>
             </div>
-            <div className="text-[10px] text-white/90 max-w-[220px] leading-relaxed space-y-0.5">
+            <div className="text-[10px] text-white/90 leading-relaxed space-y-0.5">
               {letter.address ? <p>{letter.address}</p> : null}
               {letter.contact ? <p>{letter.contact}</p> : null}
               {letter.taxNumber ? <p>{letter.taxNumber}</p> : null}
@@ -115,7 +115,7 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
           </table>
 
           <div className="mt-4 flex justify-end">
-            <div className="w-full max-w-[240px] space-y-1 text-[10px]">
+            <div className="w-full space-y-1 text-[10px]">
               <div className="flex justify-between text-slate-600">
                 <span>{t("sales:subtotal")}</span>
                 <span className="font-medium text-slate-900">

@@ -103,16 +103,16 @@ const FinanceExpenses = () => {
                     >
                       <td className="px-4 py-4 align-middle pl-6">{row.date ? new Date(row.date).toLocaleDateString() : ""}</td>
                       <td className="px-4 py-4 align-middle">{row.category}</td>
-                      <td className="px-4 py-4 align-middle max-w-[200px] truncate">{row.description}</td>
+                      <td className="px-4 py-4 align-middle">{row.description}</td>
                       <td className="px-4 py-4 align-middle text-xs">{row.expenseAccountCode} — {row.expenseAccountName}</td>
                       <td className="px-4 py-4 align-middle text-xs">{row.bankAccountName}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">
                         {formatAmount(row.amount)} {row.currency}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                         {labelOf(row, "created") || "—"}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                         {labelOf(row, "updated") || "—"}
                       </td>
                     </tr>

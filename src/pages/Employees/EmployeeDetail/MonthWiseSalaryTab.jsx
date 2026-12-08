@@ -142,7 +142,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                   {t("employees:date")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -160,7 +160,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("employees:payment_status")}
                 </th>
-                <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                   {t("employees:salary_slip")}
                 </th>
               </tr>
@@ -190,11 +190,11 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
                     </td>
                     <td className="px-4 py-4 align-middle">
                       <span
-                        className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${
+                        className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                           line.paymentStatus === "Paid"
                             ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                             : "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-                        }`}
+                      }`}
                       >
                         {line.paymentStatus || "Pending"}
                       </span>
@@ -267,7 +267,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <DialogPanel className="relative w-full max-w-[210mm] rounded-2xl bg-white shadow-xl overflow-hidden">
+              <DialogPanel className="relative w-full rounded-2xl bg-white shadow-xl overflow-hidden">
                 <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
                   <h3 className="text-lg font-semibold text-slate-900">
                     {t("employees:salary_slip")} - {fmtMonth(selectedSlip?.month)}

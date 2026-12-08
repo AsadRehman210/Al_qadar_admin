@@ -21,11 +21,9 @@ import AssetsTab from "./AssetsTab";
 import PerformanceTab from "./PerformanceTab";
 import RequestsTab from "./RequestsTab";
 import SpecialPaymentsTab from "./SpecialPaymentsTab";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchEmployeeById, fetchEmployees, showCurrentEmployee, showEmployees, clearCurrentEmployee } from "store/slices/employeeSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
-import { fetchDesignations, showDesignations } from "store/slices/designationSlice";
+import { fetchEmployeeById, showCurrentEmployee, showCurrentEmployeeLoading, clearCurrentEmployee } from "store/slices/employeeSlice";
 import { fetchCurrentSalary, showCurrentSalary, clearCurrentSalary } from "store/slices/salarySlice";
 import { fetchPayrollHistoryByEmployee, showEmployeePayrollHistory, showEmployeePayrollHistoryLoading, clearEmployeeHistory } from "store/slices/payrollBatchSlice";
 import { SkeletonDetail } from "components/Skeleton";
@@ -33,6 +31,8 @@ import { onboardingProgressOf, checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { ONBOARDING_STATUS } from "global/constant";
 import { fetchOnboardingByEmployee, showOnboardingByEmployee } from "store/slices/onboardingSlice";
+import { erpGet } from "api/erpClient";
+import { erpUrls } from "global/config";
 
 const { view_employee, edit_employee, add_offboarding } = alqadar_role_ids;
 
@@ -46,15 +46,14 @@ export default function EmployeeDetail() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
 
   const currentEmployee = useSelector(showCurrentEmployee);
-  const departments = useSelector(showDepartments);
-  const designations = useSelector(showDesignations);
-  const employees = useSelector(showEmployees);
+  const currentLoading = useSelector(showCurrentEmployeeLoading);
   const salary = useSelector(showCurrentSalary);
   const payrollHistory = useSelector(showEmployeePayrollHistory);
   const payrollHistoryLoading = useSelector(showEmployeePayrollHistoryLoading);
+  const [managerName, setManagerName] = useState(null);
 
   useEffect(() => {
     if (id) {
@@ -63,9 +62,6 @@ export default function EmployeeDetail() {
       dispatch(fetchCurrentSalary(id));
       dispatch(fetchPayrollHistoryByEmployee(id));
     }
-    dispatch(fetchDepartments());
-    dispatch(fetchDesignations());
-    dispatch(fetchEmployees());
     return () => {
       dispatch(clearCurrentEmployee());
       dispatch(clearCurrentSalary());
@@ -73,25 +69,36 @@ export default function EmployeeDetail() {
     };
   }, [dispatch, id]);
 
+  useEffect(() => {
+    const managerId = currentEmployee?.managerEmployeeId;
+    if (!managerId || currentEmployee?.id !== id) {
+      setManagerName(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const res = await erpGet(`${erpUrls.employees}/${managerId}`);
+      if (!cancelled && res?.success && res.result) {
+        const m = res.result;
+        setManagerName(`${m.first_name || ""} ${m.last_name || ""}`.trim() || m.employeeCode || null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [currentEmployee?.managerEmployeeId, currentEmployee?.id, id]);
+
   const onboarding = useSelector(showOnboardingByEmployee(id));
 
-  // `_id`/`employee_id` aliases keep the not-yet-API-wired cross-module tabs
-  // (Loans/Expenses/Attendance/etc. — each its own later task) from crashing;
-  // they'll just show an empty state against a real id until their turn.
-  // department/role/manager are resolved here (Official Details needs the
-  // human-readable name, not the raw id it's stored as).
   const fmtDate = (d) => (d ? moment(d).format("DD-MM-YYYY") : d);
 
   const emp = useMemo(() => {
     if (!currentEmployee || currentEmployee.id !== id) return null;
-    const manager = employees.find((e) => e.id === currentEmployee.managerEmployeeId);
     return {
       ...currentEmployee,
       _id: currentEmployee.id,
       employee_id: currentEmployee.employeeCode,
-      department: departments.find((d) => d.id === currentEmployee.departmentId)?.name,
-      role: designations.find((d) => d.id === currentEmployee.designationId)?.title,
-      manager: manager ? `${manager.first_name || ""} ${manager.last_name || ""}`.trim() : null,
+      department: currentEmployee.departmentName,
+      role: currentEmployee.designationName,
+      manager: managerName,
       resume: currentEmployee.documents?.resume,
       id_proof: currentEmployee.documents?.id_proof,
       certificate_documents: currentEmployee.documents?.certificate_documents,
@@ -105,12 +112,30 @@ export default function EmployeeDetail() {
       termination_date: fmtDate(currentEmployee.termination_date),
       last_seen_date: fmtDate(currentEmployee.last_seen_date),
     };
-  }, [currentEmployee, id, departments, designations, employees]);
+  }, [currentEmployee, id, managerName]);
 
   if (!checkRoleAuth(view_employee)) return null;
 
+  if (currentLoading && !emp) {
+    return (
+      <div className="space-y-6">
+        <SkeletonDetail fields={4} />
+        <SkeletonDetail fields={9} />
+      </div>
+    );
+  }
+
   if (!emp) {
-    return <SkeletonDetail fields={9} />;
+    return (
+      <div className="p-8 text-center">
+        <p className="text-slate-600 dark:text-white/70">{t("no_record_found")}</p>
+        <Button
+          title={t("back")}
+          onClick={() => navigate("/employees")}
+          className="mt-4"
+        />
+      </div>
+    );
   }
 
   const onboardingInProgress =
@@ -185,12 +210,12 @@ export default function EmployeeDetail() {
                 onboardingDone
                   ? "border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10"
                   : "border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10"
-              }`}
+            }`}
             >
               <div
                 className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
                   onboardingDone ? "bg-emerald-500/15 dark:bg-emerald-500/20" : "bg-amber-500/15 dark:bg-amber-500/20"
-                }`}
+              }`}
               >
                 <LuListChecks
                   className={`h-5 w-5 ${onboardingDone ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}
@@ -200,7 +225,7 @@ export default function EmployeeDetail() {
                 <p
                   className={`text-sm font-semibold ${
                     onboardingDone ? "text-emerald-800 dark:text-emerald-300" : "text-amber-800 dark:text-amber-300"
-                  }`}
+                }`}
                 >
                   {t(onboardingDone ? "hrhub:onboarding_completed" : "hrhub:onboarding_in_progress")}
                 </p>
@@ -208,7 +233,7 @@ export default function EmployeeDetail() {
                   <div
                     className={`h-1.5 w-40 rounded-full overflow-hidden ${
                       onboardingDone ? "bg-emerald-200/60 dark:bg-white/10" : "bg-amber-200/60 dark:bg-white/10"
-                    }`}
+                  }`}
                   >
                     <div
                       className={`h-full rounded-full ${onboardingDone ? "bg-emerald-500" : "bg-amber-500"}`}
@@ -227,7 +252,7 @@ export default function EmployeeDetail() {
                 to="/onboarding"
                 className={`text-sm font-semibold hover:underline shrink-0 ${
                   onboardingDone ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"
-                }`}
+              }`}
               >
                 {t("hrhub:view_checklist")}
               </Link>

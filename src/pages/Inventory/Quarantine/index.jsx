@@ -3,6 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import SelectDropdown from "components/SelectDropdown";
+import Pagination from "components/Pagination";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SearchInput from "components/SearchInput";
 import { tableRows, quarantineStatusFilterOptions } from "global/constant";
 import TableState from "components/TableState";
@@ -60,6 +62,8 @@ const QuarantineLots = () => {
     }));
   }, [dispatch, page, selRows.id, search, statusId]);
 
+  const totalPages = Math.ceil(total / selRows.id) || 1;
+
   if (!checkRoleAuth(view_inventory_quarantine)) return null;
 
   return (
@@ -71,6 +75,7 @@ const QuarantineLots = () => {
           <p className="text-mutedForeground text-sm mt-1">{t("product:quarantine_module_desc")}</p>
         </div>
 
+        <div className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7">
         <div className="flex flex-wrap items-center gap-3 mb-5">
           <div className="relative max-w-sm flex-1 min-w-[220px]">
             <SearchInput
@@ -88,7 +93,7 @@ const QuarantineLots = () => {
           />
         </div>
 
-        <div className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-md overflow-hidden">
+        <div className="rounded-md overflow-hidden border border-slate-200 dark:border-white/20">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -126,7 +131,7 @@ const QuarantineLots = () => {
                       <td className="px-4 py-3 tabular-nums font-semibold">{r.remainingQty}</td>
                       <td className="px-4 py-3">{r.warehouseName || "—"}</td>
                       <td className="px-4 py-3 text-xs text-slate-500">{r.sourceRef || "—"}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500 max-w-[140px] truncate">{r.reason || "—"}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500">{r.reason || "—"}</td>
                       <td className="px-4 py-3 text-xs text-slate-500">{r.createdAt ? String(r.createdAt).slice(0, 10) : "—"}</td>
                       <td className="px-4 py-3">
                         <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[r.status] || ""}`}>
@@ -149,26 +154,34 @@ const QuarantineLots = () => {
             </table>
           </div>
           {rows.length > 0 && (
-            <div className="flex items-center flex-wrap gap-4 p-4">
-              <div className="flex items-center gap-3">
+            <div className="flex items-center flex-wrap gap-4 p-4 pt-5 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!border-transparent [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600 [&_.pagination_li_a:hover]:!bg-teal-50 dark:[&_.pagination_li_a:hover]:!border-teal-500 dark:[&_.pagination_li_a:hover]:!text-teal-300 dark:[&_.pagination_li_a:hover]:!bg-teal-500/20">
+              <div className="flex items-center gap-4">
                 <SelectDropdown
                   data={tableRows}
                   selected={selRows}
                   setSelected={(v) => setFilters({ limitId: v.id, page: 1 })}
                   hideClear
-                  classes="!h-9 !rounded-lg !min-w-[80px]"
+                  classes="!h-10 !rounded-lg"
                 />
-                <span className="text-xs text-slate-500 dark:text-white/50 whitespace-nowrap">{t("per_page")}</span>
+                <span className="whitespace-nowrap">{t("per_page")}</span>
               </div>
-              <div className="flex justify-end gap-2 ml-auto">
-                <button type="button" disabled={page === 1} onClick={() => setFilters({ page: page - 1 })}
-                  className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/20 text-sm disabled:opacity-40">{t("prev")}</button>
-                <span className="px-3 py-1 text-sm text-slate-500">{page} / {Math.ceil(total / selRows.id) || 1}</span>
-                <button type="button" disabled={page >= Math.ceil(total / selRows.id)} onClick={() => setFilters({ page: page + 1 })}
-                  className="px-3 py-1 rounded-lg border border-slate-200 dark:border-white/20 text-sm disabled:opacity-40">{t("next")}</button>
+              <div className="pagination ltr:ml-auto rtl:mr-auto">
+                <Pagination
+                  breakLabel="..."
+                  nextLabel={<FaAngleRight />}
+                  previousLabel={<FaAngleLeft />}
+                  onPageChange={(e) => setFilters({ page: e.selected + 1 })}
+                  pageRangeDisplayed={3}
+                  marginPagesDisplayed={1}
+                  pageCount={totalPages}
+                  forcePage={page - 1}
+                  renderOnZeroPageCount={null}
+                  containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
+                />
               </div>
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

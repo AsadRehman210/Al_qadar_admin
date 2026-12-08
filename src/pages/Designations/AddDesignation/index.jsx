@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -20,8 +20,9 @@ import {
   showCurrentDesignationLoading,
   clearCurrentDesignation,
 } from "store/slices/designationSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { showUserData } from "store/slices/uniqueSlice";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 
 const { add_designation, edit_designation } = alqadar_role_ids;
 
@@ -30,24 +31,30 @@ const AddDesignation = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
 
   const existing = useSelector(showCurrentDesignation);
   const loading = useSelector(showCurrentDesignationLoading);
-  const departments = useSelector(showDepartments);
   const userData = useSelector(showUserData);
   const tenantCurrency = userData?.currency || "SAR";
+  const [deptOpts, setDeptOpts] = useState([]);
 
   useEffect(() => {
-    dispatch(fetchDepartments());
+    let cancelled = false;
+    (async () => {
+      const query = buildQuery({ page: 1, limit: 500 });
+      const res = await erpGet(`${erpUrls.departments}?${query}`);
+      if (!cancelled && res?.success) {
+        setDeptOpts((res.result || []).map((d) => ({ id: d.id, title: d.name })));
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
     if (id) dispatch(fetchDesignationById(id));
     return () => dispatch(clearCurrentDesignation());
   }, [id, dispatch]);
-
-  const deptOpts = useMemo(
-    () => departments.map((d) => ({ id: d.id, title: d.name })),
-    [departments],
-  );
 
   const [selLevel, setSelLevel] = useState(designationLevelOptions[4]);
   const [selGrade, setSelGrade] = useState(designationGradeOptions[3]);
@@ -75,7 +82,7 @@ const AddDesignation = () => {
   useEffect(() => {
     const allowed = id ? checkRoleAuth(edit_designation) : checkRoleAuth(add_designation);
     if (!allowed) {
-      toast.error("Not authorized");
+      toast.error(t("not_authorized", "Not authorized"));
       navigate("/designations");
     }
   }, [navigate, id]);
@@ -216,6 +223,35 @@ const AddDesignation = () => {
               errors={errors}
               required
               placeholder={t("designation:select_department")}
+              classes="!h-10 !rounded-lg"
+            />
+            <SelectDropdown
+              label={t("designation:level")}
+              data={designationLevelOptions}
+              selected={selLevel}
+              setSelected={setSelLevel}
+              name="level"
+              valueKey="id"
+              register={register}
+              setValue={setValue}
+              trigger={trigger}
+              hideClear
+              required
+              classes="!h-10 !rounded-lg"
+            />
+            <SelectDropdown
+              label={t("designation:grade")}
+              data={designationGradeOptions}
+              selected={selGrade}
+              setSelected={setSelGrade}
+              name="grade"
+              valueKey="id"
+              register={register}
+              setValue={setValue}
+              trigger={trigger}
+              hideClear
+              required
+              classes="!h-10 !rounded-lg"
             />
 
             <FormInput
@@ -261,7 +297,7 @@ const AddDesignation = () => {
               selected={selStatus}
               setSelected={setSelStatus}
               hideClear
-              classes="!h-[46px] !rounded-lg"
+              classes="!h-10 !rounded-lg"
             />
 
           </div>

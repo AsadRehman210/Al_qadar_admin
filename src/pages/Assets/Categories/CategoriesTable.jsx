@@ -11,8 +11,7 @@ import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SelectDropdown from "components/SelectDropdown";
 import { tableRows } from "global/constant";
 import { deleteAssetCategory } from "store/slices/assetSlice";
-import { SkeletonTable } from "components/Skeleton";
-import EmptyState from "components/EmptyState";
+import TableState from "components/TableState";
 import { labelOf } from "components/AuditMeta";
 
 const getStatusClass = (status) =>
@@ -54,14 +53,14 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                   {t("asset:code")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("asset:category_name")}
                 </th>
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap max-w-[280px]">
-                  {t("asset:description")}
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("asset:default_useful_life", { defaultValue: "Useful life" })}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("asset:status")}
@@ -72,22 +71,14 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("updated_by")}
                 </th>
-                <th className="w-[140px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
-                  {t("product:actions")}
+                <th className="w-[140px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
+                  {t("customers:actions")}
                 </th>
               </tr>
             </thead>
             <tbody>
-              {loading ? (
-                <SkeletonTable rows={6} columns={5} />
-              ) : paginatedList.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-12">
-                    <EmptyState title={t("asset:list_empty_cat")} />
-                  </td>
-                </tr>
-              ) : null}
-              {!loading && paginatedList.map((row) => (
+              <TableState loading={loading} data={paginatedList} colSpan={7}>
+              {paginatedList.map((row) => (
                 <tr
                   key={row.id}
                   className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
@@ -98,22 +89,22 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                     {row.name}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-500 dark:text-white/70 text-xs max-w-[280px] truncate">
-                    {row.description || "—"}
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
+                    {row.defaultUsefulLifeYears ?? 5} {t("asset:years")}
                   </td>
                   <td className="px-4 py-4 align-middle">
                     <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
+                      className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
                     >
                       {row.status === "Active"
                         ? t("asset:active")
                         : t("asset:inactive")}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                     {labelOf(row, "created") || "—"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                     {labelOf(row, "updated") || "—"}
                   </td>
                     <td className="px-4 py-4 align-middle pr-6">
@@ -144,6 +135,7 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                   </td>
                 </tr>
               ))}
+              </TableState>
             </tbody>
           </table>
         </div>
@@ -155,7 +147,10 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
             <SelectDropdown
               data={tableRows}
               selected={selRows}
-              setSelected={(newVal) => setSelRows?.(newVal)}
+              setSelected={(newVal) => {
+                setSelRows?.(newVal);
+                setPage?.(1);
+              }}
               hideClear
               classes="!h-10 !rounded-lg"
             />

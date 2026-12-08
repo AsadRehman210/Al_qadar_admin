@@ -19,7 +19,7 @@ const { add_special_payment } = alqadar_role_ids;
 
 const MODE_BADGE = {
   fixed: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
-  pct_basic: "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300",
+  pct_basic: "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
   pct_gross: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
 };
 
@@ -126,7 +126,7 @@ const CreateSpecialPayment = () => {
           </div>
           <Button type="button" title={t("payroll:sp_manage_types")} icon={FiSettings} iconClass="h-4 w-4"
             onClick={() => navigate("/special-payments/types")}
-            className="!w-auto !rounded-md !h-10 !px-4 !border border-slate-200 dark:!border-white/20 !text-slate-700 dark:!text-white !bg-white dark:!bg-white/10 text-sm" />
+            className="!w-auto !rounded-md !h-11 !px-4 !border border-slate-200 dark:!border-white/20 !text-slate-700 dark:!text-white !bg-white dark:!bg-white/10 text-sm" />
         </div>
 
         {types.length === 0 && (
@@ -198,12 +198,12 @@ const CreateSpecialPayment = () => {
           </div>
 
           {/* Target Selection */}
-          <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7 border-l-4 !border-l-purple-500">
+          <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7 border-l-4 !border-l-[var(--color-teal-500)]">
             <h3 className="font-bold text-lg text-slate-800 dark:text-white mb-5">{t("payroll:sp_target")}</h3>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
               {specialPaymentTargetOptions.map((opt) => (
                 <button key={opt.id} type="button" onClick={() => setTarget(opt)}
-                  className={`p-4 rounded-2xl border-2 text-sm font-medium text-start transition-all ${target.id === opt.id ? "border-purple-400 bg-purple-50 dark:bg-purple-500/10 text-purple-700" : "border-slate-200 dark:border-white/10 text-slate-700 dark:text-white/80 hover:border-purple-300"}`}>
+                  className={`p-4 rounded-2xl border-2 text-sm font-medium text-start transition-all ${target.id === opt.id ? "border-teal-400 bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-300" : "border-slate-200 dark:border-white/10 text-slate-700 dark:text-white/80 hover:border-teal-300"}`}>
                   {t(opt.title)}
                 </button>
               ))}
@@ -240,11 +240,11 @@ const CreateSpecialPayment = () => {
                     const checked = selectedCustomIds.has(emp.id);
                     return (
                       <div key={emp.id}
-                        className={`flex items-center gap-4 p-3 rounded-xl border-2 transition-all ${checked ? "border-purple-300 bg-purple-50 dark:bg-purple-500/10" : "border-slate-100 dark:border-white/5"}`}>
+                        className={`flex items-center gap-4 p-3 rounded-xl border-2 transition-all ${checked ? "border-teal-300 bg-teal-50 dark:bg-teal-500/10" : "border-slate-100 dark:border-white/5"}`}>
                         <input type="checkbox" checked={checked} onChange={() => toggleCustom(emp.id)}
-                          className="accent-purple-500 w-4 h-4 shrink-0" />
+                          className="accent-teal-500 w-4 h-4 shrink-0" />
                         <div className="flex-1 min-w-0">
-                          <p className="font-medium text-slate-800 dark:text-white text-sm truncate">{`${emp.first_name || ""} ${emp.last_name || ""}`.trim()}</p>
+                          <p className="font-medium text-slate-800 dark:text-white text-sm">{`${emp.first_name || ""} ${emp.last_name || ""}`.trim()}</p>
                           <p className="text-xs text-slate-400">{emp.employeeCode}</p>
                         </div>
                       </div>
@@ -278,9 +278,9 @@ const CreateSpecialPayment = () => {
 
           <div className="flex justify-between pt-2">
             <Button type="button" title={t("cancel")} onClick={() => navigate("/special-payments")}
-              className="!rounded-md !bg-slate-200 dark:!bg-white/20 !text-slate-700 dark:!text-white !border-0" />
+              className="!rounded-md !h-11 !bg-slate-200 dark:!bg-white/20 !text-slate-700 dark:!text-white !border-0" />
             <Button type="submit" title={t("payroll:save_sp")} icon={FiCheck} iconClass="h-4 w-4 text-white"
-              btn="primary" className="!rounded-md !bg-teal-500 !border-0"
+              btn="primary" className="!rounded-md !h-11 !bg-teal-500 hover:!bg-teal-600 !border-0"
               disabled={!watchedTitle || targetEmps.length === 0 || !selType || submitting} />
           </div>
         </form>

@@ -44,7 +44,7 @@
   "net_salary": "Net Salary",
   "bank_name": "Bank Name",
   "account_no": "Account No",
-  "ifsc": "IFSC",
+  "ifsc": "IFSC / IBAN",
   "pf_number": "PF/ESI Number",
   "salary_effective_from": "Salary Effective From",
   "salary_effective_to": "Salary Effective To",

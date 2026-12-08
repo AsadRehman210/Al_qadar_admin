@@ -71,7 +71,7 @@ const LeaveTab = ({ data }) => {
                 key={b.leaveTypeId}
                 className="p-4 rounded-xl bg-white/50 dark:bg-white/5 border border-slate-100 dark:border-white/10"
               >
-                <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase truncate">
+                <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">
                   {b.leaveTypeName}
                 </p>
                 <p className="text-lg font-bold text-slate-900 dark:text-white mt-1">
@@ -151,9 +151,9 @@ const LeaveTab = ({ data }) => {
                     <td className="py-2.5 px-4 font-semibold text-slate-800 dark:text-white">{l.days}</td>
                     <td className="py-2.5 px-4">
                       <span
-                        className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${
+                        className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${
                           leaveStatusBadge[l.status] || "bg-slate-100 text-slate-700"
-                        }`}
+                      }`}
                       >
                         {l.status}
                       </span>

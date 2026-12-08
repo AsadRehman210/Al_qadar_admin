@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
 import { LuChevronDown, LuChevronUp, LuUsers } from "react-icons/lu";
-import { fetchEmployees, showEmployees, showEmployeesLoading } from "store/slices/employeeSlice";
-import { fetchDepartments, showDepartments, showDepartmentsLoading } from "store/slices/departmentSlice";
-import { fetchDesignations, showDesignations, showDesignationsLoading } from "store/slices/designationSlice";
 import { SkeletonCards } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
+import { erpGet } from "api/erpClient";
+import { erpUrls } from "global/config";
 
 const { view_employee } = alqadar_role_ids;
 
@@ -54,7 +52,6 @@ const OrgNode = ({ employee, childrenByManager, expanded, onToggle, navigate }) 
 
       {isOpen && kids.length > 0 && (
         <>
-          {/* Connector: parent down to the horizontal branch line */}
           <div className="w-px h-6 bg-slate-300 dark:bg-white/20" />
           <div className={`flex items-start ${kids.length > 1 ? "border-t border-slate-300 dark:border-white/20" : ""}`}>
             {kids.map((child) => (
@@ -78,48 +75,43 @@ const OrgNode = ({ employee, childrenByManager, expanded, onToggle, navigate }) 
 
 const OrgChart = () => {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const employees = useSelector(showEmployees);
-  const departments = useSelector(showDepartments);
-  const designations = useSelector(showDesignations);
-  // The tree can't be drawn until all three arrive — an employee's box shows
-  // their designation and department, and a missing manager would briefly
-  // promote their reports to roots.
-  const loading =
-    useSelector(showEmployeesLoading) ||
-    useSelector(showDepartmentsLoading) ||
-    useSelector(showDesignationsLoading);
+  const [nodes, setNodes] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    dispatch(fetchEmployees());
-    dispatch(fetchDepartments());
-    dispatch(fetchDesignations());
-  }, [dispatch]);
-
-  const departmentsById = useMemo(() => Object.fromEntries(departments.map((d) => [d.id, d])), [departments]);
-  const designationsById = useMemo(() => Object.fromEntries(designations.map((d) => [d.id, d])), [designations]);
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      try {
+        // Dedicated analytics endpoint — does not touch Employees / Departments /
+        // Designations list Redux (avoids stomping paginated list pages).
+        const res = await erpGet(`${erpUrls.hrAnalytics}/org-chart`);
+        if (!cancelled) {
+          setNodes(res?.success ? (res.result?.nodes || []) : []);
+        }
+      } catch {
+        if (!cancelled) setNodes([]);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const { roots, childrenByManager, allIds } = useMemo(() => {
     const byManager = {};
     const ids = [];
-    const enriched = employees.map((e) => ({
-      id: e.id,
-      managerEmployeeId: e.managerEmployeeId,
-      status: e.status,
-      name: `${e.first_name || ""} ${e.last_name || ""}`.trim(),
-      role: designationsById[e.designationId]?.name || "—",
-      department: departmentsById[e.departmentId]?.name || "—",
-    }));
-    enriched.forEach((e) => {
+    nodes.forEach((e) => {
       ids.push(e.id);
       const key = e.managerEmployeeId || "__root__";
       byManager[key] = byManager[key] || [];
       byManager[key].push(e);
     });
     return { roots: byManager.__root__ || [], childrenByManager: byManager, allIds: ids };
-  }, [employees, departmentsById, designationsById]);
+  }, [nodes]);
 
   const [expanded, setExpanded] = useState(new Set());
   useEffect(() => {

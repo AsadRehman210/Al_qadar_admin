@@ -27,6 +27,7 @@ export default function PhoneNumberInput({
   // for the primary phone (which is the record's real identity), not for
   // an optional backup contact where any reasonable digits are fine.
   skipValidation,
+  placeholder,
 }) {
   const [code, setCode] = useState("");
 
@@ -98,7 +99,9 @@ export default function PhoneNumberInput({
       <input
         type="hidden"
         {...register(name, {
-          required: required ? t("phone_number_required") : false,
+          required: required
+            ? (typeof required === "string" ? required : t("phone_number_required"))
+            : false,
         })}
         value={code || ""}
       />
@@ -118,8 +121,10 @@ export default function PhoneNumberInput({
               name: "phone",
               disabled,
               readOnly: readonly,
+              placeholder: placeholder || undefined,
             }}
             enableSearch
+            placeholder={placeholder}
           />
         </div>
       </div>

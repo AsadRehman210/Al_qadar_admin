@@ -65,6 +65,8 @@ const ImportAssets = () => {
           const errors = [];
           if (!String(r.name || "").trim()) errors.push(t("asset:name_required"));
           if (!categoryId) errors.push(t("asset:category_required"));
+          const book = parseFloat(r.currentValue) || parseFloat(r.purchaseCost) || 0;
+          if (book <= 0) errors.push(t("asset:opening_book_value"));
           return {
             name: r.name || "",
             categoryId,
@@ -104,11 +106,12 @@ const ImportAssets = () => {
         await dispatch(createAsset({
           name: r.name,
           categoryId: r.categoryId,
+          acquisitionType: "opening",
           serialNumber: r.serialNumber || undefined,
           location: r.location || undefined,
           purchaseDate: r.purchaseDate || undefined,
-          purchaseCost: r.purchaseCost || undefined,
-          currentValue: r.currentValue || undefined,
+          purchaseCost: r.purchaseCost > 0 ? r.purchaseCost : undefined,
+          currentValue: r.currentValue > 0 ? r.currentValue : r.purchaseCost || undefined,
           currency: r.currency,
         })).unwrap();
         successCount += 1;
@@ -169,7 +172,7 @@ const ImportAssets = () => {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-white/5">
-                      {[t("asset:asset_name"), t("asset:category"), t("asset:location"), t("asset:current_value"), ""].map((h) => (
+                      {[t("asset:asset_name"), t("asset:category"), t("asset:location"), t("asset:current_value"), t("asset:status")].map((h) => (
                         <th key={h} className="px-4 py-2.5 text-start text-xs font-semibold text-slate-600 dark:text-white/70">{h}</th>
                       ))}
                     </tr>
@@ -183,7 +186,7 @@ const ImportAssets = () => {
                         <td className="px-4 py-2.5">{r.currentValue}</td>
                         <td className="px-4 py-2.5 text-xs">
                           {r.valid ? (
-                            <span className="text-emerald-600 flex items-center gap-1"><FiCheckCircle className="h-3.5 w-3.5" /> OK</span>
+                            <span className="text-emerald-600 flex items-center gap-1"><FiCheckCircle className="h-3.5 w-3.5" /> {t("asset:import_row_valid")}</span>
                           ) : (
                             <span className="text-rose-600" title={r.errors.join(", ")}>{r.errors.join(", ")}</span>
                           )}

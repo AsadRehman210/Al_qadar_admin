@@ -82,10 +82,10 @@ const StockTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows
                     <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-semibold whitespace-nowrap">
                       {row.sku}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[180px] truncate">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                       {row.productName}
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[160px] truncate">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                       {row.variantName}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">

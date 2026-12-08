@@ -179,11 +179,10 @@ const SalaryTab = ({ salary }) => {
         <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             { icon: FiCreditCard, label: t("employees:bank_name"), value: salary.bank_name },
+            { label: t("employees:branch_name"), value: salary.branch_name },
+            { label: t("employees:branch_code"), value: salary.branch_code },
             { label: t("employees:account_no"), value: salary.account_no },
             { label: t("employees:ifsc"), value: salary.ifsc },
-            { label: t("employees:pf_number"), value: salary.pf_number },
-            { icon: FiCalendar, label: t("employees:payment_status"), value: salary.payment_status },
-            { icon: FiCalendar, label: t("employees:payment_date"), value: fmtDate(salary.payment_date) },
             { label: t("employees:salary_effective_from"), value: fmtDate(salary.effective_from) },
             { label: t("employees:salary_effective_to"), value: fmtDate(salary.effective_to) },
           ].map(({ icon: Icon, label, value }) => (

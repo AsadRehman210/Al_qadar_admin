@@ -149,7 +149,7 @@ const StockIssue = () => {
                   <tr key={r} className="border-b border-slate-50 dark:border-white/5">
                     {Array.from({ length: 11 }).map((__, c) => (
                       <td key={c} className="px-4 py-3">
-                        <Block className="h-4 w-full max-w-[120px]" />
+                        <Block className="h-4 w-full" />
                       </td>
                     ))}
                   </tr>
@@ -183,12 +183,12 @@ const StockIssue = () => {
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/70">{i.issuedTo}</td>
                     <td className="px-4 py-3 text-slate-500">{i.items?.length}</td>
-                    <td className="px-4 py-3 text-slate-500">{i.issuedBy || "—"}</td>
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap max-w-[140px] truncate" title={labelOf(i, "created") || ""}>
-                      {labelOf(i, "created") || "—"}
+                    <td className="px-4 py-3 text-slate-500">{i.issuedBy || "ï¿½"}</td>
+                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap" title={labelOf(i, "created") || ""}>
+                      {labelOf(i, "created") || "ï¿½"}
                     </td>
-                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap max-w-[140px] truncate" title={labelOf(i, "updated") || ""}>
-                      {labelOf(i, "updated") || "—"}
+                    <td className="px-4 py-3 text-slate-500 whitespace-nowrap" title={labelOf(i, "updated") || ""}>
+                      {labelOf(i, "updated") || "ï¿½"}
                     </td>
                     <td className="px-4 py-3 text-end" onClick={(e) => e.stopPropagation()}>
                       <button

@@ -20,5 +20,7 @@
   "work_permit": "Work Permit",
   "no_expiring_documents": "No documents expiring within the selected window",
   "within_days": "Within {{count}} days",
+  "days_ago": "{{count}}d ago",
+  "days_remaining": "{{count}}d",
   "view_employee": "View Employee"
 }

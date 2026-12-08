@@ -57,7 +57,7 @@ const Security = () => {
     <>
       <form
         onSubmit={handleSubmit(handleUpdateUserInfo)}
-        className="lg:max-w-[96%] w-full"
+        className="lg: w-full"
       >
         <div className="flex flex-wrap items-center gap-3 justify-between mb-5">
           <div>

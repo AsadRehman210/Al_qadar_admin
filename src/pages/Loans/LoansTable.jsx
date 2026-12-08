@@ -1,14 +1,14 @@
-import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
-import { FiEye } from "react-icons/fi";
-import Pagination from "components/Pagination";
-import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import SelectDropdown from "components/SelectDropdown";
-import TableState from "components/TableState";
-import { tableRows, loanStatusBadge } from "global/constant";
-import { checkRoleAuth, formatAmount } from "global/helper";
-import { alqadar_role_ids } from "global/alqadarRoles";
-import { labelOf } from "components/AuditMeta";
+import { useTranslation } from"react-i18next";
+import { Link } from"react-router";
+import { FiEye } from"react-icons/fi";
+import Pagination from"components/Pagination";
+import { FaAngleLeft, FaAngleRight } from"react-icons/fa6";
+import SelectDropdown from"components/SelectDropdown";
+import TableState from"components/TableState";
+import { tableRows, loanStatusBadge } from"global/constant";
+import { checkRoleAuth, formatAmount } from"global/helper";
+import { alqadar_role_ids } from"global/alqadarRoles";
+import { labelOf } from"components/AuditMeta";
 
 const { view_loan } = alqadar_role_ids;
 
@@ -39,7 +39,7 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                   {t("loans:loan_number")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -75,7 +75,7 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("updated_by")}
                 </th>
-                <th className="w-[80px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                <th className="w-[80px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                   {t("loans:actions")}
                 </th>
               </tr>
@@ -87,10 +87,10 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                   key={row.id}
                   className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                 >
-                  <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-semibold">
+                  <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-semibold whitespace-nowrap">
                     {row.loanNumber || "-"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 font-medium">
+                  <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 font-medium whitespace-nowrap">
                     <div>
                       <p className="font-semibold text-slate-900 dark:text-white">
                         {row.employeeName || "—"}
@@ -100,41 +100,41 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                       </p>
                     </div>
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                     {row.loanType}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                     {row.loanPurpose}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 font-medium">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 font-medium whitespace-nowrap">
                     {formatAmount(row.loanAmount)}
                   </td>
-                  <td className="px-4 py-4 align-middle text-emerald-600 dark:text-emerald-400">
+                  <td className="px-4 py-4 align-middle text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                     {formatAmount(paidAmountOf(row))}
                   </td>
-                  <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400 font-medium">
+                  <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400 font-medium whitespace-nowrap">
                     {formatAmount(remainingAmountOf(row))}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                     {row.numberOfInstallments}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
-                    {row.interestPercent ? `${row.interestPercent}%` : "-"}
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
+                    {row.interestPercent ? `${row.interestPercent}%` :"-"}
                   </td>
-                  <td className="px-4 py-4 align-middle">
+                  <td className="px-4 py-4 align-middle whitespace-nowrap">
                     <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
+                      className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
                     >
                       {row.status}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                     {labelOf(row, "created") || "—"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                     {labelOf(row, "updated") || "—"}
                   </td>
-                    <td className="px-4 py-4 align-middle pr-6">
+                    <td className="px-4 py-4 align-middle pr-6 whitespace-nowrap">
                     {checkRoleAuth(view_loan) && (
                       <Link
                         to={`/loans/details/${row.id}`}

@@ -50,6 +50,7 @@ export const erpUrls = {
   onboardingTemplates: "/onboarding-template",
   onboardings: "/onboarding",
   exits: "/offboarding",
+  performance: "/performance",
 
   merchants: "/merchant",
 
@@ -69,8 +70,6 @@ export const erpUrls = {
 
   assetCategories: "/asset-category",
   assets: "/asset",
-  assetRequests: "/asset-request",
-  assetAudits: "/asset-audit",
   assetPurchases: "/asset-purchase",
 
   hrAnalytics: "/analytics/hr",

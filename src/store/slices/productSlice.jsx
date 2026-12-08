@@ -78,7 +78,7 @@ export const deleteProduct = createAsyncThunk(
   async (id, { rejectWithValue }) => {
     const response = await erpDelete(`${erpUrls.products}/${id}`);
     if (!response?.success) return rejectWithValue(response?.message);
-    return id;
+    return { id, message: response.message };
   },
 );
 
@@ -154,7 +154,7 @@ const productSlice = createSlice({
         state.current = action.payload;
       })
       .addCase(deleteProduct.fulfilled, (state, action) => {
-        state.list = state.list.filter((p) => p.id !== action.payload);
+        state.list = state.list.filter((p) => p.id !== action.payload?.id);
       });
   },
 });

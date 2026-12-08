@@ -185,10 +185,10 @@ const AttendancePolicyOverview = () => {
                       <td className="px-4 py-3 pl-6 font-medium text-slate-900 dark:text-white">{policy.name}</td>
                       <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.implementedDate ? new Date(policy.implementedDate).toLocaleDateString() : "-"}</td>
                       <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.endDate ? new Date(policy.endDate).toLocaleDateString() : "-"}</td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(policy, "created") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(policy, "created") || ""}>
                         {labelOf(policy, "created") || "—"}
                       </td>
-                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(policy, "updated") || ""}>
+                      <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(policy, "updated") || ""}>
                         {labelOf(policy, "updated") || "—"}
                       </td>
                       <td className="px-4 py-3 pr-6">

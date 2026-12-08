@@ -73,7 +73,7 @@ export const deleteVariant = createAsyncThunk(
   async (id, { rejectWithValue }) => {
     const response = await erpDelete(`${erpUrls.variants}/${id}`);
     if (!response?.success) return rejectWithValue(response?.message);
-    return id;
+    return { id, message: response.message };
   },
 );
 
@@ -146,7 +146,7 @@ const variantSlice = createSlice({
         state.current = action.payload;
       })
       .addCase(deleteVariant.fulfilled, (state, action) => {
-        state.list = state.list.filter((v) => v.id !== action.payload);
+        state.list = state.list.filter((v) => v.id !== action.payload?.id);
       });
   },
 });

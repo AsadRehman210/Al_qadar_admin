@@ -72,7 +72,7 @@ const OfficialDetailsTab = ({ data }) => {
             d.isWorking
               ? "border-teal-500/20 bg-teal-50/60 dark:bg-teal-500/10"
               : "border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5"
-          }`}
+        }`}
         >
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-white/60">
             {t(DAY_LABEL_KEY[d.day])}
@@ -145,7 +145,7 @@ const OfficialDetailsTab = ({ data }) => {
                   {t("status")}
                 </p>
                 <span
-                  className={`inline-flex mt-1 px-3 py-1 rounded-full text-xs font-semibold ${statusBadgeClass}`}
+                  className={`inline-flex mt-1 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusBadgeClass}`}
                 >
                   {statusLabel || "-"}
                 </span>

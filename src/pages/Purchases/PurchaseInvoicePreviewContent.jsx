@@ -59,7 +59,7 @@ const PurchaseInvoicePreviewContent = forwardRef(
                     </span>
                   </div>
                 </div>
-                <div className="text-[10px] text-white/85 max-w-[220px] leading-relaxed space-y-0.5">
+                <div className="text-[10px] text-white/85 leading-relaxed space-y-0.5">
                   {letter.address ? <p>{letter.address}</p> : null}
                   {letter.contact ? <p>{letter.contact}</p> : null}
                   {letter.taxNumber ? <p>{letter.taxNumber}</p> : null}
@@ -232,7 +232,7 @@ const PurchaseInvoicePreviewContent = forwardRef(
             </table>
 
             <div className="mt-5 flex justify-end">
-              <div className="w-full max-w-[280px] rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+              <div className="w-full rounded-xl border border-slate-200 overflow-hidden shadow-sm">
                 <div className="px-4 py-3 space-y-2 text-[10px] bg-white">
                   <div className="flex justify-between text-slate-600">
                     <span>{t("purchase:subtotal")}</span>

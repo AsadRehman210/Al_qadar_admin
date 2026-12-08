@@ -18,7 +18,7 @@ import {
   requestTypeById,
   FIELD_DEFS,
   buildSummary,
-} from "../requestsFakeData";
+} from "../requestsCatalog";
 import { applyRequest, triggerRefresh } from "store/slices/requestSlice";
 
 const { add_employee_request, approve_employee_request } = alqadar_role_ids;

@@ -62,7 +62,7 @@ export default function SelectDropdown({
       error = error?.[part];
       if (!error) break; // If no error found, break out of the loop
     }
-    return error?.message;
+    return error?.message || (error ? t("this_field_is_required") : null);
   };
 
   const errorMessage = getErrorMessage(); // Cache the error message to avoid multiple checks
@@ -84,7 +84,11 @@ export default function SelectDropdown({
       {name && (
         <input
           value={formValue ?? ""} // Must match what the effect below writes via setValue (selected[valueKey] when valueKey is set, else selected.title) — otherwise this DOM value wins on re-render and the wrong one gets submitted.
-          {...register(name, { required })}
+          {...register(name, {
+            required: required
+              ? (typeof required === "string" ? required : t("this_field_is_required"))
+              : false,
+          })}
           className="absolute pointer-events-none -z-10 inset-0 opacity-0"
           type="text"
         />

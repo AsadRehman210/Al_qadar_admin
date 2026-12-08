@@ -87,9 +87,9 @@ const SpecialPaymentsTab = ({ data }) => {
                     </td>
                     <td className="py-2.5 px-4">
                       <span
-                        className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${
+                        className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${
                           SP_STATUS_BADGE[p.status] || "bg-slate-100 text-slate-700"
-                        }`}
+                      }`}
                       >
                         {p.status}
                       </span>

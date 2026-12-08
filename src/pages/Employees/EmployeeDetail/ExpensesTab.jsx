@@ -118,7 +118,7 @@ const ExpensesTab = ({ data }) => {
             <table className="w-full border-collapse text-sm mb-0">
               <thead>
                 <tr className="bg-[var(--color-teal-500)] border-none">
-                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-2xl">
+                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
                     {t("employees:date")}
                   </th>
                   <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -133,7 +133,7 @@ const ExpensesTab = ({ data }) => {
                   <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                     {t("employees:payment_method")}
                   </th>
-                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                  <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                     {t("employees:status")}
                   </th>
                 </tr>
@@ -160,7 +160,7 @@ const ExpensesTab = ({ data }) => {
                         )}
                       </div>
                     </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[160px] truncate">
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                       {exp.expenseType ? t(`expenses:${exp.expenseType}`) : "-"}
                     </td>
                     <td className="px-4 py-4 align-middle font-semibold text-teal-600 dark:text-teal-400">
@@ -171,7 +171,7 @@ const ExpensesTab = ({ data }) => {
                     </td>
                     <td className="px-4 py-4 align-middle pr-6">
                       <span
-                        className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(exp.approvalStatus)}`}
+                        className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(exp.approvalStatus)}`}
                       >
                         {exp.approvalStatus}
                       </span>

@@ -1,4 +1,4 @@
-﻿import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet";
 import Button from "components/Button";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -166,7 +166,7 @@ const Login = () => {
                 btn="primary"
                 loading={status}
                 disabled={status || !isValid}
-                className=" !w-full !h-[52px] border-none"
+                className="!w-full !h-[52px] border-none"
               />
             </form>
 

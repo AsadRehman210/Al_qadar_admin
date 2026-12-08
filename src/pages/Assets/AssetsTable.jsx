@@ -8,7 +8,7 @@ import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SelectDropdown from "components/SelectDropdown";
 import ExportButton from "components/ExportButton";
 import TableState from "components/TableState";
-import { tableRows, assetStatusBadge } from "global/constant";
+import { tableRows, assetStatusBadge, paymentStatusBadge } from "global/constant";
 import { labelOf } from "components/AuditMeta";
 
 // `data` is already the server's one page — pagination itself (page/limit)
@@ -27,6 +27,13 @@ const statusKey = (s) => {
 
 const statusClass = (s) => {
   return assetStatusBadge[s] || assetStatusBadge["In use"];
+};
+
+const paymentLabelKey = (s) => {
+  if (s === "Cleared") return "asset:pay_status_fully_paid";
+  if (s === "Partial") return "asset:pay_status_partial";
+  if (s === "Pending") return "asset:pay_status_pending";
+  return null;
 };
 
 // Assets are never hard-deleted from here — an Asset with a purchase cost
@@ -93,6 +100,7 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
               { label: t("asset:location"), key: "location" },
               { label: t("asset:current_value"), value: (r) => fmtMoney(r.currentValue, r.currency) },
               { label: t("asset:status"), key: "status" },
+              { label: t("asset:payment_status"), key: "paymentStatus" },
             ]}
           />
           <button type="button" onClick={clearSelection}
@@ -102,11 +110,11 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
         </div>
       )}
       <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
-        <div className="min-w-[1100px]">
+        <div className="min-w-[1200px]">
           <table className="w-full border-collapse text-sm mb-0">
             <thead>
               <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="w-10 px-4 py-4 text-start border-none pl-6 rounded-tl-2xl">
+                <th className="w-10 px-4 py-4 text-start border-none pl-6 rounded-tl-md">
                   <input type="checkbox" checked={allOnPageSelected} onChange={toggleAllOnPage} className="h-4 w-4 cursor-pointer" />
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -121,7 +129,7 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("asset:serial_number")}
                 </th>
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap max-w-[200px]">
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("asset:location")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -131,19 +139,25 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                   {t("asset:status")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("asset:payment_status")}
+                </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("created_by")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("updated_by")}
                 </th>
-                <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-2xl">
+                <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
                   {t("product:actions")}
                 </th>
               </tr>
             </thead>
             <tbody>
-              <TableState loading={loading} data={paginatedList} colSpan={11}>
-              {paginatedList.map((row) => (
+              <TableState loading={loading} data={paginatedList} colSpan={12}>
+              {paginatedList.map((row) => {
+                const payKey = paymentLabelKey(row.paymentStatus);
+                const payCls = paymentStatusBadge[row.paymentStatus] || paymentStatusBadge.Pending;
+                return (
                 <tr
                   key={row.id}
                   className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
@@ -154,7 +168,7 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                   <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 font-semibold whitespace-nowrap">
                     {row.assetTag}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 max-w-[180px] truncate">
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                     {row.name}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
@@ -163,7 +177,7 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                   <td className="px-4 py-4 align-middle text-slate-500 dark:text-white/70 text-xs font-mono">
                     {row.serialNumber || "—"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-500 dark:text-white/70 text-xs max-w-[200px] truncate">
+                  <td className="px-4 py-4 align-middle text-slate-500 dark:text-white/70 text-xs">
                     {row.location || "—"}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 tabular-nums whitespace-nowrap">
@@ -171,15 +185,24 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                   </td>
                   <td className="px-4 py-4 align-middle">
                     <span
-                      className={`inline-flex px-3 py-1 rounded-full text-xs font-semibold ${statusClass(row.status)}`}
+                      className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusClass(row.status)}`}
                     >
                       {t(statusKey(row.status))}
                     </span>
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "created") || ""}>
+                  <td className="px-4 py-4 align-middle">
+                    {payKey ? (
+                      <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${payCls}`}>
+                        {t(payKey)}
+                      </span>
+                    ) : (
+                      <span className="text-slate-400">—</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                     {labelOf(row, "created") || "—"}
                   </td>
-                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap max-w-[140px] truncate" title={labelOf(row, "updated") || ""}>
+                  <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                     {labelOf(row, "updated") || "—"}
                   </td>
                     <td className="px-4 py-4 align-middle pr-6">
@@ -203,7 +226,8 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+              })}
               </TableState>
             </tbody>
           </table>

@@ -18,6 +18,11 @@ import {
   showEmployeesTotal,
   showEmployeesLoading,
 } from "store/slices/employeeSlice";
+import {
+  fetchEmployeeSummary,
+  showEmployeeSummary,
+  showEmployeeSummaryLoading,
+} from "store/slices/analyticsSlice";
 
 const { add_employee, view_employee, edit_employee, delete_employee } =
   alqadar_role_ids;
@@ -32,6 +37,8 @@ const Employees = () => {
   const employees = useSelector(showEmployees);
   const totalRecords = useSelector(showEmployeesTotal);
   const loading = useSelector(showEmployeesLoading);
+  const summary = useSelector(showEmployeeSummary);
+  const summaryLoading = useSelector(showEmployeeSummaryLoading);
 
   const refreshList = () => dispatch(fetchEmployees({
     page: filters.page,
@@ -45,19 +52,16 @@ const Employees = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, filters.page, filters.limitId, filters.search, filters.filterStatus]);
 
-  const totalPages = useMemo(() => Math.ceil((totalRecords || 0) / selRows.id) || 1, [totalRecords, selRows]);
+  useEffect(() => {
+    dispatch(fetchEmployeeSummary());
+  }, [dispatch]);
 
-  // Stat cards are scoped to the current page once real pagination replaced
-  // the old "fetch everything" approach — total employee count still comes
-  // from the server's real total.
-  const cardData = {
-    total: totalRecords,
-    active: employees.filter((e) => e.status === "active").length,
-    departments: new Set(employees.map((e) => e.departmentId).filter(Boolean)).size,
-  };
+  const totalPages = useMemo(() => Math.ceil((totalRecords || 0) / selRows.id) || 1, [totalRecords, selRows]);
 
   const handlePageChange = (newPage) => setFilters({ page: newPage });
   const handleRowsChange = (v) => setFilters({ limitId: v.id, page: 1 });
+
+  const showSummarySkeleton = summaryLoading || !summary;
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -91,12 +95,12 @@ const Employees = () => {
           )}
         </div>
         {checkRoleAuth(view_employee) &&
-          (loading ? (
+          (showSummarySkeleton ? (
             <div className="mt-5">
               <SkeletonCards count={3} columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" />
             </div>
           ) : (
-            <EmployeesCard data={cardData} />
+            <EmployeesCard data={summary} />
           ))}
         <div className="mt-6 bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 animate-[partners-cardIn_0.5s_ease-out_0.1s_both]">
           {checkRoleAuth(view_employee) && (
@@ -115,7 +119,10 @@ const Employees = () => {
               selRows={selRows}
               setSelRows={handleRowsChange}
               totalPages={totalPages}
-              onDeleted={refreshList}
+              onDeleted={() => {
+                refreshList();
+                dispatch(fetchEmployeeSummary());
+              }}
             />
           )}
         </div>

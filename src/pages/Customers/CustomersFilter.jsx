@@ -41,7 +41,7 @@ const CustomersFilter = ({ filters, setFilters }) => {
               setSelected={handleStatusChange}
             />
           </div>
-          <div className="min-w-[220px] w-full sm:w-auto lg:min-w-[320px] lg:max-w-[420px]">
+          <div className="min-w-[220px] w-full sm:w-auto lg:min-w-[320px] lg:">
             <SearchInput
               onSearch={handleSearch}
               initialValue={filters.search}

@@ -9,10 +9,10 @@ import { SkeletonDetail } from "components/Skeleton";
 import { APPROVAL_STATUS_BADGE, APPROVAL_STATUS, stepIndex } from "global/approvalEngine";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { FIELD_DEFS, requestTypeById } from "../requestsFakeData";
+import { FIELD_DEFS, requestTypeById } from "../requestsCatalog";
 import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
-import {
 import AuditMeta from "components/AuditMeta";
+import {
   fetchRequestById,
   showCurrentRequest,
   showCurrentRequestLoading,
@@ -186,7 +186,7 @@ const RequestDetail = () => {
                 <div key={s.key} className="flex items-center gap-2">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
                     isRejected ? "bg-rose-200 text-rose-700" : done ? "bg-emerald-500 text-white" : "bg-slate-200 text-slate-500 dark:bg-white/10 dark:text-white/50"
-                  }`}>{i + 1}</div>
+                }`}>{i + 1}</div>
                   <span className="text-xs font-medium text-slate-600 dark:text-white/70">{s.label}</span>
                   {i < steps.length - 1 && <span className="text-slate-300 mx-1">→</span>}
                 </div>
@@ -256,7 +256,7 @@ const RequestDetail = () => {
                   <li key={idx} className="ms-5">
                     <span className={`absolute -start-2.5 w-5 h-5 rounded-full flex items-center justify-center ${
                       h.status === "Rejected" ? "bg-rose-500" : h.status === "Approved" ? "bg-emerald-500" : "bg-slate-400"
-                    }`}>
+                  }`}>
                       <span className="w-2 h-2 rounded-full bg-white" />
                     </span>
                     <p className="text-sm font-semibold text-slate-800 dark:text-white">{h.stage} · {h.status}</p>
