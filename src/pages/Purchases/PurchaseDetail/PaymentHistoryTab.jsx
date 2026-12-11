@@ -7,7 +7,7 @@ import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import FormInput from "components/FormInput";
 import { purchasePaymentMethodOptions } from "global/constant";
-import { formatAmount } from "global/helper";
+import { formatAmount, formatDisplayDate } from "global/helper";
 
 const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => {
   const { t } = useTranslation();
@@ -129,7 +129,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
                 key={p.id || `${p.reference || "pay"}-${idx}`}
                 className="border-t border-slate-100 dark:border-white/10"
               >
-                <td className="p-3">{String(p.date).slice(0, 10)}</td>
+                <td className="p-3">{formatDisplayDate(p.date, "—")}</td>
                 <td className="p-3 font-medium">
                   {formatAmount(p.amount)} {invoice.currency || "SAR"}
                 </td>

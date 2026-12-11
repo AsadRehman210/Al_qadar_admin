@@ -241,7 +241,7 @@ const AssetPurchaseDetail = () => {
               {(current.paymentHistory || []).map((p, i) => (
                 <li key={i} className="flex justify-between text-sm border-b border-slate-100 dark:border-white/10 pb-2">
                   <span>
-                    {String(p.date || "").slice(0, 10)}
+                    {formatDisplayDate(p.date, "—")}
                     {p.method ? ` · ${translatePaymentMethod(p.method, t)}` : ""}
                     {p.reference ? ` · ${p.reference}` : ""}
                   </span>

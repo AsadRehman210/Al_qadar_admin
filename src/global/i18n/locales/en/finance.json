@@ -196,5 +196,17 @@
   "recon_book_balance": "Book balance",
   "recon_difference": "Difference",
   "recon_close_session": "Mark reconciled",
-  "recon_balanced": "Session marked reconciled."
+  "recon_balanced": "Session marked reconciled.",
+  "date_not_future": "Date cannot be in the future",
+  "amount_required": "Amount must not be zero",
+  "date_from": "Date from",
+  "date_to": "Date to",
+  "sub_type_required": "Sub-type is required",
+  "total_payable": "Total payable",
+  "total_refund_due": "Refund due from suppliers",
+  "refund_due": "Refund due",
+  "due_after_bill": "Due date must be on or after bill date",
+  "add_bill": "Add Bill",
+  "amount_exceeds_balance": "Amount cannot exceed the balance due",
+  "total_receivable": "Total receivable"
 }

@@ -99,5 +99,7 @@
   "renew_notes": "Renew {{lot}} ({{reason}})",
   "quarantine_lot": "Not-for-sale lot",
   "quarantine_cost": "Not-for-sale lot cost",
-  "quarantine_cost_included": "Includes not-for-sale lot cost {{amount}} ({{unit}} × {{qty}})."
+  "quarantine_cost_included": "Includes not-for-sale lot cost {{amount}} ({{unit}} × {{qty}}).",
+  "other_cost_pair": "Label and amount must both be filled",
+  "expiry_after_scheduled": "Must be on or after scheduled date"
 }

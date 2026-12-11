@@ -96,7 +96,7 @@ const CreditNoteDetail = () => {
               <h1 className="text-3xl font-bold">{cn.cnNumber}</h1>
               <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[cn.status] || ""}`}>{cn.status}</span>
             </div>
-            <p className="text-mutedForeground text-sm mt-1">{cn.customerName} · {String(cn.date).slice(0, 10)}</p>
+            <p className="text-mutedForeground text-sm mt-1">{cn.customerName} · {formatDisplayDate(cn.date, "—")}</p>
           </div>
           {checkRoleAuth(status_sales_credit_note) && cn.status === "Draft" && (
             <button type="button" onClick={() => { setNewStatus("Approved"); setShowStatusEdit(true); }}

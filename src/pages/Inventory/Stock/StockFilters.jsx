@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import SearchInput from "components/SearchInput";
 import SelectDropdown from "components/SelectDropdown";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
-import { loadWarehouses, warehouseById } from "global/dropdownLoaders";
+import { loadWarehouses, warehouseById, withAllOption } from "global/dropdownLoaders";
 import { stockLevelFilterOptions } from "global/constant";
 
 const StockFilters = ({
@@ -25,7 +25,8 @@ const StockFilters = ({
   );
 
   // Warehouse filter: paginated + server-searched; cleared = all warehouses.
-  const warehouseLoader = useMemo(() => loadWarehouses(), []);
+  const allWarehousesLabel = t("product:stock_filter_all_warehouses", { defaultValue: "All warehouses" });
+  const warehouseLoader = useMemo(() => withAllOption(loadWarehouses(), allWarehousesLabel), [allWarehousesLabel]);
 
   const handleSearch = (value) => {
     setPage?.(1);
@@ -57,7 +58,7 @@ const StockFilters = ({
           <ApiSelectDropdown
             loadOptions={warehouseLoader}
             resolveOption={warehouseById}
-            selected={warehouseId && warehouseId !== "all" ? { id: warehouseId } : {}}
+            selected={warehouseId && warehouseId !== "all" ? { id: warehouseId } : { id: "all", title: allWarehousesLabel }}
             setSelected={handleWarehouse}
             placeholder={t("product:stock_filter_all_warehouses", { defaultValue: "All warehouses" })}
             classes="!h-10 !rounded-lg"

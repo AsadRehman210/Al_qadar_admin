@@ -23,7 +23,7 @@ import {
   showStockTransfersTotal,
   showStockTransfersLoading,
 } from "store/slices/stockTransferSlice";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
 
@@ -193,7 +193,7 @@ const StockTransfer = () => {
                       className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5"
                     >
                       <td className="px-6 py-3 font-mono text-xs text-teal-700 dark:text-teal-300">{tr.transferNo}</td>
-                      <td className="px-4 py-3 text-slate-500">{tr.date?.slice(0, 10)}</td>
+                      <td className="px-4 py-3 text-slate-500">{formatDisplayDate(tr.date, "—")}</td>
                       <td className="px-4 py-3 text-slate-700 dark:text-white/80">{tr.fromWarehouseName}</td>
                       <td className="px-4 py-3 text-slate-700 dark:text-white/80">{tr.toWarehouseName}</td>
                       <td className="px-4 py-3 text-slate-500">{tr.items?.length}</td>

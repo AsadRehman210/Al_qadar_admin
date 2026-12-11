@@ -95,7 +95,7 @@ const DebitNoteDetail = () => {
               <h1 className="text-3xl font-bold">{dn.dnNumber}</h1>
               <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[dn.status] || ""}`}>{dn.status}</span>
             </div>
-            <p className="text-mutedForeground text-sm mt-1">{dn.supplierName} · {String(dn.date).slice(0, 10)}</p>
+            <p className="text-mutedForeground text-sm mt-1">{dn.supplierName} · {formatDisplayDate(dn.date, "—")}</p>
           </div>
           {checkRoleAuth(status_purchase_debit_note) && dn.status === "Draft" && (
             <button type="button" onClick={() => { setNewStatus("Approved"); setShowStatusEdit(true); }}

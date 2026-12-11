@@ -180,5 +180,8 @@
   "record_payment": "تسجيل دفعة",
   "no_payment_history": "لا يوجد سجل مدفوعات",
   "payment_amount_required": "أدخل مبلغ دفعة صحيح",
-  "payment_recorded": "تم تسجيل الدفعة."
+  "payment_recorded": "تم تسجيل الدفعة.",
+  "credit_note": "إشعار دائن",
+  "all_delivery_status": "جميع حالات التسليم",
+  "all_payment_status": "جميع حالات الدفع"
 }

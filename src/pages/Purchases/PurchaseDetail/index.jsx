@@ -179,6 +179,9 @@ const PurchaseDetail = () => {
                 {t("purchase:update_status")}
               </button>
             )}
+            {/* A received invoice is locked (stock + AP already posted) —
+                returns go through a debit note instead of editing. */}
+            {invoice.status !== "Received" && (
             <Button
               title={t("edit")}
               icon={FaRegEdit}
@@ -187,6 +190,7 @@ const PurchaseDetail = () => {
               onClick={() => navigate(`/purchases/edit/${invoice.id}`)}
               btn="primary"
             />
+            )}
           </div>
         </div>
 

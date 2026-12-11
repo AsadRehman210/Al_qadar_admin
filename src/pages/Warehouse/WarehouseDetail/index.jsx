@@ -12,6 +12,7 @@ import { fetchStockTransfers, approveStockTransfer, showStockTransfers, showStoc
 import { fetchStockIssues, showStockIssues, showStockIssuesLoading, clearStockIssuesList } from "store/slices/stockIssueSlice";
 import { fetchStock, showStock, showStockLoading, fetchAdjustmentHistory, showAdjustmentHistory, showAdjustmentHistoryLoading, clearStockList } from "store/slices/stockSlice";
 import TableState from "components/TableState";
+import { formatDisplayDate } from "global/helper";
 
 
 const statusBadge = (s) => {
@@ -292,7 +293,7 @@ const WarehouseDetail = () => {
                         className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5"
                       >
                         <td className="px-6 py-3 font-mono text-xs text-teal-700 dark:text-teal-300">{tr.transferNo}</td>
-                        <td className="px-4 py-3 text-slate-500">{tr.date?.slice(0, 10)}</td>
+                        <td className="px-4 py-3 text-slate-500">{formatDisplayDate(tr.date, "—")}</td>
                         <td className="px-4 py-3 text-slate-700 dark:text-white/80">{tr.fromWarehouseName}</td>
                         <td className="px-4 py-3 text-slate-700 dark:text-white/80">{tr.toWarehouseName}</td>
                         <td className="px-4 py-3 text-slate-500">{tr.items?.length} {t("items_count")}</td>
@@ -360,7 +361,7 @@ const WarehouseDetail = () => {
                       {issues.map((i) => (
                       <tr key={i.id} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5">
                         <td className="px-6 py-3 font-mono text-xs text-rose-700 dark:text-rose-300">{i.issueNo}</td>
-                        <td className="px-4 py-3 text-slate-500">{i.date?.slice(0, 10)}</td>
+                        <td className="px-4 py-3 text-slate-500">{formatDisplayDate(i.date, "—")}</td>
                         <td className="px-4 py-3 text-slate-700 dark:text-white/80">{i.issueType}</td>
                         <td className="px-4 py-3 text-slate-600 dark:text-white/70">{i.issuedTo}</td>
                         <td className="px-4 py-3 text-slate-500">{i.items?.length}</td>
@@ -396,7 +397,7 @@ const WarehouseDetail = () => {
                     <TableState loading={adjustmentsLoading} data={adjustments} colSpan={6}>
                       {adjustments.map((a) => (
                       <tr key={a.id} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5">
-                        <td className="px-6 py-3 text-slate-500">{a.createdAt?.slice(0, 10)}</td>
+                        <td className="px-6 py-3 text-slate-500">{formatDisplayDate(a.createdAt, "—")}</td>
                         <td className="px-4 py-3">
                           <p className="font-medium text-slate-900 dark:text-white">{a.variantName}</p>
                           <p className="text-xs font-mono text-slate-400">{a.sku}</p>

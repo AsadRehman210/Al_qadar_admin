@@ -14,6 +14,7 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { paymentStatusBadge, purchaseStatusBadge, tableRows } from "global/constant";
 import { labelOf } from "components/AuditMeta";
+import { formatDisplayDate } from "global/helper";
 
 const PurchasesTable = ({
   data,
@@ -108,7 +109,7 @@ const PurchasesTable = ({
                     {row.supplierName}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
-                    {String(row.date).slice(0, 10)}
+                    {formatDisplayDate(row.date, "—")}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
                     {row.receiverName || "—"}

@@ -26,9 +26,11 @@ import { tableRows } from "global/constant";
 
 const { view_finance_coa, add_finance_coa } = alqadar_role_ids;
 
-const SUB_TYPE_LABELS = Object.fromEntries(
-  coaAccountSubTypeOptions.map((o) => [o.id, o.title]),
-);
+const SUB_TYPE_LABELS = {
+  ...Object.fromEntries(coaAccountSubTypeOptions.map((o) => [o.id, o.title])),
+  // System accounts use this spelling; same meaning as "cogs".
+  cost_of_goods_sold: "Cost of Goods Sold",
+};
 
 const ChartOfAccounts = () => {
   const { t } = useTranslation();

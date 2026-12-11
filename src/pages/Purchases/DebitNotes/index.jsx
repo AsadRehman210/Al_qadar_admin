@@ -12,7 +12,7 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { useListFilters } from "hooks/useListFilters";
 import { fetchDebitNotes, showDebitNotes, showDebitNotesTotal, showDebitNotesLoading, clearDebitNotesList } from "store/slices/debitNoteSlice";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 
 const { add_purchase_debit_note } = alqadar_role_ids;
@@ -89,7 +89,7 @@ const DebitNotes = () => {
                     <td className="px-4 py-3">{r.supplierName}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.originalInvoiceNumber || "—"}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.reason}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{String(r.date).slice(0, 10)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{formatDisplayDate(r.date, "—")}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{r.currency} {fmt(r.total)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[r.status] || ""}`}>{r.status}</span>

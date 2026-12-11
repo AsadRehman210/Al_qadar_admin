@@ -43,7 +43,7 @@ const AddBankAccount = () => {
   const [selType, setSelType] = useState(bankAccountTypeOptions[0]);
   const [submitting, setSubmitting] = useState(false);
 
-  const { register, handleSubmit, reset } = useForm({
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
     defaultValues: {
       name: "",
       bankName: "",
@@ -145,7 +145,7 @@ const AddBankAccount = () => {
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
         >
           <div className="grid md:grid-cols-2 gap-6">
-            <FormInput label={t("finance:account_name")} name="name" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} required />
+            <FormInput label={t("finance:account_name")} name="name" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} errors={errors} required />
             <SelectDropdown
               label={t("finance:acct_type")}
               data={bankAccountTypeOptions}
@@ -155,10 +155,10 @@ const AddBankAccount = () => {
               disabled={!!id}
               classes="!h-[46px] !rounded-lg"
             />
-            <FormInput label={t("finance:bank_name")} name="bankName" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} />
-            <FormInput label={t("finance:iban")} name="accountNumber" pattern={/[A-Za-z0-9]/} minLength={8} maxLength={24} register={register} />
-            <FormInput label={t("finance:balance")} name="openingBalance" type="number" min={0} decimal decimalPlaces={3} maxLength={10} register={register} disabled={!!id} />
-            <FormInput label={t("finance:currency")} name="currency" pattern={/[A-Za-z]/} minLength={3} maxLength={3} register={register} required disabled={!!id} />
+            <FormInput label={t("finance:bank_name")} name="bankName" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} errors={errors} />
+            <FormInput label={t("finance:iban")} name="accountNumber" pattern={/[A-Za-z0-9]/} minLength={8} maxLength={24} register={register} errors={errors} />
+            <FormInput label={t("finance:balance")} name="openingBalance" type="number" min={0} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} disabled={!!id} />
+            <FormInput label={t("finance:currency")} name="currency" pattern={/[A-Za-z]/} minLength={3} maxLength={3} register={register} errors={errors} required disabled={!!id} />
           </div>
           <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-200 dark:border-white/20">
             <Button type="button" title={t("cancel")} onClick={() => navigate("/finance/bank-cash")} />

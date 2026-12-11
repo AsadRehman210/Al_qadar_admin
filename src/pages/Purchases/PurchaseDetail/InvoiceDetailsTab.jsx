@@ -44,7 +44,7 @@ const InvoiceDetailsTab = ({
           label={t("purchase:product_type")}
           value={productTypeLabel(invoice.productType)}
         />
-        <DetailField label={t("purchase:date")} value={String(invoice.date).slice(0, 10)} />
+        <DetailField label={t("purchase:date")} value={formatDisplayDate(invoice.date, "—")} />
         <DetailField
           label={t("purchase:expected_delivery")}
           value={formatDisplayDate(invoice.expectedDelivery, "—")}

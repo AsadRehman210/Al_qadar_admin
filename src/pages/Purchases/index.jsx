@@ -7,7 +7,9 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { tableRows } from "global/constant";
+import { tableRows, purchaseStatusOptions, purchasePaymentStatusOptions } from "global/constant";
+import SelectDropdown from "components/SelectDropdown";
+import ResetFiltersButton from "components/ResetFiltersButton";
 import { useListFilters } from "hooks/useListFilters";
 import { fetchPurchaseInvoices, deletePurchaseInvoice, showPurchaseInvoices, showPurchaseInvoicesTotal, showPurchaseInvoicesLoading, clearPurchaseInvoicesList } from "store/slices/purchaseInvoiceSlice";
 import SearchInput from "components/SearchInput";
@@ -24,7 +26,15 @@ const Purchases = () => {
   }, [dispatch]);
   const navigate = useNavigate();
 
-  const [filters, setFilters] = useListFilters("purchases-list", { page: 1, limitId: tableRows[0].id, search: "" });
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("purchases-list", {
+    page: 1,
+    limitId: tableRows[0].id,
+    search: "",
+    status: "",
+    paymentStatus: "",
+  });
+  const statusOpts = [{ id: "", title: "purchase:all_statuses" }, ...purchaseStatusOptions];
+  const payOpts = [{ id: "", title: "purchase:all_payment_status" }, ...purchasePaymentStatusOptions];
   const { page, search } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 
@@ -33,12 +43,20 @@ const Purchases = () => {
   const loading = useSelector(showPurchaseInvoicesLoading);
 
   const refreshList = () =>
-    dispatch(fetchPurchaseInvoices({ page, limit: selRows.id, search: search || undefined }));
+    dispatch(
+      fetchPurchaseInvoices({
+        page,
+        limit: selRows.id,
+        search: search || undefined,
+        status: filters.status || undefined,
+        paymentStatus: filters.paymentStatus || undefined,
+      }),
+    );
 
   useEffect(() => {
     refreshList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, page, selRows.id, search]);
+  }, [dispatch, page, selRows.id, search, filters.status, filters.paymentStatus]);
 
   const totalPages = useMemo(() => Math.ceil((total || 0) / selRows.id) || 1, [total, selRows]);
 
@@ -80,7 +98,7 @@ const Purchases = () => {
         </div>
         <div className="mt-6 bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 animate-[partners-cardIn_0.5s_ease-out_0.1s_both]">
           {checkRoleAuth(view_purchase_invoice) && (
-            <div className="mb-6">
+            <div className="mb-6 flex flex-col sm:flex-row flex-wrap gap-3 sm:items-center">
               <div className="flex-1 min-w-[200px] min-h-[44px] max-w-md">
                 <SearchInput
                   placeholder={t("purchase:search_placeholder")}
@@ -88,6 +106,25 @@ const Purchases = () => {
                   initialValue={search}
                 />
               </div>
+              <div className="w-full sm:w-44">
+                <SelectDropdown
+                  data={statusOpts}
+                  selected={statusOpts.find((o) => o.id === (filters.status || ""))}
+                  setSelected={(o) => setFilters({ status: o?.id || "", page: 1 })}
+                  hideClear
+                  classes="!h-10 !rounded-lg"
+                />
+              </div>
+              <div className="w-full sm:w-44">
+                <SelectDropdown
+                  data={payOpts}
+                  selected={payOpts.find((o) => o.id === (filters.paymentStatus || ""))}
+                  setSelected={(o) => setFilters({ paymentStatus: o?.id || "", page: 1 })}
+                  hideClear
+                  classes="!h-10 !rounded-lg"
+                />
+              </div>
+              <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
             </div>
           )}
           {checkRoleAuth(view_purchase_invoice) && (

@@ -473,7 +473,7 @@ export default function FormInput({
                 : undefined
           }
           maxLength={maxLength || null}
-          defaultValue={isControlled ? undefined : defaultValue || ""}
+          defaultValue={isControlled || name === "iban" ? undefined : defaultValue || ""}
           value={
             name === "iban"
               ? IBAN.printFormat(iban, " ")

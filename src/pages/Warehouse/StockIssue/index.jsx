@@ -18,7 +18,7 @@ import {
   showStockIssuesTotal,
   showStockIssuesLoading,
 } from "store/slices/stockIssueSlice";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
 
@@ -169,7 +169,7 @@ const StockIssue = () => {
                     onClick={() => navigate(`/warehouse_issues/detail/${i.id}`)}
                   >
                     <td className="px-6 py-3 font-mono text-xs text-rose-700 dark:text-rose-300">{i.issueNo}</td>
-                    <td className="px-4 py-3 text-slate-500">{i.date?.slice?.(0, 10) || String(i.date || "").slice(0, 10)}</td>
+                    <td className="px-4 py-3 text-slate-500">{formatDisplayDate(i.date, "—")}</td>
                     <td className="px-4 py-3 text-slate-700 dark:text-white/80">{i.warehouseName}</td>
                     <td className="px-4 py-3">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeBadge(i.issueType)}`}>

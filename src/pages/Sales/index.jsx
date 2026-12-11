@@ -12,6 +12,9 @@ import SearchInput from "components/SearchInput";
 import { DateRangePicker } from "components/DateRangePicker";
 import { useListFilters } from "hooks/useListFilters";
 import { fetchSaleInvoices, showSaleInvoices, showSaleInvoicesTotal, showSaleInvoicesLoading, clearSaleInvoicesList } from "store/slices/saleInvoiceSlice";
+import SelectDropdown from "components/SelectDropdown";
+import ResetFiltersButton from "components/ResetFiltersButton";
+import { deliveryStatusFilterOptions, salePaymentStatusOptions } from "global/constant";
 
 const { view_sales_invoice, add_sales_invoice } = alqadar_role_ids;
 
@@ -27,7 +30,9 @@ const Sales = () => {
   }, [dispatch]);
   const navigate = useNavigate();
 
-  const [filters, setFilters] = useListFilters("sales-invoices", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("sales-invoices", {
+    deliveryStatus: "",
+    paymentStatus: "",
     page: 1,
     limitId: tableRows[0].id,
     search: "",
@@ -48,6 +53,8 @@ const Sales = () => {
         page,
         limit: selRows.id,
         search: search || undefined,
+        deliveryStatus: filters.deliveryStatus || undefined,
+        paymentStatus: filters.paymentStatus || undefined,
         fromDate: toIsoDate(dateRange.from),
         toDate: toIsoDate(dateRange.to),
       }),
@@ -56,7 +63,7 @@ const Sales = () => {
   useEffect(() => {
     refreshList();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, page, selRows.id, search, filters.dateFrom, filters.dateTo]);
+  }, [dispatch, page, selRows.id, search, filters.dateFrom, filters.dateTo, filters.deliveryStatus, filters.paymentStatus]);
 
   const totalPages = useMemo(() => Math.ceil((totalRecords || 0) / selRows.id) || 1, [totalRecords, selRows]);
 
@@ -114,6 +121,25 @@ const Sales = () => {
                   numberOfMonths={1}
                 />
               </div>
+              <div className="w-full sm:w-44">
+                <SelectDropdown
+                  data={[{ id: "", title: "sales:all_delivery_status" }, ...deliveryStatusFilterOptions]}
+                  selected={[{ id: "", title: "sales:all_delivery_status" }, ...deliveryStatusFilterOptions].find((o) => o.id === (filters.deliveryStatus || "")) }
+                  setSelected={(o) => setFilters({ deliveryStatus: o?.id || "", page: 1 })}
+                  hideClear
+                  classes="!h-10 !rounded-lg"
+                />
+              </div>
+              <div className="w-full sm:w-44">
+                <SelectDropdown
+                  data={[{ id: "", title: "sales:all_payment_status" }, ...salePaymentStatusOptions]}
+                  selected={[{ id: "", title: "sales:all_payment_status" }, ...salePaymentStatusOptions].find((o) => o.id === (filters.paymentStatus || "")) }
+                  setSelected={(o) => setFilters({ paymentStatus: o?.id || "", page: 1 })}
+                  hideClear
+                  classes="!h-10 !rounded-lg"
+                />
+              </div>
+              <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
             </div>
           )}
           {checkRoleAuth(view_sales_invoice) && (

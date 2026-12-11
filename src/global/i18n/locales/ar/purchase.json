@@ -128,8 +128,10 @@
   "status_updated": "تم تحديث الحالة.",
   "linked_invoice": "الفاتورة المرتبطة",
   "search_dn": "البحث في إشعارات المدين...",
-  "supplier_required": "يرجى اختيار مورد",
   "record_payment": "تسجيل دفعة",
   "payment_amount_required": "أدخل مبلغ دفعة صحيح",
-  "payment_recorded": "تم تسجيل الدفعة."
+  "payment_recorded": "تم تسجيل الدفعة.",
+  "debit_note": "إشعار مدين",
+  "all_statuses": "جميع الحالات",
+  "all_payment_status": "جميع حالات الدفع"
 }

@@ -12,7 +12,7 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { useListFilters } from "hooks/useListFilters";
 import { fetchCreditNotes, showCreditNotes, showCreditNotesTotal, showCreditNotesLoading, clearCreditNotesList } from "store/slices/creditNoteSlice";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
 
@@ -88,7 +88,7 @@ const CreditNotes = () => {
                     <td className="px-4 py-3">{r.customerName}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.originalInvoiceNumber || "—"}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.reason}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{String(r.date).slice(0, 10)}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{formatDisplayDate(r.date, "—")}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.warehouseName || "—"}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{r.currency} {fmt(r.total)}</td>
                     <td className="px-4 py-3">

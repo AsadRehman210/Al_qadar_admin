@@ -196,5 +196,8 @@
   "recon_book_balance": "الرصيد الدفتري",
   "recon_difference": "الفرق",
   "recon_close_session": "وضع علامة مُسوَّى",
-  "recon_balanced": "تم وضع علامة مُسوَّى على الجلسة."
+  "recon_balanced": "تم وضع علامة مُسوَّى على الجلسة.",
+  "add_bill": "إضافة فاتورة",
+  "date_from": "من تاريخ",
+  "date_to": "إلى تاريخ"
 }

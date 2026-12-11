@@ -24,6 +24,16 @@ export const makeLoader = (url, map, extra) => async ({ page, size, search }) =>
   };
 };
 
+/**
+ * Prepends an "All …" option (value "all") to page 1 of a loader when nothing is
+ * searched, so a list filter can be switched back to "all" from the dropdown.
+ */
+export const withAllOption = (loader, label) => async (args) => {
+  const res = await loader(args);
+  if (args?.page === 1 && !args?.search) return { ...res, options: [{ value: "all", label }, ...res.options] };
+  return res;
+};
+
 export const employeeName = (e) => `${e?.first_name || ""} ${e?.last_name || ""}`.trim();
 
 export const employeeOption = (e) => ({

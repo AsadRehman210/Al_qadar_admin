@@ -145,7 +145,6 @@
   "stock_status_out_of_stock": "Out of stock",
   "stock_empty": "No rows match your filters.",
   "adj_date": "Date",
-
   "export": "Export",
   "import_products": "Import",
   "import_desc": "Bulk-add products from an Excel/CSV file.",
@@ -159,12 +158,10 @@
   "import_n_products": "Import {{count}} product(s)",
   "name_required": "Product name is required.",
   "not_authorized": "You are not allowed to perform this action.",
-
   "raw_material": "Raw Material",
   "finished_product": "Finished Product",
   "product_type": "Product Type",
   "all_types": "All Types",
-
   "import_opening_stock": "Import opening stock",
   "import_opening_desc": "One-time go-live import. SKUs, warehouses, and suppliers must already exist; stock is received through purchase invoices.",
   "import_opening_hint": "Required: sku, warehouseCode, qty, unitCost, supplierPhone. Optional: expiryDate. Empty rows are ignored. For phones: format supplierPhone column as Text before paste, or paste with a leading apostrophe ('+923…). Import still recovers scientific notation. SKU, warehouse, and supplier phone must already exist.",
@@ -183,5 +180,11 @@
   "select_tenant_first": "Select an admin company or a merchant first.",
   "unlock_opening_stock": "Unlock opening stock",
   "unlock_opening_stock_hint": "This company has already imported opening stock. Unlocking lets them run the Excel import again.",
-  "opening_stock_unlocked": "Opening stock import unlocked."
+  "opening_stock_unlocked": "Opening stock import unlocked.",
+  "delete_success": "Deleted successfully.",
+  "delete_failed": "Could not delete.",
+  "save_failed": "Could not save.",
+  "adj_add": "Add to stock",
+  "adj_subtract": "Remove from stock",
+  "adj_set": "Set stock to"
 }

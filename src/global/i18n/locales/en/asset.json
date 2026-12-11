@@ -141,7 +141,6 @@
   "maint_cost": "Cost (SAR)",
   "maint_vendor": "Vendor / Service Provider",
   "next_maintenance": "Next Maintenance",
-  "description": "Description",
   "cost": "Cost",
   "no_maintenance": "No maintenance records found.",
   "dispose_asset": "Dispose Asset",
@@ -205,10 +204,8 @@
   "no_location_history": "No location history yet.",
   "location_required": "Enter the new location.",
   "location_transferred": "Asset location updated.",
-
   "assets_in_category": "Assets in this category",
   "no_assets_in_category": "No assets are assigned to this category yet.",
-
   "reports_title": "Asset Reports",
   "reports_desc": "Depreciation, disposal and insurance summaries across the register.",
   "depreciation_report": "Depreciation Summary",
@@ -223,7 +220,6 @@
   "purchase_number": "Purchase #",
   "supplier": "Supplier",
   "supplier_required": "Please select a supplier",
-  "date": "Date",
   "qty": "Qty",
   "unit_price": "Unit price",
   "purchase_lines": "Assets to register",
@@ -278,7 +274,6 @@
   "ins_expired": "Expired",
   "ins_expiring": "Expiring soon",
   "ins_active": "Active",
-
   "bulk_status_updated": "Updated status for {{count}} asset(s).",
   "n_selected": "{{count}} selected",
   "bulk_change_status": "Change status to…",
@@ -297,7 +292,6 @@
   "dm_written_off": "Written Off",
   "export_selected": "Export selected",
   "clear_selection": "Clear",
-
   "import_assets": "Import",
   "import_desc": "Bulk-add assets from an Excel/CSV file.",
   "choose_file": "Choose file",
@@ -309,7 +303,6 @@
   "import_parse_error": "Could not read this file. Please check the format.",
   "import_success": "Imported {{count}} asset(s) successfully.",
   "import_n_assets": "Import {{count}} asset(s)",
-
   "requests_title": "Asset Requests",
   "requests_desc": "Employee requests for new or replacement assets, pending approval.",
   "new_request": "New request",
@@ -331,10 +324,8 @@
   "requested_on": "requested on",
   "by": "by",
   "no_requests": "No asset requests yet.",
-
   "print_tag": "Print Tag",
   "print": "Print",
-
   "audits_title": "Asset Audits",
   "audits_desc": "Periodic physical verification (stock-take) of the asset register.",
   "start_audit": "Start audit",
@@ -348,5 +339,20 @@
   "audit_history": "Audit History",
   "audit_verified": "Verified",
   "audit_missing": "Missing",
-  "audit_damaged": "Damaged"
+  "audit_damaged": "Damaged",
+  "depr_method_required": "Depreciation method is required",
+  "warranty_after_purchase": "Must be on or after purchase date",
+  "max_length_500": "Maximum length is 500 characters",
+  "from_asset_purchase": "From asset purchase",
+  "value_exceeds_cost": "Cannot exceed purchase cost",
+  "valuation_amount_required": "Enter a valid amount greater than zero.",
+  "date_required": "Date is required",
+  "description_min": "Description must be at least 5 characters",
+  "insurance_fields_required": "Policy no, insurer and both dates are required when insurance is filled",
+  "expiry_after_start": "Must be on or after start date",
+  "coverage_below_premium": "Coverage should be at least the premium",
+  "reason_min": "Reason must be at least 5 characters",
+  "sale_price_required": "Sale price is required when method is Sold",
+  "document_name_required": "Document name required",
+  "document_url_invalid": "URL must start with http:// or https://"
 }
