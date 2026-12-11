@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import UploadMultipleFile from "components/UploadMultipleFile";
 import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
@@ -529,10 +530,10 @@ const Documents = ({
                       {doc.issued_by || "-"}
                     </td>
                     <td className="py-4 px-6 text-left border-t border-r border-[#E9ECEF] group-hover:bg-gray-100 whitespace-nowrap cursor-pointer text-black text-sm font-semibold">
-                      {doc.issued_date || "-"}
+                      {formatDisplayDate(doc.issued_date, "-")}
                     </td>
                     <td className="py-4 px-6 text-left border-t border-r border-[#E9ECEF] group-hover:bg-gray-100 whitespace-nowrap cursor-pointer text-black text-sm font-semibold">
-                      {doc.expiry_date || "-"}
+                      {formatDisplayDate(doc.expiry_date, "-")}
                     </td>
                     <td className="py-4 px-6 text-left border-t border-r border-[#E9ECEF] group-hover:bg-gray-100 whitespace-nowrap cursor-pointer text-black text-sm font-semibold">
                       <div className="flex gap-2">

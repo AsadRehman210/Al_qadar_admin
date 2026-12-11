@@ -61,7 +61,9 @@ const ImageWithFallback = ({
         />
       ) : (
         <img
-          src={imgSrc}
+          // undefined, not "": React warns on an empty src (and the browser
+          // would re-request the page) before the effect picks the image.
+          src={imgSrc || undefined}
           alt={alt}
           className={`${className}`}
           onLoad={handleLoad}

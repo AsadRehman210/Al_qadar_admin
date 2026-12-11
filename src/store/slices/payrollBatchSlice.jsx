@@ -120,6 +120,8 @@ export const rejectPayrollRun = runPatchAction("rejectRun", "reject");
 export const processPayrollRun = runPatchAction("processRun", "process");
 export const markPayrollRunPaid = runPatchAction("markRunPaid", "mark-paid");
 export const cancelPayrollRun = runPatchAction("cancelRun", "cancel");
+// Undo a Paid run: mirror journal, PF taken back, loan installments re-opened.
+export const reversePayrollRun = runPatchAction("reverseRun", "reverse");
 
 // ── Special Payment Types ─────────────────────────────────
 
@@ -342,6 +344,7 @@ const payrollBatchSlice = createSlice({
             processPayrollRun.fulfilled.type,
             markPayrollRunPaid.fulfilled.type,
             cancelPayrollRun.fulfilled.type,
+            reversePayrollRun.fulfilled.type,
           ].includes(action.type),
         (state, action) => { upsertRun(state, action.payload); state.lastUpdated = Date.now(); },
       )

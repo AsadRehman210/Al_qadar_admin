@@ -19,7 +19,8 @@ import {
   showCurrentWarehouseLoading,
   clearCurrentWarehouse,
 } from "store/slices/warehouseSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, employeeName } from "global/dropdownLoaders";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 
@@ -34,12 +35,10 @@ const AddWarehouse = () => {
 
   const existing = useSelector(showCurrentWarehouse);
   const loading = useSelector(showCurrentWarehouseLoading);
-  const employees = useSelector(showEmployees);
   const [selStatus, setSelStatus] = useState(WAREHOUSE_STATUS_OPTS[0]);
-  const employeeOptions = useMemo(
-    () => employees.map((e) => ({ id: e.id, name: `${e.first_name || ""} ${e.last_name || ""}`.trim(), title: `${e.first_name || ""} ${e.last_name || ""}`.trim() })),
-    [employees],
-  );
+  // Active employees, paginated + server-searched. (The old fetch passed
+  // status "Active" — statuses are lowercase — so the list came back empty.)
+  const employeeLoader = useMemo(() => loadEmployees({ status: "active" }), []);
   const [selManager, setSelManager] = useState(null);
 
   const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm({
@@ -47,7 +46,6 @@ const AddWarehouse = () => {
   });
 
   useEffect(() => {
-    dispatch(fetchEmployees({ status: "Active" }));
     if (id) dispatch(fetchWarehouseById(id));
     return () => dispatch(clearCurrentWarehouse());
   }, [id, dispatch]);
@@ -65,10 +63,10 @@ const AddWarehouse = () => {
       });
       const s = WAREHOUSE_STATUS_OPTS.find((o) => o.id === existing.status);
       if (s) setSelStatus(s);
-      const m = employeeOptions.find((o) => o.name === existing.manager);
-      if (m) setSelManager(m);
+      // The warehouse stores the manager's name, not an id.
+      if (existing.manager) setSelManager({ id: `name:${existing.manager}`, title: existing.manager, name: existing.manager });
     }
-  }, [existing, isEdit, reset, employeeOptions]);
+  }, [existing, isEdit, reset]);
 
   const onSubmit = async (data) => {
     const payload = { ...data, capacity: Number(data.capacity) || 0, status: selStatus?.id };
@@ -111,13 +109,14 @@ const AddWarehouse = () => {
           <FormInput label={t("name")}     name="name"     register={register} errors={errors} required={t("name_required")} placeholder={t("name")}
             pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={100} />
           <div>
-            <SelectDropdown
+            <ApiSelectDropdown
               label={t("manager")}
-              data={employeeOptions}
-              selected={selManager}
+              loadOptions={employeeLoader}
+              selected={selManager || {}}
               setSelected={(opt) => {
-                setSelManager(opt);
-                setValue("manager", opt?.name || "");
+                const name = opt?.employee ? employeeName(opt.employee) : "";
+                setSelManager(opt?.id ? { ...opt, name } : null);
+                setValue("manager", name);
               }}
               classes="!h-[46px] !rounded-lg"
             />

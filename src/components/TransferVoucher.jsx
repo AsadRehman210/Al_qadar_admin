@@ -163,7 +163,7 @@ export default function TransferVoucher({
                     <span className="rtl:ml-auto rtl:w-fit" dir="ltr">
                       {moment(data?.createdAt)
                         .tz("Asia/Riyadh")
-                        .format("DD MMM YYYY")}
+                        .format("DD/MM/YYYY")}
                     </span>
                   </div>
                 </div>
@@ -331,7 +331,7 @@ export default function TransferVoucher({
                                 {moment
                                   .utc(route.start_time)
                                   .tz("Asia/Riyadh")
-                                  .format("DD MMM YYYY")}
+                                  .format("DD/MM/YYYY")}
                               </span>
                               <span
                                 dir="ltr"
@@ -358,7 +358,7 @@ export default function TransferVoucher({
                                 {moment
                                   .utc(route.end_time)
                                   .tz("Asia/Riyadh")
-                                  .format("DD MMM YYYY")}
+                                  .format("DD/MM/YYYY")}
                               </span>
                               <span
                                 dir="ltr"

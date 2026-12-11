@@ -1,35 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
+import { tenantCurrency } from "global/currency";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { LuCalendarCheck, LuHandCoins, LuReceipt, LuClipboardList, LuBanknote, LuGift } from "react-icons/lu";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa";
 import { APPROVAL_STATUS_BADGE } from "global/approvalEngine";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { LOAN_STATUS, EXPENSE_STATUS, RUN_STATUS, SP_STATUS } from "global/constant";
-import { APPROVAL_STATUS, requestTypeById } from "pages/Requests/requestsCatalog";
+import { requestTypeById } from "pages/Requests/requestsCatalog";
 import { SkeletonCards } from "components/Skeleton";
-import {
-  showLastUpdated as requestUpdated,
-  fetchRequests,
-  showRequests,
-  showRequestsLoading,
-} from "store/slices/requestSlice";
-import {
-  showLastUpdated as payrollUpdated,
-  fetchPayrollRuns,
-  showRuns,
-  showRunsLoading,
-  fetchSpecialPayments,
-  showSpecialPayments,
-  showSpecialPaymentsLoading,
-} from "store/slices/payrollBatchSlice";
-import { fetchLoans, showLoans, showLoansLoading } from "store/slices/loanSlice";
-import { fetchExpenses, showExpenses, showExpensesLoading } from "store/slices/expenseSlice";
-import { fetchEmployees, showEmployees, showEmployeesLoading } from "store/slices/employeeSlice";
-import { fetchLeaves, showLeaves, showLeavesLoading } from "store/slices/leaveSlice";
-import { fetchLeaveTypes, showLeaveTypes, showLeaveTypesLoading } from "store/slices/leaveTypeSlice";
+import Pagination from "components/Pagination";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
+import { showLastUpdated as requestUpdated } from "store/slices/requestSlice";
+import { showLastUpdated as payrollUpdated } from "store/slices/payrollBatchSlice";
 
 const { view_employee_request, approve_employee_request } = alqadar_role_ids;
 
@@ -45,73 +31,24 @@ const MODULE_META = {
   specialPayment: { icon: LuGift, label: "Special Payment", color: "text-rose-600" },
 };
 
-const collectItems = (loans, expenses, leaves, runs, specialPayments, requests, employeesById, leaveTypesById) => {
-  const managerItems = [];
-  const hrItems = [];
 
-  leaves.forEach((l) => {
-    const emp = employeesById[l.employeeId];
-    const employeeName = emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—";
-    const base = { module: "leave", id: l.id, title: leaveTypesById[l.leaveTypeId] || "—", employeeName, status: l.status, link: `/leave-management/details/${l.id}`, sub: `${l.fromDate} → ${l.toDate}` };
-    if (l.status === "Pending Manager") managerItems.push(base);
-    else if (l.status === "Pending HR") hrItems.push(base);
-  });
+const PAGE_SIZE = 20;
 
-  loans.forEach((l) => {
-    const emp = employeesById[l.employeeId];
-    const employeeName = emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—";
-    const base = { module: "loan", id: l.id, title: `${l.loanType} · SAR ${l.loanAmount?.toLocaleString?.() || l.loanAmount}`, employeeName, status: l.status, link: `/loans/details/${l.id}`, sub: l.loanPurpose };
-    if (l.status === LOAN_STATUS.PENDING_MANAGER) managerItems.push(base);
-    else if (l.status === LOAN_STATUS.PENDING_HR || l.status === "Pending") hrItems.push(base);
-  });
+const LINKS = {
+  leave: (id) => `/leave-management/details/${id}`,
+  loan: (id) => `/loans/details/${id}`,
+  expense: (id) => `/expenses/details/${id}`,
+  request: (id) => `/requests/details/${id}`,
+  payroll: (id) => `/payroll-batch/details/${id}`,
+  specialPayment: (id) => `/special-payments/details/${id}`,
+};
 
-  expenses.forEach((e) => {
-    const emp = employeesById[e.employeeId];
-    const employeeName = emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—";
-    const base = { module: "expense", id: e.id, title: `${e.expenseNumber} · SAR ${e.amount?.toLocaleString?.() || e.amount}`, employeeName, status: e.approvalStatus, link: `/expenses/details/${e.id}`, sub: e.description };
-    if (e.approvalStatus === EXPENSE_STATUS.PENDING_MANAGER) managerItems.push(base);
-    else if (e.approvalStatus === EXPENSE_STATUS.PENDING_HR) hrItems.push(base);
-  });
-
-  requests.forEach((r) => {
-    const emp = employeesById[r.employeeId];
-    const employeeName = emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—";
-    const base = { module: "request", id: r.id, title: requestTypeById(r.type)?.name || r.type, employeeName, status: r.status, link: `/requests/details/${r.id}`, sub: r.summary };
-    if (r.status === APPROVAL_STATUS.PENDING_MANAGER) managerItems.push(base);
-    else if (r.status === APPROVAL_STATUS.PENDING_HR) hrItems.push(base);
-  });
-
-  // Payroll runs and Special Payments are single-stage (CFO/HR) approvals,
-  // not the two-stage Manager→HR chain the tabs were built around — bucket
-  // them into the HR/final-approver tab rather than inventing a fake
-  // manager stage for them.
-  runs.forEach((r) => {
-    if (r.status !== RUN_STATUS.PENDING_APPROVAL) return;
-    hrItems.push({
-      module: "payroll",
-      id: r.id,
-      title: `${r.runNumber} · SAR ${r.totalNet?.toLocaleString?.() || r.totalNet}`,
-      employeeName: `${r.employees?.length || 0} employees`,
-      status: r.status,
-      link: `/payroll-batch/details/${r.id}`,
-      sub: r.month,
-    });
-  });
-
-  specialPayments.forEach((p) => {
-    if (p.status !== SP_STATUS.PENDING_APPROVAL) return;
-    hrItems.push({
-      module: "specialPayment",
-      id: p.id,
-      title: `${p.title} · SAR ${p.totalAmount?.toLocaleString?.() || p.totalAmount}`,
-      employeeName: `${p.employees?.length || 0} employees`,
-      status: p.status,
-      link: `/special-payments/details/${p.id}`,
-      sub: "",
-    });
-  });
-
-  return { managerItems, hrItems };
+// Server items -> card fields. The server (GET /approvals/pending) already
+// applies the stage buckets and the "own team only / never my own" rule.
+const toCard = (it) => {
+  const money = it.amount != null ? ` · ${tenantCurrency()} ${Number(it.amount).toLocaleString()}` : "";
+  const title = it.module === "request" ? requestTypeById(it.requestType)?.name || it.requestType || it.title : it.title;
+  return { ...it, title: `${title}${money}`, link: LINKS[it.module](it.id) };
 };
 
 const ApprovalCard = ({ item, onOpen }) => {
@@ -141,54 +78,34 @@ const ApprovalCard = ({ item, onOpen }) => {
 const MyApprovals = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
-  useSelector(requestUpdated);
-  useSelector(payrollUpdated);
-  const [tick] = useState(0);
+  // Re-fetch after an approval elsewhere changes a request / payroll item.
+  const requestsTick = useSelector(requestUpdated);
+  const payrollTick = useSelector(payrollUpdated);
 
-  const loans = useSelector(showLoans);
-  const expenses = useSelector(showExpenses);
-  const employees = useSelector(showEmployees);
-  const leaves = useSelector(showLeaves);
-  const leaveTypes = useSelector(showLeaveTypes);
-  const runs = useSelector(showRuns);
-  const specialPayments = useSelector(showSpecialPayments);
-  const requests = useSelector(showRequests);
+  const [tabIndex, setTabIndex] = useState(0);
+  const [page, setPage] = useState(1);
+  const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState({ manager: 0, hr: 0 });
+  const [loading, setLoading] = useState(true);
+  const bucket = tabIndex === 0 ? "manager" : "hr";
 
-  // This page is a union of six independent modules, so the "all clear" empty
-  // state is only truthful once every one of them has answered.
-  const loading =
-    useSelector(showLoansLoading) ||
-    useSelector(showExpensesLoading) ||
-    useSelector(showEmployeesLoading) ||
-    useSelector(showLeavesLoading) ||
-    useSelector(showLeaveTypesLoading) ||
-    useSelector(showRunsLoading) ||
-    useSelector(showSpecialPaymentsLoading) ||
-    useSelector(showRequestsLoading);
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await erpGet(`${erpUrls.approvals}/pending?${buildQuery({ bucket, page, limit: PAGE_SIZE })}`);
+      const data = response?.success ? response.result : null;
+      setItems((data?.result || []).map(toCard));
+      setTotal(data?.total_records || 0);
+      setCounts(data?.counts || { manager: 0, hr: 0 });
+    } finally {
+      setLoading(false);
+    }
+  }, [bucket, page]);
 
   useEffect(() => {
-    dispatch(fetchLoans());
-    dispatch(fetchExpenses());
-    dispatch(fetchEmployees());
-    dispatch(fetchLeaves());
-    dispatch(fetchLeaveTypes());
-    dispatch(fetchPayrollRuns());
-    dispatch(fetchSpecialPayments());
-    dispatch(fetchRequests());
-  }, [dispatch]);
-
-  const employeesById = useMemo(
-    () => Object.fromEntries(employees.map((e) => [e.id, e])),
-    [employees],
-  );
-  const leaveTypesById = useMemo(
-    () => Object.fromEntries(leaveTypes.map((x) => [x.id, x.name])),
-    [leaveTypes],
-  );
-
-  const { managerItems, hrItems } = collectItems(loans, expenses, leaves, runs, specialPayments, requests, employeesById, leaveTypesById);
-  void tick;
+    load();
+  }, [load, requestsTick, payrollTick]);
 
   if (!checkRoleAuth(view_employee_request) && !checkRoleAuth(approve_employee_request)) return null;
 
@@ -197,6 +114,35 @@ const MyApprovals = () => {
       <div className="text-5xl mb-3">✅</div>
       <p className="font-semibold text-slate-700 dark:text-white">{t("requests:all_clear")}</p>
       <p className="text-slate-500 dark:text-white/60 text-sm">{t("requests:no_pending")}</p>
+    </div>
+  );
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const panel = loading ? (
+    <SkeletonCards count={4} columns="grid-cols-1 md:grid-cols-2" />
+  ) : items.length === 0 ? (
+    <EmptyState />
+  ) : (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {items.map((it) => <ApprovalCard key={`${it.module}-${it.id}`} item={it} onOpen={navigate} />)}
+      </div>
+      {totalPages > 1 && (
+        <div className="pagination flex justify-end">
+          <Pagination
+            breakLabel="..."
+            nextLabel={<FaAngleRight />}
+            previousLabel={<FaAngleLeft />}
+            onPageChange={({ selected }) => setPage(selected + 1)}
+            pageRangeDisplayed={3}
+            marginPagesDisplayed={1}
+            pageCount={totalPages}
+            forcePage={page - 1}
+            renderOnZeroPageCount={null}
+            containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
+          />
+        </div>
+      )}
     </div>
   );
 
@@ -211,32 +157,20 @@ const MyApprovals = () => {
           </p>
         </div>
 
-        <TabGroup>
+        <TabGroup selectedIndex={tabIndex} onChange={(i) => { setTabIndex(i); setPage(1); }}>
           <TabList className="inline-flex items-center gap-1.5 p-1.5 rounded-lg bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20">
             <Tab className={TAB_CLASS}>
               {t("requests:manager_approvals")}
-              <span className="px-1.5 py-0.5 rounded-full text-xs bg-amber-500 text-white">{managerItems.length}</span>
+              <span className="px-1.5 py-0.5 rounded-full text-xs bg-amber-500 text-white">{counts.manager}</span>
             </Tab>
             <Tab className={TAB_CLASS}>
               {t("requests:hr_approvals")}
-              <span className="px-1.5 py-0.5 rounded-full text-xs bg-blue-500 text-white">{hrItems.length}</span>
+              <span className="px-1.5 py-0.5 rounded-full text-xs bg-blue-500 text-white">{counts.hr}</span>
             </Tab>
           </TabList>
           <TabPanels className="mt-6">
-            <TabPanel>
-              {loading ? <SkeletonCards count={4} columns="grid-cols-1 md:grid-cols-2" /> : managerItems.length === 0 ? <EmptyState /> : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {managerItems.map((it) => <ApprovalCard key={`${it.module}-${it.id}`} item={it} onOpen={navigate} />)}
-                </div>
-              )}
-            </TabPanel>
-            <TabPanel>
-              {loading ? <SkeletonCards count={4} columns="grid-cols-1 md:grid-cols-2" /> : hrItems.length === 0 ? <EmptyState /> : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {hrItems.map((it) => <ApprovalCard key={`${it.module}-${it.id}`} item={it} onOpen={navigate} />)}
-                </div>
-              )}
-            </TabPanel>
+            <TabPanel>{tabIndex === 0 ? panel : null}</TabPanel>
+            <TabPanel>{tabIndex === 1 ? panel : null}</TabPanel>
           </TabPanels>
         </TabGroup>
       </div>

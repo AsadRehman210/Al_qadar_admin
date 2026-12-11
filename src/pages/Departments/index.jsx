@@ -17,6 +17,7 @@ import {
   showDepartmentsTotal,
   showDepartmentsLoading,
 } from "store/slices/departmentSlice";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { add_department, view_department } = alqadar_role_ids;
 
@@ -24,7 +25,7 @@ const Departments = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [filters, setFilters] = useListFilters("hr-departments", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-departments", {
     page: 1,
     limitId: tableRows[0].id,
     search: "",
@@ -102,6 +103,7 @@ const Departments = () => {
                     classes="!h-10 !rounded-lg"
                   />
                 </div>
+                <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
               </div>
               <DepartmentsTable
                 data={departments}

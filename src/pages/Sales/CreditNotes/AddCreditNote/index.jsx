@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -10,9 +11,11 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
-import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
-import { fetchSalesCustomersDropdown, showSalesCustomerDropdownOptions, showSalesCustomerDropdownPage, showSalesCustomerDropdownHasMore, showSalesCustomerDropdownLoading, resetSalesCustomerDropdown } from "store/slices/salesCustomerSlice";
-import { fetchSaleInvoicesDropdown, showSaleInvoiceDropdownOptions, showSaleInvoiceDropdownPage, showSaleInvoiceDropdownHasMore, showSaleInvoiceDropdownLoading, resetSaleInvoiceDropdown } from "store/slices/saleInvoiceSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
+import { resetSalesCustomerDropdown } from "store/slices/salesCustomerSlice";
+import { resetSaleInvoiceDropdown } from "store/slices/saleInvoiceSlice";
 import { createCreditNote, fetchReturnableLines, clearReturnableLines, showReturnableInvoice, showReturnableLines, showReturnableLoading, clearCurrentCreditNote } from "store/slices/creditNoteSlice";
 import { SkeletonTable } from "components/Skeleton";
 import {
@@ -29,35 +32,6 @@ const { add_sales_credit_note } = alqadar_role_ids;
 // are held as Not for sale instead of Available.
 const RESTOCK_REASONS = new Set(["Customer return", "Wrong item delivered"]);
 const BILLING_ONLY_REASONS = new Set(["Wrong entry"]);
-
-// Backend-driven search + infinite scroll, matching SearchablePaginatedDropdown's contract.
-const useDropdownSource = (fetchThunk, selectors, titleFn, extraParams, enabled = true) => {
-  const dispatch = useDispatch();
-  const options = useSelector(selectors.options);
-  const page = useSelector(selectors.page);
-  const hasMore = useSelector(selectors.hasMore);
-  const loading = useSelector(selectors.loading);
-
-  useEffect(() => {
-    if (enabled) dispatch(fetchThunk({ page: 1, search: "", ...extraParams }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, enabled, JSON.stringify(extraParams)]);
-
-  const onApiSearch = (value) => {
-    if (enabled) dispatch(fetchThunk({ page: 1, search: value, ...extraParams }));
-  };
-  const onLoadMore = () => {
-    if (enabled && hasMore && !loading) dispatch(fetchThunk({ page: page + 1, search: "", ...extraParams }));
-  };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- titleFn is an inline
-  // arrow at every call site (new identity each render); including it here would
-  // recompute `data` (new array identity) every render regardless of whether
-  // `options` actually changed, which loops forever through any effect that
-  // syncs local state off this array (infinite re-render, page appears frozen).
-  const data = useMemo(() => (enabled ? options.map((o) => ({ ...o, title: titleFn(o) })) : []), [enabled, options]);
-  return { data, loading: enabled && loading && page === 1, paginationLoading: enabled && loading && page > 1, hasMore: enabled && hasMore, onApiSearch, onLoadMore };
-};
 
 const AddCreditNote = () => {
   const { t, i18n }     = useTranslation();
@@ -98,21 +72,17 @@ const AddCreditNote = () => {
   const customerName = watch("customerName");
   const selCustomer = customerId ? { id: customerId, title: customerName || "" } : null;
 
-  const customerSource = useDropdownSource(
-    fetchSalesCustomersDropdown,
-    { options: showSalesCustomerDropdownOptions, page: showSalesCustomerDropdownPage, hasMore: showSalesCustomerDropdownHasMore, loading: showSalesCustomerDropdownLoading },
-    (c) => c.name,
+  // Customer + original-invoice pickers: paginated (50/page), server-searched.
+  // Invoices are scoped to the chosen customer (empty until one is picked).
+  const customerLoader = useMemo(() => recordLoader(erpUrls.customers, (c) => c.name), []);
+  const invoiceLoader = useMemo(
+    () => recordLoader(
+      erpUrls.saleInvoices,
+      (inv) => `${inv.invoiceNumber} — ${inv.customerName}`,
+      () => (customerId ? { customerId } : false),
+    ),
+    [customerId],
   );
-
-  // Invoices for the selected customer — the "original invoice" picker.
-  const invoiceSource = useDropdownSource(
-    fetchSaleInvoicesDropdown,
-    { options: showSaleInvoiceDropdownOptions, page: showSaleInvoiceDropdownPage, hasMore: showSaleInvoiceDropdownHasMore, loading: showSaleInvoiceDropdownLoading },
-    (inv) => `${inv.invoiceNumber} — ${inv.customerName}`,
-    { customerId },
-    !!customerId,
-  );
-  const invoiceOpts = invoiceSource.data;
 
   const originalInvoiceId = watch("originalInvoiceId");
   const originalInvoiceNumber = watch("originalInvoiceNumber");
@@ -260,32 +230,21 @@ const AddCreditNote = () => {
             <h3 className="text-base font-bold mb-4">{t("sales:return_info")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               <div className="md:col-span-2">
-                <SearchablePaginatedDropdown
+                <ApiSelectDropdown
                   label={`${t("sales:customer")} *`}
-                  data={customerSource.data}
-                  selected={selCustomer}
+                  loadOptions={customerLoader}
+                  selected={selCustomer || {}}
                   setSelected={handleCustomerChange}
-                  enableApiSearch
-                  onApiSearch={customerSource.onApiSearch}
-                  hasMore={customerSource.hasMore}
-                  onLoadMore={customerSource.onLoadMore}
-                  paginationLoading={customerSource.paginationLoading}
-                  loading={customerSource.loading}
                 />
               </div>
               <FormInput label={t("sales:date")} name="date" type="date" register={register} />
               <div>
-                <SearchablePaginatedDropdown
+                <ApiSelectDropdown
                   label={t("sales:original_invoice")}
-                  data={invoiceOpts}
-                  selected={selOriginalInvoice}
+                  loadOptions={invoiceLoader}
+                  reloadKey={customerId}
+                  selected={selOriginalInvoice || {}}
                   setSelected={handleInvoiceChange}
-                  enableApiSearch
-                  onApiSearch={invoiceSource.onApiSearch}
-                  hasMore={invoiceSource.hasMore}
-                  onLoadMore={invoiceSource.onLoadMore}
-                  paginationLoading={invoiceSource.paginationLoading}
-                  loading={invoiceSource.loading}
                   placeholder="INV-..."
                 />
               </div>
@@ -399,7 +358,7 @@ const AddCreditNote = () => {
                           <td className="p-2.5 tabular-nums">{fmtMoney(field.price)}</td>
                           <td className="p-2.5 tabular-nums text-slate-500">{fmtMoney(field.costPrice)}</td>
                           <td className="p-2.5">{field.unit}</td>
-                          <td className="p-2.5 text-xs text-slate-500 whitespace-nowrap">{field.expiryDate ? String(field.expiryDate).slice(0, 10) : "—"}</td>
+                          <td className="p-2.5 text-xs text-slate-500 whitespace-nowrap">{formatDisplayDate(field.expiryDate, "—")}</td>
                           <td className="p-2.5 tabular-nums text-slate-500">{field.soldQty}</td>
                           <td className="p-2.5 tabular-nums text-slate-500">{field.alreadyCreditedQty}</td>
                           <td className="p-2.5 tabular-nums font-semibold">{fmtMoney(base)}</td>

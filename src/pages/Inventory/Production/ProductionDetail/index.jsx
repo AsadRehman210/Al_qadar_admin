@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -243,7 +244,7 @@ const ProductionDetail = () => {
                       <td className="px-3 py-2.5 font-medium">{line.warehouseName || "—"}</td>
                       <td className="px-3 py-2.5 tabular-nums font-semibold">{fmtNum(line.quantity)}</td>
                       <td className="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">
-                        {line.expiryDate ? String(line.expiryDate).slice(0, 10) : "—"}
+                        {formatDisplayDate(line.expiryDate, "—")}
                       </td>
                     </tr>
                   ))}
@@ -327,7 +328,7 @@ const ProductionDetail = () => {
                       <td className="px-3 py-2.5 tabular-nums">{fmtNum(line.qty)}</td>
                       <td className="px-3 py-2.5 tabular-nums">{fmtNum(line.unitCost)}</td>
                       <td className="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">
-                        {line.expiryDate ? String(line.expiryDate).slice(0, 10) : "—"}
+                        {formatDisplayDate(line.expiryDate, "—")}
                       </td>
                     </tr>
                   ))}

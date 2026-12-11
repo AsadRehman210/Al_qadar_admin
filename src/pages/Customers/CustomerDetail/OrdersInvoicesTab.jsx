@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -179,7 +180,7 @@ const OrdersInvoicesTab = ({ customer }) => {
                       {inv.invoiceNumber}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                      {inv.date ? String(inv.date).slice(0, 10) : "-"}
+                      {formatDisplayDate(inv.date, "-")}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
                       {formatAmount(inv.total)} {customer.currency || "SAR"}

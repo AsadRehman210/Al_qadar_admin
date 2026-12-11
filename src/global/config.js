@@ -51,6 +51,8 @@ export const erpUrls = {
   onboardings: "/onboarding",
   exits: "/offboarding",
   performance: "/performance",
+  approvals: "/approvals",
+  hrSettings: "/hr-settings",
 
   merchants: "/merchant",
 

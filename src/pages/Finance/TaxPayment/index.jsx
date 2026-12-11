@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,7 +21,7 @@ const TaxPayment = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localTodayIso();
   const firstOfMonth = today.slice(0, 7) + "-01";
   const [fromDate, setFromDate] = useState(firstOfMonth);
   const [toDate, setToDate] = useState(today);

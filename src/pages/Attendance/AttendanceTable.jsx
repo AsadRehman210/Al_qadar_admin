@@ -1,3 +1,5 @@
+import { formatTime12 } from "global/helper";
+import { formatDisplayDate } from "global/helper";
 import { useRef } from"react";
 import { useDispatch } from"react-redux";
 import { useNavigate } from"react-router";
@@ -10,7 +12,7 @@ import { FaAngleLeft, FaAngleRight } from"react-icons/fa6";
 import SelectDropdown from"components/SelectDropdown";
 import TableState from"components/TableState";
 import { tableRows } from"global/constant";
-import { deleteAttendance } from"store/slices/attendanceSlice";
+import { deleteAttendance, updateAttendance } from"store/slices/attendanceSlice";
 import { checkRoleAuth } from"global/helper";
 import { alqadar_role_ids } from"global/alqadarRoles";
 import { labelOf } from"components/AuditMeta";
@@ -41,6 +43,18 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
   };
 
   const onEdit = (row) => navigate(`/attendance/edit/${row.id}`);
+
+  // Manager approval of a late arrival / early leave. When the attendance
+  // policy says approval counts as a full day, payroll then skips that
+  // day's late/early deduction.
+  const toggleApproval = async (row, field) => {
+    try {
+      await dispatch(updateAttendance({ id: row.id, data: { [field]: !row[field] } })).unwrap();
+      await onDeleted?.();
+    } catch (err) {
+      toast.error(err || t("attendance:update_failed", "Could not update attendance"));
+    }
+  };
 
   const handlePageClick = (event) => setPage?.(event.selected + 1);
 
@@ -80,6 +94,9 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                   {t("attendance:overtime_hours")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
+                  {t("attendance:late_early", "Late / Early")}
+                </th>
+                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                   {t("attendance:shift_type")}
                 </th>
                 <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
@@ -97,7 +114,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
               </tr>
             </thead>
             <tbody>
-              <TableState loading={loading} data={list} colSpan={11}>
+              <TableState loading={loading} data={list} colSpan={12}>
                 {list.map((row) => (
                   <tr
                     key={row.id}
@@ -114,7 +131,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                       </div>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
-                      {row.date ? new Date(row.date).toLocaleDateString() :"-"}
+                      {row.date ? formatDisplayDate(row.date) :"-"}
                     </td>
                     <td className="px-4 py-4 align-middle whitespace-nowrap">
                       <span
@@ -124,13 +141,37 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
-                      {row.checkIn}
+                      {formatTime12(row.checkIn, "-")}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
-                      {row.checkOut}
+                      {formatTime12(row.checkOut, "-")}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.overtimeHours || "-"}
+                    </td>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap text-xs">
+                      {!row.lateMinutes && !row.earlyLeaveMinutes ? "-" : (
+                        <div className="space-y-1">
+                          {[
+                            { min: row.lateMinutes, field: "lateApproved", label: t("attendance:late", "Late") },
+                            { min: row.earlyLeaveMinutes, field: "earlyApproved", label: t("attendance:early", "Early") },
+                          ].filter((x) => x.min > 0).map((x) => (
+                            <label key={x.field} className="flex items-center gap-1.5">
+                              <span className="text-rose-600">{x.label} {x.min}m</span>
+                              {checkRoleAuth(edit_attendance) && !row.leaveId ? (
+                                <input
+                                  type="checkbox"
+                                  checked={Boolean(row[x.field])}
+                                  onChange={() => toggleApproval(row, x.field)}
+                                  className="accent-teal-600"
+                                  title={t("attendance:approve_excuse", "Manager approved (excuse deduction)")}
+                                />
+                              ) : null}
+                              {row[x.field] ? <span className="text-emerald-600">{t("attendance:approved", "approved")}</span> : null}
+                            </label>
+                          ))}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.shiftType}
@@ -146,7 +187,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                     </td>
                     <td className="px-4 py-4 align-middle pr-6 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        {checkRoleAuth(edit_attendance) && (
+                        {checkRoleAuth(edit_attendance) && !row.leaveId && (
                           <button
                             type="button"
                             onClick={() => onEdit(row)}

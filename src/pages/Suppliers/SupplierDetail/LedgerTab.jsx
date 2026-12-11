@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -105,7 +106,7 @@ const LedgerTab = ({ supplier }) => {
                     return (
                     <tr key={e.id} className="border-t border-slate-100 dark:border-white/5">
                       <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                        {e.date ? String(e.date).slice(0, 10) : "-"}
+                        {formatDisplayDate(e.date, "-")}
                       </td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold ${typeMeta.className}`}>

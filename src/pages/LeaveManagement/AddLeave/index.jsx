@@ -1,8 +1,9 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
@@ -12,13 +13,14 @@ import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { applyLeave } from "store/slices/leaveSlice";
-import { fetchLeaveTypes, showLeaveTypes } from "store/slices/leaveTypeSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, loadLeaveTypes, fetchFirstOption } from "global/dropdownLoaders";
 import { leaveHalfDayOptions } from "global/constant";
+import useLeaveWorkingDays from "hooks/useLeaveWorkingDays";
 
 const { add_leave, approve_leave } = alqadar_role_ids;
 
-// Create-only � the backend has no PUT/update endpoint for a leave request
+// Create-only — the backend has no PUT/update endpoint for a leave request
 // (only apply/approve/reject/cancel), so the earlier edit-mode path was
 // dropped. HR-direct entries are submitted with appliedVia: "hr", which the
 // backend auto-approves through both approval stages immediately.
@@ -27,34 +29,32 @@ const AddLeave = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const employees = useSelector(showEmployees);
-  const leaveTypes = useSelector(showLeaveTypes);
-
-  useEffect(() => {
-    dispatch(fetchEmployees());
-    dispatch(fetchLeaveTypes());
-  }, [dispatch]);
-
   const [selEmployee, setSelEmployee] = useState(null);
   const [selHalfDay, setSelHalfDay] = useState(leaveHalfDayOptions[0]);
 
-  const empOpts = useMemo(
-    () => employees.filter((e) => e.status === "active").map((e) => ({
-      id: e.id,
-      title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
-    })),
-    [employees],
-  );
-
-  const activeTypes = useMemo(
-    () => leaveTypes.filter((x) => x.status === "Active").map((x) => ({ ...x, title: x.name })),
-    [leaveTypes],
+  // Paginated + server-searched. Probation staff can take leave too, and the
+  // leave types offered follow the picked employee's gender (no Maternity for men).
+  const employeeLoader = useMemo(() => loadEmployees({ status: "active,probation" }), []);
+  const empGender = selEmployee?.employee?.gender || "";
+  const leaveTypeLoader = useMemo(
+    () => loadLeaveTypes({ status: "Active", ...(empGender ? { gender: empGender } : {}) }),
+    [empGender],
   );
 
   const [selType, setSelType] = useState(null);
+  const [defaultType, setDefaultType] = useState(null);
   useEffect(() => {
-    if (!selType && activeTypes.length) setSelType(activeTypes[0]);
-  }, [activeTypes, selType]);
+    let alive = true;
+    fetchFirstOption(leaveTypeLoader).then((first) => {
+      if (!alive || !first) return;
+      setDefaultType(first);
+      const fits = (x) => !empGender || !x?.applicableGender || x.applicableGender === "all" || x.applicableGender === empGender;
+      setSelType((cur) => (cur && fits(cur) ? cur : first));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [leaveTypeLoader, empGender]);
 
   const {
     register,
@@ -66,8 +66,8 @@ const AddLeave = () => {
   } = useForm({
     mode: "onChange",
     defaultValues: {
-      fromDate: new Date().toISOString().split("T")[0],
-      toDate: new Date().toISOString().split("T")[0],
+      fromDate: localTodayIso(),
+      toDate: localTodayIso(),
       reason: "",
       handoverTo: "",
       emergencyContact: "",
@@ -76,16 +76,20 @@ const AddLeave = () => {
 
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
-  const totalDays = useMemo(() => {
+  const calendarDays = useMemo(() => {
     if (!fromDate || !toDate) return 0;
     const diff = Math.ceil((new Date(toDate) - new Date(fromDate)) / 86400000);
     const base = diff >= 0 ? diff + 1 : 0;
-    if (selHalfDay?.id !== "full") return base - 0.5;
+    // A half day is a single day only (the server enforces this too).
+    if (selHalfDay?.id !== "full") return base > 0 ? 0.5 : 0;
     return base;
   }, [fromDate, toDate, selHalfDay]);
+  // Working days only (weekly offs / holidays aren't charged as leave).
+  const workingDays = useLeaveWorkingDays(selEmployee?.id, fromDate, toDate, selHalfDay?.id);
+  const totalDays = workingDays ?? calendarDays;
 
   const onSubmit = async (data) => {
-    if (totalDays <= 0 || data.toDate < data.fromDate) {
+    if (calendarDays <= 0 || data.toDate < data.fromDate) {
       toast.error(t("leave:err_invalid_dates"));
       return;
     }
@@ -146,9 +150,9 @@ const AddLeave = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
-              <SelectDropdown
+              <ApiSelectDropdown valueKey="id"
                 label="leave:employee"
-                data={empOpts}
+                loadOptions={employeeLoader}
                 selected={selEmployee || {}}
                 setSelected={(v) => setSelEmployee(v?.id ? v : null)}
                 name="employeeId"
@@ -159,11 +163,12 @@ const AddLeave = () => {
                 required
               />
             </div>
-            <SelectDropdown
+            <ApiSelectDropdown valueKey="id"
               label="leave:leave_type"
-              data={activeTypes}
-              selected={selType}
-              setSelected={(v) => setSelType(v || activeTypes[0])}
+              loadOptions={leaveTypeLoader}
+              reloadKey={empGender}
+              selected={selType || {}}
+              setSelected={(v) => setSelType(v?.id ? v : defaultType)}
               name="leaveTypeId"
               register={register}
               setValue={setValue}
@@ -202,6 +207,11 @@ const AddLeave = () => {
               </label>
               <div className="h-[46px] rounded-lg border border-teal-400 bg-teal-50 dark:bg-teal-500/10 flex items-center px-4 font-semibold text-lg text-teal-700 dark:text-teal-300">
                 {totalDays} {t("leave:days")}
+                {workingDays !== null && workingDays !== calendarDays && (
+                  <span className="ms-2 text-xs font-normal text-slate-500">
+                    ({t("leave:offs_excluded", "offs/holidays excluded")})
+                  </span>
+                )}
               </div>
             </div>
             <FormInput label={t("leave:handover_to")} name="handoverTo" register={register} errors={errors}

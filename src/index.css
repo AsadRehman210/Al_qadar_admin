@@ -65,6 +65,19 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+/* Date inputs show DD/MM/YYYY via an overlay (components/DateField.jsx):
+ * hide the browser's locale-formatted text but keep the input's colour,
+ * calendar icon and picker. */
+.ddmm-date,
+.ddmm-date::-webkit-datetime-edit {
+  -webkit-text-fill-color: transparent;
+}
+.ddmm-date::-webkit-datetime-edit-day-field:focus,
+.ddmm-date::-webkit-datetime-edit-month-field:focus,
+.ddmm-date::-webkit-datetime-edit-year-field:focus {
+  background-color: transparent;
+}
+
 input:focus-visible {
   outline: none;
 }

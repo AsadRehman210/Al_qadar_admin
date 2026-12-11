@@ -81,7 +81,7 @@ export default function Invoice({ data, documentRef, className }) {
                     <span className="font-medium">
                       {moment(data?.createdAt)
                         .tz("Asia/Riyadh")
-                        .format("DD MMM YYYY")}
+                        .format("DD/MM/YYYY")}
                     </span>
                   </p>
                   <p>

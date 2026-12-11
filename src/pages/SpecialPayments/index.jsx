@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { tenantCurrency } from "global/currency";
 import { useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -7,6 +9,9 @@ import { FiEye, FiSettings } from "react-icons/fi";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import Pagination from "components/Pagination";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader, recordById } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import SearchInput from "components/SearchInput";
 import Button from "components/Button";
 import TableState from "components/TableState";
@@ -27,6 +32,7 @@ import {
   showSpTypes,
   showLastUpdated,
 } from "store/slices/payrollBatchSlice";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { view_special_payment, add_special_payment, view_special_payment_type } = alqadar_role_ids;
 
@@ -34,7 +40,7 @@ const SpecialPayments = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [filters, setFilters] = useListFilters("hr-special-payments", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-special-payments", {
     limitId: tableRows[0].id,
     page: 1,
     filterType: null,
@@ -73,21 +79,20 @@ const SpecialPayments = () => {
     ...p,
     employeeCount: p.employees?.length || 0,
     amountPerEmployee: p.employees?.length ? Math.round((p.totalAmount || 0) / p.employees.length) : 0,
-    createdAtLabel: p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "�",
+    createdAtLabel: p.createdAt ? formatDisplayDate(p.createdAt) : "—",
   })), [payments]);
 
-  const typeOpts = [
-    { id: "all", title: t("payroll:all") },
-    ...types.map((x) => ({ id: x.id, title: x.name })),
-  ];
+  // Type filter dropdown: paginated + server-searched.
+  const spTypeLoader = useMemo(() => recordLoader(erpUrls.specialPaymentTypes, (x) => x.name), []);
+  const spTypeById = useMemo(() => recordById(erpUrls.specialPaymentTypes, (x) => x.name), []);
   const statusOpts = specialPaymentStatusFilterOptions;
 
   const totalPages = Math.ceil((totalRecords || 0) / selRows.id) || 1;
   const handleRowsChange = (v) => setFilters({ limitId: v.id, page: 1 });
 
   const STAT_CARDS = [
-    { label: t("payroll:sp_total_paid"), value: `SAR ${formatAmount(summary.totalPaid)}`, sub: `${summary.paidCount} payments`, color: "from-emerald-500 to-emerald-600" },
-    { label: t("payroll:sp_pending_payment"), value: `SAR ${formatAmount(summary.totalPending)}`, sub: `${summary.pendingCount} approved`, color: "from-blue-500 to-blue-600" },
+    { label: t("payroll:sp_total_paid"), value: `${tenantCurrency()} ${formatAmount(summary.totalPaid)}`, sub: `${summary.paidCount} payments`, color: "from-emerald-500 to-emerald-600" },
+    { label: t("payroll:sp_pending_payment"), value: `${tenantCurrency()} ${formatAmount(summary.totalPending)}`, sub: `${summary.pendingCount} approved`, color: "from-blue-500 to-blue-600" },
     { label: t("payroll:sp_draft"), value: summary.draftCount, sub: t("payroll:sp_awaiting_submission"), color: "from-slate-500 to-slate-600" },
     { label: t("payroll:sp_total_count"), value: summary.totalCount, sub: t("payroll:sp_all_time"), color: "from-teal-500 to-teal-600" },
   ];
@@ -165,8 +170,13 @@ const SpecialPayments = () => {
                   className="text-xs text-teal-600 underline">{t("payroll:clear_filter")}</button>
               )}
               <div className="w-[170px]">
-                <SelectDropdown data={typeOpts} selected={typeOpts.find((x) => x.id === (filterType || "all")) || typeOpts[0]}
-                  setSelected={(v) => setFilters({ filterType: v.id === "all" ? null : v.id, page: 1 })} />
+                <ApiSelectDropdown
+                  loadOptions={spTypeLoader}
+                  resolveOption={spTypeById}
+                  selected={filterType ? { id: filterType } : {}}
+                  setSelected={(v) => setFilters({ filterType: v?.id || null, page: 1 })}
+                  placeholder={t("payroll:all")}
+                />
               </div>
               <div className="w-[160px]">
                 <SelectDropdown data={statusOpts} selected={statusOpts.find((x) => x.id === (filterStatus || "all")) || statusOpts[0]}
@@ -179,6 +189,7 @@ const SpecialPayments = () => {
                   placeholder={t("payroll:search_payments")}
                 />
               </div>
+              <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
             </div>
           </div>
 
@@ -206,8 +217,8 @@ const SpecialPayments = () => {
                       {p.target === "department" ? `Dept: ${p.departmentName}` : p.target === "individual" ? "Individual" : p.target === "custom" ? "Custom" : "All Employees"}
                     </td>
                     <td className="px-4 py-4 text-sm font-semibold">{p.employeeCount}</td>
-                    <td className="px-4 py-4 font-bold text-slate-900 dark:text-white">SAR {formatAmount(p.totalAmount)}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-white/70">SAR {formatAmount(p.amountPerEmployee)}</td>
+                    <td className="px-4 py-4 font-bold text-slate-900 dark:text-white">{tenantCurrency()} {formatAmount(p.totalAmount)}</td>
+                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-white/70">{tenantCurrency()} {formatAmount(p.amountPerEmployee)}</td>
                     <td className="px-4 py-4 text-xs text-slate-500 dark:text-white/50">{p.createdAtLabel}</td>
                     <td className="px-4 py-4">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${SP_STATUS_BADGE[p.status] || ""}`}>{p.status}</span>

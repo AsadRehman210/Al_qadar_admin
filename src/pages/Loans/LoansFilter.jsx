@@ -2,8 +2,9 @@ import { useTranslation } from "react-i18next";
 import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import { loanTypeFilterOptions, loanStatusFilterOptions } from "global/constant";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
-const LoansFilter = ({ filters, setFilters }) => {
+const LoansFilter = ({ filters, setFilters, resetFilters, isFiltered }) => {
   const { t } = useTranslation();
 
   const selectedStatus =
@@ -50,6 +51,7 @@ const LoansFilter = ({ filters, setFilters }) => {
           classes="!h-10 !rounded-lg"
         />
       </div>
+      <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
     </div>
   );
 };

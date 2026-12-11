@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -212,7 +213,7 @@ const AssetReports = () => {
                 columns={[
                   { label: t("asset:asset_tag"), key: "assetTag" },
                   { label: t("asset:asset_name"), key: "name" },
-                  { label: t("asset:disposal_date"), value: (r) => (r.disposal.date ? String(r.disposal.date).slice(0, 10) : "") },
+                  { label: t("asset:disposal_date"), value: (r) => (formatDisplayDate(r.disposal.date, "—")) },
                   { label: t("asset:disposal_method"), value: (r) => r.disposal.method },
                   { label: t("asset:sale_price"), value: (r) => fmt(r.salePrice) },
                   { label: t("asset:gain_loss"), value: (r) => fmt(r.gain) },
@@ -236,7 +237,7 @@ const AssetReports = () => {
                       <tr key={r.id} className="border-t border-slate-100 dark:border-white/5">
                         <td className="px-4 py-2.5 font-mono text-xs">{r.assetTag}</td>
                         <td className="px-4 py-2.5">{r.name}</td>
-                        <td className="px-4 py-2.5 text-xs">{r.disposal.date ? String(r.disposal.date).slice(0, 10) : "—"}</td>
+                        <td className="px-4 py-2.5 text-xs">{formatDisplayDate(r.disposal.date, "—")}</td>
                         <td className="px-4 py-2.5 text-xs">{r.disposal.method}</td>
                         <td className="px-4 py-2.5">{fmt(r.salePrice)}</td>
                         <td className={`px-4 py-2.5 font-semibold ${r.gain < 0 ? "text-rose-600" : "text-emerald-600"}`}>{fmt(r.gain)}</td>
@@ -260,7 +261,7 @@ const AssetReports = () => {
                   { label: t("asset:asset_tag"), key: "assetTag" },
                   { label: t("asset:asset_name"), key: "name" },
                   { label: t("asset:insurer"), value: (r) => r.insurance.provider },
-                  { label: t("asset:policy_expiry"), value: (r) => (r.insurance.expiryDate ? String(r.insurance.expiryDate).slice(0, 10) : "") },
+                  { label: t("asset:policy_expiry"), value: (r) => (formatDisplayDate(r.insurance.expiryDate, "—")) },
                   { label: t("asset:coverage_amount"), value: (r) => fmt(r.insurance.coverageAmount) },
                   { label: t("asset:status"), key: "insStatus" },
                 ]}
@@ -284,7 +285,7 @@ const AssetReports = () => {
                         <td className="px-4 py-2.5 font-mono text-xs">{r.assetTag}</td>
                         <td className="px-4 py-2.5">{r.name}</td>
                         <td className="px-4 py-2.5 text-xs">{r.insurance.provider}</td>
-                        <td className="px-4 py-2.5 text-xs">{r.insurance.expiryDate ? String(r.insurance.expiryDate).slice(0, 10) : "—"}</td>
+                        <td className="px-4 py-2.5 text-xs">{formatDisplayDate(r.insurance.expiryDate, "—")}</td>
                         <td className="px-4 py-2.5">{fmt(r.insurance.coverageAmount)}</td>
                         <td className="px-4 py-2.5">
                           <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${r.insStatus === t("asset:ins_expired") ? "bg-rose-100 text-rose-700" : r.insStatus === t("asset:ins_expiring") ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>

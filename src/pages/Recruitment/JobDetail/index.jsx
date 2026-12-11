@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
@@ -211,7 +212,7 @@ const AddCandidateForm = ({ jobId, onSaved, onCancel, reloadCandidates }) => {
 const HireForm = ({ candidate, onDone, onCancel, reloadCandidates }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const [joiningDate, setJoiningDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [joiningDate, setJoiningDate] = useState(() => localTodayIso());
   const [submitting, setSubmitting] = useState(false);
 
   const handleConfirm = async () => {
@@ -295,7 +296,9 @@ const JobDetail = () => {
   const refreshPipeline = () =>
     dispatch(fetchCandidatesByJob({ jobId: id, page: 1, limit: 1000, forPipeline: true }));
   const reloadCandidates = async () => {
-    const tasks = [refreshTable()];
+    // A hire can auto-close the job (all openings filled) — refresh its
+    // header/status along with the candidate lists.
+    const tasks = [refreshTable(), dispatch(fetchJobById(id))];
     // Avoid a second /job/:id?limit=1000 call until Pipeline tab was opened.
     if (pipelineLoadedRef.current) tasks.push(refreshPipeline());
     await Promise.all(tasks);

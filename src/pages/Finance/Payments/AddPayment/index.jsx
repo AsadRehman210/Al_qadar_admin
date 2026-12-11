@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -7,21 +8,18 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
-import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadBankAccounts, loadCoaAccounts } from "global/dropdownLoaders";
 import { SkeletonCards } from "components/Skeleton";
-import { checkRoleAuth, formatAmount, mapCoaToOptions } from "global/helper";
+import { checkRoleAuth, formatAmount } from "global/helper";
 import { financePaymentDirectionOptions } from "global/constant";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
-  fetchBankAccounts,
-  fetchChartOfAccounts,
   fetchCustomerInvoiceById,
   fetchVendorBillById,
   createPayment,
   clearCurrentCustomerInvoice,
   clearCurrentVendorBill,
-  showBankAccounts,
-  showChartOfAccounts,
   showCurrentCustomerInvoice,
   showCurrentCustomerInvoiceLoading,
   showCurrentVendorBill,
@@ -42,18 +40,11 @@ const AddPayment = () => {
   const invoiceId = searchParams.get("invoiceId") || "";
   const billId = searchParams.get("billId") || "";
 
-  const bankAccounts = useSelector(showBankAccounts);
-  const coaAccounts = useSelector(showChartOfAccounts);
   const invoice = useSelector(showCurrentCustomerInvoice);
   const invoiceLoading = useSelector(showCurrentCustomerInvoiceLoading);
   const bill = useSelector(showCurrentVendorBill);
   const billLoading = useSelector(showCurrentVendorBillLoading);
   const relatedLoading = invoiceId ? invoiceLoading : billId ? billLoading : false;
-
-  useEffect(() => {
-    if (!bankAccounts.length) dispatch(fetchBankAccounts());
-    if (!coaAccounts.length) dispatch(fetchChartOfAccounts());
-  }, [dispatch, bankAccounts.length, coaAccounts.length]);
 
   useEffect(() => {
     if (invoiceId) dispatch(fetchCustomerInvoiceById(invoiceId));
@@ -68,10 +59,11 @@ const AddPayment = () => {
   const [standaloneDirection, setStandaloneDirection] = useState("receipt");
   const effectiveDirection = direction || standaloneDirection;
 
-  const bankOpts = useMemo(() => bankAccounts.map((a) => ({ id: a.id, title: `${a.name} (${a.currency})` })), [bankAccounts]);
+  // Bank + contra account pickers: paginated + server-searched.
+  const bankLoader = useMemo(() => loadBankAccounts(), []);
   const [selBank, setSelBank] = useState(null);
 
-  const contraOpts = useMemo(() => mapCoaToOptions(coaAccounts), [coaAccounts]);
+  const contraLoader = useMemo(() => loadCoaAccounts(), []);
   const [selContra, setSelContra] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -79,7 +71,7 @@ const AddPayment = () => {
 
   const { register, handleSubmit } = useForm({
     defaultValues: {
-      date: new Date().toISOString().slice(0, 10),
+      date: localTodayIso(),
       amount: "",
       reference: "",
       method: "",
@@ -190,15 +182,15 @@ const AddPayment = () => {
           )}
 
           <div className="grid md:grid-cols-2 gap-6">
-            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={new Date().toISOString().slice(0, 10)} />
+            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={localTodayIso()} />
             <FormInput label={t("finance:amount")} name="amount" type="number" step="0.01" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} required />
-            <SelectDropdown label={t("finance:bank_title")} data={bankOpts} selected={selBank} setSelected={setSelBank} hideClear classes="!h-[46px] !rounded-lg" />
+            <ApiSelectDropdown label={t("finance:bank_title")} loadOptions={bankLoader} selected={selBank || {}} setSelected={(v) => setSelBank(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
             {!invoiceId && !billId && (
-              <SelectDropdown
+              <ApiSelectDropdown
                 label={t("finance:contra_account")}
-                data={contraOpts}
-                selected={selContra}
-                setSelected={setSelContra}
+                loadOptions={contraLoader}
+                selected={selContra || {}}
+                setSelected={(v) => setSelContra(v?.id ? v : null)}
                 hideClear
                 placeholder={t("finance:select_contra_account")}
                 classes="!h-[46px] !rounded-lg"

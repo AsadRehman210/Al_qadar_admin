@@ -1,25 +1,21 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadCoaAccounts, bankAccountById } from "global/dropdownLoaders";
 import { SkeletonDetail } from "components/Skeleton";
-import { checkRoleAuth, mapCoaToOptions } from "global/helper";
+import { checkRoleAuth } from "global/helper";
 import { bankTxTypeOptions } from "global/constant";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import {
-  fetchBankAccounts,
-  fetchChartOfAccounts,
-  postBankEntry,
-  showBankAccounts,
-  showBankAccountsLoading,
-  showChartOfAccounts,
-} from "store/slices/financeSlice";
+import { postBankEntry } from "store/slices/financeSlice";
 
 const { add_finance_bank } = alqadar_role_ids;
 
@@ -32,29 +28,34 @@ const AddBankEntry = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { accountId } = useParams();
-  const accounts = useSelector(showBankAccounts);
-  const accountsLoading = useSelector(showBankAccountsLoading);
-  const coaAccounts = useSelector(showChartOfAccounts);
-
+  // The one bank account this entry is for — fetched by id, not picked out
+  // of a bulk list.
+  const [account, setAccount] = useState(null);
+  const [accountsLoading, setAccountsLoading] = useState(true);
   useEffect(() => {
-    if (!accounts.length) dispatch(fetchBankAccounts());
-    if (!coaAccounts.length) dispatch(fetchChartOfAccounts());
-  }, [dispatch, accounts.length, coaAccounts.length]);
-
-  const account = useMemo(() => accounts.find((a) => a.id === accountId), [accounts, accountId]);
+    let cancelled = false;
+    setAccountsLoading(true);
+    bankAccountById(accountId)
+      .then((opt) => { if (!cancelled) setAccount(opt?.bankAccount || null); })
+      .catch(() => { if (!cancelled) setAccount(null); })
+      .finally(() => { if (!cancelled) setAccountsLoading(false); });
+    return () => { cancelled = true; };
+  }, [accountId]);
 
   const [selType, setSelType] = useState(bankTxTypeOptions[0]);
 
-  const contraOpts = useMemo(
-    () => mapCoaToOptions(coaAccounts.filter((a) => a.id !== account?.chartAccountId)),
-    [coaAccounts, account],
+  // Contra account: any CoA account except this bank's own ledger account.
+  const ownChartId = account?.chartAccountId || null;
+  const contraLoader = useMemo(
+    () => loadCoaAccounts(ownChartId ? { excludeId: ownChartId } : {}),
+    [ownChartId],
   );
   const [selContra, setSelContra] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const { register, handleSubmit } = useForm({
     defaultValues: {
-      date: new Date().toISOString().slice(0, 10),
+      date: localTodayIso(),
       amount: "",
       description: "",
       reference: "",
@@ -145,13 +146,14 @@ const AddBankEntry = () => {
               hideClear
               classes="!h-[46px] !rounded-lg"
             />
-            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={new Date().toISOString().slice(0, 10)} />
+            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={localTodayIso()} />
             <FormInput label={t("finance:amount")} name="amount" type="number" step="any" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} required />
-            <SelectDropdown
+            <ApiSelectDropdown
               label={t("finance:contra_account")}
-              data={contraOpts}
-              selected={selContra}
-              setSelected={setSelContra}
+              loadOptions={contraLoader}
+              reloadKey={ownChartId}
+              selected={selContra || {}}
+              setSelected={(v) => setSelContra(v?.id ? v : null)}
               hideClear
               placeholder={t("finance:select_contra_account")}
               classes="!h-[46px] !rounded-lg"

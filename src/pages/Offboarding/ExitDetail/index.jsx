@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
@@ -12,6 +12,7 @@ import {
 } from "react-icons/fi";
 import Button from "components/Button";
 import FormTextarea from "components/FormTextarea";
+import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import ActionPopup from "components/ActionPopup";
 import { SkeletonDetail } from "components/Skeleton";
@@ -35,6 +36,7 @@ import {
   updateClearanceItem,
   saveExitInterview,
   processSettlement,
+  setExitNotice,
   cancelExit,
 } from "store/slices/offboardingSlice";
 import { checkRoleAuth, formatAmount } from "global/helper";
@@ -73,7 +75,7 @@ const ClearanceCard = ({ title, section, item, onCleared, extra, canEdit }) => {
 
       {cleared ? (
         <p className="text-xs text-slate-500 dark:text-white/50">
-          {t("offboarding:cleared_by")} {item.clearedBy} · {item.clearedOn ? dayjs(item.clearedOn).format("YYYY-MM-DD") : ""}
+          {t("offboarding:cleared_by")} {item.clearedByName || "—"} · {item.clearedOn ? dayjs(item.clearedOn).format("DD/MM/YYYY") : ""}
           {item.notes ? ` — ${item.notes}` : ""}
         </p>
       ) : canEdit ? (
@@ -118,7 +120,7 @@ const ExitInterviewCard = ({ exit, onSaved, canEdit }) => {
           <p className="text-sm text-slate-600 dark:text-white/70 mt-3 italic">&quot;{exit.exitInterview.comments}&quot;</p>
         )}
         <p className="text-xs text-slate-400 mt-3">
-          {t("offboarding:submitted_on")} {exit.exitInterview.submittedOn ? dayjs(exit.exitInterview.submittedOn).format("YYYY-MM-DD") : ""}
+          {t("offboarding:submitted_on")} {exit.exitInterview.submittedOn ? dayjs(exit.exitInterview.submittedOn).format("DD/MM/YYYY") : ""}
         </p>
       </div>
     );
@@ -187,6 +189,151 @@ const ExitInterviewCard = ({ exit, onSaved, canEdit }) => {
   );
 };
 
+// Notice period served? When not, the PF is forfeited at settlement — the
+// whole payable PF by default, or the amount the admin enters (0 = pay it).
+const NoticePfCard = ({ exit, canEdit, onSaved, pfPayable }) => {
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const [served, setServed] = useState(exit.noticeServed !== false);
+  const [deduction, setDeduction] = useState(exit.pfNoticeDeduction ?? "");
+  const [note, setNote] = useState(exit.noticeNote || "");
+  const [saving, setSaving] = useState(false);
+  const locked = !canEdit || exit.status === "Completed" || exit.status === "Cancelled";
+  // Once the exit is closed the decision is history — show it read-only.
+  const closed = exit.status === "Completed" || exit.status === "Cancelled";
+
+  useEffect(() => {
+    setServed(exit.noticeServed !== false);
+    setDeduction(exit.pfNoticeDeduction ?? "");
+    setNote(exit.noticeNote || "");
+  }, [exit.noticeServed, exit.pfNoticeDeduction, exit.noticeNote]);
+
+  const save = async () => {
+    if (!served) {
+      if (String(deduction ?? "").trim() === "") {
+        toast.error(t("offboarding:pf_cut_required", "Enter the PF amount to cut (0 to pay the full PF)."));
+        return;
+      }
+      const amount = Number(deduction);
+      if (!Number.isFinite(amount) || amount < 0) {
+        toast.error(t("offboarding:pf_cut_invalid", "Enter a valid PF amount."));
+        return;
+      }
+      if (pfPayable != null && amount > pfPayable) {
+        toast.error(
+          `${t("offboarding:pf_cut_exceeds", "PF to cut can't be more than the employee's PF balance")} (${formatAmount(pfPayable)}).`,
+        );
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      await dispatch(setExitNotice({
+        id: exit.id,
+        data: { noticeServed: served, pfDeduction: served ? null : Number(deduction), note },
+      })).unwrap();
+      toast.success(t("offboarding:notice_saved", "Notice period decision saved"));
+      onSaved?.();
+    } catch (err) {
+      toast.error(err || t("offboarding:notice_save_failed", "Could not save"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (closed) {
+    const notServed = exit.noticeServed === false;
+    return (
+      <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
+        <h2 className="font-semibold text-slate-800 dark:text-white mb-3">{t("offboarding:notice_period", "Notice Period")}</h2>
+        <div className="space-y-2 text-sm">
+          <div className="flex justify-between gap-4">
+            <span className="text-slate-500 dark:text-white/50">{t("offboarding:notice_period", "Notice Period")}</span>
+            <span className={`inline-flex whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold ${notServed ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}`}>
+              {notServed ? t("offboarding:notice_not_served", "Not served") : t("offboarding:notice_served", "Served")}
+            </span>
+          </div>
+          {notServed && (
+            <div className="flex justify-between gap-4">
+              <span className="text-slate-500 dark:text-white/50">{t("offboarding:pf_cut_amount", "PF to cut")}</span>
+              <span className="font-medium text-slate-800 dark:text-white">{formatAmount(exit.pfNoticeDeduction || 0)}</span>
+            </div>
+          )}
+          {exit.noticeNote && (
+            <div className="flex justify-between gap-4">
+              <span className="text-slate-500 dark:text-white/50">{t("offboarding:note", "Note")}</span>
+              <span className="font-medium text-slate-800 dark:text-white text-end">{exit.noticeNote}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
+      <h2 className="font-semibold text-slate-800 dark:text-white mb-1">{t("offboarding:notice_period", "Notice Period")}</h2>
+      <p className="text-xs text-slate-500 dark:text-white/50 mb-4">
+        {exit.noticePeriodDays ? `${exit.noticePeriodDays} ${t("offboarding:days", "days")} · ` : ""}
+        {t("offboarding:notice_pf_hint", "If the notice period wasn't served, PF is not paid — unless you decide to pay some or all of it.")}
+      </p>
+      <div className="flex gap-2 mb-4">
+        {[
+          { v: true, label: t("offboarding:notice_served", "Served") },
+          { v: false, label: t("offboarding:notice_not_served", "Not served") },
+        ].map((o) => (
+          <button
+            key={String(o.v)}
+            type="button"
+            disabled={locked}
+            onClick={() => setServed(o.v)}
+            className={`px-4 py-2 rounded-lg text-sm font-medium border transition-all disabled:opacity-60 ${
+              served === o.v
+                ? o.v ? "bg-emerald-50 border-emerald-400 text-emerald-700" : "bg-rose-50 border-rose-400 text-rose-700"
+                : "bg-white dark:bg-white/5 border-slate-200 dark:border-white/20 text-slate-600 dark:text-white/70"
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {!served && (
+        <div className="space-y-3 mb-4">
+          <FormInput
+            label={t("offboarding:pf_cut_amount", "PF to cut")}
+            required
+            type="number"
+            min={0}
+            decimal
+            decimalPlaces={2}
+            value={deduction}
+            onValueChange={setDeduction}
+            disabled={locked}
+            placeholder={pfPayable != null ? `0 – ${formatAmount(pfPayable)}` : ""}
+            inputClass="!h-10 !rounded-lg"
+          />
+          <p className="text-xs text-slate-400">
+            {pfPayable != null && <>{t("offboarding:pf_available", "PF balance")}: {formatAmount(pfPayable)}. </>}
+            {t("offboarding:pf_cut_hint2", "Enter the full balance to cut all PF, 0 to pay the full PF, or any amount in between.")}
+          </p>
+        </div>
+      )}
+      <FormInput
+        label={t("offboarding:note", "Note")}
+        value={note}
+        onValueChange={setNote}
+        disabled={locked}
+        inputClass="!h-10 !rounded-lg"
+        wrapperClass="mb-4"
+      />
+      {!locked && (
+        <Button type="button" title={t("save")} btn="primary" loading={saving} disabled={saving} onClick={save}
+          className="!w-auto !rounded-lg !h-10 !px-5 !bg-teal-500 !border-0" />
+      )}
+    </div>
+  );
+};
+
 const ExitDetail = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -247,7 +394,9 @@ const ExitDetail = () => {
     queueMicrotask(() => confirmRef.current?.openModal?.(action));
   };
 
-  const confirmCopy = useMemo(() => {
+  // Plain computation, not a hook: this runs after the early returns above,
+  // and a hook here changes the hook count between renders (crashes the page).
+  const confirmCopy = (() => {
     if (!pendingAction) return { title: "", description: "", confirmClass: "" };
     if (pendingAction.type === "cancel") {
       return {
@@ -275,7 +424,7 @@ const ExitDetail = () => {
       description: t("offboarding:confirm_return_asset_desc"),
       confirmClass: "!bg-[var(--color-teal-500)] !border-[var(--color-teal-500)]",
     };
-  }, [pendingAction, t]);
+  })();
 
   const onConfirmAction = async () => {
     if (!pendingAction) return;
@@ -292,7 +441,7 @@ const ExitDetail = () => {
       } else if (pendingAction.type === "return_asset") {
         await dispatch(returnAsset({
           id: pendingAction.assetId,
-          data: { returnDate: dayjs().format("YYYY-MM-DD"), notes: t("offboarding:returned_on_exit") },
+          data: { returnDate: dayjs().format("DD/MM/YYYY"), notes: t("offboarding:returned_on_exit") },
         })).unwrap();
         dispatch(fetchAssets({ assignedToId: exit.employeeId }));
       } else if (pendingAction.type === "settlement") {
@@ -335,7 +484,7 @@ const ExitDetail = () => {
             <div>
               <h1 className="text-3xl font-bold tracking-tight">{employeeName}</h1>
               <p className="text-mutedForeground text-sm mt-1">
-                {emp?.employeeCode} · {designation} · {department}
+                {exit.employeeCode || "—"} · {designation} · {department}
               </p>
             </div>
           </div>
@@ -375,9 +524,9 @@ const ExitDetail = () => {
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:exit_type")}</span>
                 <span className="font-medium text-slate-800 dark:text-white">{optionLabel(exitTypeOptions, exit.exitType, t)}</span>
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:resignation_date")}</span>
-                <span className="font-medium text-slate-800 dark:text-white">{exit.resignationDate ? dayjs(exit.resignationDate).format("YYYY-MM-DD") : "—"}</span>
+                <span className="font-medium text-slate-800 dark:text-white">{exit.resignationDate ? dayjs(exit.resignationDate).format("DD/MM/YYYY") : "—"}</span>
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:last_working_day")}</span>
-                <span className="font-medium text-slate-800 dark:text-white">{exit.lastWorkingDay ? dayjs(exit.lastWorkingDay).format("YYYY-MM-DD") : "—"}</span>
+                <span className="font-medium text-slate-800 dark:text-white">{exit.lastWorkingDay ? dayjs(exit.lastWorkingDay).format("DD/MM/YYYY") : "—"}</span>
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:notice_period_days")}</span>
                 <span className="font-medium text-slate-800 dark:text-white">{exit.noticePeriodDays}</span>
                 <span className="text-slate-500 dark:text-white/50">{t("offboarding:reason")}</span>
@@ -428,6 +577,18 @@ const ExitDetail = () => {
 
           {/* Settlement summary */}
           <div className="space-y-6">
+            {exit.exitType === "Resignation" && (
+              <NoticePfCard
+                exit={exit}
+                canEdit={canEdit}
+                pfPayable={
+                  settlement
+                    ? Math.max(0, (settlement.pfBalance || 0) - ((settlement.pfForfeited || 0) - (settlement.pfNoticeDeducted || 0)))
+                    : null
+                }
+                onSaved={() => { dispatch(fetchExitById(id)); dispatch(fetchSettlementPreview(id)); }}
+              />
+            )}
             <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
               <h2 className="font-semibold text-slate-800 dark:text-white mb-5">{t("offboarding:settlement_summary")}</h2>
               {settlement ? (
@@ -436,18 +597,36 @@ const ExitDetail = () => {
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:pending_salary")} ({settlement.pendingSalaryDays}d)</span>
                     <span className="font-semibold text-slate-800 dark:text-white">{formatAmount(settlement.pendingSalaryAmount)}</span>
                   </div>
+                  {settlement.payrollAlreadyRun && (
+                    <p className="text-xs text-slate-400 -mt-2">{t("offboarding:salary_paid_by_payroll", "This month's salary is paid by its payroll run.")}</p>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:leave_encashment")} ({settlement.encashableDays}d)</span>
                     <span className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.leaveEncashmentAmount)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:pf_balance")}</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.pfBalance)}</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.pfPayout ?? settlement.pfBalance)}</span>
                   </div>
+                  {(settlement.pfForfeited || 0) - (settlement.pfNoticeDeducted || 0) > 0 && (
+                    <p className="text-xs text-amber-600 dark:text-amber-300 -mt-2">
+                      {t("offboarding:pf_forfeited", "Unvested employer PF forfeited")}: {formatAmount((settlement.pfForfeited || 0) - (settlement.pfNoticeDeducted || 0))}
+                    </p>
+                  )}
+                  {settlement.pfNoticeDeducted > 0 && (
+                    <p className="text-xs text-rose-600 dark:text-rose-300 -mt-2">
+                      {t("offboarding:pf_notice_cut", "PF cut — notice period not served")}: {formatAmount(settlement.pfNoticeDeducted)}
+                    </p>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:loan_recovery")}</span>
-                    <span className="font-semibold text-rose-600 dark:text-rose-300">-{formatAmount(settlement.loanOutstanding)}</span>
+                    <span className="font-semibold text-rose-600 dark:text-rose-300">-{formatAmount(settlement.loanRecovered ?? settlement.loanOutstanding)}</span>
                   </div>
+                  {settlement.loanUnrecovered > 0 && (
+                    <p className="text-xs text-rose-600 dark:text-rose-300 -mt-2">
+                      {t("offboarding:loan_unrecovered", "Loan still outstanding (not covered by dues)")}: {formatAmount(settlement.loanUnrecovered)}
+                    </p>
+                  )}
                   <div className="pt-3 mt-2 border-t border-slate-100 dark:border-white/10 flex justify-between items-center">
                     <span className="text-sm font-semibold text-teal-700 dark:text-teal-300">{t("offboarding:net_settlement")}</span>
                     <span className="text-xl font-bold text-teal-700 dark:text-teal-300">{formatAmount(settlement.netSettlement)}</span>
@@ -460,7 +639,7 @@ const ExitDetail = () => {
               <div className="mt-6 pt-4 border-t border-slate-100 dark:border-white/10 space-y-3">
                 {exit.status === EXIT_STATUS.COMPLETED ? (
                   <div className="flex items-center justify-center gap-2 text-sm font-semibold text-emerald-600 dark:text-emerald-300">
-                    <FiCheckCircle className="h-4 w-4" /> {t("offboarding:processed_on")} {exit.settlement?.processedOn ? dayjs(exit.settlement.processedOn).format("YYYY-MM-DD") : ""}
+                    <FiCheckCircle className="h-4 w-4" /> {t("offboarding:processed_on")} {exit.settlement?.processedOn ? dayjs(exit.settlement.processedOn).format("DD/MM/YYYY") : ""}
                   </div>
                 ) : exit.status === EXIT_STATUS.CANCELLED ? (
                   <div className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-400">

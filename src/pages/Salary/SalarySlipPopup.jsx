@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -188,7 +189,7 @@ const SalarySlipPopup = ({ isOpen, onClose, row }) => {
                       <div className="space-y-1">
                         <p className="text-[10px]"><span className="font-semibold text-slate-900">{t("salary:department")}:</span> <span className="text-slate-700">{row.department || "-"}</span></p>
                         <p className="text-[10px]"><span className="font-semibold text-slate-900">{t("salary:bank_ac_no")}:</span> <span className="text-slate-700">{row.accountNo || "-"}</span></p>
-                        <p className="text-[10px]"><span className="font-semibold text-slate-900">{t("salary:join_date")}:</span> <span className="text-slate-700">{row.joiningDate || "-"}</span></p>
+                        <p className="text-[10px]"><span className="font-semibold text-slate-900">{t("salary:join_date")}:</span> <span className="text-slate-700">{formatDisplayDate(row.joiningDate, "-")}</span></p>
                       </div>
                     </div>
 

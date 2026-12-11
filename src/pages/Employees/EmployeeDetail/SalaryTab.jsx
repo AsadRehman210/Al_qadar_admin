@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import {
@@ -80,7 +81,7 @@ const SalaryTab = ({ salary }) => {
     </div>
   );
 
-  const fmtDate = (d) => (d ? new Date(d).toLocaleDateString() : "-");
+  const fmtDate = (d) => (d ? formatDisplayDate(d) : "-");
 
   return (
     <div className="space-y-6">

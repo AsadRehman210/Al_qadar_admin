@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState, useCallback, useRef } from "react";
-import { useDispatch } from "react-redux";
+import { useMemo, useState, useCallback, useRef } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
-import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { makeLoader, loadWarehouses, warehouseById } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
+import { erpGet } from "api/erpClient";
 import Button from "components/Button";
 import { HiOutlinePlusCircle, HiOutlineTrash } from "react-icons/hi2";
-import { fetchVariantsDropdown } from "store/slices/variantSlice";
-import { fetchWarehousesDropdown } from "store/slices/warehouseSlice";
 import { defaultRawLine, defaultOutputLine, defaultOtherCostLine, computeProductionCost } from "../productionHelpers";
 
 const fmtNum = (n) =>
@@ -18,76 +18,43 @@ const fmtNum = (n) =>
 
 const variantOptionLabel = (v) => `${v.sku} — ${v.variantName || v.productName || ""}`.trim();
 
-// One product-type-filtered, server-paginated/searched variant picker.
-// Used per raw line (scoped to that line's warehouse) and once for finished output.
+// One product-type-filtered variant picker (paginated 50 at a time, searched
+// on the server). Used per raw line (scoped to that line's warehouse) and once
+// for finished output. `detailsRef` keeps every variant seen (by id) so the
+// row can read availableQty / costPrice off the selection.
 const useVariantPicker = (productType, warehouseId) => {
-  const dispatch = useDispatch();
-  const [options, setOptions] = useState([]);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
   const detailsRef = useRef({});
-
-  const load = useCallback(
-    async (nextPage, nextSearch) => {
-      setLoading(true);
-      const result = await dispatch(
-        fetchVariantsDropdown({ page: nextPage, search: nextSearch, productType, warehouseId }),
-      ).unwrap();
-      const mapped = (result.result || []).map((v) => ({ ...v, title: variantOptionLabel(v) }));
-      mapped.forEach((v) => { detailsRef.current[v.id] = v; });
-      setOptions((prev) => (nextPage === 1 ? mapped : [...prev, ...mapped]));
-      setPage(nextPage);
-      setHasMore(nextPage < (result.total_pages || 0));
-      setLoading(false);
-    },
-    [dispatch, productType, warehouseId],
+  const [version, setVersion] = useState(0);
+  const loader = useMemo(
+    () =>
+      makeLoader(
+        erpUrls.variants,
+        (v) => {
+          const label = variantOptionLabel(v);
+          detailsRef.current[v.id] = { ...v, title: label };
+          return { ...v, value: v.id, label };
+        },
+        { productType, ...(warehouseId ? { warehouseId } : {}) },
+      ),
+    [productType, warehouseId],
   );
-
-  useEffect(() => {
-    load(1, "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productType, warehouseId]);
-
-  const onApiSearch = useCallback((value) => { setSearch(value); load(1, value); }, [load]);
-  const onLoadMore = useCallback(() => { if (hasMore && !loading) load(page + 1, search); }, [hasMore, loading, load, page, search]);
-
-  return { options, hasMore, loading: loading && page === 1, paginationLoading: loading, onApiSearch, onLoadMore, detailsRef };
-};
-
-const useWarehouseOptions = () => {
-  const dispatch = useDispatch();
-  const [warehouseOptions, setWarehouseOptions] = useState([]);
-  const [warehousePage, setWarehousePage] = useState(1);
-  const [warehouseHasMore, setWarehouseHasMore] = useState(false);
-  const [warehouseLoading, setWarehouseLoading] = useState(false);
-
-  const loadWarehouses = useCallback(
-    async (nextPage, search) => {
-      setWarehouseLoading(true);
-      const result = await dispatch(fetchWarehousesDropdown({ page: nextPage, search })).unwrap();
-      const mapped = (result.result || []).map((w) => ({ ...w, title: `${w.code} — ${w.name}` }));
-      setWarehouseOptions((prev) => (nextPage === 1 ? mapped : [...prev, ...mapped]));
-      setWarehousePage(nextPage);
-      setWarehouseHasMore(nextPage < (result.total_pages || 0));
-      setWarehouseLoading(false);
-    },
-    [dispatch],
-  );
-
-  useEffect(() => {
-    loadWarehouses(1, "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const remember = useCallback((opt) => {
+    if (!opt?.id) return;
+    detailsRef.current[opt.id] = { ...detailsRef.current[opt.id], ...opt };
+    setVersion((n) => n + 1);
   }, []);
-
-  return {
-    warehouseOptions,
-    warehouseHasMore,
-    warehouseLoading,
-    warehousePage,
-    loadWarehouses,
-  };
+  // Label for an id-only selection (edit / renew) — also caches its details.
+  const resolve = useCallback(
+    async (id) => {
+      const res = await erpGet(`${erpUrls.variants}/${id}`);
+      if (!res?.success || !res.result) return null;
+      const label = variantOptionLabel(res.result);
+      remember({ ...res.result, id, title: label });
+      return { value: id, label };
+    },
+    [remember],
+  );
+  return { loader, detailsRef, remember, resolve, version, reloadKey: `${productType}|${warehouseId || ""}` };
 };
 
 const ProductionOrderForm = () => {
@@ -113,7 +80,8 @@ const ProductionOrderForm = () => {
     remove: removeOtherCost,
   } = useFieldArray({ control, name: "otherCostLines" });
 
-  const warehouses = useWarehouseOptions();
+  // Warehouse picker shared by every line: paginated + server-searched.
+  const warehouses = useMemo(() => ({ loader: loadWarehouses() }), []);
   const outputPicker = useVariantPicker("Finished Product");
 
   const variantId = watch("outputVariantId");
@@ -122,8 +90,9 @@ const ProductionOrderForm = () => {
   const isRenew = Boolean(quarantineLotId);
 
   const selVariant = useMemo(
-    () => outputPicker.detailsRef.current[variantId] || outputPicker.options.find((o) => o.id === variantId) || null,
-    [outputPicker.options, variantId],
+    () => outputPicker.detailsRef.current[variantId] || (variantId ? { id: variantId } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [outputPicker.version, variantId],
   );
 
   const watchedRawLines = useWatch({ control, name: "rawLines" });
@@ -196,17 +165,16 @@ const ProductionOrderForm = () => {
             </div>
           </div>
         ) : (
-          <SearchablePaginatedDropdown
+          <ApiSelectDropdown
+            valueKey="id"
             label={t("production:finished_output")}
-            data={outputPicker.options}
-            selected={selVariant}
-            setSelected={(opt) => setValue("outputVariantId", opt?.id ?? "", { shouldValidate: true })}
-            enableApiSearch
-            onApiSearch={outputPicker.onApiSearch}
-            hasMore={outputPicker.hasMore}
-            onLoadMore={outputPicker.onLoadMore}
-            paginationLoading={outputPicker.paginationLoading}
-            loading={outputPicker.loading}
+            loadOptions={outputPicker.loader}
+            resolveOption={outputPicker.resolve}
+            selected={selVariant || {}}
+            setSelected={(opt) => {
+              outputPicker.remember(opt);
+              setValue("outputVariantId", opt?.id ?? "", { shouldValidate: true });
+            }}
             placeholder={t("product:select_product")}
             hideClear
             classes="!h-[46px] !rounded-lg"
@@ -389,11 +357,10 @@ function OutputLineRow({
   t,
 }) {
   const warehouseId = watch(`outputLines.${index}.warehouseId`);
+  const warehouseName = watch(`outputLines.${index}.warehouseName`);
   const selWarehouse = useMemo(
-    () =>
-      warehouses.warehouseOptions.find((o) => o.id === warehouseId) ||
-      (warehouseId ? { id: warehouseId, title: watch(`outputLines.${index}.warehouseName`) || "" } : null),
-    [warehouses.warehouseOptions, warehouseId, watch, index],
+    () => (warehouseId ? { id: warehouseId, title: warehouseName || "" } : null),
+    [warehouseId, warehouseName],
   );
 
   return (
@@ -409,21 +376,16 @@ function OutputLineRow({
             </div>
           </>
         ) : (
-          <SearchablePaginatedDropdown
+          <ApiSelectDropdown
+            valueKey="id"
             label={showLabels ? t("production:output_warehouse") : undefined}
-            data={warehouses.warehouseOptions}
-            selected={selWarehouse}
-            setSelected={(opt) => setValue(`outputLines.${index}.warehouseId`, opt?.id ?? "", { shouldValidate: true })}
-            enableApiSearch
-            onApiSearch={(v) => warehouses.loadWarehouses(1, v)}
-            hasMore={warehouses.warehouseHasMore}
-            onLoadMore={() => {
-              if (warehouses.warehouseHasMore && !warehouses.warehouseLoading) {
-                warehouses.loadWarehouses(warehouses.warehousePage + 1, "");
-              }
+            loadOptions={warehouses.loader}
+            resolveOption={warehouseById}
+            selected={selWarehouse || {}}
+            setSelected={(opt) => {
+              setValue(`outputLines.${index}.warehouseName`, opt?.title ?? "");
+              setValue(`outputLines.${index}.warehouseId`, opt?.id ?? "", { shouldValidate: true });
             }}
-            paginationLoading={warehouses.warehouseLoading}
-            loading={warehouses.warehouseLoading && warehouses.warehousePage === 1}
             hideClear
             classes="!h-[46px] !rounded-lg"
             name={`outputLines.${index}.warehouseId`}
@@ -483,16 +445,16 @@ function RawLineRow({ index, warehouses, watch, setValue, register, errors, show
   const variantId = watch(`rawLines.${index}.variantId`);
   const picker = useVariantPicker("Raw Material", warehouseId || undefined);
 
+  const rawWarehouseName = watch(`rawLines.${index}.warehouseName`);
   const selWarehouse = useMemo(
-    () =>
-      warehouses.warehouseOptions.find((o) => o.id === warehouseId) ||
-      (warehouseId ? { id: warehouseId, title: "" } : null),
-    [warehouses.warehouseOptions, warehouseId],
+    () => (warehouseId ? { id: warehouseId, title: rawWarehouseName || "" } : null),
+    [warehouseId, rawWarehouseName],
   );
 
   const selVariant = useMemo(
-    () => picker.detailsRef.current[variantId] || picker.options.find((o) => o.id === variantId) || null,
-    [picker.options, variantId],
+    () => picker.detailsRef.current[variantId] || (variantId ? { id: variantId } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [picker.version, variantId],
   );
 
   const siblingQty = (allLines || []).reduce((s, l, i) => {
@@ -506,25 +468,18 @@ function RawLineRow({ index, warehouses, watch, setValue, register, errors, show
   return (
     <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50/80 dark:bg-white/5">
       <div className="sm:col-span-3">
-        <SearchablePaginatedDropdown
+        <ApiSelectDropdown
+            valueKey="id"
           label={showLabels ? t("production:raw_warehouse") : undefined}
-          data={warehouses.warehouseOptions}
-          selected={selWarehouse}
+          loadOptions={warehouses.loader}
+          resolveOption={warehouseById}
+          selected={selWarehouse || {}}
           setSelected={(opt) => {
+            setValue(`rawLines.${index}.warehouseName`, opt?.title ?? "");
             setValue(`rawLines.${index}.warehouseId`, opt?.id ?? "", { shouldValidate: true });
             setValue(`rawLines.${index}.variantId`, "");
             setValue(`rawLines.${index}.costPrice`, "");
           }}
-          enableApiSearch
-          onApiSearch={(v) => warehouses.loadWarehouses(1, v)}
-          hasMore={warehouses.warehouseHasMore}
-          onLoadMore={() => {
-            if (warehouses.warehouseHasMore && !warehouses.warehouseLoading) {
-              warehouses.loadWarehouses(warehouses.warehousePage + 1, "");
-            }
-          }}
-          paginationLoading={warehouses.warehouseLoading}
-          loading={warehouses.warehouseLoading && warehouses.warehousePage === 1}
           hideClear
           classes="!h-[46px] !rounded-lg"
           name={`rawLines.${index}.warehouseId`}
@@ -534,20 +489,18 @@ function RawLineRow({ index, warehouses, watch, setValue, register, errors, show
         />
       </div>
       <div className="sm:col-span-4">
-        <SearchablePaginatedDropdown
+        <ApiSelectDropdown
+            valueKey="id"
           label={showLabels ? t("production:raw_material") : undefined}
-          data={picker.options}
-          selected={selVariant}
+          loadOptions={picker.loader}
+          reloadKey={picker.reloadKey}
+          resolveOption={picker.resolve}
+          selected={selVariant || {}}
           setSelected={(opt) => {
+            picker.remember(opt);
             setValue(`rawLines.${index}.variantId`, opt?.id ?? "", { shouldValidate: true });
             setValue(`rawLines.${index}.costPrice`, opt?.costPrice ?? "");
           }}
-          enableApiSearch
-          onApiSearch={picker.onApiSearch}
-          hasMore={picker.hasMore}
-          onLoadMore={picker.onLoadMore}
-          paginationLoading={picker.paginationLoading}
-          loading={picker.loading}
           placeholder={warehouseId ? t("production:select_raw_material") : t("production:select_raw_warehouse_first")}
           emptyMessage={t("production:no_raw_materials")}
           hideClear

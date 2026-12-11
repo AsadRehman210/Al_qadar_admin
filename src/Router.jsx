@@ -529,6 +529,7 @@ function Router() {
               />
               <Route path="attendance" element={<Attendance />} />
               <Route path="attendance/add" element={<AddAttendance />} />
+              <Route path="attendance/edit/:id" element={<AddAttendance />} />
               <Route
                 path="attendance-policy"
                 element={<AttendancePolicy />}

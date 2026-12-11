@@ -2,13 +2,14 @@ import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
 
 const SingleAttendanceTab = ({
   register,
   errors,
   setValue,
   trigger,
-  employeeOptions,
+  employeeLoader,
   selectedEmployee,
   onEmployeeChange,
   selStatus,
@@ -18,15 +19,17 @@ const SingleAttendanceTab = ({
   statusOptions,
   shiftOptions,
   overtimeHours,
+  timeless = false,
+  lockEmployee = false,
 }) => {
   const { t } = useTranslation();
 
   return (
     <>
       <div className="col-span-full">
-        <SelectDropdown
+        <ApiSelectDropdown valueKey="id"
           label={t("attendance:select_employee")}
-          data={employeeOptions}
+          loadOptions={employeeLoader}
           selected={selectedEmployee || {}}
           setSelected={onEmployeeChange}
           name="employee_id"
@@ -35,6 +38,7 @@ const SingleAttendanceTab = ({
           trigger={trigger}
           errors={errors}
           required
+          disabled={lockEmployee}
         />
       </div>
       <FormInput
@@ -44,7 +48,7 @@ const SingleAttendanceTab = ({
         register={register}
         errors={errors}
         required
-        max={new Date().toISOString().split("T")[0]}
+        max={(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })()}
       />
       <SelectDropdown
         label={t("attendance:status")}
@@ -58,6 +62,8 @@ const SingleAttendanceTab = ({
         errors={errors}
         required
       />
+      {!timeless && (
+        <>
       <FormInput
         label={t("attendance:check_in")}
         name="check_in"
@@ -81,6 +87,8 @@ const SingleAttendanceTab = ({
           {overtimeHours} hrs
         </div>
       </div>
+        </>
+      )}
       <FormTextarea
         label={t("attendance:notes")}
         name="notes"

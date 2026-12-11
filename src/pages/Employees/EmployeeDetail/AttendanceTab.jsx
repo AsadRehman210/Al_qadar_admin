@@ -1,3 +1,4 @@
+import { formatTime12 } from "global/helper";
 import { useState, useMemo, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -130,7 +131,7 @@ const AttendanceTab = ({ data }) => {
             }`}
             >
               {DAY_LABELS[d.day]}
-              {d.isWorking ? ` ${d.start}–${d.end}` : ` ${t("employees:day_off")}`}
+              {d.isWorking ? ` ${formatTime12(d.start)}–${formatTime12(d.end)}` : ` ${t("employees:day_off")}`}
             </div>
           ))}
         </div>

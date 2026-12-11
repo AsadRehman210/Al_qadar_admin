@@ -1,11 +1,15 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
+import { useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import { HiOutlineCube } from "react-icons/hi2";
 import { FiArrowRight, FiPackage, FiClock } from "react-icons/fi";
-import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { makeLoader } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import FormInput from "components/FormInput";
 import Button from "components/Button";
 import {
@@ -15,7 +19,7 @@ import {
 } from "store/slices/assetSlice";
 import { SkeletonCards, SkeletonList } from "components/Skeleton";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localTodayIso();
 
 const statusClass = (s) => {
   const m = {
@@ -45,7 +49,13 @@ const AssetsTab = ({ data }) => {
 
   const employeeId = data?.id;
   const [assignedAssets, setAssignedAssets] = useState([]);
-  const [unassignedOptions, setUnassignedOptions] = useState([]);
+  // Unassigned assets picker: paginated + server-searched; `pickerKey`
+  // bumps after every reload so it drops options that were just assigned.
+  const unassignedLoader = useMemo(
+    () => makeLoader(erpUrls.assets, (a) => ({ value: a.id, label: `${a.name} (${a.assetTag})` }), { unassignedOnly: true }),
+    [],
+  );
+  const [pickerKey, setPickerKey] = useState(0);
   const [historyAssets, setHistoryAssets] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -53,21 +63,17 @@ const AssetsTab = ({ data }) => {
     if (!employeeId) return;
     setIsLoading(true);
     try {
-      const [assigned, unassigned, history] = await Promise.all([
+      const [assigned, history] = await Promise.all([
         dispatch(fetchAssetsByQuery({ assignedToId: employeeId })).unwrap(),
-        dispatch(fetchAssetsByQuery({ unassignedOnly: true })).unwrap(),
         dispatch(fetchAssetsByQuery({ historyEmployeeId: employeeId })).unwrap(),
       ]);
       setAssignedAssets(assigned || []);
-      setUnassignedOptions(
-        (unassigned || []).map((a) => ({ id: a.id, title: `${a.name} (${a.assetTag})` })),
-      );
       setHistoryAssets(history || []);
     } catch {
       setAssignedAssets([]);
-      setUnassignedOptions([]);
       setHistoryAssets([]);
     } finally {
+      setPickerKey((k) => k + 1);
       setIsLoading(false);
     }
   };
@@ -159,12 +165,13 @@ const AssetsTab = ({ data }) => {
         <div className="p-5 rounded-2xl border-2 border-teal-200 dark:border-teal-500/30 bg-white dark:bg-white/5 space-y-3">
           <h4 className="font-semibold text-slate-800 dark:text-white">{t("employees:assign_asset")}</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <SelectDropdown
+            <ApiSelectDropdown
               label={t("employees:select_asset")}
               required
-              data={unassignedOptions}
-              selected={assetPick}
-              setSelected={setAssetPick}
+              loadOptions={unassignedLoader}
+              reloadKey={pickerKey}
+              selected={assetPick || {}}
+              setSelected={(v) => setAssetPick(v?.id ? v : null)}
               emptyMessage={t("employees:no_unassigned_assets")}
               labelClass="!text-xs"
             />
@@ -227,7 +234,7 @@ const AssetsTab = ({ data }) => {
                   </span>
                 </div>
                 <p className="text-sm text-slate-500 dark:text-white/60">
-                  {asset.categoryName || "—"} · {t("employees:assigned_since")} {asset.assignedDate ? String(asset.assignedDate).slice(0, 10) : "—"}
+                  {asset.categoryName || "—"} · {t("employees:assigned_since")} {formatDisplayDate(asset.assignedDate, "—")}
                 </p>
                 {latest?.notes && (
                   <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{latest.notes}</p>

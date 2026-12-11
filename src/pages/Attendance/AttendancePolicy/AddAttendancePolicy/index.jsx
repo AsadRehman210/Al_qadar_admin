@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
@@ -32,7 +33,7 @@ const SectionTitle = ({ title, hint }) => (
 
 const BLANK_POLICY = {
   name: "",
-  implementedDate: new Date().toISOString().slice(0, 10),
+  implementedDate: localTodayIso(),
   salaryCalculationDays: 30,
   notes: "",
   rules: {
@@ -132,9 +133,9 @@ const AddAttendancePolicy = () => {
 
   const handleSave = async () => {
     const nextErrors = {};
-    if (!policy.name?.trim() || policy.name.trim().length < 2) nextErrors.name = t("attendance:policy_name_required");
+    if (!policy.name?.trim() || policy.name.trim().length < 2) nextErrors.name = t("attendance:policy_name_error", "Policy name is required (at least 2 characters).");
     if (!policy.implementedDate) nextErrors.implementedDate = t("attendance:implemented_date_required");
-    const today = new Date().toISOString().split("T")[0];
+    const today = localTodayIso();
     if (policy.implementedDate && policy.implementedDate > today) {
       nextErrors.implementedDate = t("attendance:implemented_not_future", "Implemented date cannot be in the future");
     }
@@ -227,10 +228,11 @@ const AddAttendancePolicy = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FormInput
               label={t("attendance:policy_name_required")}
+              required
               name="name"
               value={policy.name}
               onValueChange={(v) => setValue("name", v)}
-              placeholder={t("attendance:policy_profile_optional_name")}
+              placeholder={t("attendance:policy_name_placeholder", "e.g. Standard Office Policy")}
               pattern={/[a-zA-Z0-9\s.'-]/}
               minLength={2}
               maxLength={100}
@@ -244,7 +246,7 @@ const AddAttendancePolicy = () => {
               type="date"
               value={policy.implementedDate}
               onValueChange={(v) => setValue("implementedDate", v)}
-              max={new Date().toISOString().split("T")[0]}
+              max={localTodayIso()}
               inputClass="!h-11"
               labelClass="!text-xs"
               errors={formErrors.implementedDate ? { implementedDate: { message: formErrors.implementedDate } } : undefined}

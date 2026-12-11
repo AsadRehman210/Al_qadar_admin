@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import SearchInput from "components/SearchInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadWarehouses, warehouseById } from "global/dropdownLoaders";
 import { stockLevelFilterOptions } from "global/constant";
 
 const StockFilters = ({
@@ -9,7 +11,6 @@ const StockFilters = ({
   onSearch,
   statusId,
   onStatusIdChange,
-  warehouses = [],
   warehouseId = "all",
   onWarehouseIdChange,
   setPage,
@@ -23,18 +24,8 @@ const StockFilters = ({
     [statusOptions, statusId]
   );
 
-  const warehouseOptions = useMemo(
-    () => [
-      { id: "all", title: t("product:stock_filter_all_warehouses", { defaultValue: "All warehouses" }) },
-      ...warehouses.map((w) => ({ id: w.id, title: `${w.code ? `${w.code} — ` : ""}${w.name}` })),
-    ],
-    [warehouses, t]
-  );
-
-  const selectedWarehouse = useMemo(
-    () => warehouseOptions.find((o) => o.id === warehouseId) || warehouseOptions[0],
-    [warehouseOptions, warehouseId]
-  );
+  // Warehouse filter: paginated + server-searched; cleared = all warehouses.
+  const warehouseLoader = useMemo(() => loadWarehouses(), []);
 
   const handleSearch = (value) => {
     setPage?.(1);
@@ -63,11 +54,12 @@ const StockFilters = ({
       </div>
       <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto lg:min-w-0">
         <div className="min-w-[200px] w-full sm:w-[220px]">
-          <SelectDropdown
-            data={warehouseOptions}
-            selected={selectedWarehouse}
+          <ApiSelectDropdown
+            loadOptions={warehouseLoader}
+            resolveOption={warehouseById}
+            selected={warehouseId && warehouseId !== "all" ? { id: warehouseId } : {}}
             setSelected={handleWarehouse}
-            hideClear
+            placeholder={t("product:stock_filter_all_warehouses", { defaultValue: "All warehouses" })}
             classes="!h-10 !rounded-lg"
           />
         </div>

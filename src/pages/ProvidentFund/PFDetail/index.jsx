@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { tenantCurrency } from "global/currency";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -226,10 +228,10 @@ const PFDetail = () => {
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: t("pf:total_employee_contrib"), value: `SAR ${formatAmount(totalEmployeeContrib)}`, color: "text-blue-600" },
-            { label: t("pf:total_employer_contrib"), value: `SAR ${formatAmount(totalEmployerContrib)}`, color: "text-teal-600" },
-            { label: t("pf:total_contributions"), value: `SAR ${formatAmount(totalContrib)}`, color: "text-slate-700 dark:text-white" },
-            { label: t("pf:current_balance"), value: `SAR ${formatAmount(currentBalance)}`, color: "text-emerald-600 font-bold text-lg" },
+            { label: t("pf:total_employee_contrib"), value: `${tenantCurrency()} ${formatAmount(totalEmployeeContrib)}`, color: "text-blue-600" },
+            { label: t("pf:total_employer_contrib"), value: `${tenantCurrency()} ${formatAmount(totalEmployerContrib)}`, color: "text-teal-600" },
+            { label: t("pf:total_contributions"), value: `${tenantCurrency()} ${formatAmount(totalContrib)}`, color: "text-slate-700 dark:text-white" },
+            { label: t("pf:current_balance"), value: `${tenantCurrency()} ${formatAmount(currentBalance)}`, color: "text-emerald-600 font-bold text-lg" },
           ].map((c) => (
             <div key={c.label} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{c.label}</p>
@@ -280,7 +282,7 @@ const PFDetail = () => {
                   <FormInput label={`${t("pf:basic")} (${t("pf:optional")})`} name="basic" type="number" min={0} decimal decimalPlaces={3} maxLength={10} register={regC} errors={errC} placeholder={t("pf:basic_from_salary_hint")} />
                   <div className="flex items-end">
                     <p className="text-xs text-slate-400">
-                      {policy ? `${policy.employeeRate}% + ${policy.employerRate}% ${t("pf:of_basic")}` : ""}
+                      {policy ? `${t("pf:employee_contrib")}: Salary PF% (${policy.employeeRate}% ${t("pf:of_basic")}) · ${t("pf:employer_contrib")}: × ${policy.employerContributionMultiplier ?? 1}` : ""}
                     </p>
                   </div>
                   <div className="md:col-span-3 flex gap-2 justify-end">
@@ -305,11 +307,11 @@ const PFDetail = () => {
                       <tr key={m.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
                         <td className="px-4 py-3 pl-5 text-slate-400 text-xs">{idx + 1}</td>
                         <td className="px-4 py-3 font-semibold text-slate-800 dark:text-white">{m.month}</td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-white/70">SAR {formatAmount(m.basic)}</td>
-                        <td className="px-4 py-3 text-blue-600">SAR {formatAmount(m.employeeContribution)}</td>
-                        <td className="px-4 py-3 text-teal-600">SAR {formatAmount(m.employerContribution)}</td>
-                        <td className="px-4 py-3 font-semibold">SAR {formatAmount(m.totalContribution)}</td>
-                        <td className="px-4 py-3 font-bold text-emerald-600">SAR {formatAmount(m.balanceAfter)}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-white/70">{tenantCurrency()} {formatAmount(m.basic)}</td>
+                        <td className="px-4 py-3 text-blue-600">{tenantCurrency()} {formatAmount(m.employeeContribution)}</td>
+                        <td className="px-4 py-3 text-teal-600">{tenantCurrency()} {formatAmount(m.employerContribution)}</td>
+                        <td className="px-4 py-3 font-semibold">{tenantCurrency()} {formatAmount(m.totalContribution)}</td>
+                        <td className="px-4 py-3 font-bold text-emerald-600">{tenantCurrency()} {formatAmount(m.balanceAfter)}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${m.status === "Manual" ? "bg-amber-100 text-amber-700" : m.status === "Payroll" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>{m.status}</span>
                         </td>
@@ -363,14 +365,14 @@ const PFDetail = () => {
                     <div key={wd.id} className="rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5 p-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="font-bold text-slate-900 dark:text-white">SAR {formatAmount(wd.amount)} — {wd.type}</p>
-                          <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">{t("pf:requested")}: {wd.createdAt ? new Date(wd.createdAt).toLocaleDateString() : ""}</p>
+                          <p className="font-bold text-slate-900 dark:text-white">{tenantCurrency()} {formatAmount(wd.amount)} — {wd.type}</p>
+                          <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">{t("pf:requested")}: {wd.createdAt ? formatDisplayDate(wd.createdAt) : ""}</p>
                           <p className="text-sm text-slate-700 dark:text-white/80 mt-1">{wd.reason}</p>
                         </div>
                         <div className="text-right">
                           <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status]}`}>{wd.status}</span>
-                          {wd.approvedOn && <p className="text-xs text-slate-400 mt-1">{new Date(wd.approvedOn).toLocaleDateString()}</p>}
-                          {wd.paidOn && <p className="text-xs text-emerald-600 mt-0.5">{t("pf:mark_paid")}: {new Date(wd.paidOn).toLocaleDateString()}</p>}
+                          {wd.approvedOn && <p className="text-xs text-slate-400 mt-1">{formatDisplayDate(wd.approvedOn)}</p>}
+                          {wd.paidOn && <p className="text-xs text-emerald-600 mt-0.5">{t("pf:mark_paid")}: {formatDisplayDate(wd.paidOn)}</p>}
                           {wd.remarks && <p className="text-xs italic text-slate-400 mt-0.5">&quot;{wd.remarks}&quot;</p>}
                         </div>
                       </div>
@@ -402,11 +404,11 @@ const PFDetail = () => {
             <div className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {[
-                  { label: t("pf:total_employee_contrib"), value: `SAR ${formatAmount(totalEmployeeContrib)}`, color: "bg-blue-50 border-blue-200 text-blue-700" },
-                  { label: t("pf:total_employer_contrib"), value: `SAR ${formatAmount(totalEmployerContrib)}`, color: "bg-teal-50 border-teal-200 text-teal-700" },
-                  { label: t("pf:total_contributions"), value: `SAR ${formatAmount(totalContrib)}`, color: "bg-teal-50 border-teal-200 text-teal-700" },
-                  { label: t("pf:total_withdrawn"), value: `SAR ${formatAmount(account?.totalWithdrawn || 0)}`, color: "bg-rose-50 border-rose-200 text-rose-700" },
-                  { label: t("pf:current_balance"), value: `SAR ${formatAmount(currentBalance)}`, color: "bg-emerald-50 border-emerald-200 text-emerald-700" },
+                  { label: t("pf:total_employee_contrib"), value: `${tenantCurrency()} ${formatAmount(totalEmployeeContrib)}`, color: "bg-blue-50 border-blue-200 text-blue-700" },
+                  { label: t("pf:total_employer_contrib"), value: `${tenantCurrency()} ${formatAmount(totalEmployerContrib)}`, color: "bg-teal-50 border-teal-200 text-teal-700" },
+                  { label: t("pf:total_contributions"), value: `${tenantCurrency()} ${formatAmount(totalContrib)}`, color: "bg-teal-50 border-teal-200 text-teal-700" },
+                  { label: t("pf:total_withdrawn"), value: `${tenantCurrency()} ${formatAmount(account?.totalWithdrawn || 0)}`, color: "bg-rose-50 border-rose-200 text-rose-700" },
+                  { label: t("pf:current_balance"), value: `${tenantCurrency()} ${formatAmount(currentBalance)}`, color: "bg-emerald-50 border-emerald-200 text-emerald-700" },
                 ].map((c) => (
                   <div key={c.label} className={`p-5 rounded-2xl border ${c.color}`}>
                     <p className="text-xs opacity-70 mb-1">{c.label}</p>

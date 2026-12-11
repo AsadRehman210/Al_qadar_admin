@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -13,7 +15,7 @@ import { formatAmount } from "global/helper";
 const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
   const { t } = useTranslation();
   const [showForm, setShowForm] = useState(false);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localTodayIso());
   const [amount, setAmount] = useState("");
   const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
   const [reference, setReference] = useState("");
@@ -39,7 +41,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
     try {
       await onAddRefund({ date, amount: Number(amount), method: selMethod.id, reference });
       toast.success(t("sales:refund_recorded", { defaultValue: "Refund recorded." }));
-      setDate(new Date().toISOString().slice(0, 10));
+      setDate(localTodayIso());
       setAmount("");
       setReference("");
       setShowForm(false);
@@ -97,7 +99,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${CN_STATUS_BADGE[r.cnStatus] || ""}`}>{r.cnStatus}</span>
                     </td>
                     <td className="p-3 text-xs text-slate-500">{r.reason}</td>
-                    <td className="p-3 text-xs text-slate-500">{r.date ? String(r.date).slice(0, 10) : "-"}</td>
+                    <td className="p-3 text-xs text-slate-500">{formatDisplayDate(r.date, "-")}</td>
                   </tr>
                 );
               })}
@@ -254,7 +256,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
             <tbody>
               {(invoice.refundHistory || []).map((p, idx) => (
                 <tr key={p.id || `${p.reference || "refund"}-${idx}`} className="border-t border-slate-100 dark:border-white/10">
-                  <td className="p-3">{p.date ? String(p.date).slice(0, 10) : "-"}</td>
+                  <td className="p-3">{formatDisplayDate(p.date, "-")}</td>
                   <td className="p-3 font-medium">{p.amount != null ? `${formatAmount(p.amount)} ${invoice.currency || "SAR"}` : "-"}</td>
                   <td className="p-3">{p.method || "-"}</td>
                   <td className="p-3 font-mono text-xs">{p.reference || "-"}</td>

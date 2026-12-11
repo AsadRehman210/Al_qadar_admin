@@ -22,6 +22,7 @@ import {
 } from "store/slices/payrollBatchSlice";
 import { SkeletonList } from "components/Skeleton";
 import { AuditLine } from "components/AuditMeta";
+import { showUserData } from "store/slices/uniqueSlice";
 
 const { view_special_payment_type, add_special_payment_type, edit_special_payment_type, delete_special_payment_type } = alqadar_role_ids;
 
@@ -47,6 +48,7 @@ const modeLabel = (mode, value) => {
 };
 
 const TypeForm = ({ initial, onSave, onCancel, t }) => {
+  const currency = useSelector(showUserData)?.currency || "SAR";
   const isEdit = !!initial;
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     defaultValues: {
@@ -126,7 +128,7 @@ const TypeForm = ({ initial, onSave, onCancel, t }) => {
       <div className="flex items-end gap-3">
         <div className="w-44">
           <FormInput
-            label={watchedMode === "fixed" ? t("payroll:sp_amount_value_sar") : t("payroll:sp_amount_value_pct")}
+            label={watchedMode === "fixed" ? t("payroll:sp_amount_value_sar", { currency }) : t("payroll:sp_amount_value_pct")}
             name="amountValue" type="number" register={register} errors={errors} required
             min={0} max={watchedMode === "fixed" ? undefined : 100}
             decimal decimalPlaces={3} maxLength={10}

@@ -79,5 +79,7 @@
   "action_failed": "Action failed.",
   "approve_success": "Expense approved.",
   "reject_success": "Expense rejected.",
-  "no_manager_assigned": "No manager assigned"
+  "no_manager_assigned": "No manager assigned",
+  "currency_required": "Currency is required",
+  "confirm_reimburse": "Mark this expense as reimbursed? The payout is posted to Finance."
 }

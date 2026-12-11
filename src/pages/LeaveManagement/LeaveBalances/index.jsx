@@ -4,10 +4,9 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import Button from "components/Button";
-import SelectDropdown from "components/SelectDropdown";
 import { fetchLeaveBalance, showLeaveBalance, showLeaveBalanceLoading, clearLeaveBalance } from "store/slices/leaveSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees } from "global/dropdownLoaders";
 import { SkeletonTable } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -25,30 +24,12 @@ const LeaveBalances = () => {
   const navigate = useNavigate();
   const isRTL = i18n.language === "ar";
 
-  const employees = useSelector(showEmployees);
-  const departments = useSelector(showDepartments);
   const balance = useSelector(showLeaveBalance);
   const balanceLoading = useSelector(showLeaveBalanceLoading);
   const [selEmployee, setSelEmployee] = useState(null);
 
-  useEffect(() => {
-    dispatch(fetchEmployees());
-    dispatch(fetchDepartments());
-  }, [dispatch]);
-
-  const departmentsById = useMemo(
-    () => Object.fromEntries(departments.map((d) => [d.id, d.name])),
-    [departments],
-  );
-
-  const employeeOpts = useMemo(
-    () => employees.map((e) => ({
-      id: e.id,
-      title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
-      department: departmentsById[e.departmentId] || "—",
-    })),
-    [employees, departmentsById],
-  );
+  // Paginated + server-searched employee picker.
+  const employeeLoader = useMemo(() => loadEmployees(), []);
 
   useEffect(() => {
     if (selEmployee?.id) dispatch(fetchLeaveBalance(selEmployee.id));
@@ -81,13 +62,17 @@ const LeaveBalances = () => {
         </div>
 
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
-          <SelectDropdown
-            label={t("leave:employee")}
-            data={employeeOpts}
-            selected={selEmployee}
-            setSelected={setSelEmployee}
-            classes="!h-[46px] !rounded-lg max-w-md"
-          />
+          <div className="max-w-md">
+            <ApiSelectDropdown
+              label={t("leave:employee")}
+              loadOptions={employeeLoader}
+              selected={selEmployee || {}}
+              setSelected={(v) =>
+                setSelEmployee(v?.id ? { ...v, department: v.employee?.departmentName || "—" } : null)
+              }
+              classes="!h-[46px] !rounded-lg"
+            />
+          </div>
         </div>
 
         {!selEmployee ? (
@@ -120,7 +105,14 @@ const LeaveBalances = () => {
                   {balance.map((b) => (
                     <tr key={b.leaveTypeId} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
                       <td className="px-4 py-4 pl-6 font-semibold text-slate-900 dark:text-white">{b.leaveTypeName}</td>
-                      <td className="px-4 py-4 text-center text-slate-600 dark:text-white/70">{b.entitled}</td>
+                      <td className="px-4 py-4 text-center text-slate-600 dark:text-white/70">
+                        {b.entitled}
+                        {b.carriedIn > 0 && (
+                          <span className="block text-[11px] text-teal-600">
+                            {t("leave:incl_carried", "incl.")} {b.carriedIn} {t("leave:carried_forward", "carried fwd")}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-4 text-center font-semibold text-rose-600">{b.taken}</td>
                       <td className="px-4 py-4 text-center text-amber-600">{b.pending}</td>
                       <td className={`px-4 py-4 text-center font-semibold ${b.remaining <= 3 ? "text-amber-600" : "text-emerald-600"}`}>{b.remaining}</td>

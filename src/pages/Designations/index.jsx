@@ -17,6 +17,7 @@ import {
   showDesignationsLoading,
 } from "store/slices/designationSlice";
 import DesignationsTable from "./DesignationsTable";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { add_designation, view_designation } = alqadar_role_ids;
 
@@ -24,7 +25,7 @@ const Designations = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [filters, setFilters] = useListFilters("hr-designations", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-designations", {
     page: 1,
     limitId: tableRows[0].id,
     search: "",
@@ -108,6 +109,7 @@ const Designations = () => {
                     classes="!h-10 !rounded-lg"
                   />
                 </div>
+                <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
               </div>
 
               <DesignationsTable

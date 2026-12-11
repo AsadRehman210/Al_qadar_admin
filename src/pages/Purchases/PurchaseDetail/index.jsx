@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -126,7 +127,7 @@ const PurchaseDetail = () => {
                 ) : (
                   invoice.supplierName
                 )}{" "}
-                • {invoice.date ? String(invoice.date).slice(0, 10) : "-"}
+                • {formatDisplayDate(invoice.date, "-")}
               </span>
               <span
                 className={`inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${

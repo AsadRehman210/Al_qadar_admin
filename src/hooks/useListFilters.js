@@ -96,10 +96,25 @@ export const useListFilters = (moduleKey, defaults) => {
     } catch {
       // ignore
     }
-    setFiltersState(defaultsRef.current);
+    // Reset clears the filters only — the chosen view (cards/table) and page
+    // size are preferences, not filters, so they stay as they are.
+    setFiltersState((prev) => ({
+      ...defaultsRef.current,
+      ...(prev?.viewMode !== undefined ? { viewMode: prev.viewMode } : {}),
+      ...(prev?.limitId !== undefined ? { limitId: prev.limitId } : {}),
+    }));
   };
 
-  return [filters, setFilters, resetFilters];
+  // True when any filter (other than paging / page size) differs from the
+  // module's defaults — drives the "Reset" button on list pages.
+  const isFiltered = Object.keys({ ...defaultsRef.current, ...filters }).some(
+    (k) =>
+      !["page", "limitId", "limit", "pageSize", "viewMode", "tab", "activeTab"].includes(k) &&
+      (filters[k] ?? "") !== (defaultsRef.current?.[k] ?? "") &&
+      !(filters[k] === null && !defaultsRef.current?.[k]),
+  );
+
+  return [filters, setFilters, resetFilters, isFiltered];
 };
 
 export default useListFilters;

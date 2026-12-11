@@ -2,8 +2,9 @@ import { useTranslation } from "react-i18next";
 import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import { employeeStatusFilterOptions } from "global/constant";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
-const EmployeesFilter = ({ filters, setFilters }) => {
+const EmployeesFilter = ({ filters, setFilters, resetFilters, isFiltered }) => {
   const { t } = useTranslation();
 
   const selectedStatus =
@@ -36,6 +37,7 @@ const EmployeesFilter = ({ filters, setFilters }) => {
           classes="!h-10 !rounded-lg"
         />
       </div>
+      <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
     </div>
   );
 };

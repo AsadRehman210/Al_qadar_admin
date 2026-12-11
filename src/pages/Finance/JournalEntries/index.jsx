@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -81,7 +82,7 @@ const JournalEntries = () => {
                         {j.journalNo}
                       </span>
                       <span className="text-mutedForeground text-sm ms-3">
-                        {j.date ? new Date(j.date).toLocaleDateString() : ""}
+                        {j.date ? formatDisplayDate(j.date) : ""}
                       </span>
                     </div>
                     <div className="flex items-center gap-3">

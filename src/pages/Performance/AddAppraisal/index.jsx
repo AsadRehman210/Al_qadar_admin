@@ -53,7 +53,7 @@ const AddAppraisal = () => {
   ]);
 
   const loadEmployeeOptions = useCallback(async ({ page, size, search }) => {
-    const query = buildQuery({ page, limit: size, search, status: "active" });
+    const query = buildQuery({ page, limit: size, search, status: "active,probation" });
     const res = await erpGet(`${erpUrls.employees}?${query}`);
     if (!res?.success) return { options: [], hasNextPage: false };
     return {
@@ -124,6 +124,14 @@ const AddAppraisal = () => {
     }
   }, [existing, isEdit, id, reset, navigate, t]);
 
+  // Picking an employee pre-fills their department (still editable).
+  const onEmployeeChange = (opt) => {
+    setSelEmployee(opt);
+    const dep = opt?.meta?.departmentId;
+    const depName = (dep && typeof dep === "object" ? dep.name : null) || opt?.meta?.departmentName || null;
+    if (depName) setSelDept({ value: depName, label: depName });
+  };
+
   const addKpi = () => setKpis((p) => [...p, { category: "Productivity", goal: "", targetScore: 5, weight: 10 }]);
   const removeKpi = (i) => setKpis((p) => p.filter((_, idx) => idx !== i));
   const updateKpi = (i, k, v) => setKpis((p) => p.map((item, idx) => (idx === i ? { ...item, [k]: v } : item)));
@@ -132,6 +140,14 @@ const AddAppraisal = () => {
   const weightValid = totalWeight === 100;
   const isSelfReview = selEmployee && selReviewer && selEmployee.value === selReviewer.value;
   const canSubmit = !!selEmployee && !!selReviewer && weightValid && !isSelfReview && !submitting;
+
+  // Field-level validation failed (e.g. a KPI goal left empty): say what's
+  // missing instead of silently doing nothing.
+  const onInvalid = () => {
+    if (!selEmployee) return toast.error(t("performance:err_select_employee"));
+    if (!selReviewer) return toast.error(t("performance:err_select_reviewer"));
+    return toast.error(t("performance:err_kpi_goal"));
+  };
 
   const onSubmit = async (data) => {
     if (!selEmployee) { toast.error(t("performance:err_select_employee")); return; }
@@ -208,7 +224,7 @@ const AddAppraisal = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="space-y-6">
           <div className="bg-white dark:bg-white/10 rounded-3xl border border-slate-200 dark:border-white/20 p-8 border-l-4 !border-l-[var(--color-teal-500)]">
             <h3 className={sH}>{t("performance:appraisal_details")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -218,7 +234,7 @@ const AddAppraisal = () => {
                 loadOptions={loadEmployeeOptions}
                 value={selEmployee?.value || null}
                 selectedOption={selEmployee}
-                onOptionChange={setSelEmployee}
+                onOptionChange={onEmployeeChange}
                 placeholder={t("performance:select_employee")}
                 searchable
               />

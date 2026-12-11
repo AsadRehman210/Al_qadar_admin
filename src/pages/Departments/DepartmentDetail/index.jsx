@@ -118,7 +118,7 @@ const DepartmentDetail = () => {
           <DetailField label={t("department:location")} value={dept.location} />
           <DetailField
             label={t("department:established_date")}
-            value={dept.establishedDate ? moment(dept.establishedDate).format("DD-MM-YYYY") : null}
+            value={dept.establishedDate ? moment(dept.establishedDate).format("DD/MM/YYYY") : null}
           />
           <DetailField
             label={t("department:status")}

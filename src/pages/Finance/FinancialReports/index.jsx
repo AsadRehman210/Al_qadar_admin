@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { localTodayIso } from "global/today";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -11,7 +12,6 @@ import {
   fetchProfitAndLoss,
   fetchBalanceSheet,
   fetchCashFlow,
-  fetchChartOfAccounts,
   fetchBudgetVsActual,
   upsertBudget,
   showTrialBalance,
@@ -22,7 +22,6 @@ import {
   showBalanceSheetLoading,
   showCashFlow,
   showCashFlowLoading,
-  showChartOfAccounts,
   showBudgetVsActual,
   showBudgetVsActualLoading,
 } from "store/slices/financeSlice";
@@ -31,6 +30,8 @@ import { SkeletonDetail } from "components/Skeleton";
 import TableState from "components/TableState";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadCoaAccounts, coaById } from "global/dropdownLoaders";
 
 const { view_finance_reports } = alqadar_role_ids;
 
@@ -39,7 +40,7 @@ const TAB = "min-w-[120px] whitespace-nowrap cursor-pointer py-3 px-4 rounded-lg
 const FinancialReports = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localTodayIso();
   const firstOfYear = today.slice(0, 4) + "-01-01";
 
   const [fromDate, setFromDate] = useState(firstOfYear);
@@ -53,7 +54,6 @@ const FinancialReports = () => {
   const bsLoading = useSelector(showBalanceSheetLoading);
   const cashFlow = useSelector(showCashFlow);
   const cfLoading = useSelector(showCashFlowLoading);
-  const chartOfAccounts = useSelector(showChartOfAccounts);
   const budgetVsActual = useSelector(showBudgetVsActual);
   const budgetLoading = useSelector(showBudgetVsActualLoading);
 
@@ -62,11 +62,8 @@ const FinancialReports = () => {
   const [budgetForm, setBudgetForm] = useState({ accountId: "", period: today.slice(0, 7), budgetAmount: "" });
   const [budgetSaving, setBudgetSaving] = useState(false);
 
-  const budgetableAccounts = (chartOfAccounts || []).filter((a) => a.type === "Revenue" || a.type === "Expense");
-  const budgetAcctOpts = [
-    { id: "", title: t("finance:all_accounts") },
-    ...budgetableAccounts.map((a) => ({ id: a.id, title: `${a.code} — ${a.name}` })),
-  ];
+  // Budget account picker: Revenue/Expense accounts, paginated + searched.
+  const budgetAcctLoader = useMemo(() => loadCoaAccounts({ type: "Revenue,Expense" }), []);
   const budgetYearOpts = [currentYear, currentYear - 1, currentYear - 2].map((y) => ({ id: String(y), title: String(y) }));
 
   useEffect(() => {
@@ -74,7 +71,6 @@ const FinancialReports = () => {
     dispatch(fetchProfitAndLoss({ fromDate, toDate }));
     dispatch(fetchBalanceSheet({ asOfDate: toDate }));
     dispatch(fetchCashFlow({ fromDate, toDate }));
-    dispatch(fetchChartOfAccounts());
   }, [dispatch, fromDate, toDate]);
 
   useEffect(() => {
@@ -286,13 +282,14 @@ const FinancialReports = () => {
               <TabPanel>
                 <form onSubmit={handleBudgetSubmit} className="flex flex-wrap gap-3 items-end mb-6 bg-slate-50 dark:bg-white/5 rounded-2xl p-4 border border-slate-200 dark:border-white/10">
                   <div className="min-w-[220px]">
-                    <SelectDropdown
+                    <ApiSelectDropdown
                       label={t("finance:account_name")}
                       labelClass="!text-xs font-medium text-slate-500"
-                      data={budgetAcctOpts}
-                      selected={budgetAcctOpts.find((o) => o.id === budgetForm.accountId) || budgetAcctOpts[0]}
+                      loadOptions={budgetAcctLoader}
+                      resolveOption={coaById}
+                      selected={budgetForm.accountId ? { id: budgetForm.accountId } : {}}
                       setSelected={(opt) => setBudgetForm((f) => ({ ...f, accountId: opt?.id || "" }))}
-                      hideClear
+                      placeholder={t("finance:all_accounts")}
                       classes="!h-10 !rounded-lg"
                     />
                   </div>

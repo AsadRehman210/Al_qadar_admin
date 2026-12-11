@@ -10,7 +10,6 @@ import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows } from "global/constant";
 import { fetchStock, showStock, showStockTotal, showStockLoading, showStockSummary, fetchOpeningStockStatus, showOpeningStockImported, clearStockList } from "store/slices/stockSlice";
-import { fetchWarehouses, showWarehouses } from "store/slices/warehouseSlice";
 import { useListFilters } from "hooks/useListFilters";
 
 const { view_warehouse_stock, add_inventory_opening_stock } = alqadar_role_ids;
@@ -40,12 +39,7 @@ const InventoryStock = () => {
   const totalRecords = useSelector(showStockTotal);
   const loading = useSelector(showStockLoading);
   const summary = useSelector(showStockSummary);
-  const warehouses = useSelector(showWarehouses);
   const openingImported = useSelector(showOpeningStockImported);
-
-  useEffect(() => {
-    dispatch(fetchWarehouses({}));
-  }, [dispatch]);
 
   useEffect(() => {
     dispatch(fetchStock({
@@ -97,7 +91,6 @@ const InventoryStock = () => {
                 onSearch={(v) => setFilters({ search: v, page: 1 })}
                 statusId={statusId}
                 onStatusIdChange={(v) => setFilters({ statusId: v, page: 1 })}
-                warehouses={warehouses}
                 warehouseId={warehouseId}
                 onWarehouseIdChange={(v) => setFilters({ warehouseId: v, page: 1 })}
                 setPage={setPage}

@@ -92,7 +92,6 @@
   "pre_closure_form": "Pre-closure Form",
   "confirm_pre_close": "Confirm Pre-closure",
   "pre_closure_notes": "Notes",
-  "notes": "Notes",
   "delete_success": "Loan record deleted.",
   "err_not_deletable": "This loan can no longer be deleted — it has already been actioned.",
   "add_success": "Loan record added.",
@@ -114,5 +113,10 @@
   "self_service": "Employee Self-Service",
   "hr_direct": "HR / Admin Direct Entry",
   "pre_closure_amount_hint": "Leave blank to settle the full remaining balance.",
-  "rejected_by_manager": "Rejected by line manager."
+  "rejected_by_manager": "Rejected by line manager.",
+  "purpose_required": "Select the loan purpose",
+  "confirm_manager_approve": "Approve this loan request and send it to HR?",
+  "confirm_manager_reject": "Reject this loan request?",
+  "confirm_disburse": "Disburse this loan? The amount is paid out and posted to Finance.",
+  "cancel": "Cancel"
 }

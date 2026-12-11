@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { formatDisplayDate } from "global/helper";
+import { tenantCurrency } from "global/currency";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,6 +9,7 @@ import { FiArrowLeft, FiArrowRight, FiCheck, FiX, FiFileText, FiAlertTriangle } 
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
+import ActionPopup from "components/ActionPopup";
 import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
@@ -84,6 +87,13 @@ const LoanDetail = () => {
   const [rejectReason, setRejectReason] = useState("");
   const [showPreClose, setShowPreClose] = useState(false);
   const [pcAmount, setPcAmount] = useState("");
+  // Manager approve/reject and disbursement go through a confirm popup.
+  const confirmRef = useRef(null);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
+  const askConfirm = (cfg) => {
+    setPendingConfirm(cfg);
+    queueMicrotask(() => confirmRef.current?.openModal());
+  };
 
   if (!checkRoleAuth(view_loan)) return null;
 
@@ -181,9 +191,18 @@ const LoanDetail = () => {
               <FiAlertTriangle className="h-4 w-4" /> {t("requests:manager_approvals")}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" title={t("loans:approve_loan")} disabled={busy} onClick={handleManagerApprove}
+              <Button type="button" title={t("loans:approve_loan")} disabled={busy} onClick={() => askConfirm({
+                title: t("loans:approve_loan"),
+                description: t("loans:confirm_manager_approve", "Approve this loan request and send it to HR?"),
+                run: handleManagerApprove,
+                confirmClass: "!bg-emerald-500 !border-emerald-500",
+              })}
                 className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-emerald-500 hover:!bg-emerald-600" />
-              <Button type="button" title={t("loans:reject_loan")} disabled={busy} onClick={handleManagerReject}
+              <Button type="button" title={t("loans:reject_loan")} disabled={busy} onClick={() => askConfirm({
+                title: t("loans:reject_loan"),
+                description: t("loans:confirm_manager_reject", "Reject this loan request?"),
+                run: handleManagerReject,
+              })}
                 className="!w-auto !rounded-lg !h-9 !px-4 !bg-rose-100 !text-rose-700 dark:!bg-rose-500/20 dark:!text-rose-300" />
             </div>
           </div>
@@ -234,7 +253,12 @@ const LoanDetail = () => {
         {checkRoleAuth(edit_loan) && loan.status === "Approved" && (
           <div className="mb-5 p-4 rounded-2xl bg-teal-50 dark:bg-teal-500/10 border-2 border-teal-200 dark:border-teal-500/30 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-teal-800 dark:text-teal-200">{t("loans:ready_to_disburse")}</p>
-            <Button type="button" title={t("loans:disburse_loan")} disabled={busy} onClick={handleDisburse}
+            <Button type="button" title={t("loans:disburse_loan")} disabled={busy} onClick={() => askConfirm({
+              title: t("loans:disburse_loan"),
+              description: t("loans:confirm_disburse", "Disburse this loan? The amount is paid out and posted to Finance."),
+              run: handleDisburse,
+              confirmClass: "!bg-teal-600 !border-teal-600",
+            })}
               className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-teal-600 hover:!bg-teal-700" />
           </div>
         )}
@@ -251,15 +275,15 @@ const LoanDetail = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
           <div className="p-5 rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10">
             <p className="text-xs text-slate-500 dark:text-white/60">{t("loans:loan_amount")}</p>
-            <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">SAR {formatAmount(loan.loanAmount)}</p>
+            <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">{tenantCurrency()} {formatAmount(loan.loanAmount)}</p>
           </div>
           <div className="p-5 rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10">
             <p className="text-xs text-emerald-600">{t("loans:paid_amount")}</p>
-            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">SAR {formatAmount(paidAmount)}</p>
+            <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">{tenantCurrency()} {formatAmount(paidAmount)}</p>
           </div>
           <div className="p-5 rounded-2xl border border-rose-200 dark:border-rose-500/30 bg-rose-50/50 dark:bg-rose-500/10">
             <p className="text-xs text-rose-600">{t("loans:remaining_amount")}</p>
-            <p className="text-xl font-bold text-rose-700 dark:text-rose-300 mt-1">SAR {formatAmount(remainingAmount)}</p>
+            <p className="text-xl font-bold text-rose-700 dark:text-rose-300 mt-1">{tenantCurrency()} {formatAmount(remainingAmount)}</p>
           </div>
           <div className="p-5 rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10">
             <p className="text-xs text-slate-500 dark:text-white/60">{t("loans:progress")}</p>
@@ -289,7 +313,7 @@ const LoanDetail = () => {
                     min={0}
                     value={pcAmount}
                     onValueChange={setPcAmount}
-                    placeholder={`Max: SAR ${formatAmount(remainingAmount)}`}
+                    placeholder={`Max: ${tenantCurrency()} ${formatAmount(remainingAmount)}`}
                     inputClass="!h-10"
                     labelClass="!text-xs"
                   />
@@ -329,7 +353,7 @@ const LoanDetail = () => {
                     { label: t("loans:loan_type"), value: loan.loanType },
                     { label: t("loans:loan_purpose"), value: loan.loanPurpose },
                     { label: t("loans:interest_percent"), value: loan.interestPercent ? `${loan.interestPercent}%` : "-" },
-                    { label: t("loans:per_month_installment"), value: `SAR ${formatAmount(loan.monthlyDeduction)}` },
+                    { label: t("loans:per_month_installment"), value: `${tenantCurrency()} ${formatAmount(loan.monthlyDeduction)}` },
                     { label: t("loans:applied_via"), value: loan.appliedVia === "employee" ? t("loans:self_service") : t("loans:hr_direct") },
                     { label: t("created_by"), value: loan.createdByName },
                     { label: t("updated_by"), value: loan.updatedByName },
@@ -358,8 +382,8 @@ const LoanDetail = () => {
                   <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/20">
                     <h4 className="font-semibold text-slate-900 dark:text-white mb-3 text-purple-600">{t("loans:pre_closure")}</h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-                      <p><span className="text-slate-500 dark:text-white/60">{t("loans:pre_closure_amount")}:</span><br /><strong>SAR {formatAmount(loan.preClosureAmount)}</strong></p>
-                      <p><span className="text-slate-500 dark:text-white/60">{t("loans:pre_closure_date")}:</span><br />{loan.preClosureDate ? new Date(loan.preClosureDate).toLocaleDateString() : "-"}</p>
+                      <p><span className="text-slate-500 dark:text-white/60">{t("loans:pre_closure_amount")}:</span><br /><strong>{tenantCurrency()} {formatAmount(loan.preClosureAmount)}</strong></p>
+                      <p><span className="text-slate-500 dark:text-white/60">{t("loans:pre_closure_date")}:</span><br />{loan.preClosureDate ? formatDisplayDate(loan.preClosureDate) : "-"}</p>
                     </div>
                   </div>
                 )}
@@ -398,7 +422,7 @@ const LoanDetail = () => {
               <div className={panelClass}>
                 <h4 className="font-bold text-lg text-slate-900 dark:text-white mb-2">{t("loans:emi_schedule")}</h4>
                 <p className="text-sm text-slate-500 dark:text-white/70 mb-4">
-                  {t("loans:paid_amount")}: SAR {formatAmount(paidAmount)} · {t("loans:remaining_amount")}: SAR {formatAmount(remainingAmount)}
+                  {t("loans:paid_amount")}: {tenantCurrency()} {formatAmount(paidAmount)} · {t("loans:remaining_amount")}: {tenantCurrency()} {formatAmount(remainingAmount)}
                 </p>
                 {schedule.length === 0 ? (
                   <p className="text-slate-500 dark:text-white/60 py-8 text-center">{t("loans:not_disbursed_yet")}</p>
@@ -416,8 +440,8 @@ const LoanDetail = () => {
                         {schedule.map((row) => (
                           <tr key={row.installmentNo} className={`border-t border-slate-100 dark:border-white/5 ${row.paid ? "bg-emerald-50/50 dark:bg-emerald-500/5" : ""}`}>
                             <td className="px-4 py-2.5">{row.installmentNo}</td>
-                            <td className="px-4 py-2.5">{row.dueDate ? new Date(row.dueDate).toLocaleDateString() : "-"}</td>
-                            <td className="px-4 py-2.5">SAR {formatAmount(row.emiAmount)}</td>
+                            <td className="px-4 py-2.5">{row.dueDate ? formatDisplayDate(row.dueDate) : "-"}</td>
+                            <td className="px-4 py-2.5">{tenantCurrency()} {formatAmount(row.emiAmount)}</td>
                             <td className="px-4 py-2.5">{formatAmount(row.principal)}</td>
                             <td className="px-4 py-2.5">{formatAmount(row.interest)}</td>
                             <td className="px-4 py-2.5">{formatAmount(row.balance)}</td>
@@ -445,6 +469,19 @@ const LoanDetail = () => {
           </TabPanels>
         </TabGroup>
       </div>
+      <ActionPopup
+        ref={confirmRef}
+        title={pendingConfirm?.title}
+        description={pendingConfirm?.description}
+        confirm={t("yes")}
+        cancel={t("cancel")}
+        loading={busy}
+        confirmClass={pendingConfirm?.confirmClass}
+        onClick={() => {
+          const run = pendingConfirm?.run;
+          if (run) run().finally(() => confirmRef.current?.closeModal());
+        }}
+      />
     </div>
   );
 };

@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -112,7 +113,7 @@ const Payable = () => {
                             <Link to={`/purchases/detail/${row.id}`} className="hover:underline">{row.invoiceNumber}</Link>
                           )}
                         </td>
-                        <td className="px-4 py-4 align-middle">{row.date ? String(row.date).slice(0, 10) : "—"}</td>
+                        <td className="px-4 py-4 align-middle">{formatDisplayDate(row.date, "—")}</td>
                         <td className="px-4 py-4 align-middle text-end tabular-nums font-semibold">
                           {(Number(row.balanceDue) || 0) > 0 ? `${formatAmount(row.balanceDue)} ${row.currency}` : "—"}
                         </td>

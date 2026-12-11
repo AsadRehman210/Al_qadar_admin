@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -41,7 +43,7 @@ const PaymentHistoryTab = ({ customer }) => {
   const [amount, setAmount] = useState("");
   const [invoiceNumber, setInvoiceNumber] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [payDate, setPayDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [payDate, setPayDate] = useState(() => localTodayIso());
   const [payAmount, setPayAmount] = useState("");
   const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
   const [reference, setReference] = useState("");
@@ -272,7 +274,7 @@ const PaymentHistoryTab = ({ customer }) => {
                   className="border-t border-slate-100 dark:border-white/5"
                 >
                   <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                    {pay.date ? String(pay.date).slice(0, 10) : "-"}
+                    {formatDisplayDate(pay.date, "-")}
                   </td>
                   <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
                     {formatAmount(pay.amount)} {customer.currency || "SAR"}

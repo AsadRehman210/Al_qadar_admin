@@ -48,24 +48,24 @@ export default function PhoneNumberInput({
     }
   }, [isReset]);
 
-  const changePhone = (phone) => {
-    if (!phone) {
-      setCode("");
+  const changePhone = (phone, countryData) => {
+    // Only the country's dial code left = nothing entered.
+    const onlyDialCode = countryData?.dialCode && String(phone || "").replace(/\D/g, "") === String(countryData.dialCode);
+    if (!phone || onlyDialCode) {
+      // Keep the dial code on screen (so the chosen country stays) but store nothing.
+      setCode(phone ? (phone.startsWith("+") ? phone : `+${phone}`) : "");
       setValue(name, "", { shouldValidate: true });
       trigger(name);
       return;
     }
 
     const formattedPhone = phone.startsWith("+") ? phone : `+${phone}`;
-    const parsedNumber = parsePhoneNumberFromString(formattedPhone);
 
-    if (skipValidation || parsedNumber?.isValid()) {
-      setCode(formattedPhone);
-      setValue(name, formattedPhone, { shouldValidate: true });
-    } else {
-      setValue(name, "", { shouldValidate: true });
-      setCode(formattedPhone);
-    }
+    // Keep what was typed: an incomplete/invalid number is reported as
+    // "invalid" by the field's own validate rule (it used to be blanked, which
+    // then showed a misleading "is required").
+    setCode(formattedPhone);
+    setValue(name, formattedPhone, { shouldValidate: true });
 
     trigger(name); // Always trigger after setting value
   };
@@ -102,6 +102,13 @@ export default function PhoneNumberInput({
           required: required
             ? (typeof required === "string" ? required : t("phone_number_required"))
             : false,
+          validate: (v) => {
+            // Only the dial code ("+966") counts as empty.
+            const digits = String(v || "").replace(/\D/g, "");
+            if (!v || digits.length <= 4) return true;
+            if (skipValidation) return true;
+            return Boolean(parsePhoneNumberFromString(String(v))?.isValid()) || t("phone_number_invalid", "Enter a valid phone number");
+          },
         })}
         value={code || ""}
       />
@@ -114,7 +121,7 @@ export default function PhoneNumberInput({
       >
         <div className="grow">
           <PhoneInput
-            country={country || "pk"}
+            country={country || "sa"}
             value={code}
             onChange={changePhone}
             inputProps={{

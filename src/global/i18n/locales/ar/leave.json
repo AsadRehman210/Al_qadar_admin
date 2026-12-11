@@ -21,7 +21,6 @@
   "hr_approvals_desc": "الطلبات المعتمدة من المدير في انتظار الموافقة النهائية من الموارد البشرية",
   "pending_manager_desc": "في انتظار موافقة المدير المباشر",
   "pending_hr_desc": "وافق المدير — في انتظار الموافقة النهائية من HR",
-
   "approval_flow_title": "سير عمل الموافقة",
   "approval_progress": "تقدم الموافقة",
   "step_apply": "مقدم",
@@ -39,7 +38,6 @@
   "cancel_request": "إلغاء الطلب",
   "all_clear": "لا يوجد شيء!",
   "no_pending_approvals": "لا توجد موافقات معلقة في الوقت الحالي.",
-
   "leave_number": "رقم الإجازة",
   "employee": "الموظف",
   "leave_type": "نوع الإجازة",
@@ -61,17 +59,14 @@
   "reason_placeholder": "اذكر سبب الإجازة...",
   "attachments": "المرفقات",
   "submit_request": "تقديم الطلب",
-
   "all_status": "جميع الحالات",
   "all_types": "جميع الأنواع",
   "all_departments": "جميع الأقسام",
   "search": "ابحث عن موظف أو رقم إجازة...",
-
   "total": "الإجمالي",
   "pending": "معلق",
   "approved": "معتمد",
   "rejected": "مرفوض",
-
   "type_name": "اسم نوع الإجازة",
   "days_per_year": "أيام / سنة",
   "carry_forward": "ترحيل",
@@ -88,16 +83,13 @@
   "confirm_delete_type": "هل أنت متأكد أنك تريد حذف نوع الإجازة هذا؟ لا يمكن التراجع عن ذلك.",
   "delete_leave": "حذف الإجازة",
   "confirm_delete_leave": "هل أنت متأكد أنك تريد حذف طلب الإجازة هذا؟",
-
   "entitled": "المستحق",
   "taken": "المأخوذ",
   "remaining": "المتبقي",
   "total_taken": "الإجمالي المأخوذ",
   "year": "السنة",
-
   "view_details": "عرض التفاصيل",
   "view_in_leave_management": "عرض في إدارة الإجازات",
-
   "err_invalid_dates": "يجب أن يكون تاريخ الانتهاء في نفس تاريخ البدء أو بعده.",
   "err_past_date": "لا يمكن أن يكون تاريخ البدء في الماضي.",
   "err_min_notice_one": "يتطلب هذا النوع من الإجازات إشعارًا مسبقًا لا يقل عن {{count}} يوم.",
@@ -115,7 +107,6 @@
   "delete_success": "تم حذف طلب الإجازة.",
   "err_not_deletable": "لا يمكن حذف الإجازات المعتمدة — قم بإلغائها من صفحة التفاصيل بدلاً من ذلك.",
   "includes_holiday": "يتضمن هذا النطاق عطلة رسمية للشركة: {{holidays}}",
-
   "type_save_success": "تم حفظ نوع الإجازة.",
   "type_save_failed": "فشل حفظ نوع الإجازة.",
   "type_delete_success": "تم حذف نوع الإجازة.",
@@ -123,5 +114,7 @@
   "select_employee_hint": "اختر موظفًا لعرض أرصدة إجازاته.",
   "cancel_success": "تم إلغاء طلب الإجازة.",
   "action_success": "تم تنفيذ الإجراء بنجاح.",
-  "action_failed": "فشل الإجراء. حاول مرة أخرى."
+  "action_failed": "فشل الإجراء. حاول مرة أخرى.",
+  "day_type": "نوع اليوم",
+  "actions": "الإجراءات"
 }

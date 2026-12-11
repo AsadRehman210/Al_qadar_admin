@@ -4,7 +4,7 @@ import { FiBook, FiAward, FiCode } from "react-icons/fi";
 
 // Dates come back from the API as full ISO timestamps (e.g.
 // "2026-08-02T00:00:00.000Z") — display just the date, not the time/TZ.
-const fmtDate = (d) => (d ? dayjs(d).format("DD MMM YYYY") : "");
+const fmtDate = (d) => (d ? dayjs(d).format("DD/MM/YYYY") : "");
 
 const QualificationTab = ({ data }) => {
   const { t } = useTranslation();

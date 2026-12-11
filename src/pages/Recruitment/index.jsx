@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,8 @@ import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { toast } from "react-toastify";
 import Pagination from "components/Pagination";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadDepartments, departmentById } from "global/dropdownLoaders";
 import SearchInput from "components/SearchInput";
 import DataState from "components/DataState";
 import Table from "components/Table";
@@ -29,8 +31,9 @@ import {
 import JobStatusMenu from "./JobStatusMenu";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { erpGet, buildQuery } from "api/erpClient";
-import { erpUrls } from "global/config";
+import ResetFiltersButton from "components/ResetFiltersButton";
+
+
 
 const { view_recruitment, add_recruitment, edit_recruitment, delete_recruitment } = alqadar_role_ids;
 
@@ -79,7 +82,7 @@ const Recruitment = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const jobDeleteRef = useRef();
-  const [filters, setFilters] = useListFilters("talent-recruitment", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("talent-recruitment", {
     search: "",
     statusId: null,
     deptId: null,
@@ -95,19 +98,8 @@ const Recruitment = () => {
   const totalRecords = useSelector(showJobsTotal);
   const loading = useSelector(showJobsLoading);
   const summary = useSelector(showJobsSummary);
-  const [departmentOpts, setDepartmentOpts] = useState([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const query = buildQuery({ page: 1, limit: 500 });
-      const res = await erpGet(`${erpUrls.departments}?${query}`);
-      if (!cancelled && res?.success) {
-        setDepartmentOpts((res.result || []).map((d) => ({ id: d.id, title: d.name })));
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  // Paginated + server-searched department filter.
+  const deptLoader = useMemo(() => loadDepartments(), []);
 
   const refreshJobs = () => dispatch(fetchJobs({
     page,
@@ -128,8 +120,10 @@ const Recruitment = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch]);
 
-  const selStatus = jobStatusOptions.find((o) => o.id === filters.statusId) || null;
-  const selDept = departmentOpts.find((o) => o.id === filters.deptId) || null;
+  // "All Statuses" is a real option so the filter can be switched back to all.
+  const statusFilterOptions = [{ id: "", title: "recruitment:all_statuses" }, ...jobStatusOptions];
+  const selStatus = statusFilterOptions.find((o) => o.id === (filters.statusId || "")) || statusFilterOptions[0];
+  const selDept = filters.deptId ? { id: filters.deptId } : {};
 
   const experienceLabel = (value) => {
     const opt = jobExperienceOptions.find((o) => o.id === value);
@@ -189,12 +183,13 @@ const Recruitment = () => {
           />
         </div>
         <div className="w-full sm:w-44">
-          <SelectDropdown data={jobStatusOptions} selected={selStatus} setSelected={(v) => setFilters({ statusId: v?.id || null, page: 1 })} placeholder="recruitment:all_statuses" classes="!h-10 !rounded-md" />
+          <SelectDropdown data={statusFilterOptions} selected={selStatus} setSelected={(v) => setFilters({ statusId: v?.id || null, page: 1 })} placeholder="recruitment:all_statuses" classes="!h-10 !rounded-md" />
         </div>
         <div className="w-full sm:w-52">
-          <SelectDropdown data={departmentOpts} selected={selDept} setSelected={(v) => setFilters({ deptId: v?.id || null, page: 1 })} placeholder="recruitment:all_departments" classes="!h-10 !rounded-md" />
+          <ApiSelectDropdown loadOptions={deptLoader} resolveOption={departmentById} selected={selDept} setSelected={(v) => setFilters({ deptId: v?.id || null, page: 1 })} placeholder="recruitment:all_departments" classes="!h-10 !rounded-md" />
         </div>
         <ViewToggle viewMode={viewMode} onChange={handleViewChange} t={t} />
+        <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
       </div>
 
       {viewMode === "cards" ? (

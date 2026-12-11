@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useTranslation } from "react-i18next";
 
 const NotesLogsTab = ({ supplier }) => {
@@ -34,7 +35,7 @@ const NotesLogsTab = ({ supplier }) => {
                   className="border-t border-slate-100 dark:border-white/5"
                 >
                   <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                    {note.date}
+                    {formatDisplayDate(note.date)}
                   </td>
                   <td className="px-4 py-3 text-slate-900 dark:text-white">
                     {note.text}

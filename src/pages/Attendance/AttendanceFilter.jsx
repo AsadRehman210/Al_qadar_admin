@@ -2,8 +2,9 @@ import { useTranslation } from "react-i18next";
 import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import { attendanceStatusFilterOptions } from "global/constant";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
-const AttendanceFilter = ({ filters, setFilters }) => {
+const AttendanceFilter = ({ filters, setFilters, resetFilters, isFiltered }) => {
   const { t } = useTranslation();
 
   const selectedStatus =
@@ -44,6 +45,7 @@ const AttendanceFilter = ({ filters, setFilters }) => {
           </div>
         </div>
       </div>
+      <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
     </div>
   );
 };

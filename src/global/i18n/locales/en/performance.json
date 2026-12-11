@@ -4,17 +4,14 @@
   "new_appraisal": "New Appraisal",
   "edit_appraisal": "Edit Appraisal",
   "appraisal_setup_desc": "Set KPIs and goals for the appraisal cycle",
-
   "total_appraisals": "Total Appraisals",
   "finalized": "Finalized",
   "avg_rating": "Avg Rating",
   "awaiting_review": "Awaiting Review",
   "in_review": "In Review",
-
   "search_placeholder": "Search employee or appraisal no...",
   "all_statuses": "All Statuses",
   "all_cycles": "All Cycles",
-
   "col_appraisal_no": "Appraisal #",
   "col_employee": "Employee",
   "col_department": "Department",
@@ -25,7 +22,6 @@
   "col_status": "Status",
   "no_appraisals": "No appraisals found",
   "not_rated_yet": "Not rated yet",
-
   "appraisal_details": "Appraisal Details",
   "employee_label": "Employee",
   "reviewer_label": "Reviewer / Manager",
@@ -39,7 +35,6 @@
   "period_placeholder": "e.g. Jan 2025 — Mar 2025",
   "self_comment_label": "Employee Self-Assessment (optional)",
   "self_comment_placeholder": "Write a brief self-assessment...",
-
   "kpis_goals": "KPIs & Goals",
   "total_weight": "Total Weight",
   "weight_must_be_100": "must total 100%",
@@ -51,7 +46,6 @@
   "add_kpi": "Add KPI",
   "create_appraisal": "Create Appraisal",
   "update_appraisal": "Update",
-
   "err_select_employee": "Select an employee.",
   "err_select_reviewer": "Select a reviewer.",
   "err_self_review": "Reviewer cannot be the same person as the employee being appraised.",
@@ -62,7 +56,6 @@
   "save_failed": "Could not save appraisal.",
   "action_failed": "Could not complete this action.",
   "not_editable": "Only draft appraisals can be edited.",
-
   "status_draft": "Draft",
   "status_submitted": "Submitted",
   "status_under_review": "Under Review",
@@ -82,7 +75,6 @@
   "kpi_innovation": "Innovation",
   "kpi_leadership": "Leadership",
   "kpi_customer_focus": "Customer Focus",
-
   "confirm_submit_title": "Submit for review",
   "confirm_submit_desc": "Submit this appraisal for review? The employee will no longer be able to edit KPIs.",
   "confirm_start_review_title": "Start review",
@@ -90,7 +82,6 @@
   "confirm_finalize_title": "Finalize appraisal",
   "confirm_finalize_desc": "Finalize this appraisal with the selected rating? This cannot be undone.",
   "finalize_after_review": "Start the review before finalizing.",
-
   "not_found": "Appraisal not found",
   "submit_for_review": "Submit for Review",
   "start_review": "Start Review",
@@ -98,12 +89,10 @@
   "overview_tab": "Overview",
   "kpis_tab": "KPIs & Goals",
   "feedback_tab": "Feedback",
-
   "step_draft": "Draft",
   "step_submitted": "Submitted",
   "step_under_review": "Under Review",
   "step_finalized": "Finalized",
-
   "field_cycle": "Cycle",
   "field_period": "Period",
   "field_reviewer": "Reviewer",
@@ -114,13 +103,11 @@
   "pending": "Pending",
   "overall_rating": "Overall Rating",
   "weighted_score": "Weighted Score",
-
   "col_goal": "Goal",
   "col_weight": "Weight",
   "col_target": "Target",
   "col_achieved": "Achieved",
   "col_progress": "Progress",
-
   "self_assessment": "Employee Self-Assessment",
   "no_self_assessment": "No self-assessment submitted yet.",
   "manager_comment": "Manager Comment",
@@ -130,15 +117,20 @@
   "overall_rating_label": "Overall Rating (1–5)",
   "hr_comment_label": "HR Comment",
   "hr_comment_placeholder": "Enter your review comment...",
-
   "appraisal_submitted_toast": "Appraisal submitted for review.",
   "review_started_toast": "Review started.",
   "appraisal_finalized_toast": "Appraisal finalized.",
-
   "rating_exceptional": "Exceptional",
   "rating_exceeds": "Exceeds Expectations",
   "rating_meets": "Meets Expectations",
   "rating_needs_improvement": "Needs Improvement",
   "rating_unsatisfactory": "Unsatisfactory",
-  "view_in_performance": "View in Performance"
+  "view_in_performance": "View in Performance",
+  "scores_saved": "Scores saved",
+  "save_scores": "Save scores",
+  "increment_applied": "Increment applied",
+  "score_all_kpis": "Score every KPI (KPIs tab) — the overall rating is their weighted average.",
+  "increment_percent": "Salary increment % (optional)",
+  "increment_from": "Effective from",
+  "increment_from_required": "Choose the date the increment takes effect"
 }

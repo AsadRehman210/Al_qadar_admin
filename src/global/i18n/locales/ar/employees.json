@@ -227,7 +227,6 @@
   "join_date": "تاريخ الانضمام",
   "earnings": "الأرباح",
   "amount_pkr": "المبلغ (PKR)",
-  "deductions": "الخصومات",
   "basic_pay": "الراتب الأساسي",
   "gross_pay": "إجمالي الراتب",
   "net_pay_transfer": "صافي الراتب (التحويل)",
@@ -303,5 +302,7 @@
   "salary_save_failed": "تم حفظ الموظف، لكن فشل حفظ سجل الراتب الأولي",
   "delete_success": "تم حذف الموظف بنجاح",
   "delete_failed": "فشل حذف الموظف",
-  "fill_required_fields": "يرجى التحقق من هذه الحقول:"
+  "fill_required_fields": "يرجى التحقق من هذه الحقول:",
+  "status": "الحالة",
+  "status_contract_ended": "انتهى العقد"
 }

@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -8,17 +9,16 @@ import { IoAdd, IoTrash } from "react-icons/io5";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
-import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadCoaAccounts } from "global/dropdownLoaders";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
-  fetchChartOfAccounts,
   fetchVendorBillById,
   createVendorBill,
   updateVendorBill,
   clearCurrentVendorBill,
-  showChartOfAccounts,
   showCurrentVendorBill,
   showCurrentVendorBillLoading,
 } from "store/slices/financeSlice";
@@ -35,29 +35,22 @@ const AddBill = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const accounts = useSelector(showChartOfAccounts);
   const existing = useSelector(showCurrentVendorBill);
   const loading = useSelector(showCurrentVendorBillLoading);
-
-  useEffect(() => {
-    if (!accounts.length) dispatch(fetchChartOfAccounts());
-  }, [dispatch, accounts.length]);
 
   useEffect(() => {
     if (id) dispatch(fetchVendorBillById(id));
     return () => dispatch(clearCurrentVendorBill());
   }, [dispatch, id]);
 
-  const expenseOpts = useMemo(
-    () => accounts.filter((a) => a.type === "Expense").map((a) => ({ id: a.id, title: `${a.code} — ${a.name}` })),
-    [accounts],
-  );
+  // Expense account picker per line: paginated + server-searched.
+  const expenseLoader = useMemo(() => loadCoaAccounts({ type: "Expense" }), []);
 
   const [lines, setLines] = useState([emptyLine()]);
   const [submitting, setSubmitting] = useState(false);
 
   const { register, handleSubmit, reset, watch } = useForm({
-    defaultValues: { vendorName: "", vendorContact: "", billNumber: "", billDate: new Date().toISOString().slice(0, 10), dueDate: "" },
+    defaultValues: { vendorName: "", vendorContact: "", billNumber: "", billDate: localTodayIso(), dueDate: "" },
   });
   const billDate = watch("billDate");
 
@@ -173,7 +166,7 @@ const AddBill = () => {
             <FormInput label={t("finance:supplier")} name="vendorName" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} required />
             <FormInput label={t("contact")} name="vendorContact" pattern={/[a-zA-Z0-9\s.'&,-]/} maxLength={100} register={register} />
             <FormInput label={t("finance:bill_ref")} name="billNumber" pattern={/[A-Za-z0-9\-/]/} minLength={2} maxLength={100} register={register} required />
-            <FormInput label={t("finance:posted_date")} name="billDate" type="date" register={register} required max={new Date().toISOString().slice(0, 10)} />
+            <FormInput label={t("finance:posted_date")} name="billDate" type="date" register={register} required max={localTodayIso()} />
             <FormInput label={t("finance:due_date")} name="dueDate" type="date" register={register} required min={billDate || undefined} />
           </div>
 
@@ -199,12 +192,12 @@ const AddBill = () => {
                   wrapperClass="w-full"
                   inputClass="!h-[46px] !rounded-lg"
                 />
-                <SelectDropdown
+                <ApiSelectDropdown
                   label={t("finance:category")}
                   labelClass="!text-xs"
-                  data={expenseOpts}
-                  selected={line.account}
-                  setSelected={(opt) => updateLine(line.key, { account: opt })}
+                  loadOptions={expenseLoader}
+                  selected={line.account || {}}
+                  setSelected={(opt) => updateLine(line.key, { account: opt?.id ? opt : null })}
                   hideClear
                   classes="!h-[46px] !rounded-lg"
                 />

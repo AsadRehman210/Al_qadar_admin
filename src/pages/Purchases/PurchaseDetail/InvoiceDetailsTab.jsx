@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useTranslation } from "react-i18next";
 import { lineTotal } from "global/helper";
 import { paymentStatusBadge, purchaseStatusBadge } from "global/constant";
@@ -46,7 +47,7 @@ const InvoiceDetailsTab = ({
         <DetailField label={t("purchase:date")} value={String(invoice.date).slice(0, 10)} />
         <DetailField
           label={t("purchase:expected_delivery")}
-          value={invoice.expectedDelivery ? String(invoice.expectedDelivery).slice(0, 10) : "—"}
+          value={formatDisplayDate(invoice.expectedDelivery, "—")}
         />
         <DetailField
           label={t("purchase:warehouse")}
@@ -190,7 +191,7 @@ const InvoiceDetailsTab = ({
                   <td className="p-3">{formatAmount(line.price)}</td>
                   <td className="p-3">{line.unit}</td>
                   <td className="p-3 text-slate-600 dark:text-white/80 text-xs whitespace-nowrap">
-                    {line.expiryDate ? String(line.expiryDate).slice(0, 10) : "—"}
+                    {formatDisplayDate(line.expiryDate, "—")}
                   </td>
                   <td className="p-3 font-semibold">{formatAmount(base)}</td>
                   <td className="p-3">{lineTaxPercent}%</td>

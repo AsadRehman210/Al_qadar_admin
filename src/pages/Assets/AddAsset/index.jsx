@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm } from "react-hook-form";
@@ -9,16 +10,16 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadAssetCategories, assetCategoryById, toSelected } from "global/dropdownLoaders";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth, toDateInput } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { assetDepreciationMethodOptions, paymentMethodOptions } from "global/constant";
 import {
-  fetchAssetCategories,
   fetchAssetById,
   createAsset,
   updateAsset,
-  showAssetCategories,
   showCurrentAsset,
   showCurrentAssetLoading,
   clearCurrentAsset,
@@ -34,23 +35,16 @@ const AddAsset = () => {
   const isRTL = i18n.language === "ar";
   const [submitting, setSubmitting] = useState(false);
 
-  const categories = useSelector(showAssetCategories);
   const existing = useSelector(showCurrentAsset);
   const loading = useSelector(showCurrentAssetLoading);
-
-  useEffect(() => {
-    dispatch(fetchAssetCategories());
-  }, [dispatch]);
 
   useEffect(() => {
     if (id) dispatch(fetchAssetById(id));
     return () => dispatch(clearCurrentAsset());
   }, [dispatch, id]);
 
-  const categoryOpts = useMemo(
-    () => categories.filter((c) => c.status === "Active").map((c) => ({ id: c.id, title: `${c.code} — ${c.name}` })),
-    [categories],
-  );
+  // Active categories, paginated + server-searched.
+  const categoryLoader = useMemo(() => loadAssetCategories({ status: "Active" }), []);
 
   const paymentStatusOpts = useMemo(
     () => [
@@ -95,7 +89,7 @@ const AddAsset = () => {
   const needsPaidFields =
     isOpeningCreate && (selPayStatus?.id === "Partial" || selPayStatus?.id === "Cleared");
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localTodayIso();
   const { register, handleSubmit, reset, setValue, trigger, getValues, watch, formState: { errors } } = useForm({
     mode: "onChange",
     defaultValues: {
@@ -110,10 +104,8 @@ const AddAsset = () => {
     },
   });
 
-  const applyCategoryDefaults = (categoryId) => {
-    if (id || !categoryId) return;
-    const cat = categories.find((c) => c.id === categoryId);
-    if (!cat) return;
+  const applyCategoryDefaults = (cat) => {
+    if (id || !cat) return;
     const method =
       assetDepreciationMethodOptions.find((o) => o.id === cat.defaultDepreciationMethod) ||
       assetDepreciationMethodOptions[0];
@@ -139,13 +131,17 @@ const AddAsset = () => {
         paymentDate: todayStr,
         paymentReference: "",
       });
-      setSelCategory(categoryOpts.find((o) => o.id === existing.categoryId) || null);
+      if (existing.categoryId) {
+        assetCategoryById(existing.categoryId)
+          .then((opt) => opt && setSelCategory(toSelected(opt)))
+          .catch(() => {});
+      }
       setSelDeprMethod(
         assetDepreciationMethodOptions.find((o) => o.id === existing.depreciationMethod) ||
           assetDepreciationMethodOptions[0],
       );
     }
-  }, [id, existing, reset, categoryOpts, todayStr]);
+  }, [id, existing, reset, todayStr]);
 
   useEffect(() => {
     if (id && !checkRoleAuth(edit_asset)) { toast.error(t("asset:not_authorized")); navigate("/assets"); }
@@ -268,14 +264,14 @@ const AddAsset = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <FormInput label={t("asset:asset_name")} name="name" register={register} errors={errors} required
                 pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={100} />
-              <SelectDropdown
+              <ApiSelectDropdown
                 label={t("asset:category")}
-                data={categoryOpts}
-                selected={selCategory}
+                loadOptions={categoryLoader}
+                selected={selCategory || {}}
                 setSelected={(opt) => {
-                  setSelCategory(opt || null);
+                  setSelCategory(opt?.id ? opt : null);
                   setValue("categoryId", opt?.id ?? "");
-                  applyCategoryDefaults(opt?.id);
+                  applyCategoryDefaults(opt?.category);
                 }}
                 placeholder={t("asset:select_category")}
                 hideClear

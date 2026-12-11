@@ -66,7 +66,7 @@
   "back_to_pf": "Back to Provident Fund",
   "pf_policy_settings": "PF Policy Settings",
   "policy_settings_desc": "Configure global Provident Fund contribution rates and rules",
-  "policy_note": "Changes to PF rates will affect all future payroll calculations. Existing contributions are not retroactively updated.",
+  "policy_note": "The PF rate is captured on each employee's salary when it is set up. A changed rate applies to employees set up (or enrolled in PF) after the change — existing salaries and contributions are not changed.",
   "employee_rate": "Employee Contribution Rate",
   "employer_rate": "Employer Contribution Rate",
   "employer_multiplier": "Employer Contribution Multiplier (Payroll)",

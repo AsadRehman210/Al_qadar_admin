@@ -1,6 +1,8 @@
+import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { FiArrowLeft, FiPlus, FiTrash2 } from "react-icons/fi";
 import { toast } from "react-toastify";
@@ -8,11 +10,13 @@ import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import FormInput from "components/FormInput";
 import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader, makeLoader, warehouseById, toSelected } from "global/dropdownLoaders";
 import { stockIssueTypeOptions } from "global/constant";
 import { erpGet, buildQuery } from "api/erpClient";
 import { erpUrls } from "global/config";
-import { fetchWarehousesDropdown, showWarehouseDropdownOptions, showWarehouseDropdownPage, showWarehouseDropdownHasMore, showWarehouseDropdownLoading, resetWarehouseDropdown } from "store/slices/warehouseSlice";
-import { fetchVariantsDropdown, showVariantDropdownOptions, showVariantDropdownPage, showVariantDropdownHasMore, showVariantDropdownLoading, resetVariantDropdown } from "store/slices/variantSlice";
+import { resetWarehouseDropdown } from "store/slices/warehouseSlice";
+import { resetVariantDropdown } from "store/slices/variantSlice";
 import { createStockIssue, clearCurrentStockIssue } from "store/slices/stockIssueSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -20,7 +24,7 @@ import { alqadar_role_ids } from "global/alqadarRoles";
 const { add_warehouse_issue } = alqadar_role_ids;
 
 const formatBatchTitle = (b) => {
-  const exp = b.expiryDate ? String(b.expiryDate).slice(0, 10) : "—";
+  const exp = formatDisplayDate(b.expiryDate, "—");
   const qty = Number(b.remainingQty) || 0;
   const label = b.batchNo || (b.id ? String(b.id).slice(-6) : "—");
   return `Exp ${exp} · Qty ${qty} · ${label}`;
@@ -34,38 +38,8 @@ const toBatchSelection = (b) => ({
   batchNo: b.batchNo || null,
 });
 
-const useDropdownSource = (fetchThunk, selectors, titleFn, extraParams, enabled = true) => {
-  const dispatch = useDispatch();
-  const options = useSelector(selectors.options);
-  const page = useSelector(selectors.page);
-  const hasMore = useSelector(selectors.hasMore);
-  const loading = useSelector(selectors.loading);
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    if (enabled) dispatch(fetchThunk({ page: 1, search: "", ...extraParams }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, enabled, JSON.stringify(extraParams)]);
-
-  const onApiSearch = (value) => {
-    setSearch(value);
-    if (enabled) dispatch(fetchThunk({ page: 1, search: value, ...extraParams }));
-  };
-  const onLoadMore = () => {
-    if (enabled && hasMore && !loading) dispatch(fetchThunk({ page: page + 1, search, ...extraParams }));
-  };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const data = useMemo(() => (enabled ? options.map((o) => ({ ...o, title: titleFn(o) })) : []), [enabled, options]);
-  return {
-    data,
-    loading: enabled && loading && page === 1,
-    paginationLoading: enabled && loading && page > 1,
-    hasMore: enabled && hasMore,
-    onApiSearch,
-    onLoadMore,
-  };
-};
+// One blank item row (same shape as Stock Transfer's).
+const emptyLine = () => ({ variant: null, batch: null, qty: 1 });
 
 /** One issue line: product + batch + qty. Batches load for the selected variant in the warehouse. */
 const IssueLineRow = ({
@@ -73,8 +47,7 @@ const IssueLineRow = ({
   item,
   items,
   warehouseId,
-  productOptions,
-  variantSource,
+  productLoader,
   onChange,
   onRemove,
   canRemove,
@@ -156,7 +129,7 @@ const IssueLineRow = ({
     const raw = batchOptionsRaw.find((b) => String(b.id) === String(item.batch.id));
     if (!raw) return;
     const nextRaw = Number(raw.remainingQty) || 0;
-    const expOf = (d) => (d ? String(d).slice(0, 10) : "");
+    const expOf = (d) => (formatDisplayDate(d, "—"));
     if (
       nextRaw !== Number(item.batch.remainingQty) ||
       (raw.batchNo || null) !== (item.batch.batchNo || null) ||
@@ -185,19 +158,13 @@ const IssueLineRow = ({
   return (
     <div className="grid grid-cols-1 md:grid-cols-6 gap-3 p-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-slate-100 dark:border-white/10">
       <div className="md:col-span-2">
-        <SearchablePaginatedDropdown
-          key={`${warehouseId || "none"}-${item.variant?.id || index}`}
+        <ApiSelectDropdown
           label={t("product")}
           labelClass="text-xs font-medium text-slate-600 dark:text-white/60"
-          data={productOptions}
-          selected={item.variant}
-          setSelected={(v) => onChange({ variant: v, batch: null })}
-          enableApiSearch
-          onApiSearch={variantSource.onApiSearch}
-          hasMore={variantSource.hasMore}
-          onLoadMore={variantSource.onLoadMore}
-          paginationLoading={variantSource.paginationLoading}
-          loading={variantSource.loading}
+          loadOptions={productLoader}
+          reloadKey={warehouseId}
+          selected={item.variant || {}}
+          setSelected={(v) => onChange({ variant: v?.id ? v : null, batch: null })}
           hideClear
           disabled={!warehouseId}
           classes="!h-[40px] !rounded-lg"
@@ -272,21 +239,13 @@ const AddStockIssue = () => {
     };
   }, [dispatch]);
 
-  const warehouseSource = useDropdownSource(
-    fetchWarehousesDropdown,
-    {
-      options: showWarehouseDropdownOptions,
-      page: showWarehouseDropdownPage,
-      hasMore: showWarehouseDropdownHasMore,
-      loading: showWarehouseDropdownLoading,
-    },
-    (w) => `${w.code} — ${w.name}`,
-  );
+  // Warehouse picker: paginated (50/page), server-searched.
+  const warehouseLoader = useMemo(() => recordLoader(erpUrls.warehouses, (w) => `${w.code} — ${w.name}`), []);
 
   const defaultWhId = searchParams.get("wh") || "";
   const [selWh, setSelWh] = useState(null);
   const [selType, setSelType] = useState(stockIssueTypeOptions[0]);
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(localTodayIso());
   const [issuedTo, setIssuedTo] = useState("");
   const [reference, setReference] = useState("");
   const [issuedBy, setIssuedBy] = useState("");
@@ -296,27 +255,29 @@ const AddStockIssue = () => {
 
   const warehouseId = selWh?.id || "";
 
-  // Only variants with stock in the selected warehouse (same as Stock Transfer).
-  const variantSource = useDropdownSource(
-    fetchVariantsDropdown,
-    {
-      options: showVariantDropdownOptions,
-      page: showVariantDropdownPage,
-      hasMore: showVariantDropdownHasMore,
-      loading: showVariantDropdownLoading,
-    },
-    (v) => `${v.sku} — ${v.productName}${v.variantName ? ` (${v.variantName})` : ""}`,
-    { warehouseId },
-    !!warehouseId,
+  // Only variants with stock in the selected warehouse (same as Stock Transfer),
+  // paginated + server-searched; empty until a warehouse is picked.
+  const productLoader = useMemo(
+    () => makeLoader(
+      erpUrls.variants,
+      (v) => ({
+        ...v,
+        value: v.id,
+        label: `${v.sku} — ${v.productName}${v.variantName ? ` (${v.variantName})` : ""} · ${t("available_qty", { defaultValue: "Qty" })}: ${v.availableQty ?? 0}`,
+      }),
+      () => (warehouseId ? { warehouseId } : false),
+    ),
+    [warehouseId, t],
   );
 
+  // ?wh= preselects a warehouse (resolved by id, not from a loaded page).
   useEffect(() => {
-    if (!selWh && defaultWhId && warehouseSource.data.length) {
-      const match = warehouseSource.data.find((w) => w.id === defaultWhId);
-      if (match) setSelWh(match);
-    }
+    if (selWh || !defaultWhId) return;
+    let cancelled = false;
+    warehouseById(defaultWhId).then((o) => { if (!cancelled && o) setSelWh(toSelected(o)); }).catch(() => {});
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [warehouseSource.data]);
+  }, [defaultWhId]);
 
   useEffect(() => {
     if (prevWhIdRef.current && prevWhIdRef.current !== warehouseId) {
@@ -325,21 +286,12 @@ const AddStockIssue = () => {
     prevWhIdRef.current = warehouseId;
   }, [warehouseId]);
 
-  const productOptions = useMemo(
-    () =>
-      variantSource.data.map((v) => ({
-        ...v,
-        title: `${v.title} · ${t("available_qty", { defaultValue: "Qty" })}: ${v.availableQty ?? 0}`,
-      })),
-    [variantSource.data, t],
-  );
-
   const updateLine = (index, patch) => {
     setItems((prev) => prev.map((it, i) => (i === index ? { ...it, ...patch } : it)));
   };
 
   const handleWarehouseChange = (w) => {
-    setSelWh(w);
+    setSelWh(w?.id ? w : null);
   };
 
   const handleSubmit = async (e) => {
@@ -367,7 +319,7 @@ const AddStockIssue = () => {
       toast.error(t("date_required", { defaultValue: "Date is required" }));
       return;
     }
-    const today = new Date().toISOString().split("T")[0];
+    const today = localTodayIso();
     if (date > today) {
       toast.error(t("date_not_future", { defaultValue: "Date cannot be in the future" }));
       return;
@@ -463,18 +415,12 @@ const AddStockIssue = () => {
           {t("issue_details")}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          <SearchablePaginatedDropdown
+          <ApiSelectDropdown
             label={`${t("warehouse")} *`}
             labelClass="text-xs font-medium text-slate-600 dark:text-white/60"
-            data={warehouseSource.data}
-            selected={selWh}
+            loadOptions={warehouseLoader}
+            selected={selWh || {}}
             setSelected={handleWarehouseChange}
-            enableApiSearch
-            onApiSearch={warehouseSource.onApiSearch}
-            hasMore={warehouseSource.hasMore}
-            onLoadMore={warehouseSource.onLoadMore}
-            paginationLoading={warehouseSource.paginationLoading}
-            loading={warehouseSource.loading}
             hideClear
             classes="!h-[46px] !rounded-lg"
           />
@@ -487,7 +433,7 @@ const AddStockIssue = () => {
               value={date}
               onValueChange={setDate}
               inputClass="!h-[46px] !rounded-lg"
-              max={new Date().toISOString().split("T")[0]}
+              max={localTodayIso()}
             />
           </div>
           <SelectDropdown
@@ -566,8 +512,7 @@ const AddStockIssue = () => {
               item={item}
               items={items}
               warehouseId={selWh?.id}
-              productOptions={productOptions}
-              variantSource={variantSource}
+              productLoader={productLoader}
               onChange={(patch) => updateLine(i, patch)}
               onRemove={() => setItems((prev) => prev.filter((_, idx) => idx !== i))}
               canRemove={items.length > 1}

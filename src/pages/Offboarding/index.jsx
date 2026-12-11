@@ -24,6 +24,7 @@ import {
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { AuditLine } from "components/AuditMeta";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { view_offboarding, add_offboarding } = alqadar_role_ids;
 
@@ -44,7 +45,7 @@ const Offboarding = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [filters, setFilters] = useListFilters("talent-offboarding", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("talent-offboarding", {
     search: "",
     filterStatus: null,
     page: 1,
@@ -131,6 +132,7 @@ const Offboarding = () => {
               classes="!h-10 !rounded-lg"
             />
           </div>
+          <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
         </div>
 
         <DataState loading={loading} data={list} text={t("offboarding:no_exits")}>
@@ -148,7 +150,7 @@ const Offboarding = () => {
                       {(e.employeeName || "?").split(" ").map((n) => n[0]).join("").slice(0, 2)}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-bold text-slate-800 dark:text-white">{e.employeeName || "?"}</p>
+                      <p className="font-bold text-slate-800 dark:text-white">{e.employeeName || "—"}</p>
                       <p className="text-xs text-slate-500 dark:text-white/50 flex items-center gap-1.5">
                         <LuBriefcase className="h-3.5 w-3.5" /> {e.designation} · {e.department}
                       </p>
@@ -161,7 +163,7 @@ const Offboarding = () => {
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-white/50">
                   <span>{t("offboarding:exit_type")}: <strong className="text-slate-700 dark:text-white/80">{optionLabel(exitTypeOptions, e.exitType, t)}</strong></span>
                   <span className="flex items-center gap-1.5">
-                    <LuCalendarDays className="h-3.5 w-3.5" /> {t("offboarding:last_working_day")}: {dayjs(e.lastWorkingDay).format("DD MMM YYYY")}
+                    <LuCalendarDays className="h-3.5 w-3.5" /> {t("offboarding:last_working_day")}: {dayjs(e.lastWorkingDay).format("DD/MM/YYYY")}
                   </span>
                 </div>
                 <AuditLine record={e} className="mt-2" />

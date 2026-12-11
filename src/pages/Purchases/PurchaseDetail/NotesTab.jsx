@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useTranslation } from "react-i18next";
 
 const NotesTab = ({ invoice, panelClass }) => {
@@ -24,7 +25,7 @@ const NotesTab = ({ invoice, panelClass }) => {
             className="rounded-xl border border-slate-200 dark:border-white/20 p-4 bg-slate-50/80 dark:bg-white/5"
           >
             <div className="flex flex-wrap justify-between gap-2 text-xs text-slate-500 dark:text-white/50 mb-1">
-              <span>{n.date}</span>
+              <span>{formatDisplayDate(n.date)}</span>
               <span>{n.createdBy}</span>
             </div>
             <p className="text-sm text-slate-800 dark:text-white/90">{n.text}</p>

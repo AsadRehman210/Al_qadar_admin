@@ -85,6 +85,17 @@ export const fetchSettlementPreview = createAsyncThunk(
   },
 );
 
+// HR: was the notice period served? If not, how much PF to cut
+// (pfDeduction blank/null = the whole PF; 0 = pay it anyway).
+export const setExitNotice = createAsyncThunk(
+  "offboarding/setExitNotice",
+  async ({ id, data }, { rejectWithValue }) => {
+    const response = await erpPatch(`${erpUrls.exits}/${id}/notice`, data);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 export const processSettlement = createAsyncThunk(
   "offboarding/processSettlement",
   async (id, { rejectWithValue }) => {
@@ -103,12 +114,22 @@ export const cancelExit = createAsyncThunk(
   },
 );
 
+// Action responses (notice, clearance, settlement…) don't carry the
+// populated employee fields — keep the ones already loaded.
+const EMPLOYEE_FIELDS = ["employeeName", "employeeCode", "department", "designation"];
+const keepEmployeeFields = (prev, next) => {
+  if (!prev) return next;
+  const merged = { ...next };
+  EMPLOYEE_FIELDS.forEach((k) => { if (merged[k] == null && prev[k] != null) merged[k] = prev[k]; });
+  return merged;
+};
+
 const upsertExit = (state, exit) => {
   if (!exit) return;
   const idx = state.exits.findIndex((e) => e.id === exit.id);
-  if (idx !== -1) state.exits[idx] = exit;
+  if (idx !== -1) state.exits[idx] = keepEmployeeFields(state.exits[idx], exit);
   else state.exits.unshift(exit);
-  if (state.currentExit?.id === exit.id) state.currentExit = exit;
+  if (state.currentExit?.id === exit.id) state.currentExit = keepEmployeeFields(state.currentExit, exit);
 };
 
 const offboardingSlice = createSlice({

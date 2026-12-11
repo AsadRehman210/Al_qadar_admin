@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
@@ -80,10 +81,10 @@ const AttendancePolicyDetail = () => {
             <h1 className="text-2xl font-bold tracking-tight">{policy.name}</h1>
             <p className="text-sm text-mutedForeground mt-1">
               {isCurrent
-                ? t("attendance:policy_active_since", { date: new Date(policy.implementedDate).toLocaleDateString() })
+                ? t("attendance:policy_active_since", { date: formatDisplayDate(policy.implementedDate) })
                 : t("attendance:policy_ended_range", {
-                    start: new Date(policy.implementedDate).toLocaleDateString(),
-                    end: policy.endDate ? new Date(policy.endDate).toLocaleDateString() : "",
+                    start: formatDisplayDate(policy.implementedDate),
+                    end: policy.endDate ? formatDisplayDate(policy.endDate) : "",
                   })}
             </p>
           </div>
@@ -156,8 +157,8 @@ const AttendancePolicyDetail = () => {
           <div className="space-y-6">
             <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
               <h2 className="font-semibold text-slate-800 dark:text-white mb-3">{t("attendance:summary")}</h2>
-              <InfoRow label={t("attendance:implemented_date")} value={policy.implementedDate ? new Date(policy.implementedDate).toLocaleDateString() : null} />
-              <InfoRow label={t("attendance:end_date")} value={policy.endDate ? new Date(policy.endDate).toLocaleDateString() : t("attendance:current_policy")} />
+              <InfoRow label={t("attendance:implemented_date")} value={policy.implementedDate ? formatDisplayDate(policy.implementedDate) : null} />
+              <InfoRow label={t("attendance:end_date")} value={policy.endDate ? formatDisplayDate(policy.endDate) : t("attendance:current_policy")} />
               <InfoRow label={t("attendance:policy_salary_days_label")} value={policy.salaryCalculationDays} />
               <InfoRow label={t("created_by")} value={policy.createdByName} />
               <InfoRow label={t("updated_by")} value={policy.updatedByName} />

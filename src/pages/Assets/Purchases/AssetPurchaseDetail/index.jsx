@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate, useParams } from "react-router";
@@ -40,7 +42,7 @@ const paymentLabelKey = (s) => {
   return null;
 };
 
-const todayIso = () => new Date().toISOString().slice(0, 10);
+const todayIso = () => localTodayIso();
 
 const translatePaymentMethod = (method, t) => {
   if (!method) return "";
@@ -60,7 +62,7 @@ const AssetPurchaseDetail = () => {
   const loading = useSelector(showCurrentAssetPurchaseLoading);
   const [posting, setPosting] = useState(false);
   const [paying, setPaying] = useState(false);
-  const [payDate, setPayDate] = useState(new Date().toISOString().slice(0, 10));
+  const [payDate, setPayDate] = useState(localTodayIso());
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState(null);
   const [payRef, setPayRef] = useState("");
@@ -132,7 +134,7 @@ const AssetPurchaseDetail = () => {
       toast.success(t("purchase:payment_recorded"));
       setPayAmount("");
       setPayRef("");
-      setPayDate(new Date().toISOString().slice(0, 10));
+      setPayDate(localTodayIso());
       setPayMethod(payMethodOpts[0] || null);
     } catch (err) {
       toast.error(err?.message || err || "");
@@ -148,7 +150,7 @@ const AssetPurchaseDetail = () => {
           className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 dark:bg-white/10 dark:border-white/20" iconClass="!text-lg" />
         <div className="flex-1 min-w-0">
           <h1 className="text-3xl font-bold">{current.purchaseNumber}</h1>
-          <p className="text-mutedForeground">{current.supplierName} · {current.date ? String(current.date).slice(0, 10) : "—"}</p>
+          <p className="text-mutedForeground">{current.supplierName} · {formatDisplayDate(current.date, "—")}</p>
         </div>
         {current.status === "Draft" && checkRoleAuth(edit_asset_purchase) && (
           <div className="flex gap-2">

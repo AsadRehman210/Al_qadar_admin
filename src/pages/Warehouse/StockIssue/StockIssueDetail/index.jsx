@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -109,7 +110,7 @@ const StockIssueDetail = () => {
             )}
           </div>
           <p className="text-slate-500 dark:text-white/50 text-sm mt-1">
-            {issue.date ? String(issue.date).slice(0, 10) : "—"}
+            {formatDisplayDate(issue.date, "—")}
           </p>
         </div>
         {canReverse && (
@@ -187,7 +188,7 @@ const StockIssueDetail = () => {
                       {item.batchNo || (item.batchId ? String(item.batchId).slice(-6) : "—")}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/70">
-                      {item.expiryDate ? String(item.expiryDate).slice(0, 10) : "—"}
+                      {formatDisplayDate(item.expiryDate, "—")}
                     </td>
                     <td className="px-4 py-3 text-end font-semibold text-slate-900 dark:text-white">
                       {Number(item.qty || 0).toLocaleString()}

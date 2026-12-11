@@ -7,6 +7,7 @@ import { formatCnic } from "global/helper";
 import DOMPurify from "dompurify";
 import IBAN from "iban";
 import { ibanLengths } from "global/constant";
+import DateField from "components/DateField";
 
 // Arabic Unicode range — allow Arabic wherever pattern allows A–Z (English + Arabic both)
 const ARABIC_CHAR_REGEX = /[\u0600-\u06FF]/;
@@ -333,6 +334,7 @@ export default function FormInput({
   };
 
   const isControlled = typeof register !== "function";
+  const InputTag = inType === "date" && !decimal ? DateField : "input";
 
   const runValidate = (value) => {
       if (name === "password" && getValues && getValues(name) !== "********" && !skipPasswordStrength) {
@@ -426,7 +428,8 @@ export default function FormInput({
             }`}
           />
         ) : null}
-        <input
+        {/* type="date" → DateField: same native input, shown as DD/MM/YYYY. */}
+        <InputTag
           style={{ unicodeBidi: "plaintext" }}
           dir={
             useLtr(name, type) || isSignedIntValidate

@@ -8,6 +8,7 @@ import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids, flattenRoleModules } from "global/alqadarRoles";
 import { showUserData } from "store/slices/uniqueSlice";
+import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import {
   fetchUserById,
   clearCurrentUser,
@@ -32,6 +33,15 @@ const UserDetail = () => {
   const session = useSelector(showUserData);
   const user = useSelector(showCurrentErpUser);
   const loading = useSelector(showCurrentErpUserLoading);
+  const employees = useSelector(showEmployees);
+  useEffect(() => {
+    dispatch(fetchEmployees());
+  }, [dispatch]);
+  const linkedEmployee = useMemo(() => {
+    if (!user?.employeeId) return null;
+    const e = (employees || []).find((x) => x.id === String(user.employeeId));
+    return e ? `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim() : null;
+  }, [user, employees]);
   const tr = (key, fallback) => (key && i18n.exists(key) ? t(key) : fallback);
 
   useEffect(() => {
@@ -101,6 +111,7 @@ const UserDetail = () => {
         <Row label={t("mobile_number")} value={user.phone} />
         <Row label={t("role")} value={user.roleName} />
         <Row label={t("status")} value={user.status === "active" ? t("active") : t("inactive")} />
+        <Row label={t("linked_employee", "Linked Employee")} value={linkedEmployee} />
         <Row label={t("created_by")} value={user.createdByName} />
         <Row label={t("updated_by")} value={user.updatedByName} />
       </div>

@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -16,7 +17,7 @@ const paidAmountOf = (loan) => (loan.emiSchedule || []).filter((r) => r.paid).re
 // timestamp the API returns.
 const installmentDateOf = (inst) => {
   const d = inst.paid && inst.paidDate ? inst.paidDate : inst.dueDate;
-  return d ? dayjs(d).format("DD MMM YYYY") : "-";
+  return d ? dayjs(d).format("DD/MM/YYYY") : "-";
 };
 const remainingAmountOf = (loan) => {
   const schedule = loan.emiSchedule || [];
@@ -119,7 +120,7 @@ const LoansTab = ({ data }) => {
                     </h4>
                     <p className="text-sm text-slate-500 dark:text-white/70 flex items-center gap-1 mt-0.5">
                       <HiOutlineCalendar className="h-4 w-4" />
-                      {t("employees:start_date")}: {loan.createdAt ? new Date(loan.createdAt).toLocaleDateString() : "-"}
+                      {t("employees:start_date")}: {loan.createdAt ? formatDisplayDate(loan.createdAt) : "-"}
                     </p>
                   </div>
                 </div>

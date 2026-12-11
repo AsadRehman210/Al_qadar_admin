@@ -9,6 +9,8 @@ import { useForm } from "react-hook-form";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import SearchInput from "components/SearchInput";
+import ResetFiltersButton from "components/ResetFiltersButton";
 import ActionPopup from "components/ActionPopup";
 import { SkeletonTable } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
@@ -41,7 +43,7 @@ const LeaveTypeForm = ({ existing, onDone }) => {
       activeInactiveOptions[0],
   );
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, watch, setValue, getValues, formState: { errors } } = useForm({
     defaultValues: {
       name: existing?.name || "",
       daysPerYear: existing?.daysPerYear || 0,
@@ -59,6 +61,9 @@ const LeaveTypeForm = ({ existing, onDone }) => {
       minNoticeDays: +data.minNoticeDays,
       maxDaysAtOnce: +data.maxDaysAtOnce,
       paid: data.paid === true || data.paid === "true" || data.paid === "on",
+      // Unpaid leave is never cashed out.
+      encashable: (data.paid === true || data.paid === "true" || data.paid === "on")
+        && (data.encashable === true || data.encashable === "true" || data.encashable === "on"),
       requiresDocument: data.requiresDocument === true || data.requiresDocument === "true" || data.requiresDocument === "on",
       applicableGender: selGender.id,
       status: selStatus.id,
@@ -104,6 +109,10 @@ const LeaveTypeForm = ({ existing, onDone }) => {
         errors={errors}
         min={0}
         max={365}
+        validate={(v) =>
+          Number(v || 0) <= Number(getValues("daysPerYear") || 0) ||
+          t("leave:carry_forward_exceeds", "Carry forward cannot exceed Days / Year")
+        }
       />
       <FormInput
         label={t("leave:min_notice")}
@@ -127,8 +136,26 @@ const LeaveTypeForm = ({ existing, onDone }) => {
       <SelectDropdown label="leave:status" data={activeInactiveOptions} selected={selStatus} setSelected={(v) => setSelStatus(v || activeInactiveOptions[0])} />
       <div className="flex items-center gap-6 pt-2">
         <label className="flex items-center gap-2 cursor-pointer text-sm">
-          <input type="checkbox" {...register("paid")} defaultChecked={existing?.paid !== false} className="rounded accent-teal-500" />
+          <input
+            type="checkbox"
+            {...register("paid", { onChange: (e) => { if (!e.target.checked) setValue("encashable", false); } })}
+            defaultChecked={existing?.paid !== false}
+            className="rounded accent-teal-500"
+          />
           <span className="text-linkText">{t("leave:paid_leave")}</span>
+        </label>
+        <label
+          className={`flex items-center gap-2 text-sm ${watch("paid") === false ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+          title={t("leave:encashable_hint", "Unused days of this (paid) leave are paid out in the final settlement when the employee leaves.")}
+        >
+          <input
+            type="checkbox"
+            {...register("encashable")}
+            defaultChecked={existing?.paid !== false && existing?.encashable !== false}
+            disabled={watch("paid") === false}
+            className="rounded accent-teal-500"
+          />
+          <span className="text-linkText">{t("leave:encashable", "Encashable on exit")}</span>
         </label>
         <label className="flex items-center gap-2 cursor-pointer text-sm">
           <input type="checkbox" {...register("requiresDocument")} defaultChecked={!!existing?.requiresDocument} className="rounded accent-teal-500" />
@@ -154,7 +181,18 @@ const LeaveTypes = () => {
   const isRTL = i18n.language === "ar";
   const list = useSelector(showLeaveTypes);
   const loading = useSelector(showLeaveTypesLoading);
-  const [filters, setFilters] = useListFilters("hr-leave-types", { page: 1, limitId: tableRows[0].id });
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-leave-types", {
+    page: 1,
+    limitId: tableRows[0].id,
+    search: "",
+    statusId: "",
+  });
+  const statusFilterOpts = [
+    { id: "", title: t("leave:all_statuses", "All Statuses") },
+    { id: "Active", title: t("active", "Active") },
+    { id: "Inactive", title: t("inactive", "Inactive") },
+  ];
+  const selStatusFilter = statusFilterOpts.find((o) => o.id === (filters.statusId || "")) || statusFilterOpts[0];
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
   const totalPages = Math.max(1, Math.ceil(list.length / selRows.id));
   const currentPage = Math.min(filters.page, totalPages);
@@ -164,8 +202,8 @@ const LeaveTypes = () => {
   }, [list, currentPage, selRows.id]);
 
   useEffect(() => {
-    dispatch(fetchLeaveTypes());
-  }, [dispatch]);
+    dispatch(fetchLeaveTypes({ search: filters.search || undefined, status: filters.statusId || undefined }));
+  }, [dispatch, filters.search, filters.statusId]);
 
   if (!checkRoleAuth(view_leave_type)) return null;
 
@@ -202,6 +240,26 @@ const LeaveTypes = () => {
           <LeaveTypeForm onDone={() => setShowForm(false)} />
         )}
 
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex-1 min-w-[220px] max-w-xs">
+            <SearchInput
+              placeholder={`${t("search")}...`}
+              onSearch={(v) => setFilters({ search: v, page: 1 })}
+              initialValue={filters.search}
+            />
+          </div>
+          <div className="w-full sm:w-44">
+            <SelectDropdown
+              data={statusFilterOpts}
+              selected={selStatusFilter}
+              setSelected={(v) => setFilters({ statusId: v?.id || "", page: 1 })}
+              hideClear
+              classes="!h-10 !rounded-lg"
+            />
+          </div>
+          <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
+        </div>
+
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-md overflow-hidden">
           {loading ? (
             <div className="p-4">
@@ -209,10 +267,10 @@ const LeaveTypes = () => {
             </div>
           ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[900px]">
+            <table className="w-full text-sm min-w-[1250px]">
               <thead>
                 <tr className="bg-[var(--color-teal-500)]">
-                  {[t("leave:type_name"), t("leave:days_per_year"), t("leave:carry_forward"), t("leave:min_notice"), t("leave:max_at_once"), t("leave:gender"), t("leave:paid_leave"), t("leave:doc_required"), t("status"), t("created_by"), t("updated_by"), t("leave:actions")].map((h, i, arr) => (
+                  {[t("leave:type_name"), t("leave:days_per_year"), t("leave:carry_forward"), t("leave:min_notice"), t("leave:max_at_once"), t("gender"), t("leave:paid_leave"), t("leave:doc_required"), t("status"), t("created_by"), t("updated_by"), t("actions")].map((h, i, arr) => (
                     <th key={h} className={`px-4 py-4 text-start font-semibold text-white/95 whitespace-nowrap ${i === 0 ? "pl-6 rounded-tl-md" : ""} ${i === arr.length - 1 ? "pr-6 rounded-tr-md" : ""}`}>{h}</th>
                   ))}
                 </tr>
@@ -220,19 +278,19 @@ const LeaveTypes = () => {
               <tbody>
                 {paginatedList.map((type) => (
                   <tr key={type.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
-                    <td className="px-4 py-4 pl-6 font-semibold text-slate-900 dark:text-white">{type.name}</td>
+                    <td className="px-4 py-4 pl-6 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{type.name}</td>
                     <td className="px-4 py-4 text-center">{type.daysPerYear === 999 ? "∞" : type.daysPerYear}</td>
                     <td className="px-4 py-4 text-center">{type.carryForward}</td>
                     <td className="px-4 py-4 text-center">{type.minNoticeDays}d</td>
                     <td className="px-4 py-4 text-center">{type.maxDaysAtOnce}d</td>
                     <td className="px-4 py-4 text-center capitalize">{type.applicableGender}</td>
                     <td className="px-4 py-4 text-center">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${type.paid ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                      <span className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-semibold ${type.paid ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
                         {type.paid ? t("yes") : t("no")}
                       </span>
                     </td>
                     <td className="px-4 py-4 text-center">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${type.requiresDocument ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
+                      <span className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-semibold ${type.requiresDocument ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>
                         {type.requiresDocument ? t("yes") : t("no")}
                       </span>
                     </td>
@@ -247,15 +305,17 @@ const LeaveTypes = () => {
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(type, "updated") || ""}>
                       {labelOf(type, "updated") || "—"}
                     </td>
-                    <td className="px-4 py-4 pr-6">
+                    <td className="px-4 py-4 pr-6 whitespace-nowrap">
                       <div className="flex gap-2 text-slate-500 dark:text-white/70">
                         {checkRoleAuth(edit_leave_type) && (
-                          <button type="button" onClick={() => { setEditing(type); setShowForm(true); }} className="hover:text-teal-600">
+                          <button type="button" title={t("edit", "Edit")} aria-label={t("edit", "Edit")} onClick={() => { setEditing(type); setShowForm(true); }} className="hover:text-teal-600">
                             <FiEdit2 className="h-4 w-4" />
                           </button>
                         )}
                         {checkRoleAuth(delete_leave_type) && (
                           <button
+                            title={t("delete", "Delete")}
+                            aria-label={t("delete", "Delete")}
                             type="button"
                             onClick={() => { setDeletingId(type.id); deleteRef.current?.openModal?.(type); }}
                             className="hover:text-red-600"

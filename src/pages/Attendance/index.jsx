@@ -28,7 +28,7 @@ const Attendance = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [filters, setFilters] = useListFilters("hr-attendance", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null });
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-attendance", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null });
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
   const attendanceList = useSelector(showAttendanceList);
   const totalRecords = useSelector(showAttendanceTotal);
@@ -121,7 +121,7 @@ const Attendance = () => {
         <div className="mt-6 bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 animate-[partners-cardIn_0.5s_ease-out_0.1s_both]">
           {checkRoleAuth(view_attendance) && (
             <div className="mb-6">
-              <AttendanceFilter filters={filters} setFilters={setFilters} />
+              <AttendanceFilter filters={filters} setFilters={setFilters} resetFilters={resetFilters} isFiltered={isFiltered} />
             </div>
           )}
           {checkRoleAuth(view_attendance) && (

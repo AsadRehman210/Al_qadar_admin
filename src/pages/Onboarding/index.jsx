@@ -37,6 +37,7 @@ import {
 } from "store/slices/onboardingSlice";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { AuditLine } from "components/AuditMeta";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { view_onboarding, edit_onboarding, view_onboarding_template } = alqadar_role_ids;
 
@@ -99,7 +100,7 @@ const Onboarding = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [filters, setFilters] = useListFilters("talent-onboarding", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("talent-onboarding", {
     filter: "all",
     search: "",
     page: 1,
@@ -219,6 +220,7 @@ const Onboarding = () => {
             />
           </div>
           <ViewToggle viewMode={viewMode} onChange={handleViewChange} t={t} />
+          <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
         </div>
 
         {viewMode === "cards" ? (
@@ -365,7 +367,7 @@ const Onboarding = () => {
                             {o.department || "—"}
                           </td>
                           <td className="px-4 py-4 align-middle text-slate-500 dark:text-white/70 text-xs whitespace-nowrap">
-                            {o.joiningDate ? dayjs(o.joiningDate).format("YYYY-MM-DD") : "—"}
+                            {o.joiningDate ? dayjs(o.joiningDate).format("DD/MM/YYYY") : "—"}
                             <div className="mt-0.5">{joiningBadge(t, o.joiningDate)}</div>
                           </td>
                           <td className="px-4 py-4 align-middle">

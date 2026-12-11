@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -104,7 +105,7 @@ const StockTransferDetail = () => {
             </span>
           </div>
           <p className="text-slate-500 dark:text-white/50 text-sm mt-1">
-            {transfer.date ? String(transfer.date).slice(0, 10) : "—"}
+            {formatDisplayDate(transfer.date, "—")}
           </p>
         </div>
         {transfer.status === "Pending" && (
@@ -186,7 +187,7 @@ const StockTransferDetail = () => {
                       {item.batchNo || (item.batchId ? String(item.batchId).slice(-6) : "—")}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/70">
-                      {item.expiryDate ? String(item.expiryDate).slice(0, 10) : "—"}
+                      {formatDisplayDate(item.expiryDate, "—")}
                     </td>
                     <td className="px-4 py-3 text-end font-semibold text-slate-900 dark:text-white">
                       {Number(item.qty || 0).toLocaleString()}

@@ -8,7 +8,9 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
-import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -22,12 +24,7 @@ import {
   clearCurrentProduct,
 } from "store/slices/productSlice";
 import {
-  fetchCategoriesDropdown,
   fetchCategoryById,
-  showCategoryDropdownOptions,
-  showCategoryDropdownPage,
-  showCategoryDropdownHasMore,
-  showCategoryDropdownLoading,
   resetCategoryDropdown,
   clearCurrentCategory,
 } from "store/slices/categorySlice";
@@ -35,7 +32,7 @@ import { resetWarehouseDropdown } from "store/slices/warehouseSlice";
 
 const { add_inventory_product, edit_inventory_product } = alqadar_role_ids;
 
-/** The product catalog is deliberately bare � name, category, raw-material
+/** The product catalog is deliberately bare — name, category, raw-material
  *  flag, status. Everything a purchasable/sellable item actually needs
  *  (SKU, cost, price, stock) lives on its Variants, created separately in
  *  the standalone Variants module. */
@@ -54,16 +51,9 @@ const AddProduct = () => {
 
   const existing = useSelector(showCurrentProduct);
   const loading = useSelector(showCurrentProductLoading);
-  const categoryDropdownOptions = useSelector(showCategoryDropdownOptions);
-  const categoryDropdownPage = useSelector(showCategoryDropdownPage);
-  const categoryDropdownHasMore = useSelector(showCategoryDropdownHasMore);
-  const categoryDropdownLoading = useSelector(showCategoryDropdownLoading);
-  const [categorySearch, setCategorySearch] = useState("");
+  // Category picker: paginated + server-searched.
+  const categoryLoader = useMemo(() => recordLoader(erpUrls.categories, (c) => c.name), []);
 
-  const categoryOpts = useMemo(
-    () => categoryDropdownOptions.map((c) => ({ ...c, title: c.name })),
-    [categoryDropdownOptions],
-  );
 
   const [selCategory, setSelCategory] = useState({});
   const [selProductType, setSelProductType] = useState(productTypeOptions[0]);
@@ -85,7 +75,6 @@ const AddProduct = () => {
   });
 
   useEffect(() => {
-    dispatch(fetchCategoriesDropdown({ page: 1, search: "" }));
     if (id) dispatch(fetchProductById(id));
     return () => {
       dispatch(clearCurrentProduct());
@@ -105,13 +94,8 @@ const AddProduct = () => {
       setSelProductType(pt || productTypeOptions[0]);
 
       if (existing.categoryId) {
-        const inFirstPage = categoryOpts.find((c) => c.id === existing.categoryId);
-        if (inFirstPage) {
-          setSelCategory(inFirstPage);
-        } else if (existing.categoryName) {
-          // Category referenced by this product isn't in the first dropdown
-          // page � the DTO already carries its populated name, use that
-          // directly rather than issuing a second lookup.
+        if (existing.categoryName) {
+          // The DTO already carries the populated category name.
           setSelCategory({ id: existing.categoryId, title: existing.categoryName, name: existing.categoryName });
         } else {
           dispatch(fetchCategoryById(existing.categoryId)).then((res) => {
@@ -123,17 +107,6 @@ const AddProduct = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, existing, reset]);
-
-  const handleCategorySearch = (value) => {
-    setCategorySearch(value);
-    dispatch(fetchCategoriesDropdown({ page: 1, search: value }));
-  };
-
-  const handleCategoryLoadMore = () => {
-    if (categoryDropdownHasMore && !categoryDropdownLoading) {
-      dispatch(fetchCategoriesDropdown({ page: categoryDropdownPage + 1, search: categorySearch }));
-    }
-  };
 
   const onSubmit = async (data) => {
     const payload = {
@@ -211,17 +184,12 @@ const AddProduct = () => {
               maxLength={100}
               placeholder={t("product:product_name_placeholder")}
             />
-            <SearchablePaginatedDropdown
+            <ApiSelectDropdown
               label={t("product:category")}
-              data={categoryOpts}
+              loadOptions={categoryLoader}
               selected={selCategory}
               setSelected={handleCategorySelect}
-              enableApiSearch
-              onApiSearch={handleCategorySearch}
-              hasMore={categoryDropdownHasMore}
-              onLoadMore={handleCategoryLoadMore}
-              paginationLoading={categoryDropdownLoading}
-              loading={categoryDropdownLoading && categoryDropdownPage === 1}
+              valueKey="id"
               name="categoryId"
               register={register}
               setValue={setValue}

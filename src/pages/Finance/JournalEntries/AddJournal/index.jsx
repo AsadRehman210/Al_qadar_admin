@@ -1,21 +1,19 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { IoAdd, IoTrash } from "react-icons/io5";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
-import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadCoaAccounts } from "global/dropdownLoaders";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import {
-  fetchChartOfAccounts,
-  createJournalEntry,
-  showChartOfAccounts,
-} from "store/slices/financeSlice";
+import { createJournalEntry } from "store/slices/financeSlice";
 
 const { add_finance_journal } = alqadar_role_ids;
 
@@ -29,22 +27,16 @@ const AddJournal = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const accounts = useSelector(showChartOfAccounts);
 
-  useEffect(() => {
-    if (!accounts.length) dispatch(fetchChartOfAccounts());
-  }, [dispatch, accounts.length]);
 
-  const acctOpts = useMemo(
-    () => accounts.map((a) => ({ id: a.id, title: `${a.code} — ${a.name}` })),
-    [accounts],
-  );
+  // Line account picker: paginated + server-searched.
+  const acctLoader = useMemo(() => loadCoaAccounts(), []);
 
   const [lines, setLines] = useState([emptyLine(), emptyLine()]);
   const [submitting, setSubmitting] = useState(false);
 
   const { register, handleSubmit } = useForm({
-    defaultValues: { date: new Date().toISOString().slice(0, 10), memo: "" },
+    defaultValues: { date: localTodayIso(), memo: "" },
   });
 
   useEffect(() => {
@@ -116,7 +108,7 @@ const AddJournal = () => {
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
         >
           <div className="grid md:grid-cols-2 gap-6 mb-6">
-            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={new Date().toISOString().slice(0, 10)} />
+            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={localTodayIso()} />
             <FormInput label={t("finance:memo")} name="memo" maxLength={500} register={register} />
           </div>
 
@@ -136,12 +128,12 @@ const AddJournal = () => {
           <div className="space-y-3">
             {lines.map((line) => (
               <div key={line.key} className="grid grid-cols-1 md:grid-cols-[1fr_140px_140px_36px] gap-3 items-end">
-                <SelectDropdown
+                <ApiSelectDropdown
                   label={t("finance:account_name")}
                   labelClass="!text-xs"
-                  data={acctOpts}
-                  selected={line.account}
-                  setSelected={(opt) => updateLine(line.key, { account: opt })}
+                  loadOptions={acctLoader}
+                  selected={line.account || {}}
+                  setSelected={(opt) => updateLine(line.key, { account: opt?.id ? opt : null })}
                   hideClear
                   classes="!h-[46px] !rounded-lg"
                 />

@@ -2118,6 +2118,7 @@ export const employeeStatusOptions = [
   { id: "retired", title: "employees:status_retired" },
   { id: "terminated", title: "employees:status_terminated" },
   { id: "absconding", title: "employees:status_absconding" },
+  { id: "contract_ended", title: "employees:status_contract_ended" },
 ];
 
 export const employeeStatusBadge = {
@@ -2127,6 +2128,7 @@ export const employeeStatusBadge = {
   retired: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
   terminated: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
   absconding: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+  contract_ended: "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300",
 };
 
 export const employeeStatusFilterOptions = [
@@ -2443,6 +2445,7 @@ export const RUN_STATUS = {
   PROCESSING: "Processing",
   PAID: "Paid",
   CANCELLED: "Cancelled",
+  REVERSED: "Reversed",
 };
 
 export const RUN_STATUS_BADGE = {
@@ -2452,6 +2455,7 @@ export const RUN_STATUS_BADGE = {
   Processing: "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300",
   Paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
   Cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+  Reversed: "bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300",
 };
 
 export const SP_STATUS = {

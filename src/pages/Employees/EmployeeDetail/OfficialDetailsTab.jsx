@@ -1,3 +1,4 @@
+import { formatTime12 } from "global/helper";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import {
@@ -79,7 +80,7 @@ const OfficialDetailsTab = ({ data }) => {
           </p>
           {d.isWorking ? (
             <p className="text-sm font-medium text-teal-700 dark:text-teal-300 mt-1">
-              {d.start}–{d.end}
+              {formatTime12(d.start)}–{formatTime12(d.end)}
             </p>
           ) : (
             <p className="text-sm text-slate-400 dark:text-white/40 mt-1">
@@ -184,7 +185,7 @@ const OfficialDetailsTab = ({ data }) => {
           <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wide mb-3">
             {t("employees:current_schedule")}
             {currentEntry?.effectiveFrom && (
-              <> · {t("employees:effective_from")} {dayjs(currentEntry.effectiveFrom).format("DD MMM YYYY")}</>
+              <> · {t("employees:effective_from")} {dayjs(currentEntry.effectiveFrom).format("DD/MM/YYYY")}</>
             )}
           </p>
         )}
@@ -195,8 +196,8 @@ const OfficialDetailsTab = ({ data }) => {
             <p className="text-xs font-semibold text-slate-500 dark:text-white/50 uppercase tracking-wide mb-3">
               {t("employees:previous_schedule")}
               {" · "}
-              {dayjs(previousEntry.effectiveFrom).format("DD MMM YYYY")}
-              {previousUntil && <> – {previousUntil.format("DD MMM YYYY")}</>}
+              {dayjs(previousEntry.effectiveFrom).format("DD/MM/YYYY")}
+              {previousUntil && <> – {previousUntil.format("DD/MM/YYYY")}</>}
             </p>
             {renderScheduleGrid(previousEntry.schedule, true)}
           </div>

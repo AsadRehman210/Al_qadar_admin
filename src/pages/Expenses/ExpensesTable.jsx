@@ -6,7 +6,7 @@ import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SelectDropdown from "components/SelectDropdown";
 import TableState from "components/TableState";
 import { tableRows } from "global/constant";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatCalendarDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
 
@@ -126,7 +126,7 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                     {row.expenseType ? t(`expenses:${row.expenseType}`) : "-"}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
-                    {row.expenseDate}
+                    {formatCalendarDate(row.expenseDate)}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 font-medium whitespace-nowrap">
                     {formatAmount(row.amount)} {row.currency}

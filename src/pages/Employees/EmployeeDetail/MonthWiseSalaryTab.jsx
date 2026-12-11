@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -339,7 +340,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
                         </div>
                         <div className="space-y-1">
                           <p className="text-[10px]"><span className="font-semibold text-slate-900">{t("employees:department")}:</span> <span className="text-slate-700">{employee?.department || "-"}</span></p>
-                          <p className="text-[10px]"><span className="font-semibold text-slate-900">{t("employees:join_date")}:</span> <span className="text-slate-700">{employee?.joining_date || "-"}</span></p>
+                          <p className="text-[10px]"><span className="font-semibold text-slate-900">{t("employees:join_date")}:</span> <span className="text-slate-700">{formatDisplayDate(employee?.joining_date, "-")}</span></p>
                         </div>
                       </div>
 

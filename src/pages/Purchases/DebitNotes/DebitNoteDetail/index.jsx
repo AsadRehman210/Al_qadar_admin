@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router";
@@ -197,7 +198,7 @@ const DebitNoteDetail = () => {
                       <td className="px-3 py-2.5 tabular-nums">{l.qty}</td>
                       <td className="px-3 py-2.5 tabular-nums">{fmt(l.price)}</td>
                       <td className="px-3 py-2.5">{l.unit}</td>
-                      <td className="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">{l.expiryDate ? String(l.expiryDate).slice(0, 10) : "—"}</td>
+                      <td className="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">{formatDisplayDate(l.expiryDate, "—")}</td>
                       <td className="px-3 py-2.5 tabular-nums text-slate-500">{l.billedQty ?? "—"}</td>
                       <td className="px-3 py-2.5 tabular-nums text-slate-500">{l.alreadyDebitedQty ?? "—"}</td>
                       <td className="px-3 py-2.5 tabular-nums font-semibold">{fmt(base)}</td>

@@ -1,3 +1,4 @@
+import { formatDateTime, formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -21,7 +22,7 @@ import AuditMeta from "components/AuditMeta";
 const formatTs = (iso) => {
   if (!iso) return "—";
   try {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   } catch {
     return iso;
   }
@@ -33,9 +34,9 @@ const formatDateOnly = (value) => {
     const str = String(value).slice(0, 10);
     if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
       const [y, m, d] = str.split("-").map(Number);
-      return new Date(y, m - 1, d).toLocaleDateString();
+      return `${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}/${y}`;
     }
-    return new Date(value).toLocaleDateString();
+    return formatDisplayDate(value);
   } catch {
     return value;
   }

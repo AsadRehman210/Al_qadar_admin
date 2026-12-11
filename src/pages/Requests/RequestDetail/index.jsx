@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -260,7 +261,7 @@ const RequestDetail = () => {
                       <span className="w-2 h-2 rounded-full bg-white" />
                     </span>
                     <p className="text-sm font-semibold text-slate-800 dark:text-white">{h.stage} · {h.status}</p>
-                    <p className="text-xs text-slate-500 dark:text-white/60">{h.by} · {h.on ? new Date(h.on).toLocaleDateString() : ""}</p>
+                    <p className="text-xs text-slate-500 dark:text-white/60">{h.by} · {h.on ? formatDisplayDate(h.on) : ""}</p>
                     {h.comments && <p className="text-xs text-slate-600 dark:text-white/70 italic mt-0.5">&quot;{h.comments}&quot;</p>}
                   </li>
                 ))}

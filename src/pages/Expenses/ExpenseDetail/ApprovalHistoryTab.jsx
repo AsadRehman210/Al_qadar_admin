@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { getStatusClass, PANEL_CLASS } from "./expenseDetailUtils";
+import { formatDateTime } from "global/helper";
 
 const ApprovalHistoryTab = ({ expense }) => {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ const ApprovalHistoryTab = ({ expense }) => {
                 <td className="px-4 py-3">
                   <span className={getStatusClass(row.status)}>{row.status}</span>
                 </td>
-                <td className="px-4 py-3">{row.date}</td>
+                <td className="px-4 py-3">{formatDateTime(row.date)}</td>
                 <td className="px-4 py-3">{row.by || "-"}</td>
               </tr>
             ))}

@@ -16,7 +16,7 @@ import AuditMeta from "components/AuditMeta";
 
 const { edit_provident_fund } = alqadar_role_ids;
 
-const DEFAULTS = { employeeRate: 10, employerRate: 12, employerContributionMultiplier: 1, minServiceMonths: 0, vestingYears: 0, interestRate: 0 };
+const DEFAULTS = { employeeRate: 10, employerRate: 12, employerContributionMultiplier: 1, minServiceMonths: 0, vestingYears: 0, interestRate: 0, interestCreditFrequency: "yearly" };
 
 const PFPolicy = () => {
   const { t } = useTranslation();
@@ -43,6 +43,7 @@ const PFPolicy = () => {
         minServiceMonths: policy.minServiceMonths || 0,
         vestingYears: policy.vestingYears || 0,
         interestRate: policy.interestRate || 0,
+        interestCreditFrequency: policy.interestCreditFrequency || "yearly",
       });
     }
   }, [policy, reset]);
@@ -57,6 +58,7 @@ const PFPolicy = () => {
         minServiceMonths: +data.minServiceMonths,
         vestingYears: +data.vestingYears,
         interestRate: +data.interestRate,
+        interestCreditFrequency: data.interestCreditFrequency === "monthly" ? "monthly" : "yearly",
       })).unwrap();
       setSaved(true);
       toast.success(t("pf:policy_saved"));
@@ -123,7 +125,22 @@ const PFPolicy = () => {
             </div>
             <FormInput label={t("pf:min_service_months")} name="minServiceMonths" type="number" min={0} max={600} register={register} errors={errors} required />
             <FormInput label={t("pf:vesting_years")} name="vestingYears" type="number" min={0} max={50} register={register} errors={errors} required />
-            <FormInput label={`${t("pf:interest_rate")} (% p.a.)`} name="interestRate" type="number" min={0} max={100} decimal decimalPlaces={2} register={register} errors={errors} required className="md:col-span-2" />
+            <FormInput label={`${t("pf:interest_rate")} (% p.a.)`} name="interestRate" type="number" min={0} max={100} decimal decimalPlaces={2} register={register} errors={errors} required />
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-white/80 mb-1.5">
+                {t("pf:interest_frequency", "Interest Credit Frequency")}
+              </label>
+              <select
+                {...register("interestCreditFrequency")}
+                className="w-full h-11 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 px-3 text-sm dark:text-white"
+              >
+                <option value="yearly">{t("pf:frequency_yearly", "Yearly (full annual rate, with the December payroll)")}</option>
+                <option value="monthly">{t("pf:frequency_monthly", "Monthly (rate / 12, with every payroll)")}</option>
+              </select>
+              <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
+                {t("pf:interest_frequency_hint", "Credited when a payroll run is marked Paid — only to employees paid in that run, on their PF balance. A period is never credited twice; reversing the run takes it back.")}
+              </p>
+            </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 pt-2">
             <AuditMeta record={policy} />
@@ -137,6 +154,7 @@ const PFPolicy = () => {
         </form>
         )}
 
+
         {previousPolicy && (
           <div className="mt-6">
             <p className="text-xs font-semibold text-slate-400 dark:text-white/40 uppercase tracking-wide mb-3 flex items-center gap-1.5">
@@ -144,7 +162,7 @@ const PFPolicy = () => {
               {t("pf:previous_policy")}
               {previousPolicy.effectiveFrom && (
                 <span className="normal-case font-normal">
-                  · {t("pf:effective_until")} {dayjs(previousPolicy.effectiveFrom).format("DD MMM YYYY")}
+                  · {t("pf:effective_until")} {dayjs(previousPolicy.effectiveFrom).format("DD/MM/YYYY")}
                 </span>
               )}
             </p>

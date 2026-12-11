@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import Badge from "components/Badge";
 import { formatAmount, getStatusBadgeVariant, PANEL_CLASS } from "./expenseDetailUtils";
 import AuditMeta from "components/AuditMeta";
+import { formatCalendarDate, formatDateTime } from "global/helper";
 
 const ExpenseInfoTab = ({ expense }) => {
   const { t } = useTranslation();
@@ -54,7 +55,7 @@ const ExpenseInfoTab = ({ expense }) => {
             {t("expenses:expense_date")}
           </p>
           <p className="font-semibold text-slate-900 dark:text-white mt-1">
-            {expense.expenseDate}
+            {formatCalendarDate(expense.expenseDate)}
           </p>
         </div>
         <div>
@@ -77,27 +78,27 @@ const ExpenseInfoTab = ({ expense }) => {
           <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">
             {t("expenses:approval_status")}
           </p>
-          <p className="font-semibold text-slate-900 dark:text-white mt-1">
+          <div className="font-semibold text-slate-900 dark:text-white mt-1">
             <Badge
               variant={getStatusBadgeVariant(expense.approvalStatus)}
               className="!size-fit px-3 py-1"
             >
               {expense.approvalStatus}
             </Badge>
-          </p>
+          </div>
         </div>
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">
             {t("expenses:payment_status")}
           </p>
-          <p className="font-semibold text-slate-900 dark:text-white mt-1">
+          <div className="font-semibold text-slate-900 dark:text-white mt-1">
             <Badge
               variant={getStatusBadgeVariant(expense.paymentStatus)}
               className="!size-fit px-3 py-1"
             >
               {expense.paymentStatus}
             </Badge>
-          </p>
+          </div>
         </div>
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">
@@ -112,7 +113,7 @@ const ExpenseInfoTab = ({ expense }) => {
             {t("expenses:approval_date")}
           </p>
           <p className="font-semibold text-slate-900 dark:text-white mt-1">
-            {expense.approvalDate || "-"}
+            {expense.approvalDate ? formatDateTime(expense.approvalDate) : "-"}
           </p>
         </div>
       </div>

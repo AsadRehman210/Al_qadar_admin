@@ -233,7 +233,7 @@ const TaxTab = ({ canEdit }) => {
                   <td className="px-6 py-3 font-medium text-slate-900 dark:text-white">{r.name}</td>
                   <td className="px-4 py-3 font-semibold text-teal-700 dark:text-teal-300">{r.rate}%</td>
                   <td className="px-4 py-3 text-slate-500">{r.type}</td>
-                  <td className="px-4 py-3">{r.isDefault ? <span className="text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Default</span> : "?"}</td>
+                  <td className="px-4 py-3">{r.isDefault ? <span className="text-xs px-2 py-0.5 rounded-full bg-teal-100 text-teal-700">Default</span> : "—"}</td>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{r.status}</span>
                   </td>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,6 +7,7 @@ import { FiArrowLeft, FiArrowRight, FiCheck, FiX } from "react-icons/fi";
 import { LuBadgeDollarSign } from "react-icons/lu";
 import Button from "components/Button";
 import FormTextarea from "components/FormTextarea";
+import ActionPopup from "components/ActionPopup";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -43,6 +44,7 @@ const ExpenseDetail = () => {
   const { id } = useParams();
   const [comments, setComments] = useState("");
   const [acting, setActing] = useState(false);
+  const reimburseRef = useRef(null);
 
   const current = useSelector(showCurrentExpense);
   const currentLoading = useSelector(showCurrentExpenseLoading);
@@ -131,7 +133,8 @@ const ExpenseDetail = () => {
             <h1 className="text-3xl font-bold tracking-tight">
               {expense.expenseNumber} - {expense.employeeName}
             </h1>
-            <p className="text-mutedForeground text-sm">
+            {/* div, not p: the Badge renders a <div>, invalid inside <p>. */}
+            <div className="text-mutedForeground text-sm">
               {expense.expenseType ? t(`expenses:${expense.expenseType}`) : "-"}{" "}
               • {formatAmount(expense.amount)} {expense.currency} •{" "}
               <Badge
@@ -140,7 +143,7 @@ const ExpenseDetail = () => {
               >
                 {expense.approvalStatus}
               </Badge>
-            </p>
+            </div>
           </div>
           {checkRoleAuth(approve_expense) &&
             expense.approvalStatus === EXPENSE_STATUS.APPROVED &&
@@ -151,7 +154,18 @@ const ExpenseDetail = () => {
                 disabled={acting}
                 className="!w-auto !rounded-lg !h-11 !px-5 !border-0 !text-white !bg-emerald-500 hover:!bg-emerald-600"
                 iconClass="!text-lg"
-                onClick={async () => {
+                onClick={() => reimburseRef.current?.openModal()}
+              />
+            )}
+          <ActionPopup
+            ref={reimburseRef}
+            title={t("expenses:mark_reimbursed")}
+            description={t("expenses:confirm_reimburse", "Mark this expense as reimbursed? The payout is posted to Finance.")}
+            confirm={t("yes")}
+            cancel={t("cancel")}
+            loading={acting}
+            confirmClass="!bg-emerald-500 !border-emerald-500"
+            onClick={async () => {
                   setActing(true);
                   try {
                     await dispatch(markExpenseReimbursed(expense.id)).unwrap();
@@ -161,10 +175,10 @@ const ExpenseDetail = () => {
                     toast.error(err || t("expenses:action_failed"));
                   } finally {
                     setActing(false);
+                    reimburseRef.current?.closeModal();
                   }
                 }}
-              />
-            )}
+          />
         </div>
 
         {/* Approval flow + action panel */}

@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useCallback, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
@@ -213,7 +214,7 @@ const AddMerchant = () => {
     };
   }, [existing, countryId]);
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = localTodayIso();
 
   const onSubmit = async (data) => {
     if (!isEdit && data.password !== data.confirm_password) {

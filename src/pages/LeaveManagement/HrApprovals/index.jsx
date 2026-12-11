@@ -1,3 +1,4 @@
+import { formatDateTime } from "global/helper";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -9,7 +10,7 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import FormTextarea from "components/FormTextarea";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatCalendarDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { cardRows, leaveStatusBadge } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
@@ -177,7 +178,7 @@ const HrApprovals = () => {
                     <p className="font-semibold text-emerald-700 dark:text-emerald-300">✓ {t("leave:manager_approved")}</p>
                     {leave.managerApproval?.approvedOn && (
                       <p className="text-emerald-600 dark:text-emerald-400 mt-0.5">
-                        {leave.managerApproval.approvedOn}
+                        {formatDateTime(leave.managerApproval.approvedOn)}
                       </p>
                     )}
                     {leave.managerApproval?.comments && (
@@ -192,7 +193,7 @@ const HrApprovals = () => {
                     </div>
                     <div>
                       <p className="text-xs text-slate-500 dark:text-white/60">{t("leave:from_date")}</p>
-                      <p className="font-semibold text-slate-800 dark:text-white">{leave.fromDate}</p>
+                      <p className="font-semibold text-slate-800 dark:text-white">{formatCalendarDate(leave.fromDate)} → {formatCalendarDate(leave.toDate)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-slate-500 dark:text-white/60">{t("leave:days")}</p>

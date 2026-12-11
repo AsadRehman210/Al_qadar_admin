@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -102,7 +103,7 @@ const SalesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.customerName}</td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
-                      {row.date ? new Date(row.date).toLocaleDateString() : "—"}
+                      {row.date ? formatDisplayDate(row.date) : "—"}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.warehouseName}</td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 font-medium">

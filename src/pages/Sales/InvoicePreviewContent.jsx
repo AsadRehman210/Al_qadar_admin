@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { forwardRef } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -65,7 +66,7 @@ const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
           <div className="text-right sm:text-left sm:ml-auto">
             <p className="text-[10px] text-slate-600">
               <span className="font-semibold text-slate-800">{t("sales:date")}: </span>
-              {invoice.date || "—"}
+              {formatDisplayDate(invoice.date)}
             </p>
             <p className="text-[10px] text-slate-600 mt-1">
               <span className="font-semibold text-slate-800">
@@ -157,7 +158,7 @@ const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
               <span className="font-semibold text-slate-800">
                 {t("sales:delivery_date")}:{" "}
               </span>
-              {invoice.deliveryDate || "—"}
+              {formatDisplayDate(invoice.deliveryDate)}
             </p>
             <p>
               <span className="font-semibold text-slate-800">

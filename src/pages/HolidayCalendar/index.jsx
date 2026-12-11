@@ -31,6 +31,7 @@ import {
 } from "store/slices/holidaySlice";
 import { HOLIDAY_TYPE_BADGE } from "global/constant";
 import { AuditLine } from "components/AuditMeta";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { view_holiday, add_holiday, edit_holiday, delete_holiday } = alqadar_role_ids;
 
@@ -42,7 +43,7 @@ const HolidayCalendar = () => {
   const [selType, setSelType] = useState(holidayTypeOptions[0]);
   const [recurring, setRecurring] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [filters, setFilters] = useListFilters("hr-holiday-calendar", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-holiday-calendar", {
     search: "",
     filterType: null,
     page: 1,
@@ -187,8 +188,8 @@ const HolidayCalendar = () => {
           </div>
           <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 text-white col-span-2 lg:col-span-1">
             <p className="text-sm font-medium opacity-80">{t("hrhub:next_holiday")}</p>
-            <p className="text-lg font-bold mt-1">{summary.next ? summary.next.name : "�"}</p>
-            {summary.next && <p className="text-xs opacity-80">{dayjs(summary.next.date).format("ddd, DD MMM YYYY")}</p>}
+            <p className="text-lg font-bold mt-1">{summary.next ? summary.next.name : "—"}</p>
+            {summary.next && <p className="text-xs opacity-80">{dayjs(summary.next.date).format("ddd, DD/MM/YYYY")}</p>}
           </div>
         </div>
         )}
@@ -243,6 +244,7 @@ const HolidayCalendar = () => {
               hideClear
             />
           </div>
+          <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
         </div>
 
         {/* List */}
@@ -264,8 +266,8 @@ const HolidayCalendar = () => {
                       <p className="font-semibold text-slate-800 dark:text-white">{h.name}</p>
                       <p className="text-xs text-slate-500 dark:text-white/50 flex items-center gap-1.5">
                         <LuCalendarDays className="h-3.5 w-3.5" />
-                        {dayjs(h.date).format("dddd, DD MMM YYYY")}
-                        {h.recurring && <span className="ml-1">� {t("hrhub:recurring")}</span>}
+                        {dayjs(h.date).format("dddd, DD/MM/YYYY")}
+                        {h.recurring && <span className="ml-1">· {t("hrhub:recurring")}</span>}
                       </p>
                     </div>
                     <AuditLine record={h} className="" />

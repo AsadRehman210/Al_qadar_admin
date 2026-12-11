@@ -1,3 +1,4 @@
+import { formatDateTime } from "global/helper";
 import { useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,7 @@ import { labelOf } from "components/AuditMeta";
 const formatTs = (iso) => {
   if (!iso) return "—";
   try {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   } catch {
     return iso;
   }

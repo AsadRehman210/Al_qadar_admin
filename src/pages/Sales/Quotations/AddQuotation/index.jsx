@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm, useFieldArray, useFormContext, FormProvider, useWatch } from "react-hook-form";
@@ -9,14 +10,15 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
-import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader, makeLoader } from "global/dropdownLoaders";
 import { SkeletonDetail } from "components/Skeleton";
 import { erpGet, buildQuery } from "api/erpClient";
 import { erpUrls } from "global/config";
 import dayjs from "dayjs";
-import { fetchSalesCustomersDropdown, showSalesCustomerDropdownOptions, showSalesCustomerDropdownPage, showSalesCustomerDropdownHasMore, showSalesCustomerDropdownLoading, resetSalesCustomerDropdown } from "store/slices/salesCustomerSlice";
-import { fetchVariantsDropdown, showVariantDropdownOptions, showVariantDropdownPage, showVariantDropdownHasMore, showVariantDropdownLoading, resetVariantDropdown } from "store/slices/variantSlice";
-import { fetchWarehousesDropdown, showWarehouseDropdownOptions, showWarehouseDropdownPage, showWarehouseDropdownHasMore, showWarehouseDropdownLoading, resetWarehouseDropdown } from "store/slices/warehouseSlice";
+import { resetSalesCustomerDropdown } from "store/slices/salesCustomerSlice";
+import { resetVariantDropdown } from "store/slices/variantSlice";
+import { resetWarehouseDropdown } from "store/slices/warehouseSlice";
 import {
   createQuotation,
   updateQuotation,
@@ -43,40 +45,6 @@ const defaultLine = () => ({ ...defaultSaleLine(), unit: "pcs", batchId: "", tax
 const DEFAULT_QUOTE_FORM = {
   customerId: "", validUntil: dayjs().add(30, "day").format("YYYY-MM-DD"),
   warehouseId: "", lines: [defaultLine()], taxPercent: 0, taxRecoverable: "yes", notes: "",
-};
-
-// Backend-driven search + infinite scroll, matching SearchablePaginatedDropdown's
-// contract. extraParams re-triggers the fetch whenever it changes (e.g. the
-// variant picker re-scoping to a newly-selected warehouseId); enabled lets a
-// picker stay empty/idle until its prerequisite (a warehouse) is chosen.
-const useDropdownSource = (fetchThunk, selectors, titleFn, extraParams, enabled = true) => {
-  const dispatch = useDispatch();
-  const options = useSelector(selectors.options);
-  const page = useSelector(selectors.page);
-  const hasMore = useSelector(selectors.hasMore);
-  const loading = useSelector(selectors.loading);
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    if (enabled) dispatch(fetchThunk({ page: 1, search: "", ...extraParams }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, enabled, JSON.stringify(extraParams)]);
-
-  const onApiSearch = (value) => {
-    setSearch(value);
-    if (enabled) dispatch(fetchThunk({ page: 1, search: value, ...extraParams }));
-  };
-  const onLoadMore = () => {
-    if (enabled && hasMore && !loading) dispatch(fetchThunk({ page: page + 1, search, ...extraParams }));
-  };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- titleFn is an inline
-  // arrow at every call site (new identity each render); including it here would
-  // recompute `data` (new array identity) every render regardless of whether
-  // `options` actually changed, which loops forever through any effect that
-  // syncs local state off this array (infinite re-render, page appears frozen).
-  const data = useMemo(() => (enabled ? options.map((o) => ({ ...o, title: titleFn(o) })) : []), [enabled, options]);
-  return { data, loading: enabled && loading && page === 1, paginationLoading: enabled && loading && page > 1, hasMore: enabled && hasMore, onApiSearch, onLoadMore };
 };
 
 const AddQuotation = () => {
@@ -114,43 +82,32 @@ const AddQuotation = () => {
 
   const warehouseId = watch("warehouseId");
 
-  const customerSource = useDropdownSource(
-    fetchSalesCustomersDropdown,
-    { options: showSalesCustomerDropdownOptions, page: showSalesCustomerDropdownPage, hasMore: showSalesCustomerDropdownHasMore, loading: showSalesCustomerDropdownLoading },
-    (c) => c.name,
-  );
-  const warehouseSource = useDropdownSource(
-    fetchWarehousesDropdown,
-    { options: showWarehouseDropdownOptions, page: showWarehouseDropdownPage, hasMore: showWarehouseDropdownHasMore, loading: showWarehouseDropdownLoading },
-    (w) => `${w.code} — ${w.name}`,
-    { status: "Active" },
+  // Customer / warehouse / catalog pickers: paginated (50/page), server-searched.
+  const customerLoader = useMemo(() => recordLoader(erpUrls.customers, (c) => c.name), []);
+  const warehouseLoader = useMemo(
+    () => recordLoader(erpUrls.warehouses, (w) => `${w.code} — ${w.name}`, { status: "Active" }),
+    [],
   );
   // Every quotable line is a physical, stock-tracked variant, scoped to the
   // chosen warehouse's actual stock (only variants with qty > 0 there are
   // offered) — stays empty until a warehouse is picked, same rule Add Sale
   // Invoice uses, so a quote never promises stock that isn't actually there.
-  const variantSource = useDropdownSource(
-    fetchVariantsDropdown,
-    { options: showVariantDropdownOptions, page: showVariantDropdownPage, hasMore: showVariantDropdownHasMore, loading: showVariantDropdownLoading },
-    (v) => `${v.productName || ""} — ${v.variantName} (${v.sku})`,
-    { warehouseId },
-    !!warehouseId,
-  );
-  const itemOptions = useMemo(
-    () => variantSource.data.map((v) => ({
-      ...v,
-      salePrice: v.salePrice,
-      costPrice: v.costPrice,
-      availableQty: v.availableQty,
-      unit: "pcs",
-      // `title` drives what's shown in the picker list (and stays visible in
-      // the search box after picking) — the qty suffix there is purely
-      // cosmetic, so `comboTitle` keeps the clean "Product — Variant (SKU)"
-      // string for what actually gets stored as the line's productName.
-      comboTitle: v.title,
-      title: `${v.title} · Qty: ${v.availableQty ?? 0}`,
-    })),
-    [variantSource.data],
+  // `title` (the picker label) carries a cosmetic qty suffix; `comboTitle`
+  // keeps the clean "Product — Variant (SKU)" stored as the line's productName.
+  // Every variant seen is cached by id so a row can read its availableQty.
+  const itemDetailsRef = useRef({});
+  const itemLoader = useMemo(
+    () => makeLoader(
+      erpUrls.variants,
+      (v) => {
+        const comboTitle = `${v.productName || ""} — ${v.variantName} (${v.sku})`;
+        const opt = { ...v, value: v.id, label: `${comboTitle} · Qty: ${v.availableQty ?? 0}`, comboTitle, unit: "pcs" };
+        itemDetailsRef.current[v.id] = opt;
+        return opt;
+      },
+      () => (warehouseId ? { warehouseId } : false),
+    ),
+    [warehouseId],
   );
 
   const current = useSelector(showCurrentQuotation);
@@ -305,35 +262,23 @@ const AddQuotation = () => {
             <h3 className="text-base font-bold mb-4">{t("sales:quote_info")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               <div className="md:col-span-2">
-                <SearchablePaginatedDropdown
+                <ApiSelectDropdown
                   label={`${t("sales:customer")} *`}
-                  data={customerSource.data}
-                  selected={selCustomer}
-                  setSelected={setSelCustomer}
-                  enableApiSearch
-                  onApiSearch={customerSource.onApiSearch}
-                  hasMore={customerSource.hasMore}
-                  onLoadMore={customerSource.onLoadMore}
-                  paginationLoading={customerSource.paginationLoading}
-                  loading={customerSource.loading}
+                  loadOptions={customerLoader}
+                  selected={selCustomer || {}}
+                  setSelected={(opt) => setSelCustomer(opt?.id ? opt : null)}
                 />
               </div>
               <FormInput label={t("sales:valid_until")} name="validUntil" type="date" register={register} />
               <div>
-                <SearchablePaginatedDropdown
+                <ApiSelectDropdown
                   label={t("sales:warehouse")}
-                  data={warehouseSource.data}
-                  selected={selWarehouse}
+                  loadOptions={warehouseLoader}
+                  selected={selWarehouse || {}}
                   setSelected={(opt) => {
-                    setSelWarehouse(opt);
+                    setSelWarehouse(opt?.id ? opt : null);
                     setValue("warehouseId", opt?.id || "");
                   }}
-                  enableApiSearch
-                  onApiSearch={warehouseSource.onApiSearch}
-                  hasMore={warehouseSource.hasMore}
-                  onLoadMore={warehouseSource.onLoadMore}
-                  paginationLoading={warehouseSource.paginationLoading}
-                  loading={warehouseSource.loading}
                 />
                 <input type="hidden" {...register("warehouseId")} />
               </div>
@@ -433,8 +378,8 @@ const AddQuotation = () => {
                       sr={index + 1}
                       register={register}
                       setValue={setValue}
-                      itemSource={variantSource}
-                      itemOptions={itemOptions}
+                      itemLoader={itemLoader}
+                      itemDetails={itemDetailsRef.current}
                       warehouseSelected={!!warehouseId}
                       warehouseId={warehouseId}
                       remove={remove}
@@ -498,7 +443,7 @@ const AddQuotation = () => {
   );
 };
 
-function LineRow({ index, sr, register, setValue, itemSource, itemOptions, warehouseSelected, warehouseId, remove, append, canRemove, taxMode, invoiceTaxPercent, fmtMoney, allLines, t }) {
+function LineRow({ index, sr, register, setValue, itemLoader, itemDetails, warehouseSelected, warehouseId, remove, append, canRemove, taxMode, invoiceTaxPercent, fmtMoney, allLines, t }) {
   const { watch, formState: { errors } } = useFormContext();
   const lineErrors = errors?.lines?.[index] || {};
   const row = watch(`lines.${index}`) || {};
@@ -506,7 +451,7 @@ function LineRow({ index, sr, register, setValue, itemSource, itemOptions, wareh
   const profit = lineProfit(row);
   const rowTaxAmount = lt * (effectiveLineTaxPercent(row, invoiceTaxPercent) / 100);
   const selectedId = row.variantId;
-  const selected = itemOptions.find((o) => o.id === selectedId) || null;
+  const selected = (selectedId && itemDetails[selectedId]) || null;
 
   // A variant can have several batches on hand (bought at different times,
   // different cost, different expiry) — fetched fresh per row whenever its
@@ -592,7 +537,7 @@ function LineRow({ index, sr, register, setValue, itemSource, itemOptions, wareh
   };
 
   const batchTitle = (b) =>
-    `${b.expiryDate ? String(b.expiryDate).slice(0, 10) : "—"} · Qty ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
+    `${formatDisplayDate(b.expiryDate, "—")} · Qty ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
 
   return (
     <tr className="border-t border-slate-100 dark:border-white/10 align-top">
@@ -600,9 +545,10 @@ function LineRow({ index, sr, register, setValue, itemSource, itemOptions, wareh
         {sr}
       </td>
       <td className="p-2 min-w-[220px]">
-        <SearchablePaginatedDropdown
-          data={itemOptions}
-          selected={selected}
+        <ApiSelectDropdown
+          loadOptions={itemLoader}
+          reloadKey={warehouseId}
+          selected={selectedId ? { id: selectedId, title: row.productName || "" } : {}}
           setSelected={(opt) => {
             setValue(`lines.${index}.variantId`, opt?.id || "");
             setValue(`lines.${index}.batchId`, "");
@@ -613,12 +559,6 @@ function LineRow({ index, sr, register, setValue, itemSource, itemOptions, wareh
               if (opt.unit) setValue(`lines.${index}.unit`, opt.unit);
             }
           }}
-          enableApiSearch
-          onApiSearch={itemSource.onApiSearch}
-          hasMore={itemSource.hasMore}
-          onLoadMore={itemSource.onLoadMore}
-          paginationLoading={itemSource.paginationLoading}
-          loading={itemSource.loading}
           disabled={!warehouseSelected}
           placeholder={warehouseSelected ? t("sales:select_from_catalog") : t("sales:select_warehouse_first", { defaultValue: "Select a warehouse first" })}
           hideClear

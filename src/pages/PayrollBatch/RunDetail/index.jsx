@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { formatDisplayDate } from "global/helper";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
 import { FiArrowLeft, FiArrowRight, FiPrinter, FiEdit2, FiCheck, FiX } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
+import ActionPopup from "components/ActionPopup";
 import { RUN_STATUS, RUN_STATUS_BADGE } from "global/constant";
 import {
   fetchPayrollRunById,
@@ -18,6 +21,7 @@ import {
   processPayrollRun,
   markPayrollRunPaid,
   cancelPayrollRun,
+  reversePayrollRun,
 } from "store/slices/payrollBatchSlice";
 import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
@@ -25,6 +29,7 @@ import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import AuditMeta from "components/AuditMeta";
+import { showUserData } from "store/slices/uniqueSlice";
 
 const { view_payroll_run, edit_payroll_run, process_payroll_run } = alqadar_role_ids;
 
@@ -37,8 +42,19 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
   const showPending = run.status === RUN_STATUS.PENDING_APPROVAL && canEdit;
   const showProcess = run.status === RUN_STATUS.APPROVED && canProcess;
   const showMarkPaid = run.status === RUN_STATUS.PROCESSING && (canEdit || canProcess);
+  // Only runs paid with the stored split journal can be reversed exactly.
+  const showReverse = run.status === RUN_STATUS.PAID && run.reversible && (canEdit || canProcess);
+  const [showReverseForm, setShowReverseForm] = useState(false);
+  const [reverseReason, setReverseReason] = useState("");
+  // Approve / process / pay / cancel move money or lock the run — ask first.
+  const confirmRef = useRef(null);
+  const [pendingConfirm, setPendingConfirm] = useState(null);
+  const askConfirm = (cfg) => {
+    setPendingConfirm(cfg);
+    queueMicrotask(() => confirmRef.current?.openModal());
+  };
 
-  if (!showDraft && !showPending && !showProcess && !showMarkPaid) return null;
+  if (!showDraft && !showPending && !showProcess && !showMarkPaid && !showReverse) return null;
 
   return (
     <div className="p-4 rounded-2xl border-2 border-teal-200 bg-teal-50 dark:bg-teal-500/10 dark:border-teal-500/30">
@@ -50,14 +66,23 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
               onClick={() => onAction(submitPayrollRun({ id: run.id }))}
               className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-amber-500 hover:!bg-amber-600" />
             <Button type="button" title={t("payroll:cancel_run")}
-              onClick={() => onAction(cancelPayrollRun({ id: run.id }))}
+              onClick={() => askConfirm({
+                title: t("payroll:cancel_run"),
+                description: t("payroll:confirm_cancel_run", "Cancel this payroll run? This cannot be undone."),
+                thunk: () => cancelPayrollRun({ id: run.id }),
+              })}
               className="!w-auto !rounded-lg !h-9 !px-4 !bg-rose-100 !text-rose-700 dark:!bg-rose-500/20 dark:!text-rose-300" />
           </>
         )}
         {showPending && (
           <>
             <Button type="button" title={t("payroll:approve")} btn="primary"
-              onClick={() => onAction(approvePayrollRun({ id: run.id }))}
+              onClick={() => askConfirm({
+                title: t("payroll:approve"),
+                description: t("payroll:confirm_approve_run", "Approve this payroll run? It can then be processed for payment."),
+                thunk: () => approvePayrollRun({ id: run.id }),
+                confirmClass: "!bg-blue-500 !border-blue-500",
+              })}
               className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-blue-500 hover:!bg-blue-600" />
             <Button type="button" title={t("payroll:reject")}
               onClick={() => setShowReject(true)}
@@ -66,15 +91,61 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
         )}
         {showProcess && (
           <Button type="button" title={t("payroll:process_payroll")} btn="primary"
-            onClick={() => onAction(processPayrollRun({ id: run.id }))}
+            onClick={() => askConfirm({
+              title: t("payroll:process_payroll"),
+              description: t("payroll:confirm_process_run", "Process this payroll run? Amounts will be locked for payment."),
+              thunk: () => processPayrollRun({ id: run.id }),
+              confirmClass: "!bg-teal-500 !border-teal-500",
+            })}
             className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-teal-500 hover:!bg-teal-600" />
         )}
         {showMarkPaid && (
           <Button type="button" title={t("payroll:mark_paid")} btn="primary"
-            onClick={() => onAction(markPayrollRunPaid({ id: run.id }))}
+            onClick={() => askConfirm({
+              title: t("payroll:mark_paid"),
+              description: t("payroll:confirm_mark_paid", "Mark this run as paid? This posts the salary journal to Finance."),
+              thunk: () => markPayrollRunPaid({ id: run.id }),
+              confirmClass: "!bg-emerald-500 !border-emerald-500",
+            })}
             className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-emerald-500 hover:!bg-emerald-600" />
         )}
+        {showReverse && !showReverseForm && (
+          <Button type="button" title={t("payroll:reverse_run", "Reverse Payment")}
+            onClick={() => setShowReverseForm(true)}
+            className="!w-auto !rounded-lg !h-11 !px-4 !bg-orange-100 !text-orange-700 dark:!bg-orange-500/20 dark:!text-orange-300" />
+        )}
       </div>
+      {showReverse && showReverseForm && (
+        <div className="mt-3">
+          <p className="text-xs text-slate-600 dark:text-white/70 mb-2">
+            {t(
+              "payroll:reverse_hint",
+              "Posts the exact opposite journal, takes back the PF this run credited and re-opens the loan installments it recovered. The month can then be run again.",
+            )}
+          </p>
+          <FormInput
+            value={reverseReason}
+            onValueChange={setReverseReason}
+            placeholder={t("payroll:reverse_reason", "Reason for reversal")}
+            inputClass="!h-10 !rounded-lg"
+            wrapperClass="w-full mb-2"
+          />
+          <div className="flex gap-2">
+            <Button type="button" title={t("payroll:confirm_reverse", "Confirm Reversal")}
+              onClick={() => {
+                if (!reverseReason?.trim()) {
+                  toast.error(t("payroll:reverse_reason_required", "Enter the reason for this reversal"));
+                  return;
+                }
+                onAction(reversePayrollRun({ id: run.id, data: { reason: reverseReason.trim() } }));
+                setShowReverseForm(false);
+              }}
+              className="!w-auto !rounded-lg !h-8 !px-3 !text-xs !border-0 !text-white !bg-orange-500" />
+            <Button type="button" title={t("cancel")} onClick={() => setShowReverseForm(false)}
+              className="!w-auto !rounded-lg !h-8 !px-3 !text-xs !bg-slate-200 dark:!bg-white/20 !text-slate-700 dark:!text-white" />
+          </div>
+        </div>
+      )}
       {showPending && showReject && (
         <div className="mt-3">
           <FormInput
@@ -93,6 +164,18 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
           </div>
         </div>
       )}
+      <ActionPopup
+        ref={confirmRef}
+        title={pendingConfirm?.title}
+        description={pendingConfirm?.description}
+        confirm={t("yes")}
+        cancel={t("cancel")}
+        confirmClass={pendingConfirm?.confirmClass}
+        onClick={() => {
+          confirmRef.current?.closeModal();
+          if (pendingConfirm) onAction(pendingConfirm.thunk());
+        }}
+      />
     </div>
   );
 };
@@ -115,6 +198,7 @@ const RunDetail = () => {
   const loading = useSelector(showCurrentRunLoading);
   const employees = useSelector(showEmployees);
   const departments = useSelector(showDepartments);
+  const currency = useSelector(showUserData)?.currency || "SAR";
 
   useEffect(() => {
     dispatch(fetchPayrollRunById(id));
@@ -123,7 +207,14 @@ const RunDetail = () => {
     return () => dispatch(clearCurrentRun());
   }, [dispatch, id]);
 
-  const onAction = (thunk) => { dispatch(thunk).then(() => dispatch(fetchPayrollRunById(id))); };
+  // Every run action (submit/approve/process/pay/reverse…) reports its
+  // outcome — a refused action (e.g. maker-checker) must not fail silently.
+  const onAction = (thunk) =>
+    dispatch(thunk)
+      .unwrap()
+      .then(() => toast.success(t("payroll:run_action_success", "Payroll run updated")))
+      .catch((err) => toast.error(err || t("payroll:run_action_failed", "Action failed")))
+      .finally(() => dispatch(fetchPayrollRunById(id)));
 
   const employeesById = useMemo(() => Object.fromEntries(employees.map((e) => [e.id, e])), [employees]);
   const departmentsById = useMemo(() => Object.fromEntries(departments.map((d) => [d.id, d.name])), [departments]);
@@ -204,12 +295,13 @@ const RunDetail = () => {
                 {run.status}
               </span>
             </div>
-            <p className="text-mutedForeground mt-0.5">{monthLabel} · {lines.length} {t("payroll:employees")} · SAR {formatAmount(run.totalNet)} {t("payroll:net")}</p>
+            <p className="text-mutedForeground mt-0.5">{monthLabel} · {lines.length} {t("payroll:employees")} · {currency} {formatAmount(run.totalNet)} {t("payroll:net")}</p>
           </div>
         </div>
 
         {/* Action bar */}
-        {run.status !== RUN_STATUS.PAID && run.status !== RUN_STATUS.CANCELLED && (
+        {run.status !== RUN_STATUS.CANCELLED && run.status !== RUN_STATUS.REVERSED && (
+          // A Paid run only shows the Reverse action (when reversible).
           <ActionBar run={run} onAction={onAction} canEdit={canEdit} canProcess={canProcess} />
         )}
 
@@ -217,10 +309,10 @@ const RunDetail = () => {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           {[
             { label: t("payroll:total_employees"), value: lines.length, cls: "text-slate-700 dark:text-white" },
-            { label: t("payroll:total_gross"), value: `SAR ${formatAmount(run.totalGross)}`, cls: "text-slate-700 dark:text-white" },
-            { label: t("payroll:total_deductions"), value: `SAR ${formatAmount(run.totalDeductions)}`, cls: "text-rose-600" },
-            { label: t("payroll:total_net"), value: `SAR ${formatAmount(run.totalNet)}`, cls: "text-emerald-600 text-lg font-bold" },
-            { label: t("payroll:employer_cost"), value: `SAR ${formatAmount(run.totalEmployerCost)}`, cls: "text-teal-600" },
+            { label: t("payroll:total_gross"), value: `${currency} ${formatAmount(run.totalGross)}`, cls: "text-slate-700 dark:text-white" },
+            { label: t("payroll:total_deductions"), value: `${currency} ${formatAmount(run.totalDeductions)}`, cls: "text-rose-600" },
+            { label: t("payroll:total_net"), value: `${currency} ${formatAmount(run.totalNet)}`, cls: "text-emerald-600 text-lg font-bold" },
+            { label: t("payroll:employer_cost"), value: `${currency} ${formatAmount(run.totalEmployerCost)}`, cls: "text-teal-600" },
           ].map((c) => (
             <div key={c.label} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{c.label}</p>
@@ -233,18 +325,30 @@ const RunDetail = () => {
         </div>
 
         {/* Approval trail */}
+        {run.status === RUN_STATUS.REVERSED && (
+          <div className="p-4 rounded-2xl border border-orange-200 bg-orange-50 dark:bg-orange-500/10 dark:border-orange-500/30 text-sm text-orange-800 dark:text-orange-300">
+            {t("payroll:reversed_on", "Reversed on")} {run.reversedOn ? formatDisplayDate(run.reversedOn) : "—"}
+            {run.reversalReason ? ` — ${run.reversalReason}` : ""}
+          </div>
+        )}
+
         {(run.approvedOn || run.processedOn) && (
           <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4 flex flex-wrap gap-6 text-sm">
             {run.approvedOn && (
               <div>
                 <p className="text-xs text-slate-500 dark:text-white/60">{t("payroll:approved_by")}</p>
-                <p className="font-semibold text-blue-600">{new Date(run.approvedOn).toLocaleDateString()}</p>
+                <p className="font-semibold text-blue-600">
+                  {run.approvedByName || "—"}
+                  <span className="ms-2 text-xs font-normal text-slate-500 dark:text-white/60">
+                    {formatDisplayDate(run.approvedOn)}
+                  </span>
+                </p>
               </div>
             )}
             {run.processedOn && (
               <div>
                 <p className="text-xs text-slate-500 dark:text-white/60">{t("payroll:processed_on")}</p>
-                <p className="font-semibold text-emerald-600">{new Date(run.processedOn).toLocaleDateString()}</p>
+                <p className="font-semibold text-emerald-600">{formatDisplayDate(run.processedOn)}</p>
               </div>
             )}
           </div>
@@ -291,10 +395,10 @@ const RunDetail = () => {
               </div>
 
               <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
-                <table className="w-full text-sm min-w-[1200px]">
+                <table className="w-full text-sm min-w-[1200px] whitespace-nowrap">
                   <thead>
                     <tr className="bg-[var(--color-teal-500)]">
-                      {[t("payroll:employee"), t("payroll:basic"), "HRA", t("payroll:allowances"), t("payroll:ot_hours_col"), t("payroll:ot_rate_col"), t("payroll:ot_amount_col"), t("payroll:bonus_col"), t("payroll:gross"), "PF", t("payroll:loan_ded"), t("payroll:tax"), t("payroll:net_pay"), t("payroll:payment_status"), ""].map((h) => (
+                      {[t("payroll:employee"), t("payroll:basic"), "HRA", t("payroll:allowances"), t("payroll:ot_hours_col"), t("payroll:ot_rate_col"), t("payroll:ot_amount_col"), t("payroll:bonus_col", { currency }), t("payroll:gross"), "PF", t("payroll:loan_ded"), t("payroll:tax"), t("payroll:absence_late_col", "Absence / Late"), t("payroll:net_pay"), t("payroll:payment_status"), ""].map((h) => (
                         <th key={h} className="px-3 py-3 text-start font-semibold text-white/90 text-xs whitespace-nowrap first:pl-5">{h}</th>
                       ))}
                     </tr>
@@ -312,7 +416,7 @@ const RunDetail = () => {
                           </td>
                           <td className="px-3 py-3 text-xs">{formatAmount(e.basic)}</td>
                           <td className="px-3 py-3 text-xs">{formatAmount(e.hra)}</td>
-                          <td className="px-3 py-3 text-xs text-teal-600">{formatAmount((e.medical || 0) + (e.transport || 0) + (e.food || 0) + (e.mobile || 0))}</td>
+                          <td className="px-3 py-3 text-xs text-teal-600">{formatAmount((e.medical || 0) + (e.transport || 0) + (e.food || 0) + (e.mobile || 0) + (e.travel || 0) + (e.otherAllowances || 0))}</td>
                           {/* OT Hours — editable */}
                           <td className="px-3 py-3 text-xs">
                             {canEditLine && isEditingThisOt ? (
@@ -334,8 +438,8 @@ const RunDetail = () => {
                               </span>
                             )}
                           </td>
-                          <td className="px-3 py-3 text-xs text-slate-500">SAR {formatAmount(e.overtimeRate)}</td>
-                          <td className="px-3 py-3 text-xs font-semibold text-amber-600">SAR {formatAmount(e.overtime)}</td>
+                          <td className="px-3 py-3 text-xs text-slate-500">{currency} {formatAmount(e.overtimeRate)}</td>
+                          <td className="px-3 py-3 text-xs font-semibold text-amber-600">{currency} {formatAmount(e.overtime)}</td>
                           {/* Bonus — editable */}
                           <td className="px-3 py-3 text-xs">
                             {canEditLine && isEditingThisBonus ? (
@@ -347,7 +451,7 @@ const RunDetail = () => {
                               </div>
                             ) : (
                               <span className="flex items-center gap-1 group">
-                                <span className="font-semibold text-teal-600 dark:text-teal-400">SAR {formatAmount(e.bonus)}</span>
+                                <span className="font-semibold text-teal-600 dark:text-teal-400">{currency} {formatAmount(e.bonus)}</span>
                                 {canEditLine && (
                                   <button type="button" onClick={() => { setEditingBonusId(e.employeeId); setEditingBonusVal(String(e.bonus ?? 0)); }}
                                     className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-teal-500 transition-opacity">
@@ -361,9 +465,25 @@ const RunDetail = () => {
                           <td className="px-3 py-3 text-xs text-rose-500">{formatAmount(e.pfEmployee)}</td>
                           <td className="px-3 py-3 text-xs text-rose-500">{formatAmount(e.loanDeduction)}</td>
                           <td className="px-3 py-3 text-xs text-rose-500">{formatAmount(e.incomeTax)}</td>
+                          <td className="px-3 py-3 text-xs text-rose-500">
+                            <p>{formatAmount((e.attendanceDeduction || 0) + (e.lateDeduction || 0))}</p>
+                            {(e.absentDays || e.unpaidLeaveDays || e.halfDays || e.lateMinutes) ? (
+                              <p className="text-[10px] text-slate-400 whitespace-nowrap">
+                                {[
+                                  e.absentDays ? `${e.absentDays} ${t("payroll:absent_short", "absent")}` : null,
+                                  e.unpaidLeaveDays ? `${e.unpaidLeaveDays} ${t("payroll:unpaid_leave_short", "unpaid lv")}` : null,
+                                  e.halfDays ? `${e.halfDays} ${t("payroll:half_day_short", "half")}` : null,
+                                  e.lateMinutes ? `${e.lateMinutes}m ${t("payroll:late_short", "late")}` : null,
+                                ].filter(Boolean).join(" · ")}
+                              </p>
+                            ) : null}
+                            {e.employedDays && e.daysInMonth && e.employedDays < e.daysInMonth ? (
+                              <p className="text-[10px] text-amber-600 whitespace-nowrap">{e.employedDays}/{e.daysInMonth} {t("payroll:days_employed", "days employed")}</p>
+                            ) : null}
+                          </td>
                           <td className="px-3 py-3 font-bold text-emerald-600 text-sm">{formatAmount(e.netPay)}</td>
                           <td className="px-3 py-3">
-                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : e.paymentStatus === "Reversed" ? "bg-orange-100 text-orange-700" : "bg-amber-100 text-amber-700"}`}>
                               {e.paymentStatus}
                             </span>
                           </td>
@@ -405,9 +525,9 @@ const RunDetail = () => {
                       <tr key={d.dept} className="border-b border-slate-100 dark:border-white/5">
                         <td className="px-5 py-3 font-semibold text-slate-800 dark:text-white">{d.dept}</td>
                         <td className="px-5 py-3 text-center">{d.count}</td>
-                        <td className="px-5 py-3">SAR {formatAmount(d.gross)}</td>
-                        <td className="px-5 py-3 text-rose-600">SAR {formatAmount(d.ded)}</td>
-                        <td className="px-5 py-3 font-bold text-emerald-600">SAR {formatAmount(d.net)}</td>
+                        <td className="px-5 py-3">{currency} {formatAmount(d.gross)}</td>
+                        <td className="px-5 py-3 text-rose-600">{currency} {formatAmount(d.ded)}</td>
+                        <td className="px-5 py-3 font-bold text-emerald-600">{currency} {formatAmount(d.net)}</td>
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-2">
                             <div className="flex-1 h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
@@ -440,10 +560,12 @@ const RunDetail = () => {
                   { label: t("payroll:loan_ded"), value: lines.reduce((s, e) => s + (e.loanDeduction || 0), 0), cls: "text-rose-500" },
                   { label: t("payroll:tax"), value: lines.reduce((s, e) => s + (e.incomeTax || 0), 0), cls: "text-rose-500" },
                   { label: t("payroll:insurance"), value: lines.reduce((s, e) => s + (e.insurance || 0), 0), cls: "text-rose-400" },
+                  { label: t("payroll:absence_ded", "Absence / unpaid leave"), value: lines.reduce((s, e) => s + (e.attendanceDeduction || 0), 0), cls: "text-rose-500" },
+                  { label: t("payroll:late_ded", "Late / early"), value: lines.reduce((s, e) => s + (e.lateDeduction || 0), 0), cls: "text-rose-500" },
                 ].map((c) => (
                   <div key={c.label} className="bg-slate-50 dark:bg-white/5 rounded-xl p-3">
                     <p className="text-xs text-slate-500 dark:text-white/60">{c.label}</p>
-                    <p className={`font-bold text-sm mt-0.5 ${c.cls}`}>SAR {formatAmount(c.value)}</p>
+                    <p className={`font-bold text-sm mt-0.5 ${c.cls}`}>{currency} {formatAmount(c.value)}</p>
                   </div>
                 ))}
               </div>
@@ -473,7 +595,7 @@ const RunDetail = () => {
                           <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                           <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
                         </td>
-                        <td className="px-4 py-3 font-bold text-emerald-600">SAR {formatAmount(e.netPay)}</td>
+                        <td className="px-4 py-3 font-bold text-emerald-600">{currency} {formatAmount(e.netPay)}</td>
                         <td className="px-4 py-3 text-xs text-slate-500">{e.paymentRef || "—"}</td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
@@ -484,7 +606,7 @@ const RunDetail = () => {
                     ))}
                     <tr className="bg-slate-50 dark:bg-white/5 font-bold">
                       <td colSpan={2} className="px-4 py-3 pl-5 text-slate-700 dark:text-white">{t("payroll:total")}</td>
-                      <td className="px-4 py-3 text-emerald-600">SAR {formatAmount(run.totalNet)}</td>
+                      <td className="px-4 py-3 text-emerald-600">{currency} {formatAmount(run.totalNet)}</td>
                       <td colSpan={2} />
                     </tr>
                   </tbody>

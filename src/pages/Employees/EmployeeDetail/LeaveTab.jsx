@@ -16,6 +16,7 @@ import {
 import { fetchLeaveTypes, showLeaveTypes } from "store/slices/leaveTypeSlice";
 import { leaveStatusBadge } from "global/constant";
 import { SkeletonCards, SkeletonTable } from "components/Skeleton";
+import { formatCalendarDate } from "global/helper";
 
 const LeaveTab = ({ data }) => {
   const { t } = useTranslation();
@@ -146,8 +147,8 @@ const LeaveTab = ({ data }) => {
                     className="border-b border-slate-100 dark:border-white/10 last:border-b-0 hover:bg-slate-50/50 dark:hover:bg-white/5"
                   >
                     <td className="py-2.5 px-4 text-slate-800 dark:text-white/90">{leaveTypesById[l.leaveTypeId] || "—"}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{l.fromDate}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{l.toDate}</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{formatCalendarDate(l.fromDate)}</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{formatCalendarDate(l.toDate)}</td>
                     <td className="py-2.5 px-4 font-semibold text-slate-800 dark:text-white">{l.days}</td>
                     <td className="py-2.5 px-4">
                       <span

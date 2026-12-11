@@ -1,34 +1,17 @@
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
 import SearchInput from "components/SearchInput";
 import { leaveStatusFilterOptions } from "global/constant";
-import { fetchLeaveTypes, showLeaveTypes } from "store/slices/leaveTypeSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
+import { loadLeaveTypes, loadDepartments, leaveTypeById, departmentById } from "global/dropdownLoaders";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
-const LeaveFilter = ({ filters, setFilters }) => {
+const LeaveFilter = ({ filters, setFilters, resetFilters, isFiltered }) => {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
-  const leaveTypes = useSelector(showLeaveTypes);
-  const departments = useSelector(showDepartments);
-
-  useEffect(() => {
-    dispatch(fetchLeaveTypes());
-    dispatch(fetchDepartments());
-  }, [dispatch]);
-
-  const typeOpts = [
-    { id: "all", title: "leave:all_types" },
-    ...leaveTypes.filter((x) => x.status === "Active").map((x) => ({
-      id: x.id,
-      title: x.name,
-    })),
-  ];
-  const deptOpts = [
-    { id: "all", title: "leave:all_departments" },
-    ...departments.map((d) => ({ id: d.id, title: d.name })),
-  ];
+  // Paginated + server-searched; nothing picked (cleared) = "all".
+  const leaveTypeLoader = useMemo(() => loadLeaveTypes(), []);
+  const departmentLoader = useMemo(() => loadDepartments(), []);
 
   const go = (key, val) => {
     setFilters({ page: 1, [key]: val === "all" ? null : val });
@@ -42,10 +25,12 @@ const LeaveFilter = ({ filters, setFilters }) => {
       </div>
       <div className="flex flex-col sm:flex-row flex-wrap gap-3">
         <div className="w-full sm:w-[180px]">
-          <SelectDropdown
-            data={typeOpts}
-            selected={typeOpts.find((x) => x.id === (filters.filterType || "all")) || typeOpts[0]}
-            setSelected={(v) => go("filterType", v.id)}
+          <ApiSelectDropdown
+            loadOptions={leaveTypeLoader}
+            resolveOption={leaveTypeById}
+            selected={filters.filterType ? { id: filters.filterType } : {}}
+            setSelected={(v) => go("filterType", v?.id || "all")}
+            placeholder="leave:all_types"
           />
         </div>
         <div className="w-full sm:w-[180px]">
@@ -56,10 +41,12 @@ const LeaveFilter = ({ filters, setFilters }) => {
           />
         </div>
         <div className="w-full sm:w-[170px]">
-          <SelectDropdown
-            data={deptOpts}
-            selected={deptOpts.find((x) => x.id === (filters.filterDept || "all")) || deptOpts[0]}
-            setSelected={(v) => go("filterDept", v.id)}
+          <ApiSelectDropdown
+            loadOptions={departmentLoader}
+            resolveOption={departmentById}
+            selected={filters.filterDept ? { id: filters.filterDept } : {}}
+            setSelected={(v) => go("filterDept", v?.id || "all")}
+            placeholder="leave:all_departments"
           />
         </div>
         <div className="w-full sm:w-[220px]">
@@ -70,6 +57,7 @@ const LeaveFilter = ({ filters, setFilters }) => {
           />
         </div>
       </div>
+      <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
     </div>
   );
 };

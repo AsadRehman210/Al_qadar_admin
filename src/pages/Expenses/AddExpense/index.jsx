@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
@@ -9,9 +10,10 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
 import UploadSingleFile from "components/UploadSingleFile";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
+import useSelfEmployeeId from "hooks/useSelfEmployee";
 import { EXPENSE_TYPE_IDS } from "global/constant";
 import { applyExpense } from "store/slices/expenseSlice";
 import { checkRoleAuth } from "global/helper";
@@ -33,7 +35,7 @@ const EXPENSE_TYPE_OPTIONS = EXPENSE_TYPE_IDS.map((id) => ({
 }));
 
 // Expense claims have no backend update/delete endpoint (only apply + the
-// approval-workflow PATCH actions) � this form is create-only. approvalStatus
+// approval-workflow PATCH actions) — this form is create-only. approvalStatus
 // / paymentStatus / approvedBy are always server-computed by that workflow,
 // never client-set, so they're not present as fields here.
 const AddExpense = ({ selfService = false }) => {
@@ -41,15 +43,8 @@ const AddExpense = ({ selfService = false }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const employees = useSelector(showEmployees);
-  const departments = useSelector(showDepartments);
   const userData = useSelector(showUserData);
   const tenantCurrency = userData?.currency || "SAR";
-
-  useEffect(() => {
-    dispatch(fetchEmployees());
-    dispatch(fetchDepartments());
-  }, [dispatch]);
 
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [selExpenseType, setSelExpenseType] = useState(EXPENSE_TYPE_OPTIONS[0]);
@@ -57,15 +52,8 @@ const AddExpense = ({ selfService = false }) => {
   const [receiptFile, setReceiptFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const employeeOptions = useMemo(
-    () =>
-      employees.map((e) => ({
-        id: e.id,
-        title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
-        department: departments.find((d) => d.id === e.departmentId)?.name,
-      })),
-    [employees, departments],
-  );
+  // Paginated + server-searched (50 per page, next page on scroll).
+  const employeeLoader = useMemo(() => loadEmployees(), []);
 
   const { register, handleSubmit, setValue, trigger, formState: { errors } } = useForm({
     mode: "onChange",
@@ -73,7 +61,7 @@ const AddExpense = ({ selfService = false }) => {
       employee_id: "",
       department: "",
       expenseType: EXPENSE_TYPE_IDS[0],
-      expenseDate: new Date().toISOString().split("T")[0],
+      expenseDate: localTodayIso(),
       amount: 0,
       paymentMethod: "Cash",
       description: "",
@@ -111,10 +99,24 @@ const AddExpense = ({ selfService = false }) => {
     }
   };
 
+  // Self-service claim by a sub-user linked to an employee: claim for yourself only.
+  const selfEmployeeId = useSelfEmployeeId();
+  const lockToSelf = selfService && Boolean(selfEmployeeId);
+  useEffect(() => {
+    if (!lockToSelf) return;
+    let alive = true;
+    fetchEmployeeOption(selfEmployeeId).then((mine) => {
+      if (alive && mine) handleEmployeeSelect(toSelected(mine));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [lockToSelf, selfEmployeeId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const handleEmployeeSelect = (v) => {
     setSelectedEmployee(v?.id ? v : null);
     setValue("employee_id", v?.id || "");
-    setValue("department", v?.department || "");
+    setValue("department", v?.employee?.departmentName || "");
     trigger("employee_id");
   };
 
@@ -150,9 +152,9 @@ const AddExpense = ({ selfService = false }) => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
-              <SelectDropdown
+              <ApiSelectDropdown
                 label={t("expenses:select_employee")}
-                data={employeeOptions}
+                loadOptions={employeeLoader}
                 selected={selectedEmployee || {}}
                 setSelected={handleEmployeeSelect}
                 name="employee_id"
@@ -162,6 +164,8 @@ const AddExpense = ({ selfService = false }) => {
                 valueKey="id"
                 errors={errors}
                 required
+                disabled={lockToSelf}
+                hideClear={lockToSelf}
               />
             </div>
             <FormInput
@@ -200,7 +204,7 @@ const AddExpense = ({ selfService = false }) => {
               register={register}
               errors={errors}
               required
-              max={new Date().toISOString().split("T")[0]}
+              max={localTodayIso()}
             />
             <FormInput
               label={t("expenses:amount")}

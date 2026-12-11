@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ import { useListFilters } from "hooks/useListFilters";
 import { tableRows } from "global/constant";
 import { erpGet, buildQuery } from "api/erpClient";
 import { erpUrls } from "global/config";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { view_employee } = alqadar_role_ids;
 
@@ -29,7 +31,7 @@ const DOC_FIELDS = [
 const Compliance = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [filters, setFilters] = useListFilters("hr-compliance", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-compliance", {
     search: "",
     windowDays: 60,
     docFilter: "all",
@@ -185,6 +187,7 @@ const Compliance = () => {
                 initialValue={search}
               />
             </div>
+            <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
           </div>
 
           <Table className="overflow-hidden">
@@ -218,7 +221,7 @@ const Compliance = () => {
                           </td>
                           <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.department}</td>
                           <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.docLabel}</td>
-                          <td className="px-4 py-4 text-slate-600 dark:text-white/70">{r.expiryDate}</td>
+                          <td className="px-4 py-4 text-slate-600 dark:text-white/70">{formatDisplayDate(r.expiryDate)}</td>
                           <td className={`px-4 py-4 font-semibold ${r.daysLeft < 0 ? "text-rose-600" : "text-amber-600"}`}>
                             {r.daysLeft < 0
                               ? t("orgHr:days_ago", { count: Math.abs(r.daysLeft) })

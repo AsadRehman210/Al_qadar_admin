@@ -9,7 +9,10 @@ import SelectDropdown from "components/SelectDropdown";
 import Button from "components/Button";
 import PhoneNumberInput from "components/PhoneNumberInput";
 import { SkeletonDetail } from "components/Skeleton";
-import { fetchActiveRoles, showActiveRoles } from "store/slices/roleSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, loadActiveRoles, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
+import { erpGet } from "api/erpClient";
+import { erpUrls } from "global/config";
 import {
   createUser,
   updateUser,
@@ -34,12 +37,16 @@ const AddUser = () => {
   const editData = useSelector(showCurrentErpUser);
   const loadingEdit = useSelector(showCurrentErpUserLoading);
   const saving = useSelector(showErpUserSaving);
-  const activeRoles = useSelector(showActiveRoles);
-
-  const roleOptions = useMemo(
-    () => (activeRoles || []).map((r) => ({ id: r.id, title: r.role_name })),
-    [activeRoles],
+  // Both pickers are paginated + server-searched.
+  const roleLoader = useMemo(() => loadActiveRoles(), []);
+  // Linking a user to an Employee record makes self-service (Apply Leave /
+  // Loan / Expense / Request) file for that employee, and lets them act as
+  // manager for the employees who report to it. Terminated/resigned are out.
+  const employeeLoader = useMemo(
+    () => loadEmployees({ status: "active,probation,retired,absconding" }),
+    [],
   );
+  const [linkedEmployee, setLinkedEmployee] = useState(null);
 
   const [role, setRole] = useState(null);
   const [selStatus, setSelStatus] = useState(userRoleStatusOptions[0]);
@@ -55,7 +62,6 @@ const AddUser = () => {
   } = useForm({ mode: "onChange" });
 
   useEffect(() => {
-    dispatch(fetchActiveRoles());
     if (id) dispatch(fetchUserById(id));
     return () => dispatch(clearCurrentUser());
   }, [id, dispatch]);
@@ -70,12 +76,33 @@ const AddUser = () => {
     }
   }, [id, editData, setValue]);
 
+  // Edit: show the saved role / linked employee by id (one lookup each).
   useEffect(() => {
-    if (id && editData?.roleId && roleOptions.length) {
-      const found = roleOptions.find((o) => o.id === editData.roleId);
-      if (found) setRole(found);
+    if (!id || !editData?.roleId) return;
+    // The user record already carries its role's name (populated roleId).
+    if (editData.roleName) {
+      setRole({ id: editData.roleId, title: editData.roleName });
+      return;
     }
-  }, [id, editData, roleOptions]);
+    let alive = true;
+    erpGet(`${erpUrls.roles}/${editData.roleId}`)
+      .then((res) => {
+        if (alive && res?.success && res.result) setRole({ id: res.result.id, title: res.result.role_name });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [id, editData?.roleId, editData?.roleName]);
+
+  useEffect(() => {
+    if (!id || !editData?.employeeId) return;
+    let alive = true;
+    fetchEmployeeOption(String(editData.employeeId)).then((opt) => alive && opt && setLinkedEmployee(toSelected(opt)));
+    return () => {
+      alive = false;
+    };
+  }, [id, editData?.employeeId]);
 
   const onSubmit = async (field) => {
     if (!role?.id) {
@@ -98,6 +125,7 @@ const AddUser = () => {
       phone: field.phone || "",
       roleId: role.id,
       status: selStatus?.id || "active",
+      employeeId: linkedEmployee?.id || null,
     };
     if (field.password) payload.password = field.password;
 
@@ -176,11 +204,11 @@ const AddUser = () => {
               country="sa"
               defPhone={editData?.phone}
             />
-            <SelectDropdown
+            <ApiSelectDropdown
               label="role"
               labelClass="text-linkText"
-              data={roleOptions}
-              selected={role}
+              loadOptions={roleLoader}
+              selected={role || {}}
               setSelected={setRole}
               classes="!h-[46px] !rounded-lg"
               placeholder={t("select_here")}
@@ -200,6 +228,15 @@ const AddUser = () => {
               setSelected={setSelStatus}
               hideClear
               classes="!h-[46px] !rounded-lg"
+            />
+            <ApiSelectDropdown
+              label={t("linked_employee", "Linked Employee (optional)")}
+              labelClass="text-linkText"
+              loadOptions={employeeLoader}
+              selected={linkedEmployee || {}}
+              setSelected={(v) => setLinkedEmployee(v?.id ? v : null)}
+              classes="!h-[46px] !rounded-lg"
+              placeholder={t("select_here")}
             />
             <FormInput
               label={t("password")}

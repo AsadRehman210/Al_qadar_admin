@@ -1,18 +1,20 @@
+import { tenantCurrency } from "global/currency";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { FiArrowLeft, FiArrowRight, FiCheck, FiSettings } from "react-icons/fi";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
-import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
-import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
-import { fetchSpTypes, showSpTypes, createSpecialPayment } from "store/slices/payrollBatchSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import ApiMultiSelectDropdown from "components/ApiMultiSelectDropdown";
+import { loadEmployees, loadDepartments, makeLoader, fetchFirstOption, countEmployees } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
+import { createSpecialPayment } from "store/slices/payrollBatchSlice";
 import { specialPaymentTargetOptions, specialPaymentModeOptions } from "global/constant";
 
 const { add_special_payment } = alqadar_role_ids;
@@ -29,59 +31,63 @@ const CreateSpecialPayment = () => {
   const dispatch = useDispatch();
   const isRTL = i18n.language === "ar";
 
-  const types = useSelector(showSpTypes);
-  const employees = useSelector(showEmployees);
-  const departments = useSelector(showDepartments);
-
-  useEffect(() => {
-    dispatch(fetchSpTypes());
-    dispatch(fetchEmployees());
-    dispatch(fetchDepartments());
-  }, [dispatch]);
+  // Paginated + server-searched pickers. Probation employees already draw
+  // salary and are eligible too — only genuinely inactive statuses are out.
+  const ELIGIBLE = "active,probation";
+  const typeLoader = useMemo(
+    () => makeLoader(erpUrls.specialPaymentTypes, (tp) => ({ ...tp, value: tp.id, label: tp.name })),
+    [],
+  );
+  const deptLoader = useMemo(() => loadDepartments({ status: "Active" }), []);
+  const empLoader = useMemo(() => loadEmployees({ status: ELIGIBLE }), []);
 
   const [selType, setSelType] = useState(null);
   const [target, setTarget] = useState(specialPaymentTargetOptions[0]);
-  const [selDept, setSelDept] = useState(null);
+  const [selDeptOpt, setSelDeptOpt] = useState(null);
+  const selDept = selDeptOpt?.id || null;
   const [selEmp, setSelEmp] = useState(null);
-  const [selectedCustomIds, setSelectedCustomIds] = useState(new Set());
+  const [customEmps, setCustomEmps] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => { if (types.length && !selType) setSelType(types[0]); }, [types]);
-  useEffect(() => { if (departments.length && !selDept) setSelDept(departments[0].id); }, [departments]);
+  // Defaults: first type, first department. No type at all → setup hint.
+  const [hasTypes, setHasTypes] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetchFirstOption(typeLoader).then((o) => {
+      if (!alive) return;
+      setHasTypes(Boolean(o));
+      if (o) setSelType((cur) => cur || o);
+    });
+    fetchFirstOption(deptLoader).then((o) => alive && o && setSelDeptOpt((cur) => cur || o));
+    return () => {
+      alive = false;
+    };
+  }, [typeLoader, deptLoader]);
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm({
     defaultValues: { title: "", notes: "" },
   });
   const watchedTitle = watch("title");
 
-  // Probation employees are already drawing salary and are eligible for
-  // special payments too — only genuinely inactive statuses are excluded.
-  const activeEmps = employees.filter((e) => e.status === "active" || e.status === "probation");
-  const empOptions = activeEmps.map((e) => ({ id: e.id, title: `${e.first_name || ""} ${e.last_name || ""}`.trim() }));
-  const deptOptions = departments.map((d) => ({ id: d.id, title: d.name }));
-  const typeOptions = types.map((tp) => ({ id: tp.id, title: tp.name }));
-
-  const targetEmps = useMemo(() => {
-    if (target.id === "all") return activeEmps;
-    if (target.id === "department") return activeEmps.filter((e) => e.departmentId === selDept);
-    if (target.id === "individual") return selEmp ? activeEmps.filter((e) => e.id === selEmp.id) : [];
-    return activeEmps.filter((e) => selectedCustomIds.has(e.id));
-  }, [target.id, selDept, selEmp, selectedCustomIds.size, activeEmps]);
-
-  const toggleCustom = (id) => {
-    const next = new Set(selectedCustomIds);
-    next.has(id) ? next.delete(id) : next.add(id);
-    setSelectedCustomIds(next);
-  };
-
-  const handleTypeChange = (opt) => {
-    const found = types.find((tp) => tp.id === opt.id);
-    setSelType(found || null);
-  };
+  // How many employees the payment will cover. "All"/"department" are
+  // counted by the API (total_records), not by loading every employee.
+  const [targetCount, setTargetCount] = useState(0);
+  useEffect(() => {
+    if (target.id === "individual") return setTargetCount(selEmp?.id ? 1 : 0);
+    if (target.id === "custom") return setTargetCount(customEmps.length);
+    if (target.id === "department" && !selDept) return setTargetCount(0);
+    let alive = true;
+    countEmployees({ status: ELIGIBLE, departmentId: target.id === "department" ? selDept : undefined }).then(
+      (n) => alive && setTargetCount(n),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [target.id, selDept, selEmp?.id, customEmps.length]);
 
   const onSubmit = async (data) => {
     if (!selType) return;
-    if (targetEmps.length === 0) {
+    if (targetCount === 0) {
       toast.error(t("payroll:sp_select_target", "Select at least one employee or department"));
       return;
     }
@@ -92,7 +98,7 @@ const CreateSpecialPayment = () => {
       target: target.id,
       departmentId: target.id === "department" ? selDept : undefined,
       employeeId: target.id === "individual" ? selEmp?.id : undefined,
-      customEmployeeIds: target.id === "custom" ? [...selectedCustomIds] : undefined,
+      customEmployeeIds: target.id === "custom" ? customEmps.map((e) => e.id) : undefined,
       notes: data.notes,
     }));
     setSubmitting(false);
@@ -103,7 +109,7 @@ const CreateSpecialPayment = () => {
 
   const amountHint = selType
     ? selType.amountMode === "fixed"
-      ? `SAR ${(selType.amountValue || 0).toLocaleString()} — same for every employee`
+      ? `${tenantCurrency()} ${(selType.amountValue || 0).toLocaleString()} — same for every employee`
       : selType.amountMode === "pct_basic"
       ? `${selType.amountValue}% of each employee's basic salary`
       : `${selType.amountValue}% of each employee's gross salary`
@@ -129,7 +135,7 @@ const CreateSpecialPayment = () => {
             className="!w-auto !rounded-md !h-11 !px-4 !border border-slate-200 dark:!border-white/20 !text-slate-700 dark:!text-white !bg-white dark:!bg-white/10 text-sm" />
         </div>
 
-        {types.length === 0 && (
+        {hasTypes === false && (
           <div className="p-6 mb-6 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 text-amber-700 dark:text-amber-300 text-sm flex items-center gap-3">
             <span className="text-2xl">⚠️</span>
             <div>
@@ -150,7 +156,7 @@ const CreateSpecialPayment = () => {
                 placeholder="e.g. Eid ul-Fitr 2025 Bonus" className="md:col-span-2" />
 
               {/* Payment Type dropdown */}
-              {typeOptions.length === 0 ? (
+              {hasTypes === false ? (
                 <div>
                   <p className="text-sm font-medium text-linkText leading-6 mb-1">
                     {t("payroll:sp_type")} <span className="text-[#EC1212]">*</span>
@@ -160,12 +166,13 @@ const CreateSpecialPayment = () => {
                   </div>
                 </div>
               ) : (
-                <SelectDropdown
+                <ApiSelectDropdown
                   label={t("payroll:sp_type")}
                   required
-                  data={typeOptions}
-                  selected={selType ? typeOptions.find((x) => x.id === selType.id) : null}
-                  setSelected={handleTypeChange}
+                  loadOptions={typeLoader}
+                  selected={selType || {}}
+                  setSelected={(v) => v?.id && setSelType(v)}
+                  hideClear
                 />
               )}
 
@@ -177,7 +184,7 @@ const CreateSpecialPayment = () => {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`px-3 py-1.5 rounded-full text-sm font-bold ${MODE_BADGE[selType.amountMode]}`}>
                         {selType.amountMode === "fixed"
-                          ? `SAR ${(selType.amountValue || 0).toLocaleString()}`
+                          ? `${tenantCurrency()} ${(selType.amountValue || 0).toLocaleString()}`
                           : `${selType.amountValue}%`}
                       </span>
                       <span className="text-xs text-slate-500 dark:text-white/60">
@@ -211,22 +218,23 @@ const CreateSpecialPayment = () => {
 
             {target.id === "department" && (
               <div className="w-[240px]">
-                <SelectDropdown
+                <ApiSelectDropdown
                   label={t("payroll:department")}
-                  data={deptOptions}
-                  selected={deptOptions.find((x) => x.id === selDept) || null}
-                  setSelected={(v) => setSelDept(v.id)}
+                  loadOptions={deptLoader}
+                  selected={selDeptOpt || {}}
+                  setSelected={(v) => v?.id && setSelDeptOpt(v)}
+                  hideClear
                 />
               </div>
             )}
 
             {target.id === "individual" && (
               <div className="w-[340px]">
-                <SelectDropdown
+                <ApiSelectDropdown
                   label={t("payroll:sp_select_employee")}
-                  data={empOptions}
-                  selected={selEmp}
-                  setSelected={setSelEmp}
+                  loadOptions={empLoader}
+                  selected={selEmp || {}}
+                  setSelected={(v) => setSelEmp(v?.id ? v : null)}
                 />
               </div>
             )}
@@ -235,38 +243,30 @@ const CreateSpecialPayment = () => {
             {target.id === "custom" && (
               <div>
                 <p className="text-xs text-slate-500 dark:text-white/60 mb-3">{t("payroll:sp_custom_hint")}</p>
-                <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-                  {activeEmps.map((emp) => {
-                    const checked = selectedCustomIds.has(emp.id);
-                    return (
-                      <div key={emp.id}
-                        className={`flex items-center gap-4 p-3 rounded-xl border-2 transition-all ${checked ? "border-teal-300 bg-teal-50 dark:bg-teal-500/10" : "border-slate-100 dark:border-white/5"}`}>
-                        <input type="checkbox" checked={checked} onChange={() => toggleCustom(emp.id)}
-                          className="accent-teal-500 w-4 h-4 shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-slate-800 dark:text-white text-sm">{`${emp.first_name || ""} ${emp.last_name || ""}`.trim()}</p>
-                          <p className="text-xs text-slate-400">{emp.employeeCode}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="max-w-xl">
+                  <ApiMultiSelectDropdown
+                    label={t("payroll:sp_employees")}
+                    loadOptions={empLoader}
+                    selected={customEmps}
+                    setSelected={setCustomEmps}
+                  />
                 </div>
               </div>
             )}
 
             {/* Total summary */}
-            {targetEmps.length > 0 && selType && (
+            {targetCount > 0 && selType && (
               <div className="mt-5 p-4 rounded-2xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200">
                 <div className="flex flex-wrap gap-6 text-sm items-end">
                   <div>
                     <p className="text-xs text-teal-600 uppercase font-medium">{t("payroll:sp_employees")}</p>
-                    <p className="text-2xl font-bold text-teal-700">{targetEmps.length}</p>
+                    <p className="text-2xl font-bold text-teal-700">{targetCount}</p>
                   </div>
                   <div>
                     <p className="text-xs text-teal-600 uppercase font-medium">{t("payroll:sp_amount_rule")}</p>
                     <p className="text-lg font-bold text-teal-700">
                       {selType.amountMode === "fixed"
-                        ? `SAR ${(selType.amountValue || 0).toLocaleString()} each`
+                        ? `${tenantCurrency()} ${(selType.amountValue || 0).toLocaleString()} each`
                         : `${selType.amountValue}% ${selType.amountMode === "pct_basic" ? "of Basic" : "of Gross"}`}
                     </p>
                   </div>
@@ -281,7 +281,7 @@ const CreateSpecialPayment = () => {
               className="!rounded-md !h-11 !bg-slate-200 dark:!bg-white/20 !text-slate-700 dark:!text-white !border-0" />
             <Button type="submit" title={t("payroll:save_sp")} icon={FiCheck} iconClass="h-4 w-4 text-white"
               btn="primary" className="!rounded-md !h-11 !bg-teal-500 hover:!bg-teal-600 !border-0"
-              disabled={!watchedTitle || targetEmps.length === 0 || !selType || submitting} />
+              disabled={!watchedTitle || targetCount === 0 || !selType || submitting} />
           </div>
         </form>
       </div>

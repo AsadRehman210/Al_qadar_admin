@@ -28,7 +28,7 @@ const LeaveManagement = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [filters, setFilters] = useListFilters("hr-leave-list", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterType: null, filterDept: null });
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-leave-list", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterType: null, filterDept: null });
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
   const lastUpdated = useSelector(showLastUpdated);
 
@@ -185,7 +185,7 @@ const LeaveManagement = () => {
 
         {/* All leaves table */}
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
-          {checkRoleAuth(view_leave) && <LeaveFilter filters={filters} setFilters={setFilters} />}
+          {checkRoleAuth(view_leave) && <LeaveFilter filters={filters} setFilters={setFilters} resetFilters={resetFilters} isFiltered={isFiltered} />}
           {checkRoleAuth(view_leave) && (
             <LeaveTable
               data={leaves}

@@ -1,33 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
 import { useFormContext, useFieldArray, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
-import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader, supplierById, warehouseById, toSelected } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import Button from "components/Button";
-import {
-  fetchSuppliersDropdown,
-  showSupplierDropdownOptions,
-  showSupplierDropdownPage,
-  showSupplierDropdownHasMore,
-  showSupplierDropdownLoading,
-} from "store/slices/supplierSlice";
-import {
-  fetchVariantsDropdown,
-  showVariantDropdownOptions,
-  showVariantDropdownPage,
-  showVariantDropdownHasMore,
-  showVariantDropdownLoading,
-} from "store/slices/variantSlice";
-import {
-  fetchWarehousesDropdown,
-  showWarehouseDropdownOptions,
-  showWarehouseDropdownPage,
-  showWarehouseDropdownHasMore,
-  showWarehouseDropdownLoading,
-} from "store/slices/warehouseSlice";
 import {
   purchaseStatusOptions,
   purchaseLineTypeOptions,
@@ -39,38 +19,7 @@ import {
 import { defaultPurchaseLine, lineTotal, effectiveLineTaxPercent } from "global/helper";
 import { HiOutlinePlusCircle, HiOutlineTrash } from "react-icons/hi2";
 
-// Backend-driven search + infinite scroll, matching SearchablePaginatedDropdown's
-// contract. extraParams re-triggers the fetch whenever it changes (e.g. the
-// variant picker re-scoping to a newly-picked product type).
-const useDropdownSource = (fetchThunk, selectors, titleFn, extraParams) => {
-  const dispatch = useDispatch();
-  const options = useSelector(selectors.options);
-  const page = useSelector(selectors.page);
-  const hasMore = useSelector(selectors.hasMore);
-  const loading = useSelector(selectors.loading);
-  const [search, setSearch] = useState("");
-
-  useEffect(() => {
-    dispatch(fetchThunk({ page: 1, search: "", ...extraParams }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, JSON.stringify(extraParams)]);
-
-  const onApiSearch = (value) => {
-    setSearch(value);
-    dispatch(fetchThunk({ page: 1, search: value, ...extraParams }));
-  };
-  const onLoadMore = () => {
-    if (hasMore && !loading) dispatch(fetchThunk({ page: page + 1, search, ...extraParams }));
-  };
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- titleFn is an inline
-  // arrow at every call site (new identity each render); including it here would
-  // recompute `data` (new array identity) every render regardless of whether
-  // `options` actually changed, which loops forever through any effect that
-  // syncs local state off this array (infinite re-render, page appears frozen).
-  const data = useMemo(() => options.map((o) => ({ ...o, title: titleFn(o) })), [options]);
-  return { data, loading: loading && page === 1, paginationLoading: loading && page > 1, hasMore, onApiSearch, onLoadMore };
-};
+const variantTitle = (v) => `${v.productName || ""} ‚Äî ${v.variantName} (${v.sku})`;
 
 const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStatus = null }) => {
   const { t } = useTranslation();
@@ -102,52 +51,50 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
     setSelTaxRecoverable(taxRecoverableValue === "no" ? purchaseTaxRecoverableOptions[1] : purchaseTaxRecoverableOptions[0]);
   }, [taxRecoverableValue]);
 
-  const supplierSource = useDropdownSource(
-    fetchSuppliersDropdown,
-    { options: showSupplierDropdownOptions, page: showSupplierDropdownPage, hasMore: showSupplierDropdownHasMore, loading: showSupplierDropdownLoading },
-    (s) => s.name,
-  );
-  const warehouseSource = useDropdownSource(
-    fetchWarehousesDropdown,
-    { options: showWarehouseDropdownOptions, page: showWarehouseDropdownPage, hasMore: showWarehouseDropdownHasMore, loading: showWarehouseDropdownLoading },
-    (w) => `${w.code} ù ${w.name}`,
-    { status: "Active" },
+  // Supplier / warehouse / catalog pickers: paginated (50 per page) and
+  // searched on the server via the shared ApiSelectDropdown.
+  const supplierLoader = useMemo(() => recordLoader(erpUrls.suppliers, (s) => s.name), []);
+  const warehouseLoader = useMemo(
+    () => recordLoader(erpUrls.warehouses, (w) => `${w.code} ‚Äî ${w.name}`, { status: "Active" }),
+    [],
   );
   // Filtered by the top "Type of Product" selector (Raw Material vs Finished
-  // Product) ù NOT by warehouse. A purchase is how new stock gets INTO a
+  // Product) ‚Äî NOT by warehouse. A purchase is how new stock gets INTO a
   // warehouse in the first place, so restricting the catalog to "already
   // stocked there" would make it impossible to buy something for the first
   // time. Warehouse stays a pure destination field here, unlike Sale
   // Invoice's picker (which correctly does filter by warehouse, since a sale
   // can only ship what's physically already there).
-  const variantSource = useDropdownSource(
-    fetchVariantsDropdown,
-    { options: showVariantDropdownOptions, page: showVariantDropdownPage, hasMore: showVariantDropdownHasMore, loading: showVariantDropdownLoading },
-    (v) => `${v.productName || ""} ù ${v.variantName} (${v.sku})`,
-    { productType: purchaseLineTypeToProductType[productType] || undefined },
+  const variantProductType = purchaseLineTypeToProductType[productType] || undefined;
+  const variantLoader = useMemo(
+    () => recordLoader(erpUrls.variants, variantTitle, variantProductType ? { productType: variantProductType } : {}),
+    [variantProductType],
   );
-  const variantOptions = variantSource.data;
 
   const supplierId = watch("supplierId");
   const [selSupplier, setSelSupplier] = useState(null);
   useEffect(() => {
-    if (!supplierId) return;
-    const o = supplierSource.data.find((x) => x.id === supplierId);
-    if (o) setSelSupplier(o);
-  }, [supplierId, supplierSource.data]);
+    if (!supplierId || selSupplier?.id === supplierId) return;
+    let cancelled = false;
+    supplierById(supplierId).then((o) => { if (!cancelled && o) setSelSupplier(toSelected(o)); }).catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supplierId]);
 
   const warehouseId = watch("warehouseId");
   const [selWarehouse, setSelWarehouse] = useState(null);
   useEffect(() => {
-    if (!warehouseId) return;
-    const o = warehouseSource.data.find((x) => x.id === warehouseId);
-    if (o) setSelWarehouse(o);
-  }, [warehouseId, warehouseSource.data]);
+    if (!warehouseId || selWarehouse?.id === warehouseId) return;
+    let cancelled = false;
+    warehouseById(warehouseId).then((o) => { if (!cancelled && o) setSelWarehouse(toSelected(o)); }).catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [warehouseId]);
 
   const lines = useWatch({ control, name: "products" }) || [];
   const taxPercent = useWatch({ control, name: "taxPercent" }) ?? 0;
 
-  // "Same for all" (default) vs "different per product" ù purely a UI mode,
+  // "Same for all" (default) vs "different per product" ‚Äî purely a UI mode,
   // nothing separate is persisted for it. In "same" mode every line's own
   // taxPercent is cleared so it falls back to the shared invoice-level rate;
   // in "different" mode each line carries its own explicit override. The
@@ -155,7 +102,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
   const [taxMode, setTaxMode] = useState(purchaseTaxModeOptions[0]);
 
   // Editing an existing invoice that already carries per-line overrides
-  // (saved earlier in "different" mode) ù detect that once the real lines
+  // (saved earlier in "different" mode) ‚Äî detect that once the real lines
   // arrive via reset() and switch the UI mode to match, so the form doesn't
   // silently show "same" while the data underneath says otherwise.
   const hydratedModeRef = useRef(false);
@@ -207,7 +154,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
   const selPaymentStatus = purchasePaymentStatusOptions.find((o) => o.id === paymentStatus) || purchasePaymentStatusOptions[0];
 
   // Once Received, stock/cost/journal entries have already been posted off
-  // these exact lines ù editing qty/price afterward silently desynced them
+  // these exact lines ‚Äî editing qty/price afterward silently desynced them
   // from Stock (no server-side re-sync existed beyond expiryDate), so the
   // whole invoice becomes read-only here. Corrections belong in a Debit Note,
   // which already reverses stock/batch/ledger correctly.
@@ -221,21 +168,15 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
       <div>
         <h3 className={section}>{t("purchase:invoice_details")}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <SearchablePaginatedDropdown
+          <ApiSelectDropdown valueKey="id"
               label={t("purchase:supplier")}
-              data={supplierSource.data}
-              selected={selSupplier}
+              loadOptions={supplierLoader}
+              selected={selSupplier || {}}
               setSelected={(o) => {
-                setSelSupplier(o || null);
+                setSelSupplier(o?.id ? o : null);
                 setValue("supplierId", o?.id || "");
                 trigger("supplierId");
               }}
-              enableApiSearch
-              onApiSearch={supplierSource.onApiSearch}
-              hasMore={supplierSource.hasMore}
-              onLoadMore={supplierSource.onLoadMore}
-              paginationLoading={supplierSource.paginationLoading}
-              loading={supplierSource.loading}
               name="supplierId"
               register={register}
               errors={errors}
@@ -261,21 +202,15 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
             disabled={locked}
             labelClass="text-sm text-linkText font-medium"
           />
-          <SearchablePaginatedDropdown
+          <ApiSelectDropdown valueKey="id"
               label={t("purchase:warehouse")}
-              data={warehouseSource.data}
-              selected={selWarehouse}
+              loadOptions={warehouseLoader}
+              selected={selWarehouse || {}}
               setSelected={(o) => {
-                setSelWarehouse(o);
+                setSelWarehouse(o?.id ? o : null);
                 setValue("warehouseId", o?.id || "");
                 trigger("warehouseId");
               }}
-              enableApiSearch
-              onApiSearch={warehouseSource.onApiSearch}
-              hasMore={warehouseSource.hasMore}
-              onLoadMore={warehouseSource.onLoadMore}
-              paginationLoading={warehouseSource.paginationLoading}
-              loading={warehouseSource.loading}
               name="warehouseId"
               register={register}
               errors={errors}
@@ -298,7 +233,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
         {locked && (
           <p className="text-xs text-slate-400 dark:text-white/40 mt-3">
             {t("purchase:invoice_locked_hint", {
-              defaultValue: "This invoice is locked ù stock and accounting entries have already been posted. Use a Debit Note to correct quantities or amounts.",
+              defaultValue: "This invoice is locked ‚Äî stock and accounting entries have already been posted. Use a Debit Note to correct quantities or amounts.",
             })}
           </p>
         )}
@@ -425,8 +360,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
                   sr={index + 1}
                   register={register}
                   setValue={setValue}
-                  variantOptions={variantOptions}
-                  variantSource={variantSource}
+                  variantLoader={variantLoader}
                   remove={remove}
                   canRemove={fields.length > 1}
                   t={t}
@@ -500,7 +434,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
           {isEdit && currentStatus === "Received" && (
             <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
               {t("purchase:status_locked_hint", {
-                defaultValue: "Status is locked once a purchase is Received ù stock and accounting entries have already been posted.",
+                defaultValue: "Status is locked once a purchase is Received ‚Äî stock and accounting entries have already been posted.",
               })}
             </p>
           )}
@@ -518,7 +452,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
             />
             <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
               {t("purchase:payment_status_hint", {
-                defaultValue: "Record payments from the invoice detail page ù this only updates once money actually moves.",
+                defaultValue: "Record payments from the invoice detail page ‚Äî this only updates once money actually moves.",
               })}
             </p>
           </div>
@@ -540,12 +474,12 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
   );
 };
 
-function LineRow({ index, sr, register, setValue, variantOptions, variantSource, remove, canRemove, t, taxMode, invoiceTaxPercent, taxRecoverable, fmtMoney, locked }) {
+function LineRow({ index, sr, register, setValue, variantLoader, remove, canRemove, t, taxMode, invoiceTaxPercent, taxRecoverable, fmtMoney, locked }) {
   const { watch, formState: { errors } } = useFormContext();
   const row = watch(`products.${index}`) || {};
   const lt = lineTotal(row);
   const rowTaxAmount = lt * (effectiveLineTaxPercent(row, invoiceTaxPercent) / 100);
-  // Per-unit landed cost ù mirrors the backend's withLineTaxAmounts exactly
+  // Per-unit landed cost ‚Äî mirrors the backend's withLineTaxAmounts exactly
   // (see purchase-invoice-service.ts), so what's shown here while entering
   // the purchase is the same number that gets saved on the line and later
   // reused as the stock batch's unitCost. Recoverable tax is a VAT Receivable
@@ -561,25 +495,19 @@ function LineRow({ index, sr, register, setValue, variantOptions, variantSource,
         {sr}
       </td>
       <td className="p-2 min-w-[220px]">
-        <SearchablePaginatedDropdown
-          data={variantOptions}
-          selected={variantOptions.find((o) => o.id === row.variantId) || null}
+        <ApiSelectDropdown
+          loadOptions={variantLoader}
+          selected={row.variantId ? { id: row.variantId, title: row.productName || "" } : {}}
           setSelected={(opt) => {
             setValue(`products.${index}.variantId`, opt?.id || "");
             if (opt?.id) {
               setValue(`products.${index}.productName`, opt.title);
-              // Price is deliberately NOT auto-filled ù purchase price
+              // Price is deliberately NOT auto-filled ‚Äî purchase price
               // legitimately differs every time (new supplier, new deal,
               // market change), so it's always typed fresh per line.
               setValue(`products.${index}.unit`, opt.unit || "pcs");
             }
           }}
-          enableApiSearch
-          onApiSearch={variantSource.onApiSearch}
-          hasMore={variantSource.hasMore}
-          onLoadMore={variantSource.onLoadMore}
-          paginationLoading={variantSource.paginationLoading}
-          loading={variantSource.loading}
           placeholder={t("purchase:select_from_catalog")}
           disabled={locked}
           classes={`!rounded-lg ${locked ? "opacity-70" : ""}`}
@@ -615,7 +543,7 @@ function LineRow({ index, sr, register, setValue, variantOptions, variantSource,
         />
       </td>
       <td className="p-2 pt-3 text-slate-600 dark:text-white/80 text-sm">
-        {row.unit || "ù"}
+        {row.unit || "‚Äî"}
         <input type="hidden" {...register(`products.${index}.unit`)} />
       </td>
       <td className="p-2">

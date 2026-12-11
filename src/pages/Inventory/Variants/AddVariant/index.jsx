@@ -7,11 +7,13 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
-import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { fetchProductsDropdown, fetchProductById, showProductDropdownOptions, showProductDropdownPage, showProductDropdownHasMore, showProductDropdownLoading, resetProductDropdown, clearCurrentProduct } from "store/slices/productSlice";
+import { fetchProductById, resetProductDropdown, clearCurrentProduct } from "store/slices/productSlice";
 import {
 
   createVariant,
@@ -45,20 +47,9 @@ const AddVariant = () => {
 
   const existing = useSelector(showCurrentVariant);
   const loading = useSelector(showCurrentVariantLoading);
-  const productDropdownOptions = useSelector(showProductDropdownOptions);
-  const productDropdownPage = useSelector(showProductDropdownPage);
-  const productDropdownHasMore = useSelector(showProductDropdownHasMore);
-  const productDropdownLoading = useSelector(showProductDropdownLoading);
-  const [productSearch, setProductSearch] = useState("");
+  // Linked product picker: paginated + server-searched.
+  const productLoader = useMemo(() => recordLoader(erpUrls.products, (p) => p.productName), []);
 
-  const productOpts = useMemo(
-    () =>
-      productDropdownOptions.map((p) => ({
-        ...p,
-        title: p.productName,
-      })),
-    [productDropdownOptions],
-  );
 
   const [selProduct, setSelProduct] = useState({});
 
@@ -76,7 +67,6 @@ const AddVariant = () => {
   });
 
   useEffect(() => {
-    dispatch(fetchProductsDropdown({ page: 1, search: "" }));
     if (id) dispatch(fetchVariantById(id));
     return () => {
       dispatch(clearCurrentVariant());
@@ -98,10 +88,7 @@ const AddVariant = () => {
         lowStockQty: existing.lowStockQty != null && Number(existing.lowStockQty) > 0 ? String(existing.lowStockQty) : "",
       });
       if (existing.productId) {
-        const inFirstPage = productOpts.find((p) => p.id === existing.productId);
-        if (inFirstPage) {
-          setSelProduct(inFirstPage);
-        } else if (existing.productName) {
+        if (existing.productName) {
           setSelProduct({ id: existing.productId, title: existing.productName, productName: existing.productName });
         } else {
           dispatch(fetchProductById(existing.productId)).then((res) => {
@@ -113,17 +100,6 @@ const AddVariant = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, existing, reset]);
-
-  const handleProductSearch = (value) => {
-    setProductSearch(value);
-    dispatch(fetchProductsDropdown({ page: 1, search: value }));
-  };
-
-  const handleProductLoadMore = () => {
-    if (productDropdownHasMore && !productDropdownLoading) {
-      dispatch(fetchProductsDropdown({ page: productDropdownPage + 1, search: productSearch }));
-    }
-  };
 
   const onSubmit = async (data) => {
     const attributes = buildAttributes(data);
@@ -198,17 +174,12 @@ const AddVariant = () => {
           className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <SearchablePaginatedDropdown
+            <ApiSelectDropdown
               label={t("product:linked_product")}
-              data={productOpts}
+              loadOptions={productLoader}
               selected={selProduct}
               setSelected={handleProductSelect}
-              enableApiSearch
-              onApiSearch={handleProductSearch}
-              hasMore={productDropdownHasMore}
-              onLoadMore={handleProductLoadMore}
-              paginationLoading={productDropdownLoading}
-              loading={productDropdownLoading && productDropdownPage === 1}
+              valueKey="id"
               name="productId"
               register={register}
               setValue={setValue}

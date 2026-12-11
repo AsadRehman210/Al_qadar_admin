@@ -37,12 +37,12 @@ const SearchInput = ({
     debouncedSearch(formatted);
   };
 
-  // // Update the input value if initialValue changes
-  // useEffect(() => {
-  //   if (initialValue !== inputValue) {
-  //     setInputValue(initialValue);
-  //   }
-  // }, [initialValue]);
+  // Follow external changes to initialValue (e.g. a list's "Reset" clearing
+  // the search). Typing never fights this: the debounced search writes back the
+  // same value the box already shows.
+  useEffect(() => {
+    setInputValue(initialValue || "");
+  }, [initialValue]);
 
   return (
     <div className={`relative ${className}`}>

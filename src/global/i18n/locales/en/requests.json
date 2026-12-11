@@ -83,5 +83,8 @@
   "field_grievance_category": "Category",
   "field_disciplinary_type": "Action Type",
   "field_helpdesk_category": "Category",
-  "field_priority": "Priority"
+  "field_priority": "Priority",
+  "from_before_to": "From date must be before or equal to to date",
+  "apply_success": "Request submitted.",
+  "apply_failed": "Could not submit the request."
 }

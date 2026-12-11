@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -40,7 +42,8 @@ import {
   showCurrentAssetLoading,
   clearCurrentAsset,
 } from "store/slices/assetSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees } from "global/dropdownLoaders";
 import {
   fetchJournalEntryById,
   showCurrentJournalEntry,
@@ -54,7 +57,7 @@ const TAB_CLASS = "whitespace-nowrap cursor-pointer py-3 px-5 rounded-lg h-11 fl
 
 const fmt = (n, currency = "SAR") => `${(parseFloat(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 const fmtN = (n) => (parseFloat(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtDate = (v) => (v ? String(v).slice(0, 10) : "—");
+const fmtDate = (v) => (formatDisplayDate(v, "—"));
 
 const statusKey = (s) => {
   const map = {
@@ -161,9 +164,8 @@ const AssetDetail = () => {
 
   const asset = useSelector(showCurrentAsset);
   const assetLoading = useSelector(showCurrentAssetLoading);
-  const employees = useSelector(showEmployees);
   const journalEntry = useSelector(showCurrentJournalEntry);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = localTodayIso();
   const purchaseMin = toDateInput(asset?.purchaseDate);
   const activeAssignDate = toDateInput(
     asset?.assignmentHistory?.find((h) => !h.returnDate)?.assignedDate,
@@ -176,9 +178,6 @@ const AssetDetail = () => {
       dispatch(clearCurrentJournalEntry());
     };
   }, [dispatch, id]);
-  useEffect(() => {
-    dispatch(fetchEmployees({ limit: 500 }));
-  }, [dispatch]);
   useEffect(() => {
     if (asset?.disposal?.journalEntryId) dispatch(fetchJournalEntryById(asset.disposal.journalEntryId));
   }, [dispatch, asset?.disposal?.journalEntryId]);
@@ -231,7 +230,7 @@ const AssetDetail = () => {
   );
 
   const [paying, setPaying] = useState(false);
-  const [payDate, setPayDate] = useState(new Date().toISOString().slice(0, 10));
+  const [payDate, setPayDate] = useState(localTodayIso());
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState(null);
   const [payRef, setPayRef] = useState("");
@@ -243,15 +242,17 @@ const AssetDetail = () => {
   // Assignment form state
   const [showAssign, setShowAssign] = useState(false);
   const [assignEmp, setAssignEmp] = useState(null);
-  const [assignDate, setAssignDate] = useState(new Date().toISOString().slice(0, 10));
+  // Active employees, paginated + server-searched.
+  const employeeLoader = useMemo(() => loadEmployees({ status: "active" }), []);
+  const [assignDate, setAssignDate] = useState(localTodayIso());
   const [assignNotes, setAssignNotes] = useState("");
   const [showReturn, setShowReturn] = useState(false);
-  const [returnDate, setReturnDate] = useState(new Date().toISOString().slice(0, 10));
+  const [returnDate, setReturnDate] = useState(localTodayIso());
   const [returnNotes, setReturnNotes] = useState("");
 
   // Maintenance form state
   const [showMaintForm, setShowMaintForm] = useState(false);
-  const [maint, setMaint] = useState({ date: new Date().toISOString().slice(0, 10), type: "Scheduled", description: "", cost: "", vendor: "", status: "Planned", nextMaintenanceDate: "" });
+  const [maint, setMaint] = useState({ date: localTodayIso(), type: "Scheduled", description: "", cost: "", vendor: "", status: "Planned", nextMaintenanceDate: "" });
 
   // Insurance form state
   const [showInsuranceForm, setShowInsuranceForm] = useState(false);
@@ -259,11 +260,11 @@ const AssetDetail = () => {
 
   // Disposal form state
   const [showDisposalForm, setShowDisposalForm] = useState(false);
-  const [disp, setDisp] = useState({ date: new Date().toISOString().slice(0, 10), method: "Sold", salePrice: "", reason: "" });
+  const [disp, setDisp] = useState({ date: localTodayIso(), method: "Sold", salePrice: "", reason: "" });
 
   // Location transfer form state
   const [showTransferForm, setShowTransferForm] = useState(false);
-  const [transfer, setTransfer] = useState({ location: "", date: new Date().toISOString().slice(0, 10), notes: "" });
+  const [transfer, setTransfer] = useState({ location: "", date: localTodayIso(), notes: "" });
 
   // Document form state (URL-based — no file-storage backend exists yet)
   const [showDocForm, setShowDocForm] = useState(false);
@@ -275,7 +276,7 @@ const AssetDetail = () => {
   const [showTagModal, setShowTagModal] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState(null);
   const [valAmount, setValAmount] = useState("");
-  const [valDate, setValDate] = useState(new Date().toISOString().slice(0, 10));
+  const [valDate, setValDate] = useState(localTodayIso());
   const [valNotes, setValNotes] = useState("");
   const [valSubmitting, setValSubmitting] = useState(false);
 
@@ -352,7 +353,7 @@ const AssetDetail = () => {
       toast.success(t("purchase:payment_recorded"));
       setPayAmount("");
       setPayRef("");
-      setPayDate(new Date().toISOString().slice(0, 10));
+      setPayDate(localTodayIso());
       setPayMethod(payMethodOpts[0] || null);
     } catch (message) {
       toast.error(message || t("asset:action_failed"));
@@ -404,9 +405,6 @@ const AssetDetail = () => {
       setValSubmitting(false);
     }
   };
-  const empOptions = employees
-    .filter((e) => e.status === "active")
-    .map((e) => ({ id: e.id, title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim() }));
 
   const handleAssign = async () => {
     if (!assignEmp) return;
@@ -435,7 +433,7 @@ const AssetDetail = () => {
       await dispatch(addAssetMaintenance({ id, data: { ...maint, cost: parseFloat(maint.cost) || 0 } })).unwrap();
       toast.success(t("asset:maintenance_added"));
       setShowMaintForm(false);
-      setMaint({ date: new Date().toISOString().slice(0, 10), type: "Scheduled", description: "", cost: "", vendor: "", status: "Planned", nextMaintenanceDate: "" });
+      setMaint({ date: localTodayIso(), type: "Scheduled", description: "", cost: "", vendor: "", status: "Planned", nextMaintenanceDate: "" });
     } catch (message) { toast.error(message || t("asset:action_failed")); }
   };
   const handleSaveInsurance = async () => {
@@ -500,7 +498,7 @@ const AssetDetail = () => {
   };
 
   const openTransferForm = () => {
-    setTransfer({ location: asset.location || "", date: new Date().toISOString().slice(0, 10), notes: "" });
+    setTransfer({ location: asset.location || "", date: localTodayIso(), notes: "" });
     setShowTransferForm(true);
   };
   const handleTransfer = async () => {
@@ -1011,7 +1009,7 @@ const AssetDetail = () => {
                         return (
                           <tr key={row.year} className={`border-t border-slate-100 dark:border-white/5 ${isCurrent ? "bg-teal-50 dark:bg-teal-500/10 font-semibold" : ""}`}>
                             <td className="px-4 py-2.5">{t("asset:year")} {row.year} {isCurrent && <span className="ms-1 text-xs text-teal-600">({t("asset:schedule_current", { defaultValue: "current" })})</span>}</td>
-                            <td className="px-4 py-2.5 text-xs">{row.date}</td>
+                            <td className="px-4 py-2.5 text-xs">{formatDisplayDate(row.date)}</td>
                             <td className="px-4 py-2.5 text-rose-600">{fmt(row.depreciation)}</td>
                             <td className="px-4 py-2.5 text-rose-700">{fmt(row.accumulatedDep)}</td>
                             <td className="px-4 py-2.5 text-teal-600">{fmt(row.bookValue)}</td>
@@ -1062,13 +1060,13 @@ const AssetDetail = () => {
                   <div className="mb-5 p-5 rounded-2xl border-2 border-teal-200 dark:border-teal-500/30 bg-white dark:bg-white/5 space-y-3">
                     <h4 className="font-semibold text-slate-800 dark:text-white">{t("asset:assign_to_employee")}</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <SelectDropdown
+                      <ApiSelectDropdown
                         label={t("asset:employee")}
                         labelClass="!text-xs"
                         required
-                        data={empOptions}
-                        selected={assignEmp}
-                        setSelected={setAssignEmp}
+                        loadOptions={employeeLoader}
+                        selected={assignEmp || {}}
+                        setSelected={(v) => setAssignEmp(v?.id ? v : null)}
                       />
                       <FormInput
                         label={t("asset:assignment_date")}

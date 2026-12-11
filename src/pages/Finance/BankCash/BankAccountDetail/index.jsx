@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -24,7 +25,7 @@ import AuditMeta from "components/AuditMeta";
 const { view_finance_bank, add_finance_bank } = alqadar_role_ids;
 
 
-// A thin wrapper around Ledger's per-account view (getByAccount) � a bank/
+// A thin wrapper around Ledger's per-account view (getByAccount) — a bank/
 // cash account's transaction history IS its chartAccountId's ledger, there
 // is no separate bank-transaction record to fetch.
 const BankAccountDetail = () => {
@@ -71,7 +72,7 @@ const BankAccountDetail = () => {
   return (
     <FinancePage
       title={account.name}
-      description={`${account.bankName || ""}${account.bankName && account.accountNumber ? " � " : ""}${account.accountNumber || ""}`}
+      description={`${account.bankName || ""}${account.bankName && account.accountNumber ? " · " : ""}${account.accountNumber || ""}`}
       action={
         checkRoleAuth(add_finance_bank) ? (
           <Button
@@ -101,7 +102,7 @@ const BankAccountDetail = () => {
                 {formatAmount(closingBalance)} {account.currency}
               </p>
               <p className="text-sm text-mutedForeground mt-1">
-                {account.type} � {t("finance:bank_ledger_hint")}
+                {account.type} · {t("finance:bank_ledger_hint")}
               </p>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <AuditMeta record={account} />
@@ -143,11 +144,11 @@ const BankAccountDetail = () => {
                       key={row.id}
                       className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                     >
-                      <td className="px-4 py-4 align-middle pl-6 whitespace-nowrap">{row.date ? new Date(row.date).toLocaleDateString() : ""}</td>
+                      <td className="px-4 py-4 align-middle pl-6 whitespace-nowrap">{row.date ? formatDisplayDate(row.date) : ""}</td>
                       <td className="px-4 py-4 align-middle">{row.source}</td>
-                      <td className="px-4 py-4 align-middle font-mono text-xs">{row.ref || "�"}</td>
-                      <td className="px-4 py-4 align-middle text-end tabular-nums">{row.debit ? formatAmount(row.debit) : "�"}</td>
-                      <td className="px-4 py-4 align-middle text-end tabular-nums">{row.credit ? formatAmount(row.credit) : "�"}</td>
+                      <td className="px-4 py-4 align-middle font-mono text-xs">{row.ref || "—"}</td>
+                      <td className="px-4 py-4 align-middle text-end tabular-nums">{row.debit ? formatAmount(row.debit) : "—"}</td>
+                      <td className="px-4 py-4 align-middle text-end tabular-nums">{row.credit ? formatAmount(row.credit) : "—"}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums font-semibold pr-6">{formatAmount(row.balance)}</td>
                     </tr>
                   ))}

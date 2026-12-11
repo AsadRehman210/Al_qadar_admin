@@ -25,6 +25,7 @@ import {
 } from "store/slices/performanceSlice";
 import { statusColor, ratingLabelKey, weightedScore } from "./performanceHelpers";
 import { labelOf } from "components/AuditMeta";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { view_performance, add_performance, edit_performance } = alqadar_role_ids;
 const EDITABLE_STATUSES = ["Draft"];
@@ -56,7 +57,7 @@ const Performance = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [filters, setFilters] = useListFilters("talent-performance", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("talent-performance", {
     search: "",
     statusId: null,
     cycleId: null,
@@ -65,8 +66,11 @@ const Performance = () => {
   });
   const { search, page } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
-  const selStatus = appraisalStatusOptions.find((o) => o.id === filters.statusId) || null;
-  const selCycle = appraisalCycleOptions.find((o) => o.id === filters.cycleId) || null;
+  // "All" entries are real options so each filter can be switched back to all.
+  const statusFilterOptions = [{ id: "", title: "performance:all_statuses" }, ...appraisalStatusOptions];
+  const cycleFilterOptions = [{ id: "", title: "performance:all_cycles" }, ...appraisalCycleOptions];
+  const selStatus = statusFilterOptions.find((o) => o.id === (filters.statusId || "")) || statusFilterOptions[0];
+  const selCycle = cycleFilterOptions.find((o) => o.id === (filters.cycleId || "")) || cycleFilterOptions[0];
 
   const appraisals = useSelector(showAppraisals);
   const totalRecords = useSelector(showAppraisalsTotal);
@@ -134,24 +138,25 @@ const Performance = () => {
               />
             </div>
             <SelectDropdown
-              data={appraisalStatusOptions}
+              data={statusFilterOptions}
               selected={selStatus}
               setSelected={(v) => setFilters({ statusId: v?.id || null, page: 1 })}
               placeholder={t("performance:all_statuses")}
               classes="!h-10 !rounded-md !min-w-[150px]"
             />
             <SelectDropdown
-              data={appraisalCycleOptions}
+              data={cycleFilterOptions}
               selected={selCycle}
               setSelected={(v) => setFilters({ cycleId: v?.id || null, page: 1 })}
               placeholder={t("performance:all_cycles")}
               classes="!h-10 !rounded-md !min-w-[150px]"
             />
+            <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
           </div>
 
           <Table className="overflow-hidden">
             <div className="min-w-[1100px]">
-              <table className="w-full border-collapse text-sm mb-0">
+              <table className="w-full border-collapse text-sm mb-0 whitespace-nowrap">
                 <thead>
                   <tr className="bg-[var(--color-teal-500)] border-none">
                     {[

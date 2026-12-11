@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -8,10 +9,11 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
-import SelectDropdown from "components/SelectDropdown";
-import { applyLeave } from "store/slices/leaveSlice";
-import { fetchLeaveTypes, showLeaveTypes } from "store/slices/leaveTypeSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import { applyLeave, fetchLeaveBalance, showLeaveBalance } from "store/slices/leaveSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, loadLeaveTypes, fetchFirstOption, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
+import useSelfEmployeeId from "hooks/useSelfEmployee";
+import useLeaveWorkingDays from "hooks/useLeaveWorkingDays";
 
 // Apply-only — there is no PUT/update endpoint for a submitted leave request
 // on the backend (only apply/approve/reject/cancel), so edit mode was
@@ -22,38 +24,51 @@ const ApplyLeave = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const employees = useSelector(showEmployees);
-  const leaveTypes = useSelector(showLeaveTypes);
-
-  useEffect(() => {
-    dispatch(fetchEmployees());
-    dispatch(fetchLeaveTypes());
-  }, [dispatch]);
-
-  const employeeOptions = useMemo(
-    () => employees.filter((e) => e.status === "active").map((e) => ({
-      id: e.id,
-      title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
-    })),
-    [employees],
-  );
+  // Paginated + server-searched (active employees / active leave types).
+  const employeeLoader = useMemo(() => loadEmployees({ status: "active,probation" }), []);
 
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const activeTypes = useMemo(
-    () => leaveTypes.filter((x) => x.status === "Active").map((x) => ({ ...x, title: x.name })),
-    [leaveTypes],
+  const empGender = selectedEmployee?.employee?.gender || selectedEmployee?.gender || "";
+  const leaveTypeLoader = useMemo(
+    () => loadLeaveTypes({ status: "Active", ...(empGender ? { gender: empGender } : {}) }),
+    [empGender],
   );
+  // A sub-user linked to an employee applies for themselves only.
+  const selfEmployeeId = useSelfEmployeeId();
+  useEffect(() => {
+    if (!selfEmployeeId) return;
+    let alive = true;
+    fetchEmployeeOption(selfEmployeeId).then((opt) => {
+      if (!alive || !opt) return;
+      const mine = toSelected(opt);
+      setSelectedEmployee(mine);
+      setValue("employeeId", mine.title);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [selfEmployeeId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [selType, setSelType] = useState(null);
+  const [defaultType, setDefaultType] = useState(null);
   useEffect(() => {
-    if (!selType && activeTypes.length) setSelType(activeTypes[0]);
-  }, [activeTypes, selType]);
+    let alive = true;
+    fetchFirstOption(leaveTypeLoader).then((first) => {
+      if (!alive || !first) return;
+      setDefaultType(first);
+      const fits = (x) => !empGender || !x?.applicableGender || x.applicableGender === "all" || x.applicableGender === empGender;
+      setSelType((cur) => (cur && fits(cur) ? cur : first));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [leaveTypeLoader, empGender]);
 
   const { register, handleSubmit, setValue, trigger, watch, formState: { errors } } = useForm({
     mode: "onChange",
     defaultValues: {
-      fromDate: new Date().toISOString().split("T")[0],
-      toDate: new Date().toISOString().split("T")[0],
+      fromDate: localTodayIso(),
+      toDate: localTodayIso(),
       reason: "",
       handoverTo: "",
       emergencyContact: "",
@@ -62,25 +77,41 @@ const ApplyLeave = () => {
 
   const fromDate = watch("fromDate");
   const toDate = watch("toDate");
-  const totalDays = useMemo(() => {
+  const calendarDays = useMemo(() => {
     if (!fromDate || !toDate) return 0;
     const diff = Math.ceil((new Date(toDate) - new Date(fromDate)) / 86400000);
     return diff >= 0 ? diff + 1 : 0;
   }, [fromDate, toDate]);
+  // Working days only (weekly offs / holidays aren't charged as leave).
+  const workingDays = useLeaveWorkingDays(selectedEmployee?.id, fromDate, toDate, "full");
+  const totalDays = workingDays ?? calendarDays;
 
   const selectedType = selType;
-  const employeeById = useMemo(
-    () => Object.fromEntries(employees.map((e) => [e.id, e])),
-    [employees],
-  );
-  const manager = selectedEmployee?.id
-    ? employeeById[employeeById[selectedEmployee.id]?.managerEmployeeId]
+  // The employee's OWN entitlement (pro-rated from joining date in the
+  // joining year, plus carry-forward) — not the leave type's full allowance.
+  const balances = useSelector(showLeaveBalance);
+  useEffect(() => {
+    if (selectedEmployee?.id) dispatch(fetchLeaveBalance(selectedEmployee.id));
+  }, [dispatch, selectedEmployee?.id]);
+  const typeBalance = selectedEmployee?.id && selType?.id
+    ? (balances || []).find((b) => b.leaveTypeId === selType.id)
     : null;
+  // The picked employee's line manager (one lookup, not the whole list).
+  const managerId = selectedEmployee?.employee?.managerEmployeeId || null;
+  const [manager, setManager] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    setManager(null);
+    if (managerId) fetchEmployeeOption(managerId).then((opt) => alive && setManager(opt?.employee || null));
+    return () => {
+      alive = false;
+    };
+  }, [managerId]);
 
   const onSubmit = async (data) => {
     if (!selectedEmployee?.id || !selType?.id) return;
 
-    if (totalDays <= 0 || data.toDate < data.fromDate) {
+    if (calendarDays <= 0 || data.toDate < data.fromDate) {
       toast.error(t("leave:err_invalid_dates"));
       return;
     }
@@ -147,7 +178,7 @@ const ApplyLeave = () => {
                       {i + 1}
                     </div>
                     <span className="text-xs text-blue-700 dark:text-blue-300 font-medium">{step}</span>
-                    {i < 3 && <span className="text-blue-300">?</span>}
+                    {i < 3 && <span className="text-blue-300 rtl:rotate-180">→</span>}
                   </div>
                 ),
               )}
@@ -157,9 +188,9 @@ const ApplyLeave = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Employee */}
             <div className="lg:col-span-2">
-              <SelectDropdown
+              <ApiSelectDropdown valueKey="id"
                 label={t("leave:employee")}
-                data={employeeOptions}
+                loadOptions={employeeLoader}
                 selected={selectedEmployee || {}}
                 setSelected={(v) => setSelectedEmployee(v?.id ? v : null)}
                 name="employeeId"
@@ -167,18 +198,21 @@ const ApplyLeave = () => {
                 setValue={setValue}
                 trigger={trigger}
                 required
+                disabled={Boolean(selfEmployeeId)}
+                hideClear={Boolean(selfEmployeeId)}
               />
               <p className="text-xs text-slate-500 dark:text-white/60 mt-1.5">
-                {t("leave:manager_label")}: <span className="font-semibold">{manager?.name || "�"}</span>
+                {t("leave:manager_label")}: <span className="font-semibold">{[manager?.first_name, manager?.last_name].filter(Boolean).join(" ") || "—"}</span>
               </p>
             </div>
 
             {/* Leave Type */}
-            <SelectDropdown
+            <ApiSelectDropdown valueKey="id"
               label="leave:leave_type"
-              data={activeTypes}
-              selected={selType}
-              setSelected={(v) => setSelType(v || activeTypes[0])}
+              loadOptions={leaveTypeLoader}
+              reloadKey={empGender}
+              selected={selType || {}}
+              setSelected={(v) => setSelType(v?.id ? v : defaultType)}
               name="leaveTypeId"
               register={register}
               setValue={setValue}
@@ -190,8 +224,16 @@ const ApplyLeave = () => {
             {selectedType && (
               <div className="lg:col-span-3 flex flex-wrap gap-2 text-xs">
                 <span className="px-3 py-1 rounded-full bg-teal-100 text-teal-700">
-                  {t("leave:entitled")}: {selectedType.daysPerYear} {t("leave:days")}
+                  {t("leave:entitled")}: {typeBalance ? typeBalance.entitled : selectedType.daysPerYear} {t("leave:days")}
+                  {typeBalance && typeBalance.entitled < selectedType.daysPerYear && (
+                    <> ({t("leave:prorated_from_joining", "pro-rated from joining date")})</>
+                  )}
                 </span>
+                {typeBalance && (
+                  <span className={`px-3 py-1 rounded-full ${typeBalance.remaining > 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
+                    {t("leave:remaining")}: {typeBalance.remaining} {t("leave:days")}
+                  </span>
+                )}
                 {selectedType.requiresDocument && (
                   <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-700">
                     {t("leave:document_required")}
@@ -238,6 +280,11 @@ const ApplyLeave = () => {
               }`}
               >
                 {totalDays} {t("leave:days")}
+                {workingDays !== null && workingDays !== calendarDays && (
+                  <span className="ms-2 text-xs font-normal text-slate-500">
+                    ({calendarDays} {t("leave:calendar_days", "calendar days")}, {t("leave:offs_excluded", "offs/holidays excluded")})
+                  </span>
+                )}
               </div>
             </div>
 

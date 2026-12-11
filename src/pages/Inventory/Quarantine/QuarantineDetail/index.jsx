@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -103,7 +104,7 @@ const QuarantineDetail = () => {
                 ) : "—",
               },
               { label: t("product:quarantine_customer"), value: lot.customerName || "—" },
-              { label: t("product:quarantine_date"), value: lot.createdAt ? String(lot.createdAt).slice(0, 10) : "—" },
+              { label: t("product:quarantine_date"), value: formatDisplayDate(lot.createdAt, "—") },
             ].map((f) => (
               <div key={f.label} className="flex justify-between gap-4">
                 <dt className="text-mutedForeground">{f.label}</dt>
@@ -135,7 +136,7 @@ const QuarantineDetail = () => {
                   <td className="px-3 py-2.5 tabular-nums font-semibold">{lot.remainingQty}</td>
                   <td className="px-3 py-2.5 tabular-nums">{Number(lot.costPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                   <td className="px-3 py-2.5">{lot.unit || "—"}</td>
-                  <td className="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">{lot.expiryDate ? String(lot.expiryDate).slice(0, 10) : "—"}</td>
+                  <td className="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">{formatDisplayDate(lot.expiryDate, "—")}</td>
                 </tr>
               </tbody>
             </table>

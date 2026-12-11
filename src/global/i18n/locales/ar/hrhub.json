@@ -78,5 +78,9 @@
   "cat_it_access": "تقنية المعلومات والوصول",
   "cat_workplace": "تجهيز مكان العمل",
   "cat_payroll": "الرواتب والامتثال",
-  "cat_orientation": "التوجيه"
+  "cat_orientation": "التوجيه",
+  "all_categories": "جميع الفئات",
+  "all_types": "جميع الأنواع",
+  "joins_in_days": "ينضم خلال {{count}} يوم",
+  "started_days_ago": "بدأ منذ {{count}} يوم"
 }

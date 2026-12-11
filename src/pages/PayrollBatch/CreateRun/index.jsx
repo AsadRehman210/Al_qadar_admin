@@ -6,6 +6,7 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import { toast } from "react-toastify";
 import { createPayrollRun } from "store/slices/payrollBatchSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -72,7 +73,20 @@ const CreateRun = () => {
     );
     setSubmitting(false);
     if (createPayrollRun.fulfilled.match(result) && result.payload?.id) {
+      const skipped = result.payload.skippedEmployees || [];
+      if (skipped.length) {
+        toast.warning(
+          t("payroll:run_skipped_employees", {
+            count: skipped.length,
+            names: skipped.join(", "),
+            defaultValue: "{{count}} employee(s) were not added — not employed during this month: {{names}}",
+          }),
+          { autoClose: 9000 },
+        );
+      }
       navigate(`/payroll-batch/details/${result.payload.id}`);
+    } else if (createPayrollRun.rejected.match(result)) {
+      toast.error(result.payload || t("payroll:create_failed", "Could not create the payroll run."));
     }
   };
 

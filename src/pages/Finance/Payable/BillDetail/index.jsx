@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -116,11 +117,11 @@ const BillDetail = () => {
           <div className="grid sm:grid-cols-3 gap-4 mb-6">
             <div>
               <p className="text-xs text-mutedForeground">{t("finance:posted_date")}</p>
-              <p className="font-medium">{bill.billDate ? new Date(bill.billDate).toLocaleDateString() : "—"}</p>
+              <p className="font-medium">{bill.billDate ? formatDisplayDate(bill.billDate) : "—"}</p>
             </div>
             <div>
               <p className="text-xs text-mutedForeground">{t("finance:due_date")}</p>
-              <p className="font-medium">{bill.dueDate ? new Date(bill.dueDate).toLocaleDateString() : "—"}</p>
+              <p className="font-medium">{bill.dueDate ? formatDisplayDate(bill.dueDate) : "—"}</p>
             </div>
             <div>
               <p className="text-xs text-mutedForeground">{t("contact")}</p>

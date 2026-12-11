@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -8,6 +8,8 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadDepartments, departmentById, toSelected } from "global/dropdownLoaders";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -21,8 +23,8 @@ import {
   clearCurrentDesignation,
 } from "store/slices/designationSlice";
 import { showUserData } from "store/slices/uniqueSlice";
-import { erpGet, buildQuery } from "api/erpClient";
-import { erpUrls } from "global/config";
+
+
 
 const { add_designation, edit_designation } = alqadar_role_ids;
 
@@ -37,19 +39,8 @@ const AddDesignation = () => {
   const loading = useSelector(showCurrentDesignationLoading);
   const userData = useSelector(showUserData);
   const tenantCurrency = userData?.currency || "SAR";
-  const [deptOpts, setDeptOpts] = useState([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const query = buildQuery({ page: 1, limit: 500 });
-      const res = await erpGet(`${erpUrls.departments}?${query}`);
-      if (!cancelled && res?.success) {
-        setDeptOpts((res.result || []).map((d) => ({ id: d.id, title: d.name })));
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  // Paginated + server-searched department picker.
+  const deptLoader = useMemo(() => loadDepartments({ status: "Active" }), []);
 
   useEffect(() => {
     if (id) dispatch(fetchDesignationById(id));
@@ -103,10 +94,13 @@ const AddDesignation = () => {
       if (grd) setSelGrade(grd);
       const st = STATUS_OPTS.find((s) => s.id === existing.status);
       if (st) setSelStatus(st);
-      const dept = deptOpts.find((d) => d.id === existing.departmentId);
-      if (dept) setSelDept(dept);
+      if (existing.departmentId) {
+        departmentById(existing.departmentId)
+          .then((opt) => opt && setSelDept(toSelected(opt)))
+          .catch(() => {});
+      }
     }
-  }, [existing, id, reset, deptOpts]);
+  }, [existing, id, reset]);
 
   const onSubmit = async (data) => {
     if (data.minSalary !== "" && data.maxSalary !== ""
@@ -210,11 +204,11 @@ const AddDesignation = () => {
               maxLength={20}
             />
 
-            <SelectDropdown
+            <ApiSelectDropdown
               label={t("designation:department")}
-              data={deptOpts}
-              selected={selDept}
-              setSelected={setSelDept}
+              loadOptions={deptLoader}
+              selected={selDept || {}}
+              setSelected={(v) => setSelDept(v?.id ? v : null)}
               name="departmentId"
               valueKey="id"
               register={register}

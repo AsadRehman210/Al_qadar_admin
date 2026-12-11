@@ -36,6 +36,12 @@ export default function UserNav() {
     logOut(navigate, false);
     toast.success("Logged out successfully.");
   };
+  // Owner accounts carry `name`; sub-users carry first/last name.
+  const displayName =
+    [userData?.first_name, userData?.last_name].filter(Boolean).join(" ") ||
+    userData?.name ||
+    userData?.email ||
+    "";
   return (
     <>
       <Menu as="div" className="relative">
@@ -43,7 +49,7 @@ export default function UserNav() {
           <div className="md:size-9 size-7 bg-gray-100 rounded-full cursor-pointer">
             <ImageWithFallback
               src={""}
-              alt={userData?.first_name + " " + userData?.last_name}
+              alt={displayName}
               fontSize={0.37}
               bold={true}
               className="md:size-9 size-7 object-cover object-center rounded-full"
@@ -62,7 +68,7 @@ export default function UserNav() {
           <MenuItems className="absolute right-0 rtl:left-0 rtl:right-auto rtl:origin-top-left mt-2 w-56 rounded-lg bg-white shadow-lg focus:outline-none dark:bg-gray-800 origin-top-right">
             <div className="px-4 py-3">
               <p className="text-sm font-medium">
-                {userData?.first_name} {userData?.last_name}
+                {displayName}
               </p>
               <p className="text-xs text-gray-500 dark:text-gray-400">
                 {userData?.email}

@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -100,7 +101,7 @@ const Income = () => {
                       key={row.id}
                       className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                     >
-                      <td className="px-4 py-4 align-middle pl-6">{row.date ? new Date(row.date).toLocaleDateString() : ""}</td>
+                      <td className="px-4 py-4 align-middle pl-6">{row.date ? formatDisplayDate(row.date) : ""}</td>
                       <td className="px-4 py-4 align-middle">{row.source}</td>
                       <td className="px-4 py-4 align-middle">{row.description}</td>
                       <td className="px-4 py-4 align-middle text-xs">{row.revenueAccountCode} — {row.revenueAccountName}</td>

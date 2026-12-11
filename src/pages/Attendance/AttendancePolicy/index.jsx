@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
@@ -80,7 +81,7 @@ const AttendancePolicyOverview = () => {
                 </span>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">{current.name}</h2>
                 <p className="text-sm text-slate-500 dark:text-white/60 mt-1">
-                  {t("attendance:policy_active_since", { date: current.implementedDate ? new Date(current.implementedDate).toLocaleDateString() : "" })}
+                  {t("attendance:policy_active_since", { date: current.implementedDate ? formatDisplayDate(current.implementedDate) : "" })}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -183,8 +184,8 @@ const AttendancePolicyOverview = () => {
                   {previous.map((policy) => (
                     <tr key={policy.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
                       <td className="px-4 py-3 pl-6 font-medium text-slate-900 dark:text-white">{policy.name}</td>
-                      <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.implementedDate ? new Date(policy.implementedDate).toLocaleDateString() : "-"}</td>
-                      <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.endDate ? new Date(policy.endDate).toLocaleDateString() : "-"}</td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.implementedDate ? formatDisplayDate(policy.implementedDate) : "-"}</td>
+                      <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.endDate ? formatDisplayDate(policy.endDate) : "-"}</td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(policy, "created") || ""}>
                         {labelOf(policy, "created") || "—"}
                       </td>

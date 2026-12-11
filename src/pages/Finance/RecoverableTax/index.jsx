@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -81,7 +82,7 @@ const RecoverableTax = () => {
                         <Link to={`/purchases/detail/${row.id}`} className="text-teal-700 hover:underline dark:text-teal-400">{row.invoiceNumber}</Link>
                       </td>
                       <td className="px-4 py-4 align-middle">{row.supplierName}</td>
-                      <td className="px-4 py-4 align-middle">{row.date ? String(row.date).slice(0, 10) : "—"}</td>
+                      <td className="px-4 py-4 align-middle">{formatDisplayDate(row.date, "—")}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{formatAmount(row.subtotal)} {row.currency}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums text-amber-700 dark:text-amber-300">{row.returnedTaxAmount ? `${formatAmount(row.returnedTaxAmount)} ${row.currency}` : "—"}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums font-semibold pr-6">{formatAmount(row.taxAmount)} {row.currency}</td>

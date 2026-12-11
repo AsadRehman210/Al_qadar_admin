@@ -61,19 +61,16 @@
   "save_exit_interview": "Save Exit Interview",
   "submitted_by": "Submitted by",
   "submitted_on": "Submitted on",
-
   "status_notice_period": "Notice Period",
   "status_clearance": "Clearance",
   "status_settlement": "Settlement",
   "status_completed": "Completed",
   "status_cancelled": "Cancelled",
-
   "type_resignation": "Resignation",
   "type_retirement": "Retirement",
   "type_termination": "Termination",
   "type_absconding": "Absconding",
   "type_contract_end": "Contract End",
-
   "reason_better_opportunity": "Better Opportunity",
   "reason_compensation": "Compensation",
   "reason_career_growth": "Career Growth",
@@ -83,11 +80,9 @@
   "reason_retirement": "Retirement",
   "reason_contract_end": "Contract End",
   "reason_other": "Other",
-
   "yes": "Yes",
   "no": "No",
   "maybe": "Maybe",
-
   "confirm_initiate_title": "Initiate exit",
   "confirm_initiate_desc": "Start the exit process for this employee?",
   "confirm_cancel_title": "Cancel exit",
@@ -98,11 +93,28 @@
   "confirm_clear_desc": "Mark {{section}} as cleared?",
   "confirm_return_asset_title": "Return asset",
   "confirm_return_asset_desc": "Mark this asset as returned for the exiting employee?",
-
   "clear_failed": "Failed to clear section.",
   "return_asset_failed": "Failed to return asset.",
   "settlement_failed": "Failed to process settlement.",
   "cancel_failed": "Failed to cancel exit.",
   "interview_save_failed": "Failed to save exit interview.",
-  "last_working_after_resignation": "Last working day must be on or after resignation date"
+  "last_working_after_resignation": "Last working day must be on or after resignation date",
+  "pf_cut_required": "Enter the PF amount to cut (0 to pay the full PF).",
+  "pf_cut_invalid": "Enter a valid PF amount.",
+  "pf_cut_exceeds": "PF to cut can't be more than the employee's PF balance",
+  "notice_saved": "Notice period decision saved",
+  "notice_save_failed": "Could not save",
+  "notice_not_served": "Not served",
+  "notice_served": "Served",
+  "pf_cut_amount": "PF to cut",
+  "note": "Note",
+  "days": "days",
+  "notice_pf_hint": "If the notice period wasn't served, PF is not paid — unless you decide to pay some or all of it.",
+  "pf_available": "PF balance",
+  "pf_cut_hint2": "Enter the full balance to cut all PF, 0 to pay the full PF, or any amount in between.",
+  "salary_paid_by_payroll": "This month's salary is paid by its payroll run.",
+  "pf_forfeited": "Unvested employer PF forfeited",
+  "pf_notice_cut": "PF cut — notice period not served",
+  "loan_unrecovered": "Loan still outstanding (not covered by dues)",
+  "select_employee": "Select Employee"
 }

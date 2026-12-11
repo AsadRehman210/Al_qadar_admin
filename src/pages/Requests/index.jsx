@@ -27,6 +27,7 @@ import {
   showRequestsSummary,
   showLastUpdated,
 } from "store/slices/requestSlice";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { add_employee_request, view_employee_request, approve_employee_request } = alqadar_role_ids;
 
@@ -52,7 +53,7 @@ const Requests = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [filters, setFilters] = useListFilters("hr-requests", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterType: null });
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-requests", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterType: null });
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
   const lastUpdated = useSelector(showLastUpdated);
 
@@ -200,6 +201,7 @@ const Requests = () => {
                 hideClear
               />
             </div>
+            <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
           </div>
 
           <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">

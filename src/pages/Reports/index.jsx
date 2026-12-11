@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useState, useMemo, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router";
@@ -26,6 +27,7 @@ import { SkeletonCards, SkeletonChart, SkeletonList, SkeletonTable } from "compo
 import EmptyState from "components/EmptyState";
 import TableState from "components/TableState";
 import SelectDropdown from "components/SelectDropdown";
+import DateField from "components/DateField";
 import { useListFilters } from "hooks/useListFilters";
 
 // -- Shared helpers ------------------------------------------------------------
@@ -200,7 +202,7 @@ const InventoryReport = () => {
                   <tr key={r.variantId} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer" onClick={() => navigate(`/inventory/stock/detail/${r.variantId}`)}>
                     <td className="px-4 py-3 font-mono text-xs text-slate-400">{r.sku}</td>
                     <TD className="font-medium">{r.productName}</TD>
-                    <TD className="text-slate-400">{r.variantName || "�"}</TD>
+                    <TD className="text-slate-400">{r.variantName || "—"}</TD>
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.totalQty}</td>
                     <td className="px-4 py-3">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.status === "out_of_stock" ? "bg-red-100 text-red-700" : r.status === "low_stock" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
@@ -221,7 +223,7 @@ const InventoryReport = () => {
 
 // -- Profit & Loss Report Tab --------------------------------------------------
 // Revenue/profit are read straight off the real Sale Invoice lines
-// (analytics/sales/overview and /top-products, aggregated server-side) �
+// (analytics/sales/overview and /top-products, aggregated server-side) —
 // nothing is re-derived client-side, and both numbers are the exact same
 // ones Finance's own P&L page would show for the same range.
 const ProfitLossReport = () => {
@@ -253,11 +255,11 @@ const ProfitLossReport = () => {
       <div className="flex flex-wrap gap-3 items-end">
         <div>
           <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">From</label>
-          <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className={inputCls} />
+          <DateField value={fromDate} onChange={(e) => setFromDate(e.target.value)} className={inputCls} />
         </div>
         <div>
           <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">To</label>
-          <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className={inputCls} />
+          <DateField value={toDate} onChange={(e) => setToDate(e.target.value)} className={inputCls} />
         </div>
         {(fromDate || toDate) && (
           <button onClick={() => { setFromDate(""); setToDate(""); }} className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-white/10 text-sm font-medium text-slate-600 dark:text-white/70 hover:bg-slate-200">
@@ -325,7 +327,7 @@ const ProfitLossReport = () => {
 };
 
 // -- AR/AP Aging Report Tab ----------------------------------------------------
-// Aged from each invoice's own date � this app has no separate payment-terms
+// Aged from each invoice's own date — this app has no separate payment-terms
 // due-date field yet, so "days outstanding since invoice date" is the real
 // number available, rather than fabricating a due date that doesn't exist.
 const AgingReport = () => {
@@ -379,7 +381,7 @@ const AgingReport = () => {
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {bucketTotals.map(({ label, total, count }) => (
-            <SummaryCard key={label} label={label} value={formatMoneyWithCurrency(total)} sub={`${count} invoices`} color={label === "90+ days" ? "red" : label === "0�30 days" ? "teal" : "amber"} />
+            <SummaryCard key={label} label={label} value={formatMoneyWithCurrency(total)} sub={`${count} invoices`} color={label === "90+ days" ? "red" : label === "0–30 days" ? "teal" : "amber"} />
           ))}
         </div>
       )}
@@ -406,7 +408,7 @@ const AgingReport = () => {
                   <TD className="text-slate-400">{formatReportDate(r.date)}</TD>
                   <TD className={r.days > 60 ? "text-red-600 font-semibold" : "text-slate-500"}>{r.days} days</TD>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.bucket === "0�30 days" ? "bg-emerald-100 text-emerald-700" : r.bucket === "90+ days" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{r.bucket}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.bucket === "0–30 days" ? "bg-emerald-100 text-emerald-700" : r.bucket === "90+ days" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{r.bucket}</span>
                   </td>
                 </tr>
               ))}
@@ -518,9 +520,9 @@ const ExpiryReport = ({ initialBucket }) => {
                     <tr key={r.batchId} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer" onClick={() => navigate(`/inventory/stock/detail/${r.variantId}`)}>
                       <td className="px-4 py-3 font-mono text-xs text-blue-600">{r.sku}</td>
                       <TD className="font-medium">{r.productName}</TD>
-                      <TD className="text-slate-400">{r.variantName || "�"}</TD>
-                      <TD className="text-slate-500">{r.warehouseName || "�"}</TD>
-                      <TD>{r.expiryDate}</TD>
+                      <TD className="text-slate-400">{r.variantName || "—"}</TD>
+                      <TD className="text-slate-500">{r.warehouseName || "—"}</TD>
+                      <TD>{formatDisplayDate(r.expiryDate)}</TD>
                       <td className={`px-4 py-3 font-semibold ${r.daysLeft < 0 ? "text-red-600" : r.daysLeft <= 30 ? "text-amber-600" : "text-slate-600"}`}>
                         {r.daysLeft < 0 ? `${Math.abs(r.daysLeft)}d overdue` : `${r.daysLeft}d`}
                       </td>
@@ -583,7 +585,7 @@ const Reports = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Reports & Analytics</h1>
-          <p className="text-slate-500 dark:text-white/50 text-sm mt-1">HR, Inventory, Profit &amp; Loss, Expiry and AR/AP Aging � all live data</p>
+          <p className="text-slate-500 dark:text-white/50 text-sm mt-1">HR, Inventory, Profit &amp; Loss, Expiry and AR/AP Aging — all live data</p>
         </div>
         <button onClick={() => navigate("/finance/reports")} className="flex items-center gap-2 h-9 px-4 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-slate-700 dark:text-white text-sm font-medium hover:bg-slate-50">
           <FiDollarSign size={14} />Finance Reports

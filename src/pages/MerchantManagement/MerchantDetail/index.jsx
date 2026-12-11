@@ -1,4 +1,6 @@
-﻿import { useEffect, useState } from "react";
+﻿import { formatDateTime } from "global/helper";
+import { localTodayIso } from "global/today";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -36,7 +38,7 @@ const { view_merchant_management, edit_merchant_management } = alqadar_role_ids;
 const formatTs = (iso) => {
   if (!iso) return "—";
   try {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   } catch {
     return iso;
   }
@@ -113,8 +115,8 @@ const addMonths = (dateStr, months) => {
 const RecordPaymentForm = ({ merchant, onClose }) => {
   const { t } = useTranslation("merchant");
   const dispatch = useDispatch();
-  const [date, setDate]     = useState(new Date().toISOString().split("T")[0]);
-  const [expiryDate, setExpiryDate] = useState(() => addMonths(new Date().toISOString().split("T")[0], 1));
+  const [date, setDate]     = useState(localTodayIso());
+  const [expiryDate, setExpiryDate] = useState(() => addMonths(localTodayIso(), 1));
   const [expiryTouched, setExpiryTouched] = useState(false);
   const [amount, setAmount] = useState(merchant.planAmount || 0);
   const [selMethod, setSelMethod] = useState(PAYMENT_METHOD_OPTS[0]);
@@ -132,7 +134,7 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
     setExpiryTouched(true);
   };
 
-  const today = new Date().toISOString().split("T")[0];
+  const today = localTodayIso();
 
   const handleSubmit = async (e) => {
     e.preventDefault();

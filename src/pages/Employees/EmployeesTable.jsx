@@ -128,6 +128,11 @@ const EmployeesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                       >
                         {statusLabel(emp.status)}
                       </span>
+                      {emp.probationDue && (
+                        <span className="ms-1.5 inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                          {t("employees:probation_due_short", "Confirm due")}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(emp, "created") || ""}>
                       {labelOf(emp, "created") || "—"}

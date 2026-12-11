@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -5,17 +6,13 @@ import { FiPlus } from "react-icons/fi";
 import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import FormInput from "components/FormInput";
-
-const PAYMENT_METHOD_OPTS = [
-  { title: "purchase:cash", id: "Cash" },
-  { title: "purchase:bank_transfer", id: "Bank Transfer" },
-  { title: "purchase:other", id: "Other" },
-];
+import { purchasePaymentMethodOptions } from "global/constant";
+import { formatAmount } from "global/helper";
 
 const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => {
   const { t } = useTranslation();
   const [showForm, setShowForm] = useState(false);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localTodayIso());
   const [amount, setAmount] = useState("");
   const [selMethod, setSelMethod] = useState(purchasePaymentMethodOptions[1]);
   const [reference, setReference] = useState("");
@@ -33,7 +30,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
         reference,
       });
       toast.success(t("purchase:payment_recorded"));
-      setDate(new Date().toISOString().slice(0, 10));
+      setDate(localTodayIso());
       setAmount("");
       setReference("");
       setShowForm(false);

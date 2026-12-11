@@ -24,7 +24,7 @@ const Expenses = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [filters, setFilters] = useListFilters("hr-expenses", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterExpenseType: null, filterPaymentStatus: null });
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-expenses", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterExpenseType: null, filterPaymentStatus: null });
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
   const expenses = useSelector(showExpenses);
   const totalRecords = useSelector(showExpensesTotal);
@@ -84,7 +84,7 @@ const Expenses = () => {
         <div className="mt-6 bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 animate-[partners-cardIn_0.5s_ease-out_0.1s_both]">
           {checkRoleAuth(view_expense) && (
             <div className="mb-6">
-              <ExpensesFilter filters={filters} setFilters={setFilters} />
+              <ExpensesFilter filters={filters} setFilters={setFilters} resetFilters={resetFilters} isFiltered={isFiltered} />
             </div>
           )}
           {checkRoleAuth(view_expense) && (

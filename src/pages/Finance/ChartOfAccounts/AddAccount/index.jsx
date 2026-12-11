@@ -2,27 +2,23 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadCoaAccounts, coaById, toSelected } from "global/dropdownLoaders";
 import { SkeletonDetail } from "components/Skeleton";
-import { checkRoleAuth, mapCoaToOptions } from "global/helper";
+import { checkRoleAuth } from "global/helper";
 import {
   coaAccountTypeOptions,
   coaAccountSubTypeOptions,
   coaAccountStatusOptions,
 } from "global/constant";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import {
-  fetchChartOfAccounts,
-  createChartOfAccount,
-  updateChartOfAccount,
-  showChartOfAccounts,
-  showChartOfAccountsLoading,
-} from "store/slices/financeSlice";
+import { createChartOfAccount, updateChartOfAccount } from "store/slices/financeSlice";
 
 const { add_finance_coa, edit_finance_coa } = alqadar_role_ids;
 
@@ -31,14 +27,19 @@ const AddAccount = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const accounts = useSelector(showChartOfAccounts);
-  const loading = useSelector(showChartOfAccountsLoading);
-
+  // Edit mode: fetch just this account by id (not the whole chart).
+  const [existing, setExisting] = useState(null);
+  const [loading, setLoading] = useState(Boolean(id));
   useEffect(() => {
-    if (!accounts.length) dispatch(fetchChartOfAccounts());
-  }, [dispatch, accounts.length]);
-
-  const existing = useMemo(() => accounts.find((a) => a.id === id), [id, accounts]);
+    if (!id) return undefined;
+    let cancelled = false;
+    setLoading(true);
+    coaById(id)
+      .then((opt) => { if (!cancelled) setExisting(opt?.account || null); })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [id]);
 
   const [selType, setSelType]     = useState(coaAccountTypeOptions[0]);
   const [selSubType, setSelSubType] = useState(null);
@@ -51,12 +52,11 @@ const AddAccount = () => {
     [selType],
   );
 
-  const parentOpts = useMemo(
-    () => [
-      { id: "", title: "— None (root account) —" },
-      ...mapCoaToOptions(accounts.filter((a) => !a.parentId && a.id !== id)),
-    ],
-    [id, accounts],
+  // Parent picker: top-level accounts only, paginated + server-searched.
+  // Cleared = root account.
+  const parentLoader = useMemo(
+    () => loadCoaAccounts({ rootOnly: true, ...(id ? { excludeId: id } : {}) }),
+    [id],
   );
 
   const { register, handleSubmit, reset } = useForm({ defaultValues: { code: "", name: "" } });
@@ -66,10 +66,14 @@ const AddAccount = () => {
       reset({ code: existing.code, name: existing.name });
       setSelType(coaAccountTypeOptions.find((x) => x.id === existing.type) || coaAccountTypeOptions[0]);
       setSelSubType(coaAccountSubTypeOptions.find((x) => x.id === existing.subType) || null);
-      setSelParent(parentOpts.find((x) => x.id === existing.parentId) || parentOpts[0]);
+      if (existing.parentId) {
+        coaById(existing.parentId).then((opt) => opt && setSelParent(toSelected(opt))).catch(() => {});
+      } else {
+        setSelParent(null);
+      }
       setSelStatus(coaAccountStatusOptions.find((x) => x.id === existing.status) || coaAccountStatusOptions[0]);
     }
-  }, [existing, reset, parentOpts]);
+  }, [existing, reset]);
 
   useEffect(() => {
     if (id && !checkRoleAuth(edit_finance_coa)) {
@@ -180,12 +184,13 @@ const AddAccount = () => {
             />
 
             {/* Parent Account */}
-            <SelectDropdown
+            <ApiSelectDropdown
               label={t("finance:coa_parent")}
-              data={parentOpts}
-              selected={selParent || parentOpts[0]}
-              setSelected={setSelParent}
-              hideClear
+              loadOptions={parentLoader}
+              selected={selParent || {}}
+              setSelected={(v) => setSelParent(v?.id ? v : null)}
+              placeholder="— None (root account) —"
+              hideClear={!!id}
               disabled={!!id}
               classes="!h-[46px] !rounded-lg"
             />

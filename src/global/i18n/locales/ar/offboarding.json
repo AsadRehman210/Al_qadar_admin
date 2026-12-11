@@ -61,19 +61,16 @@
   "save_exit_interview": "حفظ مقابلة الخروج",
   "submitted_by": "تم الإرسال بواسطة",
   "submitted_on": "تم الإرسال في",
-
   "status_notice_period": "فترة الإشعار",
   "status_clearance": "إخلاء الطرف",
   "status_settlement": "التسوية",
   "status_completed": "مكتمل",
   "status_cancelled": "ملغى",
-
   "type_resignation": "استقالة",
   "type_retirement": "تقاعد",
   "type_termination": "إنهاء الخدمة",
   "type_absconding": "انقطاع عن العمل",
   "type_contract_end": "انتهاء العقد",
-
   "reason_better_opportunity": "فرصة أفضل",
   "reason_compensation": "التعويضات",
   "reason_career_growth": "التطور الوظيفي",
@@ -83,11 +80,9 @@
   "reason_retirement": "التقاعد",
   "reason_contract_end": "انتهاء العقد",
   "reason_other": "أخرى",
-
   "yes": "نعم",
   "no": "لا",
   "maybe": "ربما",
-
   "confirm_initiate_title": "بدء الخروج",
   "confirm_initiate_desc": "هل تريد بدء إجراء الخروج لهذا الموظف؟",
   "confirm_cancel_title": "إلغاء الخروج",
@@ -98,11 +93,11 @@
   "confirm_clear_desc": "هل تريد تحديد {{section}} كمُخلى الطرف؟",
   "confirm_return_asset_title": "إرجاع الأصل",
   "confirm_return_asset_desc": "هل تريد تحديد هذا الأصل كمُعاد للموظف المغادر؟",
-
   "clear_failed": "فشل إخلاء الطرف لهذا القسم.",
   "return_asset_failed": "فشل إرجاع الأصل.",
   "settlement_failed": "فشل معالجة التسوية.",
   "cancel_failed": "فشل إلغاء الخروج.",
   "interview_save_failed": "فشل حفظ مقابلة الخروج.",
-  "last_working_after_resignation": "يجب أن يكون آخر يوم عمل في أو بعد تاريخ الاستقالة"
+  "last_working_after_resignation": "يجب أن يكون آخر يوم عمل في أو بعد تاريخ الاستقالة",
+  "select_employee": "اختر الموظف"
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
@@ -12,7 +12,9 @@ import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { applyLoan } from "store/slices/loanSlice";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
+import useSelfEmployeeId from "hooks/useSelfEmployee";
 import { loanTypeOptions, loanPurposeOptions } from "global/constant";
 
 const { add_loan, approve_loan } = alqadar_role_ids;
@@ -28,30 +30,21 @@ const AddLoan = ({ selfService = false }) => {
   const dispatch = useDispatch();
   const isRTL = i18n.language === "ar";
 
-  const employees = useSelector(showEmployees);
-  useEffect(() => {
-    dispatch(fetchEmployees());
-  }, [dispatch]);
-
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [selLoanType, setSelLoanType] = useState(loanTypeOptions[0]);
-  const [selPurpose, setSelPurpose] = useState(loanPurposeOptions[0]);
+  // No pre-picked purpose/amount — a loan must be filled in deliberately.
+  const [selPurpose, setSelPurpose] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const employeeOptions = useMemo(
-    () =>
-      employees
-        .filter((e) => e.status === "active")
-        .map((e) => ({ id: e.id, title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim() })),
-    [employees],
-  );
+  // Active employees only — paginated + server-searched.
+  const employeeLoader = useMemo(() => loadEmployees({ status: "active" }), []);
 
   const { register, handleSubmit, setValue, trigger, formState: { errors } } = useForm({
     mode: "onChange",
     defaultValues: {
-      loanAmount: 50000,
+      loanAmount: "",
       interestPercent: 0,
-      numberOfInstallments: 12,
+      numberOfInstallments: "",
       notes: "",
       guarantorName: "",
       guarantorContact: "",
@@ -73,7 +66,28 @@ const AddLoan = ({ selfService = false }) => {
     e.target.value = "";
   };
 
+  // Self-service apply by a sub-user linked to an employee: apply for yourself only.
+  const selfEmployeeId = useSelfEmployeeId();
+  const lockToSelf = selfService && Boolean(selfEmployeeId);
+  useEffect(() => {
+    if (!lockToSelf) return;
+    let alive = true;
+    fetchEmployeeOption(selfEmployeeId).then((opt) => {
+      if (!alive || !opt) return;
+      const mine = toSelected(opt);
+      setSelectedEmployee(mine);
+      setValue("employee_id", mine.title);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [lockToSelf, selfEmployeeId, setValue]);
+
   const onSubmit = async (data) => {
+    if (!selPurpose?.id) {
+      toast.error(t("loans:purpose_required", "Select the loan purpose"));
+      return;
+    }
     setSubmitting(true);
     try {
       const payload = {
@@ -133,9 +147,9 @@ const AddLoan = ({ selfService = false }) => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2">
-              <SelectDropdown
+              <ApiSelectDropdown valueKey="id"
                 label={t("loans:select_employee")}
-                data={employeeOptions}
+                loadOptions={employeeLoader}
                 selected={selectedEmployee || {}}
                 setSelected={setSelectedEmployee}
                 name="employee_id"
@@ -144,6 +158,8 @@ const AddLoan = ({ selfService = false }) => {
                 trigger={trigger}
                 errors={errors}
                 required
+                disabled={lockToSelf}
+                hideClear={lockToSelf}
               />
             </div>
             <SelectDropdown

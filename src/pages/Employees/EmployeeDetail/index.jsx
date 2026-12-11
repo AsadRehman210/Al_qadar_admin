@@ -21,6 +21,7 @@ import AssetsTab from "./AssetsTab";
 import PerformanceTab from "./PerformanceTab";
 import RequestsTab from "./RequestsTab";
 import SpecialPaymentsTab from "./SpecialPaymentsTab";
+import ProbationCard from "./ProbationCard";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchEmployeeById, showCurrentEmployee, showCurrentEmployeeLoading, clearCurrentEmployee } from "store/slices/employeeSlice";
@@ -88,7 +89,7 @@ export default function EmployeeDetail() {
 
   const onboarding = useSelector(showOnboardingByEmployee(id));
 
-  const fmtDate = (d) => (d ? moment(d).format("DD-MM-YYYY") : d);
+  const fmtDate = (d) => (d ? moment(d).format("DD/MM/YYYY") : d);
 
   const emp = useMemo(() => {
     if (!currentEmployee || currentEmployee.id !== id) return null;
@@ -203,6 +204,18 @@ export default function EmployeeDetail() {
               )}
             </div>
           </div>
+
+          <ProbationCard
+            employee={currentEmployee}
+            canEdit={checkRoleAuth(edit_employee)}
+            onChanged={() => dispatch(fetchEmployeeById(id))}
+          />
+
+          {currentEmployee?.setupPending && (
+            <div className="p-4 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-sm text-amber-800 dark:text-amber-300">
+              {t("employees:setup_pending", "Hired from Recruitment — setup pending. Add a salary (and check manager / weekly schedule) before this employee is included in payroll.")}
+            </div>
+          )}
 
           {showOnboardingCallout && (
             <div

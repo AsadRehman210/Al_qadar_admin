@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import ImageWithFallback from "components/ImageWithFallback";
+import { genderOptions, bloodGroupOptions, maritalStatusOptions } from "global/constant";
 import {
   FiUser,
   FiMail,
@@ -36,17 +37,19 @@ const PersonalDetailsTab = ({ data }) => {
   ];
 
   const personalFields = [
-    { icon: FiUser, label: t("employees:gender"), value: data?.gender },
+    { icon: FiUser, label: t("employees:gender"), value: data?.gender ? t(genderOptions.find((g) => g.id === data.gender)?.title || data.gender) : data?.gender },
     { icon: FiCalendar, label: t("employees:dob"), value: data?.dob },
     {
       icon: FiDroplet,
       label: t("employees:blood_group"),
-      value: data?.blood_group,
+      value: data?.blood_group ? bloodGroupOptions.find((o) => o.id === data.blood_group)?.title || data.blood_group : data?.blood_group,
     },
     {
       icon: FiHeart,
       label: t("employees:marital_status"),
-      value: data?.marital_status,
+      value: data?.marital_status
+        ? t(maritalStatusOptions.find((o) => o.id === data.marital_status)?.title || data.marital_status)
+        : data?.marital_status,
     },
     {
       icon: FiGlobe,

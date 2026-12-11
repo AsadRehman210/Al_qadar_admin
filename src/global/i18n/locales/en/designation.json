@@ -36,5 +36,6 @@
   "delete_designation": "Delete Designation",
   "confirm_delete_designation": "Are you sure you want to delete this designation?",
   "delete_success": "Designation deleted successfully",
-  "delete_failed": "Failed to delete designation"
+  "delete_failed": "Failed to delete designation",
+  "max_gte_min": "Max salary must be greater than or equal to min salary"
 }

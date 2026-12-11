@@ -35,7 +35,7 @@ const ExpensesTab = ({ data }) => {
   const handlePageClick = (event) => setPage(event.selected + 1);
 
   // Dates come back from the API as full ISO timestamps — show just the date.
-  const fmtDate = (d) => (d ? dayjs(d).format("DD MMM YYYY") : "-");
+  const fmtDate = (d) => (d ? dayjs(d).format("DD/MM/YYYY") : "-");
 
   const totalAmount = fullList.reduce((s, e) => s + (e.amount || 0), 0);
   const approvedAmount = fullList

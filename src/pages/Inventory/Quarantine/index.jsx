@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
@@ -132,7 +133,7 @@ const QuarantineLots = () => {
                       <td className="px-4 py-3">{r.warehouseName || "—"}</td>
                       <td className="px-4 py-3 text-xs text-slate-500">{r.sourceRef || "—"}</td>
                       <td className="px-4 py-3 text-xs text-slate-500">{r.reason || "—"}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">{r.createdAt ? String(r.createdAt).slice(0, 10) : "—"}</td>
+                      <td className="px-4 py-3 text-xs text-slate-500">{formatDisplayDate(r.createdAt, "—")}</td>
                       <td className="px-4 py-3">
                         <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[r.status] || ""}`}>
                           {t(`product:quarantine_st_${(r.status || "").toLowerCase()}`)}

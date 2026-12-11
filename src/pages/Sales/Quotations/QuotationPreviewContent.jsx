@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { forwardRef } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -48,7 +49,7 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
               {quote.quoteNumber}
             </p>
             <span className="inline-block mt-2 px-2.5 py-1 rounded-full text-[9px] font-semibold bg-white/20 backdrop-blur uppercase tracking-wide">
-              {t("sales:valid_until")}: {quote.validUntil ? String(quote.validUntil).slice(0, 10) : "—"}
+              {t("sales:valid_until")}: {formatDisplayDate(quote.validUntil, "—")}
             </span>
           </div>
         </div>
@@ -65,7 +66,7 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
           <div className="text-right sm:text-left sm:ml-auto">
             <p className="text-[10px] text-slate-600">
               <span className="font-semibold text-slate-800">{t("sales:date")}: </span>
-              {quote.createdAt ? String(quote.createdAt).slice(0, 10) : "—"}
+              {formatDisplayDate(quote.createdAt, "—")}
             </p>
           </div>
         </div>

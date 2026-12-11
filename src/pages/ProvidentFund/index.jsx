@@ -1,3 +1,4 @@
+import { tenantCurrency } from "global/currency";
 import { useEffect, useMemo } from "react";
 import { useNavigate, Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -65,10 +66,10 @@ const ProvidentFund = () => {
   const statusOpts = pfStatusFilterOptions;
 
   const STAT_CARDS = [
-    { label: t("pf:total_fund"), value: `SAR ${formatAmount(summary.totalFund)}`, sub: t("pf:current_balance"), color: "from-teal-500 to-teal-600" },
-    { label: t("pf:employee_contributions"), value: `SAR ${formatAmount(summary.totalEmployeeContrib)}`, sub: policy ? `${policy.employeeRate}% of basic` : "", color: "from-blue-500 to-blue-600" },
-    { label: t("pf:employer_contributions"), value: `SAR ${formatAmount(summary.totalEmployerContrib)}`, sub: policy ? `${policy.employerRate}% of basic` : "", color: "from-teal-400 to-teal-600" },
-    { label: t("pf:total_withdrawn"), value: `SAR ${formatAmount(summary.totalWithdrawn)}`, sub: t("pf:all_time_withdrawals"), color: "from-rose-500 to-rose-600" },
+    { label: t("pf:total_fund"), value: `${tenantCurrency()} ${formatAmount(summary.totalFund)}`, sub: t("pf:current_balance"), color: "from-teal-500 to-teal-600" },
+    { label: t("pf:employee_contributions"), value: `${tenantCurrency()} ${formatAmount(summary.totalEmployeeContrib)}`, sub: policy ? `${policy.employeeRate}% of basic` : "", color: "from-blue-500 to-blue-600" },
+    { label: t("pf:employer_contributions"), value: `${tenantCurrency()} ${formatAmount(summary.totalEmployerContrib)}`, sub: policy ? `${policy.employerRate}% of basic` : "", color: "from-teal-400 to-teal-600" },
+    { label: t("pf:total_withdrawn"), value: `${tenantCurrency()} ${formatAmount(summary.totalWithdrawn)}`, sub: t("pf:all_time_withdrawals"), color: "from-rose-500 to-rose-600" },
   ];
 
   const handlePageChange = (newPage) => dispatch(setCurrentPage(newPage));
@@ -162,9 +163,9 @@ const ProvidentFund = () => {
                     <td className="px-3 py-4 text-xs font-mono text-slate-600 dark:text-white/70">
                       {r.pfAccountNo || "-"}
                     </td>
-                    <td className="px-3 py-4 text-sm">SAR {formatAmount((r.totalEmployeeContrib || 0) + (r.totalEmployerContrib || 0))}</td>
-                    <td className="px-3 py-4 text-sm text-rose-600">SAR {formatAmount(r.totalWithdrawn)}</td>
-                    <td className="px-3 py-4 text-sm font-bold text-emerald-600">SAR {formatAmount(r.currentBalance)}</td>
+                    <td className="px-3 py-4 text-sm">{tenantCurrency()} {formatAmount((r.totalEmployeeContrib || 0) + (r.totalEmployerContrib || 0))}</td>
+                    <td className="px-3 py-4 text-sm text-rose-600">{tenantCurrency()} {formatAmount(r.totalWithdrawn)}</td>
+                    <td className="px-3 py-4 text-sm font-bold text-emerald-600">{tenantCurrency()} {formatAmount(r.currentBalance)}</td>
                     <td className="px-3 py-4">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${r.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
                         {r.status}

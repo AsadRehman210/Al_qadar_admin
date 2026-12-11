@@ -1,26 +1,15 @@
 import { useMemo } from "react";
-import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import SelectDropdown from "components/SelectDropdown";
-import { showEmployees } from "store/slices/employeeSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, employeeById } from "global/dropdownLoaders";
 
 // Salary has no flat list/search endpoint on the backend — every lookup is
 // scoped to one employee, so this filter is really an employee picker that
-// drives what the rest of the page fetches and displays.
+// drives what the rest of the page fetches and displays. The picker itself
+// is paginated + server-searched; a restored id gets its label by id.
 const SalaryFilter = ({ selectedEmployeeId, onSelectEmployee }) => {
   const { t } = useTranslation();
-  const employees = useSelector(showEmployees);
-
-  const employeeOptions = useMemo(
-    () =>
-      employees.map((e) => ({
-        id: e.id,
-        title: `${e.first_name || ""} ${e.last_name || ""}`.trim() + (e.employeeCode ? ` (${e.employeeCode})` : ""),
-      })),
-    [employees],
-  );
-
-  const selected = employeeOptions.find((o) => o.id === selectedEmployeeId) || null;
+  const employeeLoader = useMemo(() => loadEmployees(), []);
 
   return (
     <div className="space-y-4">
@@ -34,9 +23,10 @@ const SalaryFilter = ({ selectedEmployeeId, onSelectEmployee }) => {
           </p>
         </div>
         <div className="min-w-[260px] w-full sm:w-auto">
-          <SelectDropdown
-            data={employeeOptions}
-            selected={selected}
+          <ApiSelectDropdown
+            loadOptions={employeeLoader}
+            resolveOption={employeeById}
+            selected={selectedEmployeeId ? { id: selectedEmployeeId } : {}}
             setSelected={(v) => onSelectEmployee?.(v?.id || null)}
             placeholder={t("salary:select_employee")}
           />

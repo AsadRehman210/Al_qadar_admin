@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -80,7 +81,7 @@ const RequestsTab = ({ data }) => {
                     <td className="py-2.5 px-4 text-slate-800 dark:text-white/90">{r.requestNumber}</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{requestTypeById(r.type)?.name || r.type}</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{r.summary}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{r.createdAt ? new Date(r.createdAt).toLocaleDateString() : ""}</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{r.createdAt ? formatDisplayDate(r.createdAt) : ""}</td>
                     <td className="py-2.5 px-4">
                       <span
                         className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
-import MultiSelectDropdown from "components/MultiSelectDropdown";
+import ApiMultiSelectDropdown from "components/ApiMultiSelectDropdown";
 
 const tabToggleClass = (active) =>
   `px-4 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -15,7 +15,7 @@ const BulkAttendanceTab = ({
   errors,
   setValue,
   trigger,
-  employeeOptions,
+  employeeLoader,
   selectedEmployees,
   setSelectedEmployees,
   bulkTimeMode,
@@ -61,9 +61,9 @@ const BulkAttendanceTab = ({
   return (
     <>
       <div className="col-span-full">
-        <MultiSelectDropdown
+        <ApiMultiSelectDropdown
           label={t("attendance:select_employees")}
-          data={employeeOptions}
+          loadOptions={employeeLoader}
           selected={selectedEmployees}
           setSelected={onEmployeesChange}
           name="employees"

@@ -7,6 +7,7 @@ import SelectDropdown from"components/SelectDropdown";
 import TableState from"components/TableState";
 import { tableRows, leaveStatusBadge } from"global/constant";
 import { labelOf } from"components/AuditMeta";
+import { formatCalendarDate } from"global/helper";
 
 // No PUT/DELETE endpoint exists for leave requests on the backend — only
 // apply/approve/reject/cancel — so Edit/Delete row actions were removed
@@ -61,8 +62,8 @@ const LeaveTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows
                     <p className="text-xs text-slate-400 dark:text-white/40">{row.department}</p>
                   </td>
                   <td className="px-4 py-4 text-slate-700 dark:text-white/80 whitespace-nowrap">{row.leaveTypeName}</td>
-                  <td className="px-4 py-4 text-slate-600 dark:text-white/80 whitespace-nowrap">{row.fromDate}</td>
-                  <td className="px-4 py-4 text-slate-600 dark:text-white/80 whitespace-nowrap">{row.toDate}</td>
+                  <td className="px-4 py-4 text-slate-600 dark:text-white/80 whitespace-nowrap">{formatCalendarDate(row.fromDate)}</td>
+                  <td className="px-4 py-4 text-slate-600 dark:text-white/80 whitespace-nowrap">{formatCalendarDate(row.toDate)}</td>
                   <td className="px-4 py-4 font-semibold text-slate-700 dark:text-white whitespace-nowrap">{row.days}</td>
                   <td className="px-4 py-4 whitespace-nowrap">
                     <span

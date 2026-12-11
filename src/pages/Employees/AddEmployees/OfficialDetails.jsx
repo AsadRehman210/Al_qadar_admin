@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import moment from "moment";
@@ -10,17 +9,24 @@ import Datepicker from "components/Datepicker";
 import Checkboxes from "components/Checkboxes";
 import Button from "components/Button";
 import Calender from "images/icons/calender.png";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
 import {
-  fetchDesignationsDropdown,
-  showDesignationDropdownOptions,
-} from "store/slices/designationSlice";
+  loadDepartments,
+  loadDesignations,
+  makeLoader,
+  employeeOption,
+  departmentById,
+  designationById,
+  fetchEmployeeOption,
+  fetchFirstOption,
+  toSelected,
+} from "global/dropdownLoaders";
 import { defaultWeeklySchedule, isWeeklyScheduleValid } from "global/helper";
 import {
   employeeStatusOptions,
   employmentTypeOptions,
   noManagerOption,
 } from "global/constant";
-import { erpGet, buildQuery, isEmptyListResponse } from "api/erpClient";
 import { erpUrls } from "global/config";
 import WeeklySchedule from "./WeeklySchedule";
 
@@ -29,74 +35,29 @@ const MANAGER_ALLOWED_STATUSES = ["active", "probation"];
 
 const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
 
-  const designationDropdownOptions = useSelector(showDesignationDropdownOptions);
-  const [deptOptions, setDeptOptions] = useState([]);
-  const [managerOptions, setManagerOptions] = useState([noManagerOption]);
-
-  // Local fetches — never stomp departments/employees list Redux used by list pages.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const query = buildQuery({ page: 1, limit: 500 });
-      const res = await erpGet(`${erpUrls.departments}?${query}`);
-      if (!cancelled && res?.success) {
-        setDeptOptions((res.result || []).map((d) => ({ id: d.id, title: d.name })));
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const all = [];
-      let page = 1;
-      // No status filter on the request — empty "active-only" pages used to
-      // short-circuit as !success (MSG_NO_RECORD) and leave the dropdown empty
-      // even when probation employees existed. Filter client-side instead.
-      while (true) {
-        const query = buildQuery({ page, limit: 200 });
-        const res = await erpGet(`${erpUrls.employees}?${query}`);
-        if (isEmptyListResponse(res)) break;
-        if (!res?.success) break;
-        const batch = res.result || [];
-        all.push(...batch);
-        if (page >= (res.total_pages || 1) || !batch.length) break;
-        page += 1;
-      }
-      if (!cancelled) {
-        setManagerOptions([
-          noManagerOption,
-          ...all
-            .filter(
-              (e) =>
-                e.id !== existing?.id &&
-                MANAGER_ALLOWED_STATUSES.includes(String(e.status || "").toLowerCase()),
-            )
-            .map((e) => ({
-              id: e.id,
-              title: `${e.first_name || ""} ${e.last_name || ""}`.trim() || e.employeeCode,
-            })),
-        ]);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, [existing?.id]);
-
-  const [selDept, setSelDept] = useState(
-    () => deptOptions.find((d) => d.id === existing?.departmentId) || deptOptions[0],
+  // Paginated + server-searched pickers (50 per page, next page on scroll).
+  // Managers: active/probation only (server-filtered), never the employee
+  // being edited.
+  const deptLoader = useMemo(() => loadDepartments({ status: "Active" }), []);
+  const managerLoader = useMemo(
+    () =>
+      makeLoader(
+        erpUrls.employees,
+        (e) => (e.id === existing?.id ? null : employeeOption(e)),
+        { status: MANAGER_ALLOWED_STATUSES.join(",") },
+      ),
+    [existing?.id],
   );
+
+  const [selDept, setSelDept] = useState(null);
   const [selStatus, setSelStatus] = useState(
     () => employeeStatusOptions.find((s) => s.id === existing?.status) || employeeStatusOptions[0],
   );
   const [selEmpType, setSelEmpType] = useState(
     () => employmentTypeOptions.find((s) => s.id === existing?.employment_type) ?? null,
   );
-  const [selManager, setSelManager] = useState(
-    () => managerOptions.find((m) => m.id === existing?.managerEmployeeId) || noManagerOption,
-  );
+  const [selManager, setSelManager] = useState(null);
   const [weeklySchedule, setWeeklySchedule] = useState(
     () => (existing?.weekly_schedule?.length ? existing.weekly_schedule : defaultWeeklySchedule),
   );
@@ -183,69 +144,69 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
     last_seen_date: [selLastSeen, setSelLastSeen],
   };
 
-  // Departments load asynchronously — resolve the real match once they
-  // arrive (edit mode), otherwise default to the first one (create mode).
+  // Department: the employee's own (edit) or the first one (create).
   useEffect(() => {
-    if (!deptOptions.length) return;
-    const match = existing?.departmentId && deptOptions.find((d) => d.id === existing.departmentId);
-    if (match) {
-      if (match.id !== selDept?.id) setSelDept(match);
-      return;
-    }
-    if (!selDept || !deptOptions.some((d) => d.id === selDept.id)) setSelDept(deptOptions[0]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deptOptions]);
-
-  useEffect(() => {
-    if (selDept?.id) dispatch(fetchDesignationsDropdown({ page: 1, departmentId: selDept.id }));
-  }, [dispatch, selDept?.id]);
+    let alive = true;
+    const pick = existing?.departmentId
+      ? departmentById(existing.departmentId).then(toSelected)
+      : fetchFirstOption(deptLoader);
+    pick.then((opt) => alive && opt && setSelDept((cur) => cur || opt)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [existing?.departmentId, deptLoader]);
 
   // Designation list cascades off the selected department only — never fall
   // back to other departments' titles (cross-dept pairing is invalid).
-  const designationOptions = useMemo(() => {
-    if (!selDept?.id) return [];
-    return (designationDropdownOptions || [])
-      .filter((d) => d.status === "Active" || !d.status)
-      .map((d) => ({ id: d.id, title: d.title, overtimeRate: d.overtimeRate }));
-  }, [designationDropdownOptions, selDept]);
+  const deptId = selDept?.id || null;
+  const designationLoader = useMemo(
+    () => loadDesignations(() => (deptId ? { departmentId: deptId, status: "Active" } : false)),
+    [deptId],
+  );
 
   const [selRole, setSelRole] = useState(null);
 
-  // Keep the chosen designation valid for the current department, and carry
-  // its overtime rate into the shared form so the Salary step can show it
-  // read-only (overtime rate lives on Designation, not Salary). Prefers the
-  // employee's real designation on first resolution (edit mode); once the
-  // department is deliberately changed away, that id won't be in the new
-  // department's list, so this naturally falls through to "first available".
-  useEffect(() => {
-    if (!designationOptions.length) {
-      if (selRole) setSelRole(null);
-      setValue("designationId", "");
-      setValue("designation_overtime_rate", 0);
-      return;
-    }
-    const preferred = existing?.designationId && designationOptions.find((d) => d.id === existing.designationId);
-    const stillValid = designationOptions.some((d) => d.id === selRole?.id);
-    const next = preferred || (stillValid ? selRole : designationOptions[0]);
-    if (next?.id !== selRole?.id) setSelRole(next);
-    setValue("designationId", next?.id || "");
-    setValue("designation_overtime_rate", next?.overtimeRate ?? 0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [designationOptions]);
-
-  const onSelectRole = (opt) => {
-    setSelRole(opt);
+  // Carry the designation's overtime rate into the shared form so the Salary
+  // step can show it read-only (overtime rate lives on Designation).
+  const applyRole = (opt) => {
+    setSelRole(opt?.id ? opt : null);
+    setValue("designationId", opt?.id || "");
     setValue("designation_overtime_rate", opt?.overtimeRate ?? 0);
   };
 
-  // Managers load asynchronously too — resolve the employee's real manager
-  // once the employee list arrives (edit mode).
+  // On every department change: the employee's real designation if it
+  // belongs to this department (edit mode), else the department's first.
   useEffect(() => {
-    if (managerOptions.length <= 1 || !existing?.managerEmployeeId) return;
-    const match = managerOptions.find((m) => m.id === existing.managerEmployeeId);
-    if (match && match.id !== selManager?.id) setSelManager(match);
+    if (!deptId) {
+      applyRole(null);
+      return;
+    }
+    let alive = true;
+    const own =
+      existing?.designationId && existing?.departmentId === deptId
+        ? designationById(existing.designationId).then(toSelected)
+        : Promise.resolve(null);
+    own
+      .then((opt) => opt || fetchFirstOption(designationLoader))
+      .then((opt) => alive && applyRole(opt))
+      .catch(() => alive && applyRole(null));
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [managerOptions]);
+  }, [deptId]);
+
+  const onSelectRole = (opt) => applyRole(opt);
+
+  // Edit mode: show the employee's current manager.
+  useEffect(() => {
+    if (!existing?.managerEmployeeId) return;
+    let alive = true;
+    fetchEmployeeOption(existing.managerEmployeeId).then((opt) => alive && opt && setSelManager(toSelected(opt)));
+    return () => {
+      alive = false;
+    };
+  }, [existing?.managerEmployeeId]);
 
   const STEP_FIELDS = [
     "employeeCode",
@@ -316,11 +277,11 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           minLength={2}
           maxLength={100}
         />
-        <SelectDropdown
+        <ApiSelectDropdown
           label={t("employees:department")}
-          data={deptOptions}
-          selected={selDept}
-          setSelected={setSelDept}
+          loadOptions={deptLoader}
+          selected={selDept || {}}
+          setSelected={(v) => setSelDept(v?.id ? v : null)}
           name="departmentId"
           valueKey="id"
           register={register}
@@ -328,10 +289,11 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           trigger={trigger}
           required
         />
-        <SelectDropdown
+        <ApiSelectDropdown
           label={t("employees:designation")}
-          data={designationOptions}
-          selected={selRole}
+          loadOptions={designationLoader}
+          reloadKey={deptId}
+          selected={selRole || {}}
           setSelected={onSelectRole}
           name="designationId"
           valueKey="id"
@@ -371,11 +333,12 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
             required
           />
         </div>
-        <SelectDropdown
+        <ApiSelectDropdown
           label={t("employees:manager")}
-          data={managerOptions}
-          selected={selManager}
-          setSelected={setSelManager}
+          loadOptions={managerLoader}
+          selected={selManager || {}}
+          setSelected={(v) => setSelManager(v?.id ? v : null)}
+          placeholder={noManagerOption.title}
           name="managerEmployeeId"
           valueKey="id"
           register={register}
@@ -384,7 +347,14 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
         />
         <SelectDropdown
           label={t("status")}
-          data={employeeStatusOptions}
+          // Leaving statuses (resigned/retired/terminated/absconding) are set
+          // only by Offboarding's final settlement — the server rejects them
+          // here — so an editable employee only switches probation <-> active.
+          data={
+            existing && !["probation", "active"].includes(existing.status)
+              ? employeeStatusOptions.filter((s) => s.id === existing.status)
+              : employeeStatusOptions.filter((s) => ["probation", "active"].includes(s.id))
+          }
           selected={selStatus}
           setSelected={setSelStatus}
           name="status"

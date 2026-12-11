@@ -11,20 +11,14 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
-import SearchablePaginatedDropdown from "components/SearchablePaginatedDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { recordLoader, supplierById, loadAssetCategories, assetCategoryById, toSelected } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { purchaseTaxRecoverableOptions, paymentMethodOptions } from "global/constant";
-import {
-  fetchSuppliersDropdown,
-  showSupplierDropdownOptions,
-  showSupplierDropdownPage,
-  showSupplierDropdownHasMore,
-  showSupplierDropdownLoading,
-  resetSupplierDropdown,
-} from "store/slices/supplierSlice";
-import { fetchAssetCategories, showAssetCategories } from "store/slices/assetSlice";
+import { resetSupplierDropdown } from "store/slices/supplierSlice";
 import {
   createAssetPurchase,
   updateAssetPurchase,
@@ -47,11 +41,6 @@ const AddAssetPurchase = () => {
 
   const current = useSelector(showCurrentAssetPurchase);
   const loading = useSelector(showCurrentAssetPurchaseLoading);
-  const categories = useSelector(showAssetCategories);
-  const supplierOpts = useSelector(showSupplierDropdownOptions);
-  const supplierPage = useSelector(showSupplierDropdownPage);
-  const supplierHasMore = useSelector(showSupplierDropdownHasMore);
-  const supplierLoading = useSelector(showSupplierDropdownLoading);
 
   const paymentStatusOpts = useMemo(
     () => [
@@ -95,7 +84,6 @@ const AddAssetPurchase = () => {
 
   const [selSupplier, setSelSupplier] = useState(null);
   const [selTaxRecoverable, setSelTaxRecoverable] = useState(purchaseTaxRecoverableOptions[0]);
-  const [supplierSearch, setSupplierSearch] = useState("");
   const [selPayStatus, setSelPayStatus] = useState(null);
   const [selPayMethod, setSelPayMethod] = useState(null);
 
@@ -114,8 +102,6 @@ const AddAssetPurchase = () => {
   }, [payMethodOpts, selPayMethod]);
 
   useEffect(() => {
-    dispatch(fetchAssetCategories({ limit: 200 }));
-    dispatch(fetchSuppliersDropdown({ page: 1, search: "" }));
     if (id) dispatch(fetchAssetPurchaseById(id));
     return () => {
       dispatch(clearCurrentAssetPurchase());
@@ -158,22 +144,26 @@ const AddAssetPurchase = () => {
     }
   }, [id, current, reset, paymentStatusOpts, payMethodOpts]);
 
+  // Supplier (edit mode): resolve the saved supplier's label by id.
   const supplierId = watch("supplierId");
   useEffect(() => {
-    if (!supplierId) return;
-    const o = supplierOpts.find((x) => x.id === supplierId);
-    if (o) setSelSupplier({ ...o, title: o.name });
-  }, [supplierId, supplierOpts]);
+    if (!supplierId || selSupplier?.id === supplierId) return;
+    let cancelled = false;
+    supplierById(supplierId)
+      .then((o) => { if (!cancelled && o) setSelSupplier(toSelected(o)); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supplierId]);
+  const supplierLoader = useMemo(() => recordLoader(erpUrls.suppliers, (s) => s.name), []);
 
   const taxRecoverableValue = watch("taxRecoverable");
   useEffect(() => {
     setSelTaxRecoverable(taxRecoverableValue === "no" ? purchaseTaxRecoverableOptions[1] : purchaseTaxRecoverableOptions[0]);
   }, [taxRecoverableValue]);
 
-  const categoryOpts = useMemo(
-    () => categories.filter((c) => c.status === "Active").map((c) => ({ id: c.id, title: `${c.code} — ${c.name}` })),
-    [categories],
-  );
+  // Asset category per line: active only, paginated + server-searched.
+  const categoryLoader = useMemo(() => loadAssetCategories({ status: "Active" }), []);
 
   const { subtotal, taxAmount, total } = useMemo(() => {
     let sub = 0;
@@ -275,7 +265,6 @@ const AddAssetPurchase = () => {
   }
 
   const locked = Boolean(id) && current?.status === "Posted";
-  const supplierData = supplierOpts.map((o) => ({ ...o, title: o.name }));
 
   return (
     <div className="relative min-h-[60vh]">
@@ -291,25 +280,14 @@ const AddAssetPurchase = () => {
       <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <SearchablePaginatedDropdown
+            <ApiSelectDropdown
               label={t("asset:supplier")}
-              data={supplierData}
-              selected={selSupplier}
+              loadOptions={supplierLoader}
+              selected={selSupplier || {}}
               setSelected={(o) => {
-                setSelSupplier(o || null);
+                setSelSupplier(o?.id ? o : null);
                 setValue("supplierId", o?.id || "");
               }}
-              enableApiSearch
-              onApiSearch={(v) => {
-                setSupplierSearch(v);
-                dispatch(fetchSuppliersDropdown({ page: 1, search: v }));
-              }}
-              hasMore={supplierHasMore}
-              onLoadMore={() => {
-                if (supplierHasMore && !supplierLoading) dispatch(fetchSuppliersDropdown({ page: supplierPage + 1, search: supplierSearch }));
-              }}
-              paginationLoading={supplierLoading && supplierPage > 1}
-              loading={supplierLoading && supplierPage === 1}
               required
               disabled={locked}
             />
@@ -356,9 +334,10 @@ const AddAssetPurchase = () => {
                         <FormInput name={`lines.${index}.name`} register={register} errors={errors} disabled={locked} inputClass="!h-9" />
                       </td>
                       <td className="p-2 min-w-[180px]">
-                        <SelectDropdown
-                          data={categoryOpts}
-                          selected={categoryOpts.find((c) => c.id === lines[index]?.categoryId) || null}
+                        <ApiSelectDropdown
+                          loadOptions={categoryLoader}
+                          resolveOption={assetCategoryById}
+                          selected={lines[index]?.categoryId ? { id: lines[index].categoryId } : {}}
                           setSelected={(o) => setValue(`lines.${index}.categoryId`, o?.id || "")}
                           disabled={locked}
                         />

@@ -1,3 +1,4 @@
+import { formatDateTime } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -15,7 +16,7 @@ import AuditMeta from "components/AuditMeta";
 const formatTs = (iso) => {
   if (!iso) return "—";
   try {
-    return new Date(iso).toLocaleString();
+    return formatDateTime(iso);
   } catch {
     return iso;
   }

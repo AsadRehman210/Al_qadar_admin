@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -5,6 +7,9 @@ import { toast } from "react-toastify";
 import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadBankAccounts, bankAccountById, fetchFirstOption, toSelected, makeLoader } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import FormInput from "components/FormInput";
 import Button from "components/Button";
 import FinancePage from "../FinancePage";
@@ -13,21 +18,16 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { financeReconciliationStatusBadge, tableRows } from "global/constant";
 import {
-  fetchBankAccounts,
   fetchStatementLines,
   createStatementLine,
   matchStatementLine,
   unmatchStatementLine,
-  fetchLedgerByAccount,
-  clearLedgerByAccount,
   fetchReconciliationSessions,
   createReconciliationSession,
   closeReconciliationSession,
-  showBankAccounts,
   showStatementLines,
   showStatementLinesTotal,
   showStatementLinesLoading,
-  showLedgerAccountLines,
   showReconciliationSessions,
   showReconciliationSessionsLoading,
 } from "store/slices/financeSlice";
@@ -37,7 +37,7 @@ import { useListFilters } from "hooks/useListFilters";
 
 const { view_finance_reconciliation, add_finance_reconciliation } = alqadar_role_ids;
 
-const EMPTY_LINE = { date: new Date().toISOString().slice(0, 10), description: "", amount: "", reference: "" };
+const EMPTY_LINE = { date: localTodayIso(), description: "", amount: "", reference: "" };
 const EMPTY_SESSION = { periodStart: "", periodEnd: "", statementEndingBalance: "" };
 
 // Statement lines the user enters/imports are matched by hand against that
@@ -48,11 +48,9 @@ const BankReconciliation = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
-  const bankAccounts = useSelector(showBankAccounts);
   const statementLines = useSelector(showStatementLines);
   const statementLinesTotal = useSelector(showStatementLinesTotal);
   const statementLinesLoading = useSelector(showStatementLinesLoading);
-  const ledgerLines = useSelector(showLedgerAccountLines);
   const sessions = useSelector(showReconciliationSessions);
   const sessionsLoading = useSelector(showReconciliationSessionsLoading);
 
@@ -63,35 +61,51 @@ const BankReconciliation = () => {
   const [newSession, setNewSession] = useState(EMPTY_SESSION);
   const [matchPicks, setMatchPicks] = useState({});
 
+  // Bank account picker: paginated + server-searched. The selected account
+  // (with its chartAccountId) is resolved by id; with none saved, the first
+  // account is picked by default.
+  const bankLoader = useMemo(() => loadBankAccounts(), []);
+  const [selAccount, setSelAccount] = useState(null);
   useEffect(() => {
-    dispatch(fetchBankAccounts());
-  }, [dispatch]);
-
-  const accountOpts = useMemo(() => bankAccounts.map((a) => ({ id: a.id, title: a.name, chartAccountId: a.chartAccountId })), [bankAccounts]);
-  const selAccount = useMemo(() => accountOpts.find((a) => a.id === filters.accountId) || null, [accountOpts, filters.accountId]);
-
-  useEffect(() => {
-    if (!selAccount && accountOpts.length) setFilters({ accountId: accountOpts[0].id });
+    let cancelled = false;
+    if (filters.accountId) {
+      if (selAccount?.id === filters.accountId) return undefined;
+      bankAccountById(filters.accountId)
+        .then((opt) => {
+          if (cancelled) return;
+          if (opt) setSelAccount(toSelected(opt));
+          else setFilters({ accountId: null });
+        })
+        .catch(() => {});
+    } else {
+      fetchFirstOption(bankLoader)
+        .then((opt) => { if (!cancelled && opt) setFilters({ accountId: opt.id }); })
+        .catch(() => {});
+    }
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountOpts, selAccount]);
+  }, [filters.accountId]);
 
   useEffect(() => {
     if (!selAccount?.id) return;
     dispatch(fetchStatementLines({ bankAccountId: selAccount.id, page: filters.page, limit: selRows.id }));
     dispatch(fetchReconciliationSessions({ bankAccountId: selAccount.id }));
-    if (selAccount.chartAccountId) {
-      dispatch(fetchLedgerByAccount({ accountId: selAccount.chartAccountId }));
-    }
-    return () => dispatch(clearLedgerByAccount());
   }, [dispatch, selAccount, filters.page, selRows.id]);
 
-  const ledgerOpts = useMemo(
-    () => ledgerLines.map((l) => ({ id: l.id, title: `${new Date(l.date).toLocaleDateString()} · ${l.source} · ${l.debit || -l.credit}` })),
-    [ledgerLines],
+  // Ledger lines of this bank's CoA account to match against: paginated +
+  // searchable (ref / source).
+  const ledgerChartId = selAccount?.chartAccountId || null;
+  const ledgerLoader = useMemo(
+    () => makeLoader(
+      erpUrls.ledger,
+      (l) => ({ value: l.id, label: `${formatDisplayDate(l.date)} · ${l.source} · ${l.debit || -l.credit}` }),
+      () => (ledgerChartId ? { accountId: ledgerChartId } : false),
+    ),
+    [ledgerChartId],
   );
 
   const handleAddLine = async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localTodayIso();
     const desc = String(newLine.description || "").trim();
     const amt = parseFloat(newLine.amount);
     if (!selAccount?.id || !newLine.date || !desc || desc.length < 2) {
@@ -179,12 +193,16 @@ const BankReconciliation = () => {
         <>
           <div className="mb-6 flex flex-wrap gap-4 items-end">
             <div className="min-w-[260px]">
-              <SelectDropdown
+              <ApiSelectDropdown
                 label={t("finance:bank_account")}
                 labelClass="!text-xs font-medium text-slate-500"
-                data={accountOpts}
-                selected={selAccount}
-                setSelected={(opt) => setFilters({ accountId: opt?.id || null, page: 1 })}
+                loadOptions={bankLoader}
+                selected={selAccount || {}}
+                setSelected={(opt) => {
+                  if (!opt?.id) return;
+                  setSelAccount(opt);
+                  setFilters({ accountId: opt.id, page: 1 });
+                }}
                 hideClear
                 classes="!h-[46px] !rounded-lg"
               />
@@ -212,7 +230,7 @@ const BankReconciliation = () => {
                   name="reconDate"
                   type="date"
                   required
-                  max={new Date().toISOString().slice(0, 10)}
+                  max={localTodayIso()}
                   value={newLine.date}
                   onValueChange={(v) => setNewLine({ ...newLine, date: v })}
                   wrapperClass="w-full"
@@ -271,7 +289,7 @@ const BankReconciliation = () => {
                 <tbody>
                   {statementLines.map((row) => (
                     <tr key={row.id} className={`transition-colors border-b border-slate-100 dark:border-white/5 last:[&_td]:border-b-0 ${row.matched ? "bg-emerald-50/40 dark:bg-emerald-500/5" : ""}`}>
-                      <td className="px-4 py-4 align-middle pl-6 text-slate-500">{new Date(row.date).toLocaleDateString()}</td>
+                      <td className="px-4 py-4 align-middle pl-6 text-slate-500">{formatDisplayDate(row.date)}</td>
                       <td className="px-4 py-4 align-middle">{row.description}</td>
                       <td className={`px-4 py-4 align-middle text-end tabular-nums ${row.amount >= 0 ? "text-emerald-600" : "text-red-500"}`}>{formatAmount(row.amount)}</td>
                       <td className="px-4 py-4 align-middle font-mono text-xs">{row.reference || "—"}</td>
@@ -285,10 +303,11 @@ const BankReconciliation = () => {
                         ) : (
                           checkRoleAuth(add_finance_reconciliation) && (
                             <div className="flex items-center gap-2 min-w-[220px]">
-                              <SelectDropdown
-                                data={ledgerOpts}
-                                selected={matchPicks[row.id] || null}
-                                setSelected={(opt) => setMatchPicks({ ...matchPicks, [row.id]: opt })}
+                              <ApiSelectDropdown
+                                loadOptions={ledgerLoader}
+                                reloadKey={ledgerChartId}
+                                selected={matchPicks[row.id] || {}}
+                                setSelected={(opt) => setMatchPicks({ ...matchPicks, [row.id]: opt?.id ? opt : null })}
                                 hideClear
                                 placeholder={t("finance:recon_select_ledger_line")}
                                 classes="!h-9 !rounded-lg !text-xs"
@@ -402,8 +421,8 @@ const BankReconciliation = () => {
                 <tbody>
                   {sessions.map((s) => (
                     <tr key={s.id} className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0">
-                      <td className="px-4 py-4 align-middle pl-6 text-slate-500">{new Date(s.periodStart).toLocaleDateString()}</td>
-                      <td className="px-4 py-4 align-middle text-slate-500">{new Date(s.periodEnd).toLocaleDateString()}</td>
+                      <td className="px-4 py-4 align-middle pl-6 text-slate-500">{formatDisplayDate(s.periodStart)}</td>
+                      <td className="px-4 py-4 align-middle text-slate-500">{formatDisplayDate(s.periodEnd)}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{formatAmount(s.statementEndingBalance)}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{formatAmount(s.bookBalance)}</td>
                       <td className={`px-4 py-4 align-middle text-end tabular-nums font-medium ${s.difference !== 0 ? "text-red-500" : "text-emerald-600"}`}>

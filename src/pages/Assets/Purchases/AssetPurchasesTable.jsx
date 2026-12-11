@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -89,7 +90,7 @@ const AssetPurchasesTable = ({
                         </Link>
                       </td>
                       <td className="px-4 py-4 align-middle">{row.supplierName || "—"}</td>
-                      <td className="px-4 py-4 align-middle">{row.date ? String(row.date).slice(0, 10) : "—"}</td>
+                      <td className="px-4 py-4 align-middle">{formatDisplayDate(row.date, "—")}</td>
                       <td className="px-4 py-4 tabular-nums align-middle">{fmt(row.total)} {row.currency || "SAR"}</td>
                       <td className="px-4 py-4 tabular-nums align-middle">{fmt(row.balanceDue)} {row.currency || "SAR"}</td>
                       <td className="px-4 py-4 align-middle">

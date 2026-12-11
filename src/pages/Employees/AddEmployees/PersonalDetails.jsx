@@ -278,7 +278,7 @@ const PersonalDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           wrapperClass="col-span-full"
           required={req(labels.address)}
           placeholder={t("employees:enter_address", "Enter address")}
-          pattern={/[a-zA-Z0-9\s.'-]/}
+          pattern={/[\p{L}\p{N}\s.,'#/()&:;-]/u}
           minLength={5}
           maxLength={255}
         />

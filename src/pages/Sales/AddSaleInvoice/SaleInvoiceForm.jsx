@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext, useFieldArray, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -749,7 +750,7 @@ function LineRow({ index, sr, register, setValue, loadVariantOptions, warehouseS
   };
 
   const batchTitle = (b) =>
-    `${b.expiryDate ? String(b.expiryDate).slice(0, 10) : "—"} · Qty ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
+    `${formatDisplayDate(b.expiryDate, "—")} · Qty ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
 
   const loadBatchOptions = useCallback(
     async ({ page, size, search }) => {

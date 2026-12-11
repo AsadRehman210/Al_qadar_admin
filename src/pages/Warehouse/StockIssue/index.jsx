@@ -183,12 +183,12 @@ const StockIssue = () => {
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/70">{i.issuedTo}</td>
                     <td className="px-4 py-3 text-slate-500">{i.items?.length}</td>
-                    <td className="px-4 py-3 text-slate-500">{i.issuedBy || "�"}</td>
+                    <td className="px-4 py-3 text-slate-500">{i.issuedBy || "—"}</td>
                     <td className="px-4 py-3 text-slate-500 whitespace-nowrap" title={labelOf(i, "created") || ""}>
-                      {labelOf(i, "created") || "�"}
+                      {labelOf(i, "created") || "—"}
                     </td>
                     <td className="px-4 py-3 text-slate-500 whitespace-nowrap" title={labelOf(i, "updated") || ""}>
-                      {labelOf(i, "updated") || "�"}
+                      {labelOf(i, "updated") || "—"}
                     </td>
                     <td className="px-4 py-3 text-end" onClick={(e) => e.stopPropagation()}>
                       <button

@@ -78,5 +78,13 @@
   "cat_it_access": "IT & Access",
   "cat_workplace": "Workplace Setup",
   "cat_payroll": "Payroll & Compliance",
-  "cat_orientation": "Orientation"
+  "cat_orientation": "Orientation",
+  "search_announcements": "Search announcements",
+  "hr_department": "HR Department",
+  "holiday_type_required": "Holiday type is required",
+  "search_holidays": "Search holidays",
+  "joins_in_days": "Joins in {{count}} days",
+  "started_days_ago": "Started {{count}} days ago",
+  "all_categories": "All Categories",
+  "all_types": "All Types"
 }

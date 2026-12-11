@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router";
@@ -110,7 +111,7 @@ const QuotationDetail = () => {
                 <span className="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-600">Expired</span>
               )}
             </div>
-            <p className="text-mutedForeground text-sm mt-1">{quote.customerName} · {quote.createdAt ? String(quote.createdAt).slice(0, 10) : "—"}</p>
+            <p className="text-mutedForeground text-sm mt-1">{quote.customerName} · {formatDisplayDate(quote.createdAt, "—")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -206,8 +207,8 @@ const QuotationDetail = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 text-sm mb-7">
             {[
               { label: t("sales:customer"),     value: quote.customerName },
-              { label: t("sales:date"),         value: quote.createdAt ? String(quote.createdAt).slice(0, 10) : "—" },
-              { label: t("sales:valid_until"),  value: quote.validUntil ? String(quote.validUntil).slice(0, 10) : "—" },
+              { label: t("sales:date"),         value: formatDisplayDate(quote.createdAt, "—") },
+              { label: t("sales:valid_until"),  value: formatDisplayDate(quote.validUntil, "—") },
               { label: t("sales:warehouse"),    value: quote.warehouseName || "—" },
               { label: t("sales:currency"),     value: quote.currency },
               { label: t("sales:tax_percent"),  value: `${quote.taxPercent}%` },
@@ -256,7 +257,7 @@ const QuotationDetail = () => {
                       <td className="px-4 py-2.5 tabular-nums">{fmt(l.price)}</td>
                       <td className="px-4 py-2.5 tabular-nums text-slate-500">{fmt(l.costPrice)}</td>
                       <td className="px-4 py-2.5 text-slate-600 dark:text-white/80 text-xs whitespace-nowrap">
-                        {l.expiryDate ? String(l.expiryDate).slice(0, 10) : "—"}
+                        {formatDisplayDate(l.expiryDate, "—")}
                       </td>
                       <td className="px-4 py-2.5 font-semibold tabular-nums">{fmt(base)}</td>
                       {hasDifferentTax && (

@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router";
@@ -113,7 +114,7 @@ const DesignationDetail = () => {
               <InfoRow label={t("designation:short_name")} value={des.shortName} />
               <InfoRow label={t("designation:department")} value={departmentName} />
               <InfoRow label={t("designation:grade")} value={des.grade} />
-              <InfoRow label={t("designation:created_at")} value={des.createdAt ? new Date(des.createdAt).toLocaleDateString() : null} />
+              <InfoRow label={t("designation:created_at")} value={des.createdAt ? formatDisplayDate(des.createdAt) : null} />
               <InfoRow label={t("created_by")} value={des.createdByName} />
               <InfoRow label={t("updated_by")} value={des.updatedByName} />
             </div>

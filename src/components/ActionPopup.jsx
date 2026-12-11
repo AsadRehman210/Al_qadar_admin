@@ -81,9 +81,12 @@ const ActionPopup = forwardRef(function ActionPopup(props, ref) {
                       loading={loading}
                       disabled={loading}
                       btn="primary"
-                      className={`!bg-red-500 !border-red-500 !w-auto !px-8 ${
-                        props.confirmClass || ""
-                      }`}
+                      // Red (destructive) by default; a caller's confirmClass with its
+                      // own background replaces it — both being !important, the
+                      // stylesheet order would otherwise always keep red.
+                      className={`${
+                        /(^|\s)!?bg-/.test(props.confirmClass || "") ? "" : "!bg-red-500 !border-red-500"
+                      } !w-auto !px-8 ${props.confirmClass || ""}`}
                       onClick={() => {
                         onClick(id);
                       }}

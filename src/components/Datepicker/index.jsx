@@ -248,7 +248,8 @@ const Datepicker = ({
           // minDate={min}
           maxDate={max}
           currentDate={!pickerValue && initialView ? initialView : undefined}
-          format={`${isTime ? "DD-MM-YYYY hh:mm A" : "DD-MM-YYYY"}`}
+          // Display only — the value handed to forms stays DD-MM-YYYY (parsed there).
+          format={`${isTime ? "DD/MM/YYYY hh:mm A" : "DD/MM/YYYY"}`}
           placeholder={placeholder || t("select_here")}
           onOpen={changeDefaultDate}
           onChange={changeDate}

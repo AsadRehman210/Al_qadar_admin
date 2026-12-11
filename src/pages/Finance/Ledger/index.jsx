@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { formatDisplayDate } from "global/helper";
+import { useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -6,6 +7,8 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SearchInput from "components/SearchInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadCoaAccounts, coaById } from "global/dropdownLoaders";
 import { checkRoleAuth, formatAmount, formatSignedAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows } from "global/constant";
@@ -13,11 +16,9 @@ import { useListFilters } from "hooks/useListFilters";
 import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import {
-  fetchChartOfAccounts,
   fetchLedger,
   fetchLedgerByAccount,
   clearLedgerByAccount,
-  showChartOfAccounts,
   showLedger,
   showLedgerTotal,
   showLedgerLoading,
@@ -37,7 +38,6 @@ const Ledger = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const accountId = searchParams.get("accountId") || "";
 
-  const accounts = useSelector(showChartOfAccounts);
   const flatList = useSelector(showLedger);
   const flatTotal = useSelector(showLedgerTotal);
   const flatLoading = useSelector(showLedgerLoading);
@@ -50,10 +50,6 @@ const Ledger = () => {
   const [filters, setFilters] = useListFilters("finance-ledger", { search: "", page: 1, limitId: tableRows[0].id });
   const { search, page } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
-
-  useEffect(() => {
-    if (!accounts.length) dispatch(fetchChartOfAccounts());
-  }, [dispatch, accounts.length]);
 
   useEffect(() => {
     if (accountId) {
@@ -73,7 +69,8 @@ const Ledger = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [accountId]);
 
-  const acctOpts = [{ id: "", title: t("finance:all_accounts") }, ...accounts.map((a) => ({ id: a.id, title: `${a.code} — ${a.name}` }))];
+  // Account filter: paginated + server-searched; cleared = all accounts.
+  const acctLoader = useMemo(() => loadCoaAccounts(), []);
 
   const loading = accountId ? accountLoading : flatLoading;
   const totalPages = Math.ceil((flatTotal || 0) / selRows.id) || 1;
@@ -88,13 +85,14 @@ const Ledger = () => {
         <>
           <div className="mb-6 flex flex-wrap gap-3 items-end">
             <div className="flex-1 min-w-[200px] max-w-xs">
-              <SelectDropdown
+              <ApiSelectDropdown
                 label={t("finance:account_name")}
                 labelClass="!text-xs font-medium text-slate-500"
-                data={acctOpts}
-                selected={acctOpts.find((o) => o.id === accountId) || acctOpts[0]}
+                loadOptions={acctLoader}
+                resolveOption={coaById}
+                selected={accountId ? { id: accountId } : {}}
                 setSelected={(opt) => setSearchParams(opt?.id ? { accountId: opt.id } : {})}
-                hideClear
+                placeholder={t("finance:all_accounts")}
                 classes="!h-11 !rounded-lg"
               />
             </div>
@@ -150,7 +148,7 @@ const Ledger = () => {
                       key={row.id}
                       className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                     >
-                      <td className="px-4 py-4 align-middle pl-6 whitespace-nowrap">{row.date ? new Date(row.date).toLocaleDateString() : ""}</td>
+                      <td className="px-4 py-4 align-middle pl-6 whitespace-nowrap">{row.date ? formatDisplayDate(row.date) : ""}</td>
                       {!accountId && <td className="px-4 py-4 align-middle">{row.accountCode ? `${row.accountCode} — ${row.accountName}` : "—"}</td>}
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{row.debit ? formatAmount(row.debit) : "—"}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{row.credit ? formatAmount(row.credit) : "—"}</td>

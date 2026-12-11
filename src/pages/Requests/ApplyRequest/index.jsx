@@ -3,13 +3,16 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadEmployees, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
+import { useEmployeeManager } from "hooks/useEmployeeManager";
+import useSelfEmployeeId from "hooks/useSelfEmployee";
 import { APPLIED_VIA } from "global/approvalEngine";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -50,22 +53,8 @@ const ApplyRequest = ({ hrMode = false }) => {
   const dispatch = useDispatch();
   const isRTL = i18n.language === "ar";
 
-  const employees = useSelector(showEmployees);
-  useEffect(() => {
-    dispatch(fetchEmployees());
-  }, [dispatch]);
-
-  const employeesById = useMemo(
-    () => Object.fromEntries(employees.map((e) => [e.id, e])),
-    [employees],
-  );
-  const empOpts = useMemo(
-    () => employees.filter((e) => e.status === "active").map((e) => ({
-      id: e.id,
-      title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
-    })),
-    [employees],
-  );
+  // Active employees, paginated + server-searched.
+  const employeeLoader = useMemo(() => loadEmployees({ status: "active" }), []);
   const typeOpts = REQUEST_TYPES.map((x) => ({ id: x.id, title: x.name }));
 
   const [selType, setSelType] = useState(REQUEST_TYPES[0]);
@@ -76,9 +65,26 @@ const ApplyRequest = ({ hrMode = false }) => {
 
   const { register, handleSubmit, setValue, trigger, formState: { errors } } = useForm({ mode: "onChange" });
 
+  // A sub-user linked to an employee files self-service requests for themselves only.
+  const selfEmployeeId = useSelfEmployeeId();
+  const lockToSelf = !hrMode && Boolean(selfEmployeeId);
+  useEffect(() => {
+    if (!lockToSelf) return;
+    let alive = true;
+    fetchEmployeeOption(selfEmployeeId).then((opt) => {
+      if (!alive || !opt) return;
+      const mine = toSelected(opt);
+      setSelEmp(mine);
+      setValue("employeeId", mine.title);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [lockToSelf, selfEmployeeId, setValue]);
+
   const typeMeta = requestTypeById(selType?.id);
   const fields = useMemo(() => typeMeta?.fields || [], [typeMeta]);
-  const manager = selEmp?.id ? employeesById[employeesById[selEmp.id]?.managerEmployeeId] : null;
+  const manager = useEmployeeManager(selEmp?.employee?.managerEmployeeId);
 
   useEffect(() => {
     const defaults = {};
@@ -238,9 +244,9 @@ const ApplyRequest = ({ hrMode = false }) => {
 
             {/* Employee */}
             <div className="lg:col-span-2">
-              <SelectDropdown
+              <ApiSelectDropdown valueKey="id"
                 label={t("requests:employee")}
-                data={empOpts}
+                loadOptions={employeeLoader}
                 selected={selEmp || {}}
                 setSelected={(v) => setSelEmp(v?.id ? v : null)}
                 name="employeeId"
@@ -248,6 +254,8 @@ const ApplyRequest = ({ hrMode = false }) => {
                 setValue={setValue}
                 trigger={trigger}
                 required
+                disabled={lockToSelf}
+                hideClear={lockToSelf}
               />
               {selEmp && (
                 <p className="text-xs text-slate-500 dark:text-white/60 mt-1.5">

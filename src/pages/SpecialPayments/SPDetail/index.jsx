@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { tenantCurrency } from "global/currency";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -134,7 +136,7 @@ const SPDetail = () => {
               <h1 className="text-3xl font-bold">{sp.title}</h1>
               <span className={`px-3 py-1.5 rounded-full text-sm font-semibold ${SP_STATUS_BADGE[sp.status] || ""}`}>{sp.status}</span>
             </div>
-            <p className="text-mutedForeground mt-1">{type?.name || "—"} · {lines.length} employees · SAR {formatAmount(sp.totalAmount)}</p>
+            <p className="text-mutedForeground mt-1">{type?.name || "—"} · {lines.length} employees · {tenantCurrency()} {formatAmount(sp.totalAmount)}</p>
           </div>
           <Button type="button" title={t("payroll:export_csv")} icon={FiDownload} iconClass="h-4 w-4"
             onClick={exportCSV}
@@ -204,8 +206,8 @@ const SPDetail = () => {
             { label: t("payroll:sp_type"), value: type?.name || "—", cls: "text-teal-600 dark:text-teal-400" },
             { label: t("payroll:sp_target"), value: sp.target === "department" ? `Dept: ${department?.name || "—"}` : sp.target === "individual" ? "Individual" : sp.target === "custom" ? "Custom" : "All Employees", cls: "text-slate-700 dark:text-white" },
             { label: t("payroll:sp_employees"), value: lines.length, cls: "text-slate-700 dark:text-white" },
-            { label: t("payroll:sp_per_employee"), value: `SAR ${formatAmount(lines.length ? sp.totalAmount / lines.length : 0)}`, cls: "text-teal-600" },
-            { label: t("payroll:sp_total"), value: `SAR ${formatAmount(sp.totalAmount)}`, cls: "text-emerald-600 font-bold text-lg" },
+            { label: t("payroll:sp_per_employee"), value: `${tenantCurrency()} ${formatAmount(lines.length ? sp.totalAmount / lines.length : 0)}`, cls: "text-teal-600" },
+            { label: t("payroll:sp_total"), value: `${tenantCurrency()} ${formatAmount(sp.totalAmount)}`, cls: "text-emerald-600 font-bold text-lg" },
           ].map((c) => (
             <div key={c.label} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{c.label}</p>
@@ -223,13 +225,13 @@ const SPDetail = () => {
             {sp.approvedOn && (
               <div>
                 <p className="text-xs text-slate-500">{t("payroll:approved_by")}</p>
-                <p className="font-semibold text-blue-600">{new Date(sp.approvedOn).toLocaleDateString()}</p>
+                <p className="font-semibold text-blue-600">{formatDisplayDate(sp.approvedOn)}</p>
               </div>
             )}
             {sp.paidOn && (
               <div>
                 <p className="text-xs text-slate-500">{t("payroll:sp_paid_on")}</p>
-                <p className="font-semibold text-emerald-600">{new Date(sp.paidOn).toLocaleDateString()}</p>
+                <p className="font-semibold text-emerald-600">{formatDisplayDate(sp.paidOn)}</p>
               </div>
             )}
             {sp.notes && (
@@ -247,6 +249,11 @@ const SPDetail = () => {
             <h3 className="font-bold text-lg text-slate-800 dark:text-white">{t("payroll:sp_employee_list")}</h3>
             <span className="text-sm text-slate-500 dark:text-white/60">{lines.length} employees</span>
           </div>
+          {lines.some((e) => !(Number(e.amount) > 0)) && (
+            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+              {t("payroll:sp_zero_amount_warning", { count: lines.filter((e) => !(Number(e.amount) > 0)).length })}
+            </div>
+          )}
           <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
             <table className="w-full text-sm">
               <thead>
@@ -264,7 +271,7 @@ const SPDetail = () => {
                       <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                       <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
                     </td>
-                    <td className="px-4 py-3 font-bold text-teal-600 dark:text-teal-400">SAR {formatAmount(e.amount)}</td>
+                    <td className="px-4 py-3 font-bold text-teal-600 dark:text-teal-400">{tenantCurrency()} {formatAmount(e.amount)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
                         {e.paymentStatus}
@@ -276,7 +283,7 @@ const SPDetail = () => {
               <tfoot>
                 <tr className="bg-slate-50 dark:bg-white/5 font-bold border-t-2 border-slate-200">
                   <td colSpan={2} className="px-4 py-3 pl-5 text-slate-700 dark:text-white">{t("payroll:total")}</td>
-                  <td className="px-4 py-3 text-teal-600 font-bold">SAR {formatAmount(sp.totalAmount)}</td>
+                  <td className="px-4 py-3 text-teal-600 font-bold">{tenantCurrency()} {formatAmount(sp.totalAmount)}</td>
                   <td className="px-4 py-3 text-xs text-slate-400">
                     {lines.filter((e) => e.paymentStatus === "Paid").length}/{lines.length} paid
                   </td>

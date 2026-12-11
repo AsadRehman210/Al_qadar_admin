@@ -9,7 +9,7 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import FormTextarea from "components/FormTextarea";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatCalendarDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { cardRows, leaveStatusBadge } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
@@ -178,7 +178,7 @@ const ManagerApprovals = () => {
                     </div>
                     <div>
                       <p className="text-xs text-slate-500 dark:text-white/60">{t("leave:from_date")}</p>
-                      <p className="font-semibold text-slate-800 dark:text-white">{leave.fromDate}</p>
+                      <p className="font-semibold text-slate-800 dark:text-white">{formatCalendarDate(leave.fromDate)} → {formatCalendarDate(leave.toDate)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-slate-500 dark:text-white/60">{t("leave:days")}</p>

@@ -12,20 +12,20 @@ import { tableRows, assetStatusFilterOptions } from "global/constant";
 import {
   fetchAssets,
   fetchAssetCategories,
-  fetchAssetLocations,
   fetchAssetSummary,
   fetchAssetsForAlerts,
   showAssets,
   showAssetsTotal,
   showAssetsLoading,
   showAssetCategories,
-  showAssetLocations,
   showAssetSummary,
   showAssetSummaryLoading,
   showAssetAlertsList,
 } from "store/slices/assetSlice";
 import SearchInput from "components/SearchInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadAssetCategories, loadAssetLocations, assetCategoryById } from "global/dropdownLoaders";
 import ExportButton from "components/ExportButton";
 import { SkeletonCards } from "components/Skeleton";
 import { useListFilters } from "hooks/useListFilters";
@@ -53,14 +53,12 @@ const AssetRegister = () => {
   const total = useSelector(showAssetsTotal);
   const assetsLoading = useSelector(showAssetsLoading);
   const categories = useSelector(showAssetCategories);
-  const locations = useSelector(showAssetLocations);
   const summary = useSelector(showAssetSummary);
   const summaryLoading = useSelector(showAssetSummaryLoading);
   const alertAssets = useSelector(showAssetAlertsList);
 
   useEffect(() => {
     dispatch(fetchAssetCategories());
-    dispatch(fetchAssetLocations());
     dispatch(fetchAssetSummary());
     dispatch(fetchAssetsForAlerts());
   }, [dispatch]);
@@ -85,33 +83,13 @@ const AssetRegister = () => {
 
   const statusOptions = assetStatusFilterOptions;
 
-  const categoryOptions = useMemo(
-    () => [
-      { id: "all", title: t("asset:filter_all_categories") },
-      ...categories.map((c) => ({ id: c.id, title: `${c.code} — ${c.name}` })),
-    ],
-    [t, categories],
-  );
-
-  const locationOptions = useMemo(
-    () => [
-      { id: "all", title: t("asset:filter_all_locations") },
-      ...locations.map((loc) => ({ id: loc, title: loc })),
-    ],
-    [t, locations],
-  );
+  // Category / location filters: paginated + server-searched.
+  const categoryLoader = useMemo(() => loadAssetCategories(), []);
+  const locationLoader = useMemo(() => loadAssetLocations(), []);
 
   const selectedStatus = useMemo(
     () => statusOptions.find((o) => o.id === statusId) || statusOptions[0],
     [statusOptions, statusId],
-  );
-  const selectedCategory = useMemo(
-    () => categoryOptions.find((o) => o.id === categoryId) || categoryOptions[0],
-    [categoryOptions, categoryId],
-  );
-  const selectedLocation = useMemo(
-    () => locationOptions.find((o) => o.id === locationId) || locationOptions[0],
-    [locationOptions, locationId],
   );
 
   const exportColumns = useMemo(
@@ -209,20 +187,21 @@ const AssetRegister = () => {
                 />
               </div>
               <div className="min-w-[200px] w-full sm:w-[220px]">
-                <SelectDropdown
-                  data={categoryOptions}
-                  selected={selectedCategory}
+                <ApiSelectDropdown
+                  loadOptions={categoryLoader}
+                  resolveOption={assetCategoryById}
+                  selected={categoryId && categoryId !== "all" ? { id: categoryId } : {}}
                   setSelected={(opt) => setFilters({ categoryId: opt?.id ?? "all", page: 1 })}
-                  hideClear
+                  placeholder={t("asset:filter_all_categories")}
                   classes="!h-11 !rounded-lg"
                 />
               </div>
               <div className="min-w-[200px] w-full sm:w-[200px]">
-                <SelectDropdown
-                  data={locationOptions}
-                  selected={selectedLocation}
+                <ApiSelectDropdown
+                  loadOptions={locationLoader}
+                  selected={locationId && locationId !== "all" ? { id: locationId, title: locationId } : {}}
                   setSelected={(opt) => setFilters({ locationId: opt?.id ?? "all", page: 1 })}
-                  hideClear
+                  placeholder={t("asset:filter_all_locations")}
                   classes="!h-11 !rounded-lg"
                 />
               </div>

@@ -2,8 +2,9 @@ import { useTranslation } from "react-i18next";
 import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import { EXPENSE_TYPE_IDS } from "global/constant";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
-const ExpensesFilter = ({ filters, setFilters }) => {
+const ExpensesFilter = ({ filters, setFilters, resetFilters, isFiltered }) => {
   const { t } = useTranslation();
 
   const statusTypes = [
@@ -84,6 +85,7 @@ const ExpensesFilter = ({ filters, setFilters }) => {
           classes="!h-10 !rounded-lg"
         />
       </div>
+      <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
     </div>
   );
 };

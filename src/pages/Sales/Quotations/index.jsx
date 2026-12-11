@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router";
@@ -139,9 +140,9 @@ const Quotations = () => {
                       )}
                     </td>
                     <td className="px-4 py-3">{r.customerName}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{r.createdAt ? String(r.createdAt).slice(0, 10) : "—"}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{formatDisplayDate(r.createdAt, "—")}</td>
                     <td className="px-4 py-3 text-xs">
-                      <span className={isExpiring(r.validUntil) ? "text-amber-600 font-medium" : "text-slate-500"}>{r.validUntil ? String(r.validUntil).slice(0, 10) : "—"}</span>
+                      <span className={isExpiring(r.validUntil) ? "text-amber-600 font-medium" : "text-slate-500"}>{formatDisplayDate(r.validUntil, "—")}</span>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.warehouseName || "—"}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{r.currency} {fmt(r.total)}</td>

@@ -1,3 +1,4 @@
+import { formatTime12 } from "global/helper";
 import { useState, useMemo, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useSearchParams, useNavigate } from "react-router";
@@ -8,7 +9,9 @@ import dayjs from "dayjs";
 import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import { fetchAttendance, showAttendanceList, showAttendanceLoading } from "store/slices/attendanceSlice";
-import { fetchEmployees, showEmployees, showEmployeesLoading } from "store/slices/employeeSlice";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { makeLoader, employeeOption, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import { SkeletonChart, SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -58,33 +61,41 @@ const AttendanceDetail = () => {
   const navigate = useNavigate();
   const dateParam = searchParams.get("date");
 
-  const employees = useSelector(showEmployees);
-  const employeesLoading = useSelector(showEmployeesLoading);
   const attendanceList = useSelector(showAttendanceList);
   const attendanceLoading = useSelector(showAttendanceLoading);
 
   useEffect(() => {
-    dispatch(fetchEmployees());
     dispatch(fetchAttendance());
   }, [dispatch]);
 
-  const employeeOptions = useMemo(
-    () =>
-      employees.map((e) => ({
-        _id: e.id,
-        title: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),
-      })),
-    [employees],
+  // Paginated + server-searched; `_id` is what this page keys employees by.
+  const employeeLoader = useMemo(
+    () => makeLoader(erpUrls.employees, (e) => ({ ...employeeOption(e), _id: e.id })),
+    [],
   );
 
   const [filterEmployee, setFilterEmployee] = useState(null);
+  const [employeeResolving, setEmployeeResolving] = useState(true);
 
+  // Default: the employee in the URL, else the first one in the list.
   useEffect(() => {
-    if (!filterEmployee && employeeId) {
-      const match = employeeOptions.find((e) => e._id === employeeId);
-      if (match) setFilterEmployee(match);
-    }
-  }, [employeeId, employeeOptions, filterEmployee]);
+    let alive = true;
+    setEmployeeResolving(true);
+    const pick = employeeId
+      ? fetchEmployeeOption(employeeId).then((o) => (o ? { ...toSelected(o), _id: o.value } : null))
+      : employeeLoader({ page: 1, size: 1, search: "" }).then((r) => {
+          const o = r.options?.[0];
+          return o ? toSelected(o) : null;
+        });
+    pick
+      .then((opt) => {
+        if (alive && opt) setFilterEmployee((cur) => cur || opt);
+      })
+      .finally(() => alive && setEmployeeResolving(false));
+    return () => {
+      alive = false;
+    };
+  }, [employeeId, employeeLoader]);
 
   const [filterMonth, setFilterMonth] = useState(new Date().getMonth());
   const [filterYear, setFilterYear] = useState(new Date().getFullYear());
@@ -113,7 +124,7 @@ const AttendanceDetail = () => {
     [i18n.language]
   );
 
-  const selectedEmployee = filterEmployee || employeeOptions[0];
+  const selectedEmployee = filterEmployee;
   const empId = selectedEmployee?._id || employeeId;
 
   const attendanceMap = useMemo(() => {
@@ -155,7 +166,7 @@ const AttendanceDetail = () => {
     const tooltip = [
       `${t("attendance:status")}: ${rec.status}`,
       rec.checkIn && rec.checkOut
-        ? `${t("attendance:check_in")}: ${rec.checkIn} | ${t("attendance:check_out")}: ${rec.checkOut}`
+        ? `${t("attendance:check_in")}: ${formatTime12(rec.checkIn)} | ${t("attendance:check_out")}: ${formatTime12(rec.checkOut)}`
         : "",
       rec.overtimeHours ? `${t("attendance:overtime_hours")}: ${rec.overtimeHours}h` : "",
       rec.shiftType ? `${t("attendance:shift_type")}: ${rec.shiftType}` : "",
@@ -189,7 +200,7 @@ const AttendanceDetail = () => {
 
   const locale = i18n.language === "ar" ? "ar" : "en";
   const isRTL = i18n.language === "ar";
-  const pageLoading = (employeesLoading && !employees.length) || (attendanceLoading && !attendanceList.length);
+  const pageLoading = (employeeResolving && !filterEmployee) || (attendanceLoading && !attendanceList.length);
 
   if (!checkRoleAuth(view_attendance)) return null;
 
@@ -225,9 +236,9 @@ const AttendanceDetail = () => {
           {/* Filters */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6 flex-wrap">
             <div className="min-w-[200px]">
-              <SelectDropdown
+              <ApiSelectDropdown
                 label={t("attendance:filter_by_employee")}
-                data={employeeOptions}
+                loadOptions={employeeLoader}
                 selected={selectedEmployee || {}}
                 setSelected={handleEmployeeChange}
                 hideClear

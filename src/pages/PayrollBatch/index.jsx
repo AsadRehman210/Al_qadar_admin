@@ -16,6 +16,7 @@ import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { RUN_STATUS_BADGE } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
+import { showUserData } from "store/slices/uniqueSlice";
 import {
   fetchPayrollRuns,
   fetchPayrollRunsSummary,
@@ -31,6 +32,7 @@ import {
 } from "store/slices/payrollBatchSlice";
 import dayjs from "dayjs";
 import { labelOf } from "components/AuditMeta";
+import MakerCheckerToggle from "./MakerCheckerToggle";
 
 const { add_payroll_run, view_payroll_run } = alqadar_role_ids;
 
@@ -47,6 +49,7 @@ const PayrollBatch = () => {
   const totalRecords = useSelector(showRunsTotal);
   const loading = useSelector(showRunsLoading);
   const summary = useSelector(showRunsSummary);
+  const currency = useSelector(showUserData)?.currency || "SAR";
   const [filters, setFilters] = useListFilters("hr-payroll-batch", { limitId: tableRows[0].id });
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 
@@ -68,7 +71,7 @@ const PayrollBatch = () => {
     ...r,
     monthLabel: r.month ? dayjs(r.month).format("MMMM YYYY") : "—",
     totalEmployees: r.employees?.length || 0,
-    createdAtLabel: r.createdAt ? dayjs(r.createdAt).format("YYYY-MM-DD") : "—",
+    createdAtLabel: r.createdAt ? dayjs(r.createdAt).format("DD/MM/YYYY") : "—",
   })), [runs]);
 
   const statusOpts = payrollRunStatusFilterOptions;
@@ -88,7 +91,7 @@ const PayrollBatch = () => {
     { label: t("payroll:total_runs"), value: summary.totalRuns, sub: t("payroll:all_time"), color: "from-slate-500 to-slate-600" },
     { label: t("payroll:pending_approval"), value: summary.pendingApproval, sub: t("payroll:awaiting_cfo"), color: "from-amber-500 to-amber-600" },
     { label: t("payroll:paid_runs"), value: summary.paidRuns, sub: t("payroll:completed"), color: "from-emerald-500 to-emerald-600" },
-    { label: t("payroll:total_disbursed"), value: `SAR ${formatAmount(summary.totalNetPaid)}`, sub: t("payroll:net_salary_paid"), color: "from-teal-500 to-teal-600" },
+    { label: t("payroll:total_disbursed"), value: `${currency} ${formatAmount(summary.totalNetPaid)}`, sub: t("payroll:net_salary_paid"), color: "from-teal-500 to-teal-600" },
   ];
 
   if (!checkRoleAuth(view_payroll_run)) return null;
@@ -104,6 +107,7 @@ const PayrollBatch = () => {
             <p className="text-mutedForeground mt-1">{t("payroll:module_desc")}</p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
+            <MakerCheckerToggle />
             {checkRoleAuth(add_payroll_run) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700"
@@ -187,10 +191,10 @@ const PayrollBatch = () => {
                         <p className="text-xs text-slate-500 dark:text-white/60">{run.createdAtLabel}</p>
                       </td>
                       <td className="px-4 py-4 text-center font-semibold">{run.totalEmployees}</td>
-                      <td className="px-4 py-4 text-slate-700 dark:text-white/80">SAR {formatAmount(run.totalGross)}</td>
-                      <td className="px-4 py-4 text-rose-600">SAR {formatAmount(run.totalDeductions)}</td>
-                      <td className="px-4 py-4 font-bold text-emerald-600">SAR {formatAmount(run.totalNet)}</td>
-                      <td className="px-4 py-4 text-slate-600 dark:text-white/70">SAR {formatAmount(run.totalEmployerCost)}</td>
+                      <td className="px-4 py-4 text-slate-700 dark:text-white/80">{currency} {formatAmount(run.totalGross)}</td>
+                      <td className="px-4 py-4 text-rose-600">{currency} {formatAmount(run.totalDeductions)}</td>
+                      <td className="px-4 py-4 font-bold text-emerald-600">{currency} {formatAmount(run.totalNet)}</td>
+                      <td className="px-4 py-4 text-slate-600 dark:text-white/70">{currency} {formatAmount(run.totalEmployerCost)}</td>
                       <td className="px-4 py-4">
                         <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
                           {run.status}

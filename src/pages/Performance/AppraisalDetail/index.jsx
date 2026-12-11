@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -7,6 +8,7 @@ import { FiArrowLeft, FiArrowRight, FiEdit2, FiBarChart2, FiStar, FiMessageSquar
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormTextarea from "components/FormTextarea";
+import FormInput from "components/FormInput";
 import ActionPopup from "components/ActionPopup";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
@@ -17,6 +19,7 @@ import {
   submitAppraisal,
   startAppraisalReview,
   finalizeAppraisal,
+  updateAppraisal,
   showCurrentAppraisal,
   showCurrentAppraisalLoading,
   clearCurrentAppraisal,
@@ -79,8 +82,16 @@ const AppraisalDetail = () => {
   const appraisal = useSelector(showCurrentAppraisal);
   const loading = useSelector(showCurrentAppraisalLoading);
 
-  const [hrRating, setHrRating] = useState(3);
   const [hrComment, setHrComment] = useState("");
+  // Reviewer's KPI scores (1–5) while Under Review; the overall rating is
+  // their weighted average, calculated by the server.
+  const [scores, setScores] = useState({});
+  const [savingScores, setSavingScores] = useState(false);
+  // Controlled so a refetch (which swaps in the skeleton) doesn't reset the
+  // user back to the Overview tab after saving scores.
+  const [tabIndex, setTabIndex] = useState(0);
+  const [incrementPercent, setIncrementPercent] = useState("");
+  const [incrementFrom, setIncrementFrom] = useState("");
 
   useEffect(() => {
     dispatch(fetchAppraisalById(id));
@@ -89,11 +100,35 @@ const AppraisalDetail = () => {
 
   useEffect(() => {
     if (!appraisal) return;
-    setHrRating(appraisal.overallRating || 3);
     setHrComment(appraisal.hrComment || "");
+    setScores(Object.fromEntries((appraisal.kpis || []).map((k) => [k.id, k.achievedScore ?? ""])));
   }, [appraisal]);
 
   const ws = useMemo(() => weightedScore(appraisal?.kpis), [appraisal?.kpis]);
+  const allScored = (appraisal?.kpis || []).length > 0 && (appraisal?.kpis || []).every((k) => k.achievedScore != null);
+  const scoresDirty = (appraisal?.kpis || []).some((k) => String(scores[k.id] ?? "") !== String(k.achievedScore ?? ""));
+
+  const saveScores = async () => {
+    setSavingScores(true);
+    try {
+      await dispatch(updateAppraisal({
+        id,
+        data: {
+          kpis: (appraisal.kpis || []).map((k) => ({
+            id: k.id,
+            achievedScore: scores[k.id] === "" ? null : Number(scores[k.id]),
+            comments: k.comments,
+          })),
+        },
+      })).unwrap();
+      toast.success(t("performance:scores_saved", "Scores saved"));
+      await dispatch(fetchAppraisalById(id));
+    } catch (err) {
+      toast.error(err || t("performance:action_failed"));
+    } finally {
+      setSavingScores(false);
+    }
+  };
 
   const confirmCopy = useMemo(() => {
     switch (pendingAction?.type) {
@@ -138,8 +173,9 @@ const AppraisalDetail = () => {
       } else if (pendingAction.type === "finalize") {
         await dispatch(finalizeAppraisal({
           id,
-          overallRating: hrRating,
           hrComment,
+          incrementPercent: incrementPercent === "" ? null : Number(incrementPercent),
+          incrementEffectiveFrom: incrementPercent === "" ? null : incrementFrom || null,
         })).unwrap();
         toast.success(t("performance:appraisal_finalized_toast"));
       }
@@ -214,6 +250,17 @@ const AppraisalDetail = () => {
                 className="!rounded-md !bg-blue-600 hover:!bg-blue-700 !border-0 !text-white"
               />
             )}
+            {/* Next step is also reachable from the header (it otherwise only
+                lives inside the Feedback tab, so the flow looked stuck). */}
+            {canManage && appraisal.status === "Submitted" && (
+              <Button
+                type="button"
+                title={t("performance:start_review")}
+                icon={FiCheck}
+                onClick={() => openConfirm({ type: "start-review" })}
+                className="!rounded-md !bg-amber-500 hover:!bg-amber-600 !border-0 !text-white"
+              />
+            )}
             {canManage && EDITABLE_STATUSES.includes(appraisal.status) && (
               <Button
                 type="button"
@@ -231,7 +278,7 @@ const AppraisalDetail = () => {
           <StatusFlow status={appraisal.status} t={t} />
         </div>
 
-        <TabGroup>
+        <TabGroup selectedIndex={tabIndex} onChange={setTabIndex}>
           <TabList className="flex flex-wrap gap-1 p-1.5 bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 mb-6">
             <Tab className={tabCls}><FiBarChart2 size={14} />{t("performance:overview_tab")}</Tab>
             <Tab className={tabCls}><FiStar size={14} />{t("performance:kpis_tab")}</Tab>
@@ -245,9 +292,9 @@ const AppraisalDetail = () => {
                   { label: t("performance:field_cycle"), value: `${cycleLabel} ${appraisal.year}` },
                   { label: t("performance:field_period"), value: appraisal.period || "—" },
                   { label: t("performance:field_reviewer"), value: appraisal.reviewerName || "—" },
-                  { label: t("performance:field_submitted"), value: appraisal.submittedAt ? String(appraisal.submittedAt).slice(0, 10) : "—" },
-                  { label: t("performance:field_review_started"), value: appraisal.reviewStartedAt ? String(appraisal.reviewStartedAt).slice(0, 10) : "—" },
-                  { label: t("performance:field_finalized"), value: appraisal.finalizedAt ? String(appraisal.finalizedAt).slice(0, 10) : "—" },
+                  { label: t("performance:field_submitted"), value: formatDisplayDate(appraisal.submittedAt, "—") },
+                  { label: t("performance:field_review_started"), value: formatDisplayDate(appraisal.reviewStartedAt, "—") },
+                  { label: t("performance:field_finalized"), value: formatDisplayDate(appraisal.finalizedAt, "—") },
                   { label: t("performance:field_kpi_score"), value: ws ? `${ws} / 5` : t("performance:pending") },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-4">
@@ -303,7 +350,16 @@ const AppraisalDetail = () => {
                             <td className="px-4 py-4 text-slate-500">{kpi.weight}%</td>
                             <td className="px-4 py-4"><Stars rating={kpi.targetScore} t={t} /></td>
                             <td className="px-4 py-4">
-                              {kpi.achievedScore ? <Stars rating={kpi.achievedScore} t={t} /> : <span className="text-slate-300 text-xs">{t("performance:pending")}</span>}
+                              {canManage && appraisal.status === "Under Review" ? (
+                                <select
+                                  value={scores[kpi.id] ?? ""}
+                                  onChange={(e) => setScores((s) => ({ ...s, [kpi.id]: e.target.value }))}
+                                  className="h-9 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 px-2 text-sm"
+                                >
+                                  <option value="">—</option>
+                                  {[1, 2, 3, 4, 5].map((s) => <option key={s} value={s}>{s}</option>)}
+                                </select>
+                              ) : kpi.achievedScore ? <Stars rating={kpi.achievedScore} t={t} /> : <span className="text-slate-300 text-xs">{t("performance:pending")}</span>}
                             </td>
                             <td className="px-4 py-4">
                               <div className="flex items-center gap-2">
@@ -319,6 +375,18 @@ const AppraisalDetail = () => {
                     </tbody>
                   </table>
                 </div>
+                {canManage && appraisal.status === "Under Review" && (
+                  <div className="px-6 py-4 border-t border-slate-100 dark:border-white/10 flex justify-end">
+                    <Button
+                      type="button"
+                      title={t("performance:save_scores", "Save scores")}
+                      loading={savingScores}
+                      disabled={savingScores || !scoresDirty}
+                      onClick={saveScores}
+                      className="!w-auto !rounded-lg !h-10 !px-5 !border-0 !text-white !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] disabled:!opacity-60"
+                    />
+                  </div>
+                )}
               </div>
             </TabPanel>
 
@@ -353,26 +421,50 @@ const AppraisalDetail = () => {
                   {appraisal.status === "Finalized" ? (
                     <div>
                       <Stars rating={appraisal.overallRating} t={t} />
+                      <p className="text-xs text-slate-500 mt-1">{t("performance:overall_rating_label")}: {appraisal.overallRating} / 5</p>
                       <p className="text-sm text-slate-600 dark:text-white/70 mt-3 leading-relaxed">{appraisal.hrComment || "—"}</p>
+                      {appraisal.salaryRevision && (
+                        <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-300">
+                          {t("performance:increment_applied", "Increment applied")}: {appraisal.salaryRevision.percent}% ·{" "}
+                          {Number(appraisal.salaryRevision.oldBasic).toLocaleString()} → {Number(appraisal.salaryRevision.newBasic).toLocaleString()}
+                          {appraisal.salaryRevision.effectiveFrom ? ` (${formatDisplayDate(appraisal.salaryRevision.effectiveFrom)})` : ""}
+                        </p>
+                      )}
                     </div>
                   ) : canManage && appraisal.status === "Under Review" ? (
                     <div className="space-y-4">
                       <p className="text-xs text-slate-500 dark:text-white/50 -mt-1">{t("performance:rating_scale_legend")}</p>
                       <div>
                         <label className="text-xs font-medium text-slate-600 dark:text-white/60 mb-2 block">{t("performance:overall_rating_label")}</label>
-                        <div className="flex items-center gap-2">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <button
-                              key={s}
-                              type="button"
-                              onClick={() => setHrRating(s)}
-                              className={`w-9 h-9 rounded-xl font-bold text-sm transition-colors ${s === hrRating ? "bg-[var(--color-teal-500)] text-white" : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/60 hover:bg-slate-200"}`}
-                            >
-                              {s}
-                            </button>
-                          ))}
-                          <span className={`text-sm font-medium ml-2 ${ratingColor(hrRating)}`}>{t(ratingLabelKey(hrRating))}</span>
-                        </div>
+                        {allScored && ws ? (
+                          <div className="flex items-center gap-2">
+                            <span className="text-2xl font-bold text-slate-800 dark:text-white">{ws}</span>
+                            <span className="text-sm text-slate-400">/ 5</span>
+                            <span className={`text-sm font-medium ml-2 ${ratingColor(Number(ws))}`}>{t(ratingLabelKey(Number(ws)))}</span>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-amber-600">{t("performance:score_all_kpis", "Score every KPI (KPIs tab) — the overall rating is their weighted average.")}</p>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <FormInput
+                          label={t("performance:increment_percent", "Salary increment % (optional)")}
+                          type="number"
+                          decimal
+                          decimalPlaces={2}
+                          min={0}
+                          value={incrementPercent}
+                          onValueChange={setIncrementPercent}
+                          inputClass="!h-10 !rounded-lg"
+                        />
+                        <FormInput
+                          label={t("performance:increment_from", "Effective from")}
+                          type="date"
+                          value={incrementFrom}
+                          onValueChange={setIncrementFrom}
+                          disabled={incrementPercent === ""}
+                          inputClass="!h-10 !rounded-lg"
+                        />
                       </div>
                       <FormTextarea
                         label={t("performance:hr_comment_label")}
@@ -386,7 +478,14 @@ const AppraisalDetail = () => {
                         type="button"
                         title={t("performance:finalize_appraisal")}
                         icon={FiCheck}
-                        onClick={() => openConfirm({ type: "finalize" })}
+                        disabled={!allScored || scoresDirty}
+                        onClick={() => {
+                          if (incrementPercent !== "" && !incrementFrom) {
+                            toast.error(t("performance:increment_from_required", "Choose the date the increment takes effect"));
+                            return;
+                          }
+                          openConfirm({ type: "finalize" });
+                        }}
                         className="!w-auto !rounded-md !h-10 !px-5 !border-0 !text-white !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)]"
                       />
                     </div>

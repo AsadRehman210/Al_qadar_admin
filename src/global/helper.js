@@ -1238,6 +1238,42 @@ export const buildCoaTree = (accounts = []) => {
 export const agingBucketOf = (days) =>
   days <= 30 ? "0–30 days" : days <= 60 ? "31–60 days" : days <= 90 ? "61–90 days" : "90+ days";
 
-/** Report table date cell: YYYY-MM-DD or em dash. */
-export const formatReportDate = (value) => (value ? String(value).slice(0, 10) : "—");
+// Portal-wide display formats: dates as DD/MM/YYYY, times as 12-hour AM/PM.
+export const DISPLAY_DATE_FORMAT = "DD/MM/YYYY";
+export const DISPLAY_DATETIME_FORMAT = "DD/MM/YYYY hh:mm A";
+
+/**
+ * A calendar date stored as UTC midnight (leave from/to, holidays…) shown
+ * as DD/MM/YYYY, read in UTC so it never shifts a day in any timezone.
+ */
+export const formatCalendarDate = (value) =>
+  value ? moment.utc(value).format(DISPLAY_DATE_FORMAT) : "—";
+
+/**
+ * Any date for display as DD/MM/YYYY. A plain "YYYY-MM-DD" (or a UTC-midnight
+ * ISO date) is taken literally; a real timestamp is shown in local time.
+ */
+export const formatDisplayDate = (value, fallback = "—") => {
+  if (!value) return fallback;
+  const s = typeof value === "string" ? value : null;
+  if (s && /^\d{4}-\d{2}-\d{2}(T00:00:00(\.000)?Z)?$/.test(s)) {
+    return `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
+  }
+  const m = moment(value);
+  return m.isValid() ? m.format(DISPLAY_DATE_FORMAT) : fallback;
+};
+
+/** A moment in time (approval, payment…) in the viewer's local time. */
+export const formatDateTime = (value) =>
+  value ? moment(value).format(DISPLAY_DATETIME_FORMAT) : "—";
+
+/** "HH:mm" (24h, e.g. a check-in or shift time) → "hh:mm AM/PM". */
+export const formatTime12 = (value, fallback = "—") => {
+  if (!value) return fallback;
+  const m = moment(String(value), ["HH:mm", "HH:mm:ss", "h:mm A", "hh:mm A"], true);
+  return m.isValid() ? m.format("hh:mm A") : String(value);
+};
+
+/** Report table date cell: DD/MM/YYYY or em dash. */
+export const formatReportDate = (value) => formatDisplayDate(value);
 

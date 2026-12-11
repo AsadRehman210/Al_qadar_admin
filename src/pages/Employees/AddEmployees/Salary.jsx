@@ -14,7 +14,7 @@ import { createEmployee, updateEmployee } from "store/slices/employeeSlice";
 import { updateDepartment } from "store/slices/departmentSlice";
 import { fetchCurrentSalary, showCurrentSalary, clearCurrentSalary } from "store/slices/salarySlice";
 import { fetchPfPolicy, showPfPolicy } from "store/slices/providentFundSlice";
-import { erpPost } from "api/erpClient";
+import { erpPost, erpPut } from "api/erpClient";
 import { erpUrls } from "global/config";
 import {
   HiOutlineCurrencyDollar,
@@ -38,6 +38,12 @@ const Salary = ({ setSelectedIndex, id }) => {
 
   const currentSalary = useSelector(showCurrentSalary);
   const pfPolicy = useSelector(showPfPolicy);
+  // PF % is locked to the policy rate captured when the salary was set up.
+  // An employee set up while there was no PF policy (rate 0) can still be
+  // enrolled later at the current policy rate.
+  const policyPfRate = Number(pfPolicy?.employeeRate) || 0;
+  const canEnrollPf = Boolean(id && currentSalary && !(Number(currentSalary.pf_percentage) > 0) && policyPfRate > 0);
+  const [enrollPf, setEnrollPf] = useState(false);
 
   // Editing an existing employee — load their real, already-set salary
   // record so this step opens pre-filled instead of showing the blank/fake
@@ -135,8 +141,21 @@ const Salary = ({ setSelectedIndex, id }) => {
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    const salaryValid = await trigger(["basic_salary", "bank_name", "branch_name", "account_no"]);
-    if (!salaryValid) return;
+    // Validate EVERY salary field (incl. Tax % / PF % max 100 and the
+    // allowance/deduction minimums) — previously only four were checked, so a
+    // visible "Maximum value is 100" error didn't stop the save.
+    const salaryValid = await trigger([
+      "basic_salary", "bank_name", "branch_name", "account_no", "tax_percentage", "pf_percentage",
+      ...ALLOWANCE_KEYS, ...DEDUCTION_KEYS,
+    ]);
+    if (!salaryValid) {
+      toast.error(t("employees:fix_salary_errors", "Please fix the highlighted salary fields."));
+      return;
+    }
+    if (basicSalary > 0 && netSalary < 0) {
+      toast.error(t("employees:net_salary_negative", "Total deductions exceed gross salary — net salary cannot be negative."));
+      return;
+    }
     if (selEffectiveFrom && selEffectiveTo
       && moment(selEffectiveTo, "DD-MM-YYYY").isBefore(moment(selEffectiveFrom, "DD-MM-YYYY"))) {
       toast.error(t("employees:effective_to_after_from", "Effective to must be on or after effective from"));
@@ -232,6 +251,23 @@ const Salary = ({ setSelectedIndex, id }) => {
         documents: { resume, id_proof, certificate_documents },
       };
 
+      // Check the salary BEFORE saving anything, so a rejected salary (e.g.
+      // outside the designation's range) can't leave a half-created employee.
+      if (formData.basic_salary) {
+        const check = await erpPost(`${erpUrls.salaries}/validate`, {
+          designationId: formData.designationId,
+          basic_salary: Number(formData.basic_salary) || 0,
+          allowances: Object.fromEntries(ALLOWANCE_KEYS.map((key) => [key, Number(formData[key]) || 0])),
+          deductions: Object.fromEntries(DEDUCTION_KEYS.map((key) => [key, Number(formData[key]) || 0])),
+          tax_percentage: Number(formData.tax_percentage) || 0,
+          pf_percentage: Number(formData.pf_percentage) || 0,
+        });
+        if (!check?.success) {
+          toast.error(check?.message || t("employees:salary_save_failed"));
+          return;
+        }
+      }
+
       let employeeId = id;
       if (id) {
         await dispatch(updateEmployee({ id, data: employeePayload })).unwrap();
@@ -277,9 +313,22 @@ const Salary = ({ setSelectedIndex, id }) => {
           effective_to: toIso(formData.salary_effective_to),
           salary_notes: formData.salary_notes || undefined,
         };
-        const salaryRes = await erpPost(erpUrls.salaries, salaryPayload);
+        // Same effective date as the current record = correcting that record
+        // in place; a later date = a new salary revision from that date.
+        const sameRecord =
+          Boolean(id && currentSalary?.id && currentSalary.employeeId === employeeId) &&
+          moment(currentSalary.effective_from).format("YYYY-MM-DD") === salaryPayload.effective_from;
+        const { effective_from: _from, effective_to: _to, employeeId: _emp, ...editable } = salaryPayload;
+        const salaryRes = sameRecord
+          ? await erpPut(`${erpUrls.salaries}/${currentSalary.id}`, editable)
+          : await erpPost(erpUrls.salaries, salaryPayload);
         if (!salaryRes?.success) {
           toast.error(salaryRes?.message || t("employees:salary_save_failed"));
+          // The employee itself was saved. When editing, stay on the form so
+          // the salary can be fixed; a new employee goes to its page (its
+          // record exists now) without a misleading "saved" message.
+          if (!id) navigate(`/employees/details/${employeeId}`);
+          return;
         }
       }
 
@@ -473,6 +522,20 @@ const Salary = ({ setSelectedIndex, id }) => {
               <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
                 {t("employees:pf_percentage_locked_hint")}
               </p>
+              {canEnrollPf && (
+                <label className="mt-2 flex items-center gap-2 text-xs text-slate-600 dark:text-white/70 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="accent-teal-600"
+                    checked={enrollPf}
+                    onChange={(e) => {
+                      setEnrollPf(e.target.checked);
+                      setValue("pf_percentage", e.target.checked ? policyPfRate : 0);
+                    }}
+                  />
+                  {t("employees:enroll_pf", "Enroll in PF at the current policy rate")} ({policyPfRate}%)
+                </label>
+              )}
               <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
                 {t("employees:pf_amount_computed", { amount: computedPf.toLocaleString() })}
               </p>

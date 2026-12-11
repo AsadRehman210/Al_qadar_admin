@@ -28,6 +28,7 @@ import {
 } from "store/slices/announcementSlice";
 import { ANN_CATEGORY_BADGE } from "global/constant";
 import { AuditLine } from "components/AuditMeta";
+import ResetFiltersButton from "components/ResetFiltersButton";
 
 const { view_announcement, add_announcement, delete_announcement } = alqadar_role_ids;
 
@@ -38,7 +39,7 @@ const Announcements = () => {
   const [selCat, setSelCat] = useState(announcementCategoryOptions[0]);
   const [pinned, setPinned] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [filters, setFilters] = useListFilters("hr-announcements", {
+  const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-announcements", {
     search: "",
     filterCategory: null,
     page: 1,
@@ -179,6 +180,7 @@ const Announcements = () => {
               hideClear
             />
           </div>
+          <ResetFiltersButton show={isFiltered} onClick={resetFilters} />
         </div>
 
         {/* Feed */}
@@ -213,7 +215,7 @@ const Announcements = () => {
                   <p className="text-sm text-slate-600 dark:text-white/70 mt-1.5 leading-relaxed">{a.body}</p>
                   <AuditLine record={a} className="mt-2" />
                   <p className="text-xs text-slate-400 dark:text-white/40 mt-3">
-                    {t("hrhub:posted_by")} <span className="font-medium text-slate-500 dark:text-white/60">{t("hrhub:hr_department", "HR Department")}</span> � {a.createdAt ? dayjs(a.createdAt).format("DD MMM YYYY") : ""}
+                    {t("hrhub:posted_by")} <span className="font-medium text-slate-500 dark:text-white/60">{t("hrhub:hr_department", "HR Department")}</span> · {a.createdAt ? dayjs(a.createdAt).format("DD/MM/YYYY") : ""}
                   </p>
                 </div>
               ))}

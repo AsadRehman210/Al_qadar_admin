@@ -79,8 +79,9 @@ export const startAppraisalReview = createAsyncThunk(
 
 export const finalizeAppraisal = createAsyncThunk(
   "performance/finalize",
-  async ({ id, overallRating, hrComment }, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.performance}/${id}/finalize`, { overallRating, hrComment });
+  // overallRating is computed on the server from the KPI scores.
+  async ({ id, hrComment, incrementPercent, incrementEffectiveFrom }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.performance}/${id}/finalize`, { hrComment, incrementPercent, incrementEffectiveFrom });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },

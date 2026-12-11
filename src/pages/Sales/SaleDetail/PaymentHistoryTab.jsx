@@ -1,3 +1,5 @@
+import { formatDisplayDate } from "global/helper";
+import { localTodayIso } from "global/today";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -12,7 +14,7 @@ import { formatAmount } from "global/helper";
 const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => {
   const { t } = useTranslation();
   const [showForm, setShowForm] = useState(false);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localTodayIso());
   const [amount, setAmount] = useState("");
   const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
   const [reference, setReference] = useState("");
@@ -32,7 +34,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
         reference,
       });
       toast.success(t("sales:payment_recorded"));
-      setDate(new Date().toISOString().slice(0, 10));
+      setDate(localTodayIso());
       setAmount("");
       setReference("");
       setShowForm(false);
@@ -131,7 +133,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
                 key={p.id || `${p.reference || "pay"}-${idx}`}
                 className="border-t border-slate-100 dark:border-white/10"
               >
-                <td className="p-3">{p.date ? String(p.date).slice(0, 10) : "-"}</td>
+                <td className="p-3">{formatDisplayDate(p.date, "-")}</td>
                 <td className="p-3 font-medium">
                   {p.amount != null ? `${formatAmount(p.amount)} ${invoice.currency || "SAR"}` : "-"}
                 </td>

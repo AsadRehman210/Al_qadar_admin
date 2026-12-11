@@ -1,3 +1,4 @@
+import { formatDateTime } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -6,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormTextarea from "components/FormTextarea";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatCalendarDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
   fetchLeaveById,
@@ -332,10 +333,10 @@ const LeaveDetail = () => {
           <Field label={t("leave:department")} value={item.department} />
           <Field label={t("leave:manager_label")} value={item.managerName} />
           <Field label={t("leave:leave_type")} value={item.leaveTypeName} />
-          <Field label={t("leave:from_date")} value={item.fromDate} />
-          <Field label={t("leave:to_date")} value={item.toDate} />
+          <Field label={t("leave:from_date")} value={formatCalendarDate(item.fromDate)} />
+          <Field label={t("leave:to_date")} value={formatCalendarDate(item.toDate)} />
           <Field label={t("leave:days")} value={`${item.days} ${t("leave:days")}`} />
-          <Field label={t("leave:applied_on")} value={item.appliedAt} />
+          <Field label={t("leave:applied_on")} value={item.appliedAt ? formatDateTime(item.appliedAt) : item.appliedAt} />
           <Field label={t("leave:applied_via")} value={item.appliedVia === "employee" ? t("leave:self_applied") : t("leave:hr_applied")} />
           <Field label={t("leave:handover_to")} value={employeesById[item.handoverToEmployeeId] ? `${employeesById[item.handoverToEmployeeId].first_name || ""} ${employeesById[item.handoverToEmployeeId].last_name || ""}`.trim() : ""} />
           <Field label={t("leave:emergency_contact")} value={item.emergencyContact} />

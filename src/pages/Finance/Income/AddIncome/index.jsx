@@ -1,22 +1,18 @@
+import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
-import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadBankAccounts, loadCoaAccounts } from "global/dropdownLoaders";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import {
-  fetchBankAccounts,
-  fetchChartOfAccounts,
-  createIncomeEntry,
-  showBankAccounts,
-  showChartOfAccounts,
-} from "store/slices/financeSlice";
+import { createIncomeEntry } from "store/slices/financeSlice";
 
 const { add_finance_income } = alqadar_role_ids;
 
@@ -27,26 +23,16 @@ const AddIncome = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const bankAccounts = useSelector(showBankAccounts);
-  const coaAccounts = useSelector(showChartOfAccounts);
-
-  useEffect(() => {
-    if (!bankAccounts.length) dispatch(fetchBankAccounts());
-    if (!coaAccounts.length) dispatch(fetchChartOfAccounts());
-  }, [dispatch, bankAccounts.length, coaAccounts.length]);
-
-  const bankOpts = useMemo(() => bankAccounts.map((a) => ({ id: a.id, title: `${a.name} (${a.currency})` })), [bankAccounts]);
+  // Bank + revenue account pickers: paginated + server-searched.
+  const bankLoader = useMemo(() => loadBankAccounts(), []);
   const [selBank, setSelBank] = useState(null);
 
-  const revenueOpts = useMemo(
-    () => coaAccounts.filter((a) => a.type === "Revenue").map((a) => ({ id: a.id, title: `${a.code} — ${a.name}` })),
-    [coaAccounts],
-  );
+  const revenueLoader = useMemo(() => loadCoaAccounts({ type: "Revenue" }), []);
   const [selRevenue, setSelRevenue] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const { register, handleSubmit } = useForm({
-    defaultValues: { date: new Date().toISOString().slice(0, 10), source: "", description: "", amount: "" },
+    defaultValues: { date: localTodayIso(), source: "", description: "", amount: "" },
   });
 
   useEffect(() => {
@@ -105,14 +91,14 @@ const AddIncome = () => {
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
         >
           <div className="grid md:grid-cols-2 gap-6">
-            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={new Date().toISOString().slice(0, 10)} />
+            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={localTodayIso()} />
             <FormInput label={t("finance:source_label")} name="source" pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={200} register={register} required />
             <div className="md:col-span-2">
               <FormInput label={t("description")} name="description" maxLength={500} register={register} />
             </div>
             <FormInput label={t("finance:amount")} name="amount" type="number" step="0.01" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} required />
-            <SelectDropdown label={t("finance:bank_title")} data={bankOpts} selected={selBank} setSelected={setSelBank} hideClear classes="!h-[46px] !rounded-lg" />
-            <SelectDropdown label={t("finance:revenue")} data={revenueOpts} selected={selRevenue} setSelected={setSelRevenue} hideClear classes="!h-[46px] !rounded-lg" />
+            <ApiSelectDropdown label={t("finance:bank_title")} loadOptions={bankLoader} selected={selBank || {}} setSelected={(v) => setSelBank(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
+            <ApiSelectDropdown label={t("finance:revenue")} loadOptions={revenueLoader} selected={selRevenue || {}} setSelected={(v) => setSelRevenue(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
           </div>
           <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-200 dark:border-white/20">
             <Button type="button" title={t("cancel")} onClick={() => navigate("/finance/income")} />

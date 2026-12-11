@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { forwardRef } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -76,7 +77,7 @@ const PurchaseInvoicePreviewContent = forwardRef(
                 </div>
                 <p className="text-[10px] text-white/90">
                   <span className="text-white/70">{t("purchase:date")}: </span>
-                  {invoice.date ? String(invoice.date).slice(0, 10) : "—"}
+                  {formatDisplayDate(invoice.date, "—")}
                 </p>
               </div>
             </div>

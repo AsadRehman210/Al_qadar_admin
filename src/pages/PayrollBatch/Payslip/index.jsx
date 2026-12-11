@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -14,22 +15,26 @@ import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { fetchDesignations, showDesignations } from "store/slices/designationSlice";
 import { SkeletonDetail } from "components/Skeleton";
-import { checkRoleAuth, formatAmount } from "global/helper";
+import { checkRoleAuth, formatAmount, tenantDisplayName } from "global/helper";
+import { showUserData } from "store/slices/uniqueSlice";
 import { alqadar_role_ids } from "global/alqadarRoles";
 
 const { view_payroll_run } = alqadar_role_ids;
 
-const Row = ({ label, value, bold, positive, negative, separator }) => (
+const Row = ({ label, value, bold, positive, negative, separator }) => {
+  const currency = useSelector(showUserData)?.currency || "SAR";
+  return (
   <>
     {separator && <tr><td colSpan={2} className="py-1"><div className="border-t border-dashed border-slate-300 dark:border-white/20" /></td></tr>}
     <tr className={bold ? "font-bold" : ""}>
       <td className={`py-1 pr-4 text-sm ${bold ? "text-slate-900 dark:text-white" : "text-slate-600 dark:text-white/70"}`}>{label}</td>
-      <td className={`py-1 text-right text-sm ${positive ? "text-emerald-600" : negative ? "text-rose-600" : "text-slate-800 dark:text-white"}`}>
-        SAR {formatAmount(value)}
+      <td className={`py-1 text-right text-sm whitespace-nowrap ${positive ? "text-emerald-600" : negative ? "text-rose-600" : "text-slate-800 dark:text-white"}`}>
+        {currency} {formatAmount(value)}
       </td>
     </tr>
   </>
-);
+  );
+};
 
 const Payslip = () => {
   const { t, i18n } = useTranslation();
@@ -39,6 +44,9 @@ const Payslip = () => {
   const isRTL = i18n.language === "ar";
 
   const run = useSelector(showCurrentRun);
+  const userData = useSelector(showUserData);
+  const currency = userData?.currency || "SAR";
+  const companyName = tenantDisplayName(userData);
   const loading = useSelector(showCurrentRunLoading);
   const employees = useSelector(showEmployees);
   const departments = useSelector(showDepartments);
@@ -108,8 +116,7 @@ const Payslip = () => {
               <p className="text-slate-500 dark:text-white/60 text-xs mt-0.5">Ref: {run.runNumber}</p>
             </div>
             <div className="text-right">
-              <p className="font-bold text-slate-800 dark:text-white text-lg">Company Name</p>
-              <p className="text-slate-500 dark:text-white/60 text-xs">Riyadh, Saudi Arabia</p>
+              <p className="font-bold text-slate-800 dark:text-white text-lg">{companyName}</p>
             </div>
           </div>
 
@@ -120,7 +127,7 @@ const Payslip = () => {
               { label: t("payroll:employee_id"), value: emp.employeeIdNo },
               { label: t("payroll:department"), value: emp.department },
               { label: t("payroll:designation"), value: emp.designation },
-              { label: t("payroll:payment_date"), value: emp.paymentDate ? new Date(emp.paymentDate).toLocaleDateString() : "—" },
+              { label: t("payroll:payment_date"), value: emp.paymentDate ? formatDisplayDate(emp.paymentDate) : "—" },
               { label: t("payroll:payment_ref"), value: emp.paymentRef || "—" },
             ].map((f) => (
               <div key={f.label}>
@@ -146,6 +153,8 @@ const Payslip = () => {
                     <Row label={t("payroll:transport")} value={emp.transport} />
                     <Row label={t("payroll:food")} value={emp.food} />
                     <Row label={t("payroll:mobile")} value={emp.mobile} />
+                    <Row label={t("payroll:travel")} value={emp.travel} />
+                    <Row label={t("payroll:other_allowances")} value={emp.otherAllowances} />
                     {emp.overtime > 0 && <Row label={t("payroll:overtime")} value={emp.overtime} />}
                     {emp.bonus > 0 && <Row label={t("payroll:bonus")} value={emp.bonus} />}
                     {emp.arrears > 0 && <Row label={t("payroll:arrears")} value={emp.arrears} />}
@@ -168,7 +177,20 @@ const Payslip = () => {
                     <Row label={t("payroll:insurance")} value={emp.insurance} negative />
                     {emp.loanDeduction > 0 && <Row label={t("payroll:loan_ded")} value={emp.loanDeduction} negative />}
                     {emp.advance > 0 && <Row label={t("payroll:advance")} value={emp.advance} negative />}
-                    {emp.attendanceDeduction > 0 && <Row label={t("payroll:attendance_ded")} value={emp.attendanceDeduction} negative />}
+                    {emp.attendanceDeduction > 0 && (
+                      <Row
+                        label={`${t("payroll:attendance_ded")} (${[
+                          emp.absentDays ? `${emp.absentDays} ${t("payroll:absent_short", "absent")}` : null,
+                          emp.unpaidLeaveDays ? `${emp.unpaidLeaveDays} ${t("payroll:unpaid_leave_short", "unpaid lv")}` : null,
+                          emp.halfDays ? `${emp.halfDays} ${t("payroll:half_day_short", "half")}` : null,
+                        ].filter(Boolean).join(", ")})`}
+                        value={emp.attendanceDeduction}
+                        negative
+                      />
+                    )}
+                    {emp.lateDeduction > 0 && (
+                      <Row label={`${t("payroll:late_ded", "Late / early")} (${emp.lateMinutes || 0} min)`} value={emp.lateDeduction} negative />
+                    )}
                     {emp.otherDeductions > 0 && <Row label={t("payroll:deductions")} value={emp.otherDeductions} negative />}
                     <Row label={t("payroll:total_deductions")} value={emp.totalDeductions} bold negative separator />
                   </tbody>
@@ -181,18 +203,18 @@ const Payslip = () => {
           <div className="bg-gradient-to-r from-teal-500 to-teal-600 text-white rounded-2xl p-5 flex items-center justify-between">
             <div>
               <p className="text-sm opacity-80">{t("payroll:net_pay")}</p>
-              <p className="text-3xl font-extrabold">SAR {formatAmount(emp.netPay)}</p>
+              <p className="text-3xl font-extrabold">{currency} {formatAmount(emp.netPay)}</p>
             </div>
             <div className="text-right text-sm opacity-80">
               <p>{t("payroll:employer_contribution")}</p>
-              <p className="font-semibold">PF: SAR {formatAmount(emp.pfEmployer)}</p>
-              <p className="font-semibold">{t("payroll:total_cost")}: SAR {formatAmount(emp.employerCost)}</p>
+              <p className="font-semibold">PF: {currency} {formatAmount(emp.pfEmployer)}</p>
+              <p className="font-semibold">{t("payroll:total_cost")}: {currency} {formatAmount(emp.employerCost)}</p>
             </div>
           </div>
 
           {/* Footer */}
           <div className="mt-6 pt-4 border-t border-dashed border-slate-300 dark:border-white/20 flex items-center justify-between text-xs text-slate-400">
-            <p>{t("payroll:generated_on")}: {new Date().toLocaleDateString()}</p>
+            <p>{t("payroll:generated_on")}: {formatDisplayDate(new Date())}</p>
             <p>{t("payroll:computer_generated")}</p>
             <p>{t("payroll:confidential")}</p>
           </div>

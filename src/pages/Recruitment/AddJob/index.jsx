@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { localTodayIso } from "global/today";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
@@ -8,16 +9,17 @@ import { toast } from "react-toastify";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadDepartments, loadDesignations, departmentById, toSelected } from "global/dropdownLoaders";
 import RichTextEditor from "components/RichTextEditor";
 import { SkeletonDetail } from "components/Skeleton";
 import { jobStatusOptions, jobExperienceOptions } from "global/constant";
 import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { fetchDesignationsDropdown, showDesignationDropdownOptions } from "store/slices/designationSlice";
 import { fetchJobById, showCurrentJob, showCurrentJobLoading, clearCurrentJob, createJob, updateJob } from "store/slices/recruitmentSlice";
 import { showUserData } from "store/slices/uniqueSlice";
-import { erpGet, buildQuery } from "api/erpClient";
-import { erpUrls } from "global/config";
+
+
 
 const { add_recruitment, edit_recruitment } = alqadar_role_ids;
 
@@ -29,25 +31,13 @@ const AddJob = () => {
   const { id } = useParams();
   const isEdit = Boolean(id);
 
-  const designationDropdownOptions = useSelector(showDesignationDropdownOptions);
   const existing = useSelector(showCurrentJob);
   const loading = useSelector(showCurrentJobLoading);
   const userData = useSelector(showUserData);
   const tenantCurrency = userData?.currency || "SAR";
   const [submitting, setSubmitting] = useState(false);
-  const [departmentOpts, setDepartmentOpts] = useState([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const query = buildQuery({ page: 1, limit: 500 });
-      const res = await erpGet(`${erpUrls.departments}?${query}`);
-      if (!cancelled && res?.success) {
-        setDepartmentOpts((res.result || []).map((d) => ({ id: d.id, title: d.name })));
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+  // Paginated + server-searched department picker.
+  const deptLoader = useMemo(() => loadDepartments({ status: "Active" }), []);
 
   useEffect(() => {
     if (id) dispatch(fetchJobById(id));
@@ -59,28 +49,18 @@ const AddJob = () => {
   const [selStatus, setSelStatus] = useState(jobStatusOptions[0]);
   const [selExp, setSelExp] = useState(jobExperienceOptions[2]);
 
-  // Designations belong to a single department, so the Job Title picker only
-  // ever needs the backend's designations for whichever department is
-  // selected — fetched fresh from the API on every department change,
-  // never filtered out of a bulk client-side list.
-  useEffect(() => {
-    if (selDept?.id) dispatch(fetchDesignationsDropdown({ departmentId: selDept.id }));
-  }, [dispatch, selDept]);
-
-  const designationOpts = useMemo(
-    () => designationDropdownOptions.map((d) => ({
-      id: d.id,
-      title: d.title,
-      minSalary: d.minSalary,
-      maxSalary: d.maxSalary,
-    })),
-    [designationDropdownOptions],
+  // Designations belong to a single department, so the Job Title picker
+  // pages through (and searches) only that department's designations.
+  const deptId = selDept?.id || null;
+  const designationLoader = useMemo(
+    () => loadDesignations(() => (deptId ? { departmentId: deptId } : false)),
+    [deptId],
   );
 
   // Salary band is owned by Designation — resolve from the selected title
   // (fallback to the job snapshot only while edit-mode dropdown is still loading).
   const selectedDesignationSalary = useMemo(() => {
-    const fromDropdown = designationOpts.find((d) => d.id === selDesignation?.id);
+    const fromDropdown = selDesignation?.designation;
     if (fromDropdown) {
       return { min: fromDropdown.minSalary ?? 0, max: fromDropdown.maxSalary ?? 0 };
     }
@@ -90,7 +70,7 @@ const AddJob = () => {
       return { min: existing.salaryMin ?? 0, max: existing.salaryMax ?? 0 };
     }
     return null;
-  }, [designationOpts, selDesignation, isEdit, existing]);
+  }, [selDesignation, isEdit, existing]);
 
   const { register, handleSubmit, reset, control, setValue, trigger, formState: { errors } } = useForm({
     defaultValues: { openings: 1, deadline: "", description: "", requirements: "" },
@@ -104,7 +84,11 @@ const AddJob = () => {
         description: existing.description,
         requirements: existing.requirements,
       });
-      setSelDept(departmentOpts.find((d) => d.id === existing.departmentId) || null);
+      if (existing.departmentId) {
+        departmentById(existing.departmentId)
+          .then((opt) => opt && setSelDept(toSelected(opt)))
+          .catch(() => {});
+      }
       setSelDesignation(
         existing.designationId
           ? { id: existing.designationId, title: existing.designationTitle || existing.title }
@@ -113,7 +97,7 @@ const AddJob = () => {
       setSelStatus(jobStatusOptions.find((s) => s.id === existing.status) || jobStatusOptions[0]);
       setSelExp(jobExperienceOptions.find((e) => e.id === existing.experience) || jobExperienceOptions[2]);
     }
-  }, [existing, isEdit, departmentOpts, reset]);
+  }, [existing, isEdit, reset]);
 
   // Changing/clearing the department always drops the job title — a title
   // only makes sense under its parent department.
@@ -196,10 +180,10 @@ const AddJob = () => {
       <form onSubmit={handleSubmit(onSubmit)} className="bg-white dark:bg-white/10 rounded-3xl border border-slate-200 dark:border-white/20 p-8 border-l-4 !border-l-[var(--color-teal-500)] space-y-6">
         <h3 className={sH}>{t("recruitment:job_information")}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <SelectDropdown
+          <ApiSelectDropdown
             label="department"
-            data={departmentOpts}
-            selected={selDept}
+            loadOptions={deptLoader}
+            selected={selDept || {}}
             setSelected={handleDeptChange}
             placeholder="recruitment:select_department"
             name="departmentId"
@@ -211,11 +195,12 @@ const AddJob = () => {
             required
             classes="!h-[46px] !rounded-md"
           />
-          <SelectDropdown
+          <ApiSelectDropdown
             label="recruitment:job_title"
-            data={selDept?.id ? designationOpts : []}
-            selected={selDesignation}
-            setSelected={setSelDesignation}
+            loadOptions={designationLoader}
+            reloadKey={deptId}
+            selected={selDesignation || {}}
+            setSelected={(v) => setSelDesignation(v?.id ? v : null)}
             placeholder={selDept?.id ? "recruitment:select_job_title" : "recruitment:select_department_first"}
             emptyMessage={selDept?.id ? undefined : t("recruitment:select_department_first_msg")}
             name="designationId"
@@ -270,7 +255,7 @@ const AddJob = () => {
             register={register}
             errors={errors}
             required
-            min={new Date().toISOString().split("T")[0]}
+            min={localTodayIso()}
             inputClass="!h-[46px] !rounded-xl"
           />
           <SelectDropdown
@@ -282,7 +267,7 @@ const AddJob = () => {
             classes="!h-[46px] !rounded-md"
           />
           <div className="md:col-span-2 lg:col-span-3">
-            <label className={labelCls}>{t("recruitment:job_description")}</label>
+            <label className={labelCls}>{t("recruitment:job_description")} <span className="text-[#EC1212]">*</span></label>
             <Controller
               name="description"
               control={control}
@@ -296,7 +281,7 @@ const AddJob = () => {
             />
           </div>
           <div className="md:col-span-2 lg:col-span-3">
-            <label className={labelCls}>{t("recruitment:requirements")}</label>
+            <label className={labelCls}>{t("recruitment:requirements")} <span className="text-[#EC1212]">*</span></label>
             <Controller
               name="requirements"
               control={control}
