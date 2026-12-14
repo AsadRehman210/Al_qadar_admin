@@ -214,7 +214,7 @@ const PFDetail = () => {
             icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg" />
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-3xl font-bold">{employeeName}</h1>
             <p className="text-mutedForeground text-sm">{account?.pfAccountNo || t("pf:no_account_yet")} · {employee.employeeCode} · {departmentName || "—"}</p>
           </div>
@@ -242,7 +242,7 @@ const PFDetail = () => {
 
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-            <div className="flex gap-1 bg-slate-100 dark:bg-white/5 rounded-xl p-1 w-fit">
+            <div className="flex gap-1 bg-slate-100 dark:bg-white/5 rounded-xl p-1 w-fit max-w-full overflow-x-auto whitespace-nowrap">
               {TABS.map((tab) => (
                 <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab.id ? "bg-white dark:bg-white/20 text-teal-600 shadow" : "text-slate-600 dark:text-white/60 hover:text-slate-800"}`}>

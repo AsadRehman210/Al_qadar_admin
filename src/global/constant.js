@@ -122,10 +122,6 @@ const {
   add_finance_receivable,
   edit_finance_receivable,
   delete_finance_receivable,
-  view_finance_payment,
-  add_finance_payment,
-  edit_finance_payment,
-  delete_finance_payment,
   view_finance_income,
   add_finance_income,
   edit_finance_income,
@@ -695,7 +691,7 @@ export const menuSections = [
     title: "Finance Management",
     titleKey: "sidebar_finance_management",
     icon: Landmark,
-    role: `${view_finance_coa},${view_finance_ledger},${view_finance_journal},${view_finance_receivable},${view_finance_payable},${view_finance_expense},${view_finance_income},${view_finance_payment},${view_finance_bank},${view_finance_reports},${view_finance_reconciliation},${view_finance_vat}`,
+    role: `${view_finance_coa},${view_finance_ledger},${view_finance_journal},${view_finance_receivable},${view_finance_payable},${view_finance_expense},${view_finance_income},${view_finance_bank},${view_finance_reports},${view_finance_reconciliation},${view_finance_vat}`,
     items: [
       {
         name: "Chart of Accounts",
@@ -745,13 +741,6 @@ export const menuSections = [
         href: "/finance/income",
         icon: TrendingUp,
         role: `${view_finance_income},${add_finance_income},${edit_finance_income},${delete_finance_income}`,
-      },
-      {
-        name: "Payments",
-        nameKey: "sidebar_finance_payments",
-        href: "/finance/payments",
-        icon: Banknote,
-        role: `${view_finance_payment},${add_finance_payment},${edit_finance_payment},${delete_finance_payment}`,
       },
       {
         name: "Bank & Cash",
@@ -1009,11 +998,6 @@ export const breadcrumbs = [
     description: "Finance expenses",
   },
   {
-    title: "sidebar_finance_payments",
-    url: "/finance/payments",
-    description: "Payments",
-  },
-  {
     title: "sidebar_finance_reports",
     url: "/finance/reports",
     description: "Financial reports",
@@ -1212,11 +1196,6 @@ export const breadcrumbs = [
     title: "leave:leave_balances",
     url: "/leave-management/balances",
     description: "Employee leave balance summary",
-  },
-  {
-    title: "notifications",
-    url: "/notifications",
-    description: "System notifications",
   },
 ];
 
@@ -2692,11 +2671,7 @@ export const bankTxTypeOptions = [
   { id: "deposit", title: "finance:tx_deposit" },
   { id: "withdrawal", title: "finance:tx_withdrawal" },
   { id: "bank_charge", title: "finance:tx_bank_charge" },
-];
-
-export const financePaymentDirectionOptions = [
-  { id: "receipt", title: "finance:receipt" },
-  { id: "disbursement", title: "finance:disbursement" },
+  { id: "transfer", title: "finance:tx_transfer" },
 ];
 
 export const financeJournalStatusBadge = {

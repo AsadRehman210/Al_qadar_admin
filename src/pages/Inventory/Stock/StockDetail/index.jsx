@@ -170,7 +170,7 @@ const StockDetail = () => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-teal-700 dark:bg-white/10 dark:border-white/20 dark:text-white/90 dark:hover:bg-white/20 dark:hover:text-teal-300 transition-all duration-250"
             iconClass="!text-lg"
           />
-          <div className="flex flex-col space-y-2 min-w-0 flex-1">
+          <div className="flex flex-col space-y-2 min-w-[200px] flex-1">
             <h1 className="text-3xl font-bold tracking-tight">
               {variant.sku}
               {variant.variantName ? ` — ${variant.variantName}` : ""}
@@ -329,6 +329,11 @@ const StockDetail = () => {
                         <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 tabular-nums">
                           {b.remainingQty}{" "}
                           <span className="text-slate-400 dark:text-white/40">/ {b.qty}</span>
+                          {Number(b.reservedQty) > 0 && (
+                            <div className="text-xs text-amber-600 dark:text-amber-400" title={t("product:reserved_hint")}>
+                              {t("product:reserved_qty", { qty: b.reservedQty })}
+                            </div>
+                          )}
                         </td>
                         <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 tabular-nums">
                           {formatAmount(b.unitCost)}

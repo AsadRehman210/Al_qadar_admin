@@ -77,16 +77,13 @@
   "qty_exceeds_available_named": "Insufficient stock for {{product}}: available {{available}}, requested {{requested}}",
   "warehouse": "Warehouse",
   "edit": "Edit",
-
   "cannot_delete_has_stock": "Cannot delete — this warehouse still holds stock. Transfer it out first.",
   "delete_warehouse": "Delete Warehouse",
   "confirm_delete_warehouse": "Delete this warehouse? This cannot be undone.",
   "delete_success": "Warehouse deleted successfully.",
-
   "tab_issues": "Stock Issues",
   "tab_adjustments": "Adjustments",
   "no_adjustments": "No stock adjustments recorded for this warehouse.",
-
   "stock_issues": "Stock Issues",
   "issues_desc": "Outbound dispatch — stock leaving the warehouse for internal use, samples, or write-off",
   "new_issue": "New Issue",
@@ -104,18 +101,19 @@
   "issue_created": "Stock issue recorded — stock deducted.",
   "no_issues": "No stock issues recorded",
   "select_item_required": "Add at least one item.",
-
   "batch": "Batch",
   "select_batch": "Select batch",
   "select_batch_required": "Select a batch for each item",
   "batch_qty_exceeds": "Quantity exceeds available stock in the selected batch for {{product}}",
   "expiry": "Expiry",
-
   "status_issued": "Issued",
   "status_reversed": "Reversed",
   "reverse_issue": "Reverse Issue",
   "confirm_reverse_issue": "This will restore stock and batches, and reverse the expense journal. Continue?",
   "issue_reverse_success": "Stock issue reversed — stock restored.",
   "issue_reverse_failed": "Could not reverse this stock issue.",
-  "reversed_at": "Reversed At"
+  "reversed_at": "Reversed At",
+  "created_by": "Created By",
+  "updated_by": "Updated By",
+  "manager_label": "Manager"
 }

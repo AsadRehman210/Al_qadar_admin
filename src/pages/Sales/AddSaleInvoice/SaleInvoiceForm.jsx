@@ -32,7 +32,7 @@ import { HiOutlinePlusCircle, HiOutlineTrash } from "react-icons/hi2";
 
 const defaultLine = () => ({ ...defaultSaleLine(), batchId: "", taxPercent: null });
 
-const SaleInvoiceForm = ({ isEdit = false, currentDeliveryStatus = null, lockProductFields = false, stockApplied = false }) => {
+const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStatus = null, lockProductFields = false, stockApplied = false }) => {
   const { t } = useTranslation();
   const {
     register,
@@ -118,7 +118,9 @@ const SaleInvoiceForm = ({ isEdit = false, currentDeliveryStatus = null, lockPro
   const loadVariantOptions = useCallback(
     async ({ page, size, search }) => {
       if (!warehouseId) return { options: [], hasNextPage: false };
-      const query = buildQuery({ page, limit: size, search, warehouseId });
+      // availableQty = on hand minus what other open invoices hold; this
+      // invoice's own reservation (edit mode) still counts as its own.
+      const query = buildQuery({ page, limit: size, search, warehouseId, excludeInvoiceId: invoiceId || undefined });
       const res = await erpGet(`${erpUrls.variants}?${query}`);
       if (!res?.success) return { options: [], hasNextPage: false };
       return {
@@ -137,7 +139,7 @@ const SaleInvoiceForm = ({ isEdit = false, currentDeliveryStatus = null, lockPro
         hasNextPage: page < (res.total_pages || 0),
       };
     },
-    [warehouseId],
+    [warehouseId, invoiceId],
   );
 
   // Switching warehouses invalidates any already-picked lines (different
@@ -465,6 +467,7 @@ const SaleInvoiceForm = ({ isEdit = false, currentDeliveryStatus = null, lockPro
                   locked={linesLocked}
                   lockProductFields={lockProductFields}
                   stockApplied={stockApplied}
+                  invoiceId={invoiceId}
                   taxMode={taxMode.id}
                   invoiceTaxPercent={taxPercent}
                   fmtMoney={fmtMoney}
@@ -483,7 +486,7 @@ const SaleInvoiceForm = ({ isEdit = false, currentDeliveryStatus = null, lockPro
               </p>
             </div>
             <div className="p-5 sm:p-6 space-y-1">
-              <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-white/10 -mx-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-white/10 -mx-1">
                 <div className="px-4 py-3 text-center">
                   <p className="mb-1 text-xs font-medium text-slate-500 dark:text-white/55">
                     {t("sales:subtotal")}
@@ -616,7 +619,7 @@ const SaleInvoiceForm = ({ isEdit = false, currentDeliveryStatus = null, lockPro
   );
 };
 
-function LineRow({ index, sr, register, setValue, loadVariantOptions, warehouseSelected, warehouseId, remove, append, canRemove, locked, lockProductFields, stockApplied, taxMode, invoiceTaxPercent, fmtMoney, allLines, t }) {
+function LineRow({ index, sr, register, setValue, loadVariantOptions, warehouseSelected, warehouseId, remove, append, canRemove, locked, lockProductFields, stockApplied, invoiceId, taxMode, invoiceTaxPercent, fmtMoney, allLines, t }) {
   const { watch, getValues, formState: { errors } } = useFormContext();
   const row = watch(`products.${index}`) || {};
   // Converting a quotation locks everything a quote already committed to —
@@ -664,15 +667,16 @@ function LineRow({ index, sr, register, setValue, loadVariantOptions, warehouseS
     // math below (which adds this row's own original reservation back in,
     // in edit mode) needs the full picture, including a batch this row
     // already drained.
-    const query = buildQuery({ variantId: row.variantId, warehouseId, limit: 50 });
+    const query = buildQuery({ variantId: row.variantId, warehouseId, limit: 50, excludeInvoiceId: invoiceId || undefined });
     erpGet(`${erpUrls.stockBatches}?${query}`)
       .then((res) => {
         if (cancelled) return;
         const original = originalRef.current;
-        const withEffectiveQty = (res?.success ? res.result || [] : []).map((b) => ({
-          ...b,
-          remainingQty: b.id === original.batchId ? (Number(b.remainingQty) || 0) + original.qty : (Number(b.remainingQty) || 0),
-        }));
+        // availableQty = batch stock minus what other open invoices hold on it.
+        const withEffectiveQty = (res?.success ? res.result || [] : []).map((b) => {
+          const free = Number(b.availableQty ?? b.remainingQty) || 0;
+          return { ...b, remainingQty: b.id === original.batchId ? free + original.qty : free };
+        });
         setBatchOptionsRaw(withEffectiveQty);
       })
       .finally(() => {

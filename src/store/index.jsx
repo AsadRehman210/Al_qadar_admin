@@ -8,11 +8,6 @@ import { STORE_KEY } from "global/config";
 import authSlice from "./slices/authSlice";
 import uniqueSlice from "./slices/uniqueSlice";
 import headerSlice from "./slices/headerSlice";
-import companySlice from "./slices/companySlice";
-import customerSlice from "./slices/customerSlice";
-import staffSlice from "./slices/staffSlice";
-import appointmentSlice from "./slices/appointmentSlice";
-import dashboardSlice from "./slices/dashboardSlice";
 import employeeSlice from "./slices/employeeSlice";
 import attendanceSlice from "./slices/attendanceSlice";
 import salarySlice from "./slices/salarySlice";
@@ -55,7 +50,6 @@ import quotationSlice from "./slices/quotationSlice";
 import creditNoteSlice from "./slices/creditNoteSlice";
 import purchaseInvoiceSlice from "./slices/purchaseInvoiceSlice";
 import debitNoteSlice from "./slices/debitNoteSlice";
-import geoSlice from "./slices/geoSlice";
 import roleSlice from "./slices/roleSlice";
 import erpUserSlice from "./slices/userSlice";
 
@@ -80,11 +74,6 @@ const rootReducer = combineReducers({
   auth: authSlice,
   unique: uniqueSlice,
   header: headerSlice,
-  company: companySlice,
-  customer: customerSlice,
-  staff: staffSlice,
-  appointment: appointmentSlice,
-  dashboard: dashboardSlice,
   employee: employeeSlice,
   attendance: attendanceSlice,
   salary: salarySlice,
@@ -127,7 +116,6 @@ const rootReducer = combineReducers({
   creditNote: creditNoteSlice,
   purchaseInvoice: purchaseInvoiceSlice,
   debitNote: debitNoteSlice,
-  geo: geoSlice,
   role: roleSlice,
   erpUser: erpUserSlice,
 });

@@ -402,7 +402,9 @@ export function PaginatedSingleSelectBox({
         if (requestId !== requestIdRef.current) return;
 
         const incomingOptions = result?.options ?? [];
-        setOptions((prev) => (replace ? incomingOptions : mergeOptions(prev, incomingOptions, valueTypeRef.current)));
+        // Dedupe even on replace: duplicate values = duplicate React keys, which
+        // leave stale rows on screen when the next search replaces the list.
+        setOptions((prev) => mergeOptions(replace ? [] : prev, incomingOptions, valueTypeRef.current));
         setPage(nextPage);
         setHasNextPage(
           result?.hasNextPage ?? (result?.totalPages != null ? nextPage < result.totalPages : false),

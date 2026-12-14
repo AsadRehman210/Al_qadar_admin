@@ -18,10 +18,18 @@ export default function PermissionMatrix({ value = [], onChange }) {
     [],
   );
 
-  const toggle = (id, on) => {
+  // Add/Edit/Delete are useless without View (the user can't reach the page),
+  // so ticking any of them also ticks the module's View, and unticking View
+  // clears the rest of that module.
+  const toggle = (id, on, modIds = []) => {
     const next = new Set(selected);
     if (on) next.add(id);
     else next.delete(id);
+    const viewId = modIds.find((m) => m.endsWith(".view"));
+    if (viewId) {
+      if (on && id !== viewId) next.add(viewId);
+      if (!on && id === viewId) modIds.forEach((m) => next.delete(m));
+    }
     onChange(Array.from(next));
   };
 
@@ -88,7 +96,7 @@ export default function PermissionMatrix({ value = [], onChange }) {
                             key={s.id}
                             label={trPerm(s.title_key, s.title)}
                             enabled={selected.has(s.id)}
-                            onChange={(on) => toggle(s.id, on)}
+                            onChange={(on) => toggle(s.id, on, modIds)}
                             labelClass="text-sm text-slate-600 dark:text-white/80"
                           />
                         ))}

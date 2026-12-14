@@ -141,8 +141,8 @@ const UploadFilePreview = ({
               {fileType === "images"
                 ? t("upload_photo")
                 : fileType === "pdf"
-                ? "Upload PDF"
-                : "Upload File"}
+                ? t("upload_pdf", "Upload PDF")
+                : t("upload_file", "Upload File")}
             </p>
           </>
         )}

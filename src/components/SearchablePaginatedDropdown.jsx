@@ -429,7 +429,7 @@ export default function SearchablePaginatedDropdown({
       error = error?.[part];
       if (!error) break; // If no error found, break out of the loop
     }
-    return error?.message;
+    return error?.message || (error ? t("this_field_is_required") : null);
   };
 
   const errorMessage = getErrorMessage(); // Cache the error message to avoid multiple checks
@@ -457,7 +457,7 @@ export default function SearchablePaginatedDropdown({
       {name && (
         <input
           value={selected?.title || ""}
-          {...register(name, { required })}
+          {...register(name, { required: required ? (typeof required === "string" ? required : t("this_field_is_required")) : false })}
           className="absolute pointer-events-none -z-10 inset-0 opacity-0"
           type="text"
         />

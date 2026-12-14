@@ -51,7 +51,7 @@ const DebitNotes = () => {
       <div className="hidden dark:block absolute inset-0 bg-slate-900 z-0 overflow-hidden" />
       <div className="relative z-[1]">
         <div className="mb-6 flex flex-wrap items-center gap-4 dark:text-white">
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-3xl font-bold">{t("purchase:debit_notes")}</h1>
             <p className="text-mutedForeground text-sm mt-1">{t("purchase:debit_notes_desc")}</p>
           </div>

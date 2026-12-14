@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import Error from "images/icons/error.png";
 
 export default function FormTextarea({
@@ -21,6 +22,7 @@ export default function FormTextarea({
   onValueChange,
   wrapperClass,
 }) {
+  const { t } = useTranslation();
   const isControlled = typeof register !== "function";
 
   const getErrorMessage = () => {
@@ -31,7 +33,9 @@ export default function FormTextarea({
       error = error?.[part];
       if (!error) break;
     }
-    return error?.message;
+    // `required` passed as `true` gives an empty message — fall back to the
+    // generic text, like FormInput, so the user sees why the form did not submit.
+    return error?.message || (error ? t("this_field_is_required") : null);
   };
 
   return (
@@ -61,7 +65,9 @@ export default function FormTextarea({
               onChange: (e) => onValueChange?.(e.target.value),
             }
           : register(name, {
-              required,
+              required: required
+                ? (typeof required === "string" ? required : t("this_field_is_required"))
+                : false,
               minLength,
               maxLength,
               pattern,

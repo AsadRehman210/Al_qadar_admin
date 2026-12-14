@@ -157,7 +157,7 @@ const AddBankAccount = () => {
             />
             <FormInput label={t("finance:bank_name")} name="bankName" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} errors={errors} />
             <FormInput label={t("finance:iban")} name="accountNumber" pattern={/[A-Za-z0-9]/} minLength={8} maxLength={24} register={register} errors={errors} />
-            <FormInput label={t("finance:balance")} name="openingBalance" type="number" min={0} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} disabled={!!id} />
+            <FormInput label={t("finance:opening_balance")} name="openingBalance" type="number" min={0} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} disabled={!!id} />
             <FormInput label={t("finance:currency")} name="currency" pattern={/[A-Za-z]/} minLength={3} maxLength={3} register={register} errors={errors} required disabled={!!id} />
           </div>
           <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-200 dark:border-white/20">

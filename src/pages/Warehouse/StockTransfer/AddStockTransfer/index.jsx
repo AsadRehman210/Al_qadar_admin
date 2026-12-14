@@ -82,7 +82,10 @@ const TransferLineRow = ({
     erpGet(`${erpUrls.stockBatches}?${query}`)
       .then((res) => {
         if (cancelled) return;
-        setBatchOptionsRaw(res?.success ? res.result || [] : []);
+        // Stock held by open sale invoices is not free: use availableQty.
+        setBatchOptionsRaw(
+          (res?.success ? res.result || [] : []).map((b) => ({ ...b, remainingQty: Number(b.availableQty ?? b.remainingQty) || 0 }))
+        );
       })
       .catch(() => {
         if (!cancelled) setBatchOptionsRaw([]);

@@ -124,7 +124,7 @@ const Approvals = ({ stage = "manager" }) => {
 
   const pending = requests.map((r) => ({
     ...r,
-    typeName: requestTypeById(r.type)?.name || r.type,
+    typeName: t(requestTypeById(r.type)?.name || r.type, { ns: "translation" }),
   }));
 
   const totalPages = Math.ceil((totalRecords || 0) / selRows.id) || 1;

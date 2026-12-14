@@ -284,7 +284,7 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           setSelected={(v) => setSelDept(v?.id ? v : null)}
           name="departmentId"
           valueKey="id"
-          register={register}
+          register={register} errors={errors}
           setValue={setValue}
           trigger={trigger}
           required
@@ -297,7 +297,7 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           setSelected={onSelectRole}
           name="designationId"
           valueKey="id"
-          register={register}
+          register={register} errors={errors}
           setValue={setValue}
           trigger={trigger}
           required
@@ -380,7 +380,7 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           setSelected={setSelEmpType}
           name="employment_type"
           valueKey="id"
-          register={register}
+          register={register} errors={errors}
           setValue={setValue}
           trigger={trigger}
           required

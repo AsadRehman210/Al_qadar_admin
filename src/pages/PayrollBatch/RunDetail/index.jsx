@@ -288,7 +288,7 @@ const RunDetail = () => {
             icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg" />
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-[200px]">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold tracking-tight">{run.runNumber}</h1>
               <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
@@ -356,7 +356,7 @@ const RunDetail = () => {
 
         {/* Tabs */}
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
-          <div className="flex gap-1 mb-6 bg-slate-100 dark:bg-white/5 rounded-xl p-1 w-fit">
+          <div className="flex gap-1 mb-6 bg-slate-100 dark:bg-white/5 rounded-xl p-1 w-fit max-w-full overflow-x-auto whitespace-nowrap">
             {TABS.map((tab) => (
               <button
                 key={tab.id}

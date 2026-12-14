@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
@@ -16,8 +16,7 @@ import {
   bloodGroupOptions,
   maritalStatusOptions,
 } from "global/constant";
-import { erpGet, buildQuery } from "api/erpClient";
-import { erpUrls } from "global/config";
+import { loadCountries, findCountryByName } from "global/dropdownLoaders";
 
 const isSaudiOption = (opt) =>
   String(opt?.value || "").toUpperCase() === "SA" ||
@@ -86,15 +85,7 @@ const PersonalDetails = ({ setSelectedIndex, setValidValues, existing }) => {
   const isSaudi = isSaudiOption(selNationality);
   const showWorkPermit = !!selNationality && !isSaudi;
 
-  const loadNationalityOptions = useCallback(async ({ page, size, search }) => {
-    const query = buildQuery({ page, limit: size, search });
-    const res = await erpGet(`${erpUrls.countries}?${query}`);
-    if (!res?.success) return { options: [], hasNextPage: false };
-    return {
-      options: (res.result || []).map((c) => ({ value: c.id, label: c.name })),
-      hasNextPage: page < (res.total_pages || 0),
-    };
-  }, []);
+  const loadNationalityOptions = useMemo(() => loadCountries(), []);
 
   const handleNationalityChange = (opt) => {
     setNationalityId(opt?.value ?? null);
@@ -107,23 +98,13 @@ const PersonalDetails = ({ setSelectedIndex, setValidValues, existing }) => {
   useEffect(() => {
     if (!existing?.nationality) return;
     let cancelled = false;
-    const query = buildQuery({ search: existing.nationality, limit: 5 });
-    erpGet(`${erpUrls.countries}?${query}`).then((res) => {
-      if (cancelled || !res?.success) return;
-      const match =
-        (res.result || []).find((c) => c.name === existing.nationality) ||
-        (res.result || []).find(
-          (c) => c.name?.toLowerCase() === String(existing.nationality).toLowerCase(),
-        );
-      if (match) {
-        setNationalityId(match.id);
-        setNationalityLabel(match.name);
-        setValue("nationality", match.name);
-      } else {
-        setNationalityId(existing.nationality);
-        setNationalityLabel(existing.nationality);
-        setValue("nationality", existing.nationality);
-      }
+    findCountryByName(existing.nationality).then((match) => {
+      if (cancelled) return;
+      // Unknown/old text stays as typed so it is not lost on the next save.
+      const label = match?.label || existing.nationality;
+      setNationalityId(match?.value || existing.nationality);
+      setNationalityLabel(label);
+      setValue("nationality", label);
     });
     return () => {
       cancelled = true;

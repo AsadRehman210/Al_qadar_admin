@@ -66,7 +66,7 @@ const SupplyInvoicesTab = ({ supplier }) => {
       </h4>
 
       <div className="flex flex-wrap items-center gap-3 p-3 mb-4 rounded-md border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/5">
-        <div className="w-72">
+        <div className="w-full sm:w-72">
           <DateRangePicker
             value={dateRange.from || dateRange.to ? dateRange : undefined}
             onChange={(range) => { setDateRange(range || { from: undefined, to: undefined }); setPage(1); }}

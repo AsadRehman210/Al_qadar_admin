@@ -120,7 +120,7 @@ const TaskTemplates = () => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 hover:text-teal-700 dark:bg-white/10 dark:border-white/20 dark:hover:text-teal-300"
             iconClass="!text-lg"
           />
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-3xl font-bold tracking-tight">{t("hrhub:manage_checklist")}</h1>
             <p className="text-mutedForeground">{t("hrhub:manage_checklist_desc")}</p>
           </div>

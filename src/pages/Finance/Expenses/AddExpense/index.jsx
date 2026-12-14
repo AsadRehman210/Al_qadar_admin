@@ -32,7 +32,7 @@ const AddExpense = () => {
   const [selExpense, setSelExpense] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const { register, handleSubmit } = useForm({
+  const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: { date: localTodayIso(), category: "", description: "", amount: "" },
   });
 
@@ -45,7 +45,7 @@ const AddExpense = () => {
 
   const onSubmit = async (data) => {
     if (!selBank?.id || !selExpense?.id) {
-      toast.error(t("finance:invalid_data"));
+      toast.error(t("finance:err_bank_and_expense"));
       return;
     }
     setSubmitting(true);
@@ -92,12 +92,12 @@ const AddExpense = () => {
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
         >
           <div className="grid md:grid-cols-2 gap-6">
-            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={localTodayIso()} />
-            <FormInput label={t("finance:category")} name="category" pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={200} register={register} required />
+            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} errors={errors} required max={localTodayIso()} />
+            <FormInput label={t("finance:category")} name="category" pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={200} register={register} errors={errors} required />
             <div className="md:col-span-2">
-              <FormInput label={t("description")} name="description" maxLength={500} register={register} />
+              <FormInput label={t("description")} name="description" maxLength={500} register={register} errors={errors} />
             </div>
-            <FormInput label={t("finance:amount")} name="amount" type="number" step="0.01" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} required />
+            <FormInput label={t("finance:amount")} name="amount" type="number" step="0.01" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} required />
             <ApiSelectDropdown label={t("finance:bank_title")} loadOptions={bankLoader} selected={selBank || {}} setSelected={(v) => setSelBank(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
             <ApiSelectDropdown label={t("finance:category")} loadOptions={expenseLoader} selected={selExpense || {}} setSelected={(v) => setSelExpense(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
           </div>

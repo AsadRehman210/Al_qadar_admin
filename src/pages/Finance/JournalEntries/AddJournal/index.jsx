@@ -35,7 +35,7 @@ const AddJournal = () => {
   const [lines, setLines] = useState([emptyLine(), emptyLine()]);
   const [submitting, setSubmitting] = useState(false);
 
-  const { register, handleSubmit } = useForm({
+  const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: { date: localTodayIso(), memo: "" },
   });
 
@@ -108,8 +108,8 @@ const AddJournal = () => {
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
         >
           <div className="grid md:grid-cols-2 gap-6 mb-6">
-            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={localTodayIso()} />
-            <FormInput label={t("finance:memo")} name="memo" maxLength={500} register={register} />
+            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} errors={errors} required max={localTodayIso()} />
+            <FormInput label={t("finance:memo")} name="memo" maxLength={500} register={register} errors={errors} />
           </div>
 
           <div className="flex items-center justify-between mb-3">

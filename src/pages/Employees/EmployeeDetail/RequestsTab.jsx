@@ -79,7 +79,7 @@ const RequestsTab = ({ data }) => {
                     className="border-b border-slate-100 dark:border-white/10 last:border-b-0 hover:bg-slate-50/50 dark:hover:bg-white/5"
                   >
                     <td className="py-2.5 px-4 text-slate-800 dark:text-white/90">{r.requestNumber}</td>
-                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{requestTypeById(r.type)?.name || r.type}</td>
+                    <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{t(requestTypeById(r.type)?.name || r.type, { ns: "translation" })}</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{r.summary}</td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">{r.createdAt ? formatDisplayDate(r.createdAt) : ""}</td>
                     <td className="py-2.5 px-4">

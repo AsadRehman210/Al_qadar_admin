@@ -245,5 +245,17 @@
   "replace": "استبدال",
   "already_marked_title": "الحضور مسجل بالفعل",
   "policy_name_error": "اسم السياسة مطلوب (حرفان على الأقل).",
-  "policy_name_placeholder": "مثال: سياسة المكتب القياسية"
+  "policy_name_placeholder": "مثال: سياسة المكتب القياسية",
+  "check_in_required_present": "وقت الحضور مطلوب عندما تكون الحالة حاضر",
+  "checkout_after_checkin": "يجب أن يكون وقت الانصراف في وقت الحضور أو بعده",
+  "end_after_start": "يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده",
+  "already_marked_desc": "لدى هذا الموظف حضور مسجل لهذا التاريخ. هل تريد استبداله بهذه التفاصيل؟",
+  "implemented_not_future": "لا يمكن أن يكون تاريخ التطبيق في المستقبل",
+  "salary_days_range": "يجب أن تكون أيام حساب الراتب بين 1 و31",
+  "update_failed": "تعذر تحديث الحضور",
+  "late_early": "تأخير / انصراف مبكر",
+  "late": "تأخير",
+  "early": "مبكر",
+  "approve_excuse": "وافق المدير (خصم العذر)",
+  "approved": "معتمد"
 }

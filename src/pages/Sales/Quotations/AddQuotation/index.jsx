@@ -251,7 +251,7 @@ const AddQuotation = () => {
         <div className="mb-6 flex flex-wrap items-center gap-4 dark:text-white">
           <Button type="button" onClick={() => navigate("/quotation")} icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 dark:bg-white/10 dark:border-white/20" iconClass="!text-lg" />
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-3xl font-bold">{isEdit ? t("edit") : t("sales:add_quotation")}</h1>
           </div>
         </div>
@@ -405,7 +405,7 @@ const AddQuotation = () => {
                   </p>
                 </div>
                 <div className="p-5 sm:p-6 space-y-1">
-                  <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-white/10 -mx-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-white/10 -mx-1">
                     <div className="px-4 py-3 text-center">
                       <p className="mb-1 text-xs font-medium text-slate-500 dark:text-white/55">{t("sales:subtotal")}</p>
                       <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">{fmtMoney(subtotal)} SAR</p>
@@ -473,7 +473,10 @@ function LineRow({ index, sr, register, setValue, itemLoader, itemDetails, wareh
     erpGet(`${erpUrls.stockBatches}?${query}`)
       .then((res) => {
         if (cancelled) return;
-        setBatchOptionsRaw(res?.success ? res.result || [] : []);
+        // Stock held by open sale invoices is not free: use availableQty.
+        setBatchOptionsRaw(
+          (res?.success ? res.result || [] : []).map((b) => ({ ...b, remainingQty: Number(b.availableQty ?? b.remainingQty) || 0 }))
+        );
       })
       .finally(() => {
         if (!cancelled) setBatchesLoading(false);

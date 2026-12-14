@@ -78,7 +78,7 @@ const Requests = () => {
 
   const list = requests.map((r) => ({
     ...r,
-    typeName: requestTypeById(r.type)?.name || r.type,
+    typeName: t(requestTypeById(r.type)?.name || r.type, { ns: "translation" }),
     managerName: r.managerName || "HR",
   }));
 

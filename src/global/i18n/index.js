@@ -62,6 +62,8 @@ import performanceEN from "./locales/en/performance.json";
 import performanceAR from "./locales/ar/performance.json";
 import recruitmentEN from "./locales/en/recruitment.json";
 import recruitmentAR from "./locales/ar/recruitment.json";
+import reportsEN from "./locales/en/reports.json";
+import reportsAR from "./locales/ar/reports.json";
 
 const resources = {
   en: {
@@ -70,6 +72,7 @@ const resources = {
     assetSelection: assetSelectionEN,
     documents: documentsEN,
     dashboard: dashboardEN,
+    reports: reportsEN,
     employees: employeesEN,
     attendance: attendanceEN,
     salary: salaryEN,
@@ -103,6 +106,7 @@ const resources = {
     assetSelection: assetSelectionAR,
     documents: documentsAR,
     dashboard: dashboardAR,
+    reports: reportsAR,
     employees: employeesAR,
     attendance: attendanceAR,
     salary: salaryAR,
@@ -142,6 +146,7 @@ i18n.use(initReactI18next).init({
     "assetSelection",
     "documents",
     "dashboard",
+    "reports",
     "employees",
     "attendance",
     "salary",

@@ -160,7 +160,7 @@ const AddProduct = () => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-teal-700 dark:bg-white/10 dark:border-white/20 dark:text-white/90 dark:hover:bg-white/20 dark:hover:text-teal-300 transition-all duration-250"
             iconClass="!text-lg"
           />
-          <div className="flex flex-col space-y-2 min-w-0 flex-1">
+          <div className="flex flex-col space-y-2 min-w-[200px] flex-1">
             <h1 className="text-3xl font-bold tracking-tight">
               {id ? t("product:edit_product") : t("product:add_product")}
             </h1>
@@ -191,7 +191,7 @@ const AddProduct = () => {
               setSelected={handleCategorySelect}
               valueKey="id"
               name="categoryId"
-              register={register}
+              register={register} errors={errors}
               setValue={setValue}
               trigger={trigger}
               required

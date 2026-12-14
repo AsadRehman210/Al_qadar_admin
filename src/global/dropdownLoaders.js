@@ -141,3 +141,20 @@ export const recordLoader = (url, labelOf, extra) =>
   makeLoader(url, (r) => ({ ...r, value: r.id, label: labelOf(r) }), extra);
 export const recordById = (url, labelOf) => byId(url, (r) => ({ ...r, value: r.id, label: labelOf(r) }));
 export const supplierById = recordById(erpUrls.suppliers, (s) => s.name);
+
+// -- Country / City (/geo, static reference data served by the backend) ------
+// Both use the country/city *name* as the label; a country's value is its ISO
+// code (what the cities endpoint needs), a city's value is its name.
+const geoOption = (c) => ({ value: c.id, label: c.name });
+export const loadCountries = () => makeLoader(erpUrls.countries, geoOption);
+export const loadCities = (countryCode) =>
+  countryCode
+    ? makeLoader(`${erpUrls.countries}/${encodeURIComponent(countryCode)}/cities`, geoOption)
+    : async () => ({ options: [], hasNextPage: false });
+/** Saved country name -> its option ({ value: ISO code, label }), or null. */
+export const findCountryByName = async (name) => {
+  const needle = String(name || "").trim().toLowerCase();
+  if (!needle) return null;
+  const { options } = await loadCountries()({ page: 1, size: 20, search: name.trim() });
+  return options.find((o) => o.label.toLowerCase() === needle) || null;
+};

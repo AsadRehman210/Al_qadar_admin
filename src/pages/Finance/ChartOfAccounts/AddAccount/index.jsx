@@ -59,7 +59,7 @@ const AddAccount = () => {
     [id],
   );
 
-  const { register, handleSubmit, reset } = useForm({ defaultValues: { code: "", name: "" } });
+  const { register, handleSubmit, formState: { errors }, reset } = useForm({ defaultValues: { code: "", name: "" } });
 
   useEffect(() => {
     if (existing) {
@@ -156,8 +156,8 @@ const AddAccount = () => {
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
         >
           <div className="grid md:grid-cols-2 gap-6">
-            <FormInput label={t("finance:account_code")} name="code" pattern={/[A-Za-z0-9\-_/]/} minLength={2} maxLength={50} register={register} required disabled={!!id} />
-            <FormInput label={t("finance:account_name")} name="name" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} required />
+            <FormInput label={t("finance:account_code")} name="code" pattern={/[A-Za-z0-9\-_/]/} minLength={2} maxLength={50} register={register} errors={errors} required disabled={!!id} />
+            <FormInput label={t("finance:account_name")} name="name" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} errors={errors} required />
 
             {/* Account Type */}
             <SelectDropdown
@@ -189,7 +189,7 @@ const AddAccount = () => {
               loadOptions={parentLoader}
               selected={selParent || {}}
               setSelected={(v) => setSelParent(v?.id ? v : null)}
-              placeholder="— None (root account) —"
+              placeholder={t("finance:none_root_account", "— None (root account) —")}
               hideClear={!!id}
               disabled={!!id}
               classes="!h-[46px] !rounded-lg"

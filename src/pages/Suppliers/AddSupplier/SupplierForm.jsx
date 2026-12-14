@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { erpGet, buildQuery } from "api/erpClient";
-import { erpUrls } from "global/config";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import PhoneNumberInput from "components/PhoneNumberInput";
-import PaginatedSelectBox from "components/PaginatedSelectBox";
+import CountryCitySelect from "components/CountryCitySelect";
 import {
   supplierTypeOptions,
   supplierStatusOptions,
@@ -42,91 +40,14 @@ const SupplierForm = ({ existing }) => {
     setSelStatus(opt);
   }, [statusVal]);
 
-  // Country -> City, both backed by the /geo endpoints via PaginatedSelectBox
-  // — identical pattern to Customer's BasicInfoTab. The City box remounts
-  // (via `key`) whenever the country changes so it starts a clean page-1
-  // load against the new country instead of carrying over stale options.
-  const [countryId, setCountryId] = useState(null);
-  const [countryLabel, setCountryLabel] = useState(null);
-  const [cityId, setCityId] = useState(null);
-  const [cityLabel, setCityLabel] = useState(null);
-
-  const handleCountryChange = (opt) => {
-    setCountryId(opt?.value ?? null);
-    setCountryLabel(opt?.label ?? null);
-    setValue("country", opt?.label || "");
-    setCityId(null);
-    setCityLabel(null);
-    setValue("city", "");
+  // Country -> City: shared paginated + searchable picker (components/
+  // CountryCitySelect). The form keeps the plain names in "country"/"city".
+  const countryVal = watch("country");
+  const cityVal = watch("city");
+  const handleGeoChange = ({ country, city }) => {
+    setValue("country", country, { shouldDirty: true });
+    setValue("city", city, { shouldDirty: true });
   };
-
-  const handleCityChange = (opt) => {
-    setCityId(opt?.value ?? null);
-    setCityLabel(opt?.label ?? null);
-    setValue("city", opt?.label || "");
-  };
-
-  const loadCountryOptions = useCallback(async ({ page, size, search }) => {
-    const query = buildQuery({ page, limit: size, search });
-    const res = await erpGet(`${erpUrls.countries}?${query}`);
-    if (!res?.success) return { options: [], hasNextPage: false };
-    return {
-      options: (res.result || []).map((c) => ({ value: c.id, label: c.name })),
-      hasNextPage: page < (res.total_pages || 0),
-    };
-  }, []);
-
-  const loadCityOptions = useCallback(
-    async ({ page, size, search }) => {
-      if (!countryId) return { options: [], hasNextPage: false };
-      const query = buildQuery({ page, limit: size, search });
-      const res = await erpGet(`${erpUrls.countries}/${countryId}/cities?${query}`);
-      if (!res?.success) return { options: [], hasNextPage: false };
-      return {
-        options: (res.result || []).map((c) => ({ value: c.id, label: c.name })),
-        hasNextPage: page < (res.total_pages || 0),
-      };
-    },
-    [countryId],
-  );
-
-  // Hydrate the two cascading pickers from a fetched supplier (edit mode) —
-  // only the country/city *names* are stored on the supplier record, so
-  // resolve each back to a real option (id + label) via a one-off search
-  // against the same /geo endpoints.
-  useEffect(() => {
-    if (!existing?.country) return;
-    let cancelled = false;
-    const query = buildQuery({ search: existing.country, limit: 5 });
-    erpGet(`${erpUrls.countries}?${query}`).then((res) => {
-      if (cancelled || !res?.success) return;
-      const match = (res.result || []).find((c) => c.name === existing.country);
-      if (match) {
-        setCountryId(match.id);
-        setCountryLabel(match.name);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [existing]);
-
-  useEffect(() => {
-    if (!existing?.city || !countryId) return;
-    let cancelled = false;
-    const query = buildQuery({ search: existing.city, limit: 5 });
-    erpGet(`${erpUrls.countries}/${countryId}/cities?${query}`).then((res) => {
-      if (cancelled || !res?.success) return;
-      const match = (res.result || []).find((c) => c.name === existing.city);
-      if (match) {
-        setCityId(match.id);
-        setCityLabel(match.name);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [existing, countryId]);
 
   return (
     <div className="space-y-2">
@@ -187,34 +108,15 @@ const SupplierForm = ({ existing }) => {
           errors={errors}
           maxLength={100}
         />
-        <div>
-          <PaginatedSelectBox
-            label={t("suppliers:country")}
-            loadOptions={loadCountryOptions}
-            value={countryId}
-            selectedOption={countryId ? { value: countryId, label: countryLabel } : null}
-            onOptionChange={handleCountryChange}
-            placeholder={t("suppliers:select_country", { defaultValue: "Select country" })}
-          />
-          <input type="hidden" {...register("country")} />
-        </div>
-        <div>
-          <PaginatedSelectBox
-            key={countryId || "none"}
-            label={t("suppliers:city")}
-            loadOptions={loadCityOptions}
-            value={cityId}
-            selectedOption={cityId ? { value: cityId, label: cityLabel } : null}
-            onOptionChange={handleCityChange}
-            disabled={!countryId}
-            placeholder={
-              countryId
-                ? t("suppliers:select_city", { defaultValue: "Select city" })
-                : t("suppliers:select_country_first", { defaultValue: "Select a country first" })
-            }
-          />
-          <input type="hidden" {...register("city")} />
-        </div>
+        <CountryCitySelect
+          boxLabel
+          ns="suppliers"
+          country={countryVal}
+          city={cityVal}
+          onChange={handleGeoChange}
+        />
+        <input type="hidden" {...register("country")} />
+        <input type="hidden" {...register("city")} />
 
         <SelectDropdown
           label={t("suppliers:supplier_type")}

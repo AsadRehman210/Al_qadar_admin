@@ -212,5 +212,6 @@
   "max_refund_hint": "Max",
   "no_refund_history": "No refunds recorded.",
   "all_delivery_status": "All Delivery Status",
-  "all_payment_status": "All Payment Status"
+  "all_payment_status": "All Payment Status",
+  "original_invoice_required": "Please select the original sale invoice"
 }

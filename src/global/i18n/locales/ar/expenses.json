@@ -79,5 +79,7 @@
   "action_failed": "فشل الإجراء.",
   "approve_success": "تمت الموافقة على المصروف.",
   "reject_success": "تم رفض المصروف.",
-  "no_manager_assigned": "لا يوجد مدير معين"
+  "no_manager_assigned": "لا يوجد مدير معين",
+  "currency_required": "العملة مطلوبة",
+  "confirm_reimburse": "تعليم هذا المصروف كمسترد؟ يتم ترحيل الدفعة إلى المالية."
 }

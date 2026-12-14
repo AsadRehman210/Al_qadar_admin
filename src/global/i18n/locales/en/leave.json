@@ -123,5 +123,6 @@
   "incl_carried": "incl.",
   "carried_forward": "carried fwd",
   "encashable_hint": "Unused days of this (paid) leave are paid out in the final settlement when the employee leaves.",
-  "encashable": "Encashable on exit"
+  "encashable": "Encashable on exit",
+  "step_skipped": "Skipped"
 }

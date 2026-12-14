@@ -38,6 +38,12 @@ const BankCash = () => {
   }, [dispatch, filters.page, selRows.id, filters.search]);
 
   const filtered = useMemo(() => accounts, [accounts]);
+  // Default Cash on Hand / Bank - Main without an opening balance yet: every
+  // payroll / supplier / loan payment from them is refused until it's set.
+  const unsetDefaults = useMemo(
+    () => (accounts || []).filter((a) => a.isSystem && !a.openingBalanceDate),
+    [accounts],
+  );
   const totalPages = Math.max(1, Math.ceil((total || 0) / selRows.id));
 
   return (
@@ -59,6 +65,23 @@ const BankCash = () => {
     >
       {checkRoleAuth(view_finance_bank) && (
         <>
+          {!loading && unsetDefaults.length > 0 && (
+            <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-500/10 dark:text-amber-100">
+              <p className="font-semibold">{t("finance:opening_balance_banner_title")}</p>
+              <p className="mt-1">{t("finance:opening_balance_banner_desc")}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {unsetDefaults.map((a) => (
+                  <Link
+                    key={a.id}
+                    to={`/finance/bank-cash/account/${a.id}?openingBalance=1`}
+                    className="inline-flex items-center rounded-lg bg-white px-3 py-1.5 font-medium text-teal-700 border border-amber-300 hover:bg-teal-50 dark:bg-white/10 dark:text-teal-300 dark:border-white/20"
+                  >
+                    {t("finance:set_opening_balance")} — {a.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="mb-6 max-w-md">
             <SearchInput
               placeholder={t("finance:search_placeholder")}
@@ -105,13 +128,24 @@ const BankCash = () => {
                         >
                           {row.name}
                         </Link>
+                        {row.isSystem && (
+                          <span
+                            className="ms-2 inline-flex items-center rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300"
+                            title={t("finance:default_account_hint")}
+                          >
+                            {t("finance:default_account")}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-4 align-middle">{row.bankName || "—"}</td>
                       <td className="px-4 py-4 align-middle font-mono text-xs">
                         {row.accountNumber || "—"}
                       </td>
                       <td className="px-4 py-4 align-middle">{row.type}</td>
-                      <td className="px-4 py-4 align-middle text-end tabular-nums font-semibold">
+                      <td
+                        className={`px-4 py-4 align-middle text-end tabular-nums font-semibold ${Number(row.currentBalance) < 0 ? "text-red-600 dark:text-red-400" : ""}`}
+                        title={Number(row.currentBalance) < 0 ? t("finance:negative_balance_hint") : undefined}
+                      >
                         {formatAmount(row.currentBalance)} {row.currency}
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>

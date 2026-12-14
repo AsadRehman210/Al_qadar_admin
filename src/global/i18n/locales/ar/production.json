@@ -99,5 +99,7 @@
   "renew_notes": "تجديد {{lot}} ({{reason}})",
   "quarantine_lot": "دفعة غير قابلة للبيع",
   "quarantine_cost": "تكلفة دفعة غير قابلة للبيع",
-  "quarantine_cost_included": "يشمل تكلفة دفعة غير قابلة للبيع {{amount}} ({{unit}} × {{qty}})."
+  "quarantine_cost_included": "يشمل تكلفة دفعة غير قابلة للبيع {{amount}} ({{unit}} × {{qty}}).",
+  "other_cost_pair": "يجب تعبئة الوصف والمبلغ معاً",
+  "expiry_after_scheduled": "يجب أن يكون في التاريخ المجدول أو بعده"
 }

@@ -1,5 +1,6 @@
 import { formatDisplayDate } from "global/helper";
 import { useState, useMemo, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router";
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from "@headlessui/react";
@@ -29,11 +30,19 @@ import TableState from "components/TableState";
 import SelectDropdown from "components/SelectDropdown";
 import DateField from "components/DateField";
 import { useListFilters } from "hooks/useListFilters";
+import { tenantCurrency } from "global/currency";
+import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine } from "recharts";
+
+const compactNum = (n) => new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(parseFloat(n) || 0);
+
+// Every amount here is in the signed-in tenant's own currency (Account.currency),
+// never a hard-coded SAR.
+const money = (v) => formatMoneyWithCurrency(v, tenantCurrency());
 
 // -- Shared helpers ------------------------------------------------------------
 const inputCls = "h-9 px-3 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900 dark:text-white";
 const sectionTitle = "font-semibold text-slate-900 dark:text-white text-base mb-4";
-const TH = ({ children }) => <th className="px-4 py-3 text-left text-xs font-medium text-slate-500 dark:text-white/40">{children}</th>;
+const TH = ({ children }) => <th className="px-4 py-3 text-start text-xs font-medium text-slate-500 dark:text-white/40">{children}</th>;
 const TD = ({ children, className = "" }) => <td className={`px-4 py-3 text-sm text-slate-700 dark:text-white/80 ${className}`}>{children}</td>;
 
 const SummaryCard = ({ label, value, sub, color = "teal" }) => {
@@ -54,8 +63,16 @@ const SummaryCard = ({ label, value, sub, color = "teal" }) => {
   );
 };
 
+// Aging bucket labels double as identifiers (agingBucketOf returns them), so
+// they are only translated at display time.
+const AGING_KEYS = { "0–30 days": "bucket_0_30", "31–60 days": "bucket_31_60", "61–90 days": "bucket_61_90", "90+ days": "bucket_90_plus" };
+const agingLabel = (t, b) => t(`reports:${AGING_KEYS[b] || b}`, { defaultValue: b });
+const expiryLabel = (t, b) => (b ? t(`reports:expiry_${b.key}`, { defaultValue: b.label }) : "");
+const enumLabel = (t, prefix, v) => t(`reports:${prefix}_${String(v || "").toLowerCase().replace(/[\s-]+/g, "_")}`, { defaultValue: v });
+
 // -- HR Reports Tab ------------------------------------------------------------
 const HRReport = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const hr = useSelector(showHrOverview);
   const loading = useSelector(showHrOverviewLoading);
@@ -82,16 +99,16 @@ const HRReport = () => {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <SummaryCard label="Total Employees" value={hr.totalEmployees} color="teal" />
-        <SummaryCard label="Active" value={hr.activeEmployees} color="blue" />
-        <SummaryCard label="On Probation" value={hr.onProbation} color="amber" />
-        <SummaryCard label="Present Today" value={hr.presentToday} color="emerald" />
-        <SummaryCard label="Absent Today" value={hr.absentToday} color="red" />
+        <SummaryCard label={t("reports:total_employees")} value={hr.totalEmployees} color="teal" />
+        <SummaryCard label={t("reports:active")} value={hr.activeEmployees} color="blue" />
+        <SummaryCard label={t("reports:on_probation")} value={hr.onProbation} color="amber" />
+        <SummaryCard label={t("reports:present_today")} value={hr.presentToday} color="emerald" />
+        <SummaryCard label={t("reports:absent_today")} value={hr.absentToday} color="red" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-          <h4 className={sectionTitle}>Headcount by Department</h4>
+          <h4 className={sectionTitle}>{t("reports:headcount_by_department")}</h4>
           <div className="space-y-3">
             {hr.byDepartment.map((d) => (
               <div key={d.departmentId} className="flex items-center gap-3">
@@ -99,34 +116,34 @@ const HRReport = () => {
                 <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                   <div className="h-full bg-teal-400 rounded-full" style={{ width: `${Math.round((d.count / maxDept) * 100)}%` }} />
                 </div>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-right">{d.count}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-end">{d.count}</span>
               </div>
             ))}
           </div>
         </div>
 
         <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-          <h4 className={sectionTitle}>Employment Status</h4>
+          <h4 className={sectionTitle}>{t("reports:employment_status")}</h4>
           <div className="space-y-3">
             {hr.byStatus.map((s) => (
               <div key={s.status} className="flex items-center gap-3">
-                <span className="text-sm text-slate-600 dark:text-white/70 w-36 shrink-0 capitalize">{s.status}</span>
+                <span className="text-sm text-slate-600 dark:text-white/70 w-36 shrink-0 capitalize">{enumLabel(t, "emp_status", s.status)}</span>
                 <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                   <div className="h-full bg-blue-400 rounded-full" style={{ width: `${Math.round((s.count / hr.totalEmployees) * 100)}%` }} />
                 </div>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-right">{s.count}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-end">{s.count}</span>
               </div>
             ))}
           </div>
-          <h4 className={`${sectionTitle} mt-6`}>Employment Type</h4>
+          <h4 className={`${sectionTitle} mt-6`}>{t("reports:employment_type")}</h4>
           <div className="space-y-3">
             {hr.byEmploymentType.map((s) => (
               <div key={s.type} className="flex items-center gap-3">
-                <span className="text-sm text-slate-600 dark:text-white/70 w-36 shrink-0 capitalize">{s.type}</span>
+                <span className="text-sm text-slate-600 dark:text-white/70 w-36 shrink-0 capitalize">{enumLabel(t, "emp_type", s.type)}</span>
                 <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                   <div className="h-full bg-purple-400 rounded-full" style={{ width: `${Math.round((s.count / hr.totalEmployees) * 100)}%` }} />
                 </div>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-right">{s.count}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-end">{s.count}</span>
               </div>
             ))}
           </div>
@@ -138,6 +155,7 @@ const HRReport = () => {
 
 // -- Inventory Reports Tab -----------------------------------------------------
 const InventoryReport = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const overview = useSelector(showInventoryOverview);
@@ -147,7 +165,7 @@ const InventoryReport = () => {
 
   useEffect(() => {
     dispatch(fetchInventoryOverview());
-    dispatch(fetchStock({ limit: 500 }));
+    dispatch(fetchStock({ limit: 1000 }));
   }, [dispatch]);
 
   const lowStock = useMemo(() => stockRows.filter((r) => r.status === "low_stock"), [stockRows]);
@@ -159,19 +177,19 @@ const InventoryReport = () => {
         <SkeletonCards count={4} columns="grid-cols-2 md:grid-cols-4" />
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <SummaryCard label="Total SKUs" value={overview?.totalSkus ?? 0} color="teal" />
-          <SummaryCard label="Total Units" value={(overview?.totalUnits ?? 0).toLocaleString()} color="blue" />
-          <SummaryCard label="Stock Value" value={formatMoneyWithCurrency(overview?.totalStockValue)} color="purple" sub="at cost price" />
-          <SummaryCard label="Low / Out" value={`${overview?.lowStockCount ?? 0} / ${overview?.outOfStockCount ?? 0}`} color={(overview?.outOfStockCount || 0) > 0 ? "red" : "amber"} />
+          <SummaryCard label={t("reports:total_skus")} value={overview?.totalSkus ?? 0} color="teal" />
+          <SummaryCard label={t("reports:total_units")} value={(overview?.totalUnits ?? 0).toLocaleString()} color="blue" />
+          <SummaryCard label={t("reports:stock_value")} value={money(overview?.totalStockValue)} color="purple" sub={t("reports:at_cost_price")} />
+          <SummaryCard label={t("reports:low_out")} value={`${overview?.lowStockCount ?? 0} / ${overview?.outOfStockCount ?? 0}`} color={(overview?.outOfStockCount || 0) > 0 ? "red" : "amber"} />
         </div>
       )}
 
       {lowStock.length > 0 && (
         <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl p-5">
-          <h4 className="font-semibold text-amber-800 dark:text-amber-300 mb-3">? Low Stock Items ({lowStock.length})</h4>
+          <h4 className="font-semibold text-amber-800 dark:text-amber-300 mb-3">⚠ {t("reports:low_stock_items", { count: lowStock.length })}</h4>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="border-b border-amber-200"><TH>SKU</TH><TH>Product</TH><TH>Qty</TH><TH>Min Qty</TH></tr></thead>
+              <thead><tr className="border-b border-amber-200"><TH>{t("reports:sku")}</TH><TH>{t("reports:product")}</TH><TH>{t("reports:qty")}</TH><TH>{t("reports:min_qty")}</TH></tr></thead>
               <tbody>
                 {lowStock.map((r) => (
                   <tr key={r.variantId} className="border-b border-amber-100 cursor-pointer hover:bg-amber-100/50" onClick={() => navigate(`/inventory/stock/detail/${r.variantId}`)}>
@@ -188,25 +206,27 @@ const InventoryReport = () => {
       )}
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
-        <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10"><h4 className="font-semibold text-slate-900 dark:text-white text-sm">Stock Valuation Report</h4></div>
+        <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10"><h4 className="font-semibold text-slate-900 dark:text-white text-sm">{t("reports:stock_levels")}</h4></div>
         <div className="overflow-x-auto max-h-[480px] overflow-y-auto">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-white dark:bg-slate-800">
               <tr className="border-b border-slate-100 dark:border-white/10 text-xs font-medium text-slate-500 dark:text-white/40">
-                <TH>SKU</TH><TH>Product</TH><TH>Variant</TH><TH>Qty</TH><TH>Status</TH>
+                <TH>{t("reports:sku")}</TH><TH>{t("reports:product")}</TH><TH>{t("reports:variant")}</TH><TH>{t("reports:on_hand")}</TH><TH>{t("reports:reserved")}</TH><TH>{t("reports:available")}</TH><TH>{t("reports:status")}</TH>
               </tr>
             </thead>
             <tbody>
-              <TableState loading={stockLoading} data={stockRows} colSpan={5}>
+              <TableState loading={stockLoading} data={stockRows} colSpan={7}>
                 {stockRows.map((r) => (
                   <tr key={r.variantId} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer" onClick={() => navigate(`/inventory/stock/detail/${r.variantId}`)}>
                     <td className="px-4 py-3 font-mono text-xs text-slate-400">{r.sku}</td>
                     <TD className="font-medium">{r.productName}</TD>
                     <TD className="text-slate-400">{r.variantName || "—"}</TD>
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.totalQty}</td>
+                    <td className="px-4 py-3 text-slate-500">{r.reservedQty || 0}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.availableQty ?? r.totalQty}</td>
                     <td className="px-4 py-3">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.status === "out_of_stock" ? "bg-red-100 text-red-700" : r.status === "low_stock" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
-                        {r.status === "out_of_stock" ? "Out" : r.status === "low_stock" ? "Low" : "OK"}
+                        {r.status === "out_of_stock" ? t("reports:status_out") : r.status === "low_stock" ? t("reports:status_low") : t("reports:status_ok")}
                       </span>
                     </td>
                   </tr>
@@ -216,7 +236,7 @@ const InventoryReport = () => {
           </table>
         </div>
       </div>
-      {outStock.length > 0 && <p className="text-xs text-slate-400">{outStock.length} SKU(s) currently out of stock.</p>}
+      {outStock.length > 0 && <p className="text-xs text-slate-400">{t("reports:out_of_stock_note", { count: outStock.length })}</p>}
     </div>
   );
 };
@@ -227,6 +247,7 @@ const InventoryReport = () => {
 // nothing is re-derived client-side, and both numbers are the exact same
 // ones Finance's own P&L page would show for the same range.
 const ProfitLossReport = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const sales = useSelector(showSalesOverview);
@@ -239,12 +260,14 @@ const ProfitLossReport = () => {
   const [toDate, setToDate] = useState("");
 
   useEffect(() => {
-    dispatch(fetchSalesOverview({ fromDate: fromDate || undefined, toDate: toDate || undefined }));
+    const range = { fromDate: fromDate || undefined, toDate: toDate || undefined };
+    dispatch(fetchSalesOverview(range));
+    // Top products follow the same From/To range as the summary cards.
+    dispatch(fetchTopProducts({ limit: 10, ...range }));
   }, [dispatch, fromDate, toDate]);
 
   useEffect(() => {
     dispatch(fetchProfitTrend({ months: 12 }));
-    dispatch(fetchTopProducts({ limit: 10 }));
   }, [dispatch]);
 
   const grossMargin = sales?.totalRevenue > 0 ? (sales.totalProfit / sales.totalRevenue) * 100 : 0;
@@ -254,16 +277,16 @@ const ProfitLossReport = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap gap-3 items-end">
         <div>
-          <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">From</label>
+          <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">{t("reports:from")}</label>
           <DateField value={fromDate} onChange={(e) => setFromDate(e.target.value)} className={inputCls} />
         </div>
         <div>
-          <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">To</label>
+          <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">{t("reports:to")}</label>
           <DateField value={toDate} onChange={(e) => setToDate(e.target.value)} className={inputCls} />
         </div>
         {(fromDate || toDate) && (
           <button onClick={() => { setFromDate(""); setToDate(""); }} className="h-9 px-4 rounded-xl bg-slate-100 dark:bg-white/10 text-sm font-medium text-slate-600 dark:text-white/70 hover:bg-slate-200">
-            Clear
+            {t("reports:clear")}
           </button>
         )}
       </div>
@@ -272,26 +295,43 @@ const ProfitLossReport = () => {
         <SkeletonCards count={4} columns="grid-cols-2 md:grid-cols-4" />
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <SummaryCard label="Revenue" value={formatMoneyWithCurrency(sales?.totalRevenue)} color="teal" />
-          <SummaryCard label="Invoices" value={sales?.totalInvoices ?? 0} color="blue" />
-          <SummaryCard label="Gross Profit" value={formatMoneyWithCurrency(sales?.totalProfit)} color={(sales?.totalProfit || 0) >= 0 ? "teal" : "red"} />
-          <SummaryCard label="Gross Margin" value={`${grossMargin.toFixed(1)}%`} color={grossMargin >= 0 ? "blue" : "red"} />
+          <SummaryCard label={t("reports:sales_revenue")} value={money(sales?.totalRevenue)} sub={t("reports:from_sale_invoices")} color="teal" />
+          <SummaryCard label={t("reports:invoices")} value={sales?.totalInvoices ?? 0} color="blue" />
+          <SummaryCard label={t("reports:gross_profit")} value={money(sales?.totalProfit)} color={(sales?.totalProfit || 0) >= 0 ? "teal" : "red"} />
+          <SummaryCard label={t("reports:gross_margin")} value={`${grossMargin.toFixed(1)}%`} color={grossMargin >= 0 ? "blue" : "red"} />
         </div>
       )}
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-        <h4 className={sectionTitle}>Monthly Revenue vs Profit</h4>
+        <h4 className={sectionTitle}>{t("reports:monthly_pnl")}</h4>
+        {trend.some((m) => m.revenue || m.expenses || m.profit) && (
+          <div className="mb-6">
+            <ResponsiveContainer width="100%" height={280}>
+              <ComposedChart data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid stroke="rgba(148,163,184,0.25)" vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickFormatter={compactNum} width={56} axisLine={false} tickLine={false} />
+                <Tooltip formatter={(v) => money(v)} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                <ReferenceLine y={0} stroke="#94a3b8" />
+                <Bar dataKey="revenue" name={t("reports:revenue")} fill="#14b8a6" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                <Bar dataKey="expenses" name={t("reports:expenses")} fill="#f59e0b" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                <Line type="monotone" dataKey="profit" name={t("reports:net_profit")} stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 3 }} />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-sm min-w-[600px]">
-            <thead><tr className="border-b border-slate-100 dark:border-white/10"><TH>Month</TH><TH>Revenue</TH><TH>Expenses</TH><TH>Profit</TH></tr></thead>
+            <thead><tr className="border-b border-slate-100 dark:border-white/10"><TH>{t("reports:month")}</TH><TH>{t("reports:revenue")}</TH><TH>{t("reports:expenses")}</TH><TH>{t("reports:profit")}</TH></tr></thead>
             <tbody>
               <TableState loading={trendLoading} data={trend} colSpan={4}>
                 {trend.map((m) => (
                   <tr key={m.month} className="border-b border-slate-50 dark:border-white/5">
                     <TD className="font-medium">{m.month}</TD>
-                    <td className="px-4 py-3 tabular-nums">{formatMoneyWithCurrency(m.revenue)}</td>
-                    <td className="px-4 py-3 tabular-nums text-slate-500">{formatMoneyWithCurrency(m.expenses)}</td>
-                    <td className={`px-4 py-3 tabular-nums font-semibold ${m.profit >= 0 ? "text-emerald-600" : "text-red-600"}`}>{formatMoneyWithCurrency(m.profit)}</td>
+                    <td className="px-4 py-3 tabular-nums">{money(m.revenue)}</td>
+                    <td className="px-4 py-3 tabular-nums text-slate-500">{money(m.expenses)}</td>
+                    <td className={`px-4 py-3 tabular-nums font-semibold ${m.profit >= 0 ? "text-emerald-600" : "text-red-600"}`}>{money(m.profit)}</td>
                   </tr>
                 ))}
               </TableState>
@@ -301,22 +341,22 @@ const ProfitLossReport = () => {
       </div>
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-        <h4 className={sectionTitle}>Top Products by Quantity Sold</h4>
+        <h4 className={sectionTitle}>{t("reports:top_products_by_qty")}</h4>
         {topProductsLoading && !topProducts.length ? (
           <SkeletonList rows={5} />
         ) : !topProducts.length ? (
-          <p className="text-slate-400 text-sm py-6 text-center">No sales in range.</p>
+          <p className="text-slate-400 text-sm py-6 text-center">{t("reports:no_sales_in_range")}</p>
         ) : (
           <div className="space-y-3">
             {topProducts.map((p) => (
               <button key={p.variantId} type="button" onClick={() => navigate(`/inventory/stock/detail/${p.variantId}`)}
-                className="w-full flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl p-2 -m-2">
+                className="w-full flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl p-2 -m-2 text-start">
                 <span className="text-sm text-slate-600 dark:text-white/70 w-40 shrink-0">{p.productName}</span>
                 <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                   <div className="h-full bg-teal-400 rounded-full" style={{ width: `${Math.round((p.qtySold / maxQty) * 100)}%` }} />
                 </div>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white w-16 text-right shrink-0">{p.qtySold}</span>
-                <span className="text-sm text-emerald-600 w-24 text-right shrink-0">{formatMoneyWithCurrency(p.profit)}</span>
+                <span className="text-sm font-semibold text-slate-900 dark:text-white w-16 text-end shrink-0">{p.qtySold}</span>
+                <span className="text-sm text-emerald-600 w-24 text-end shrink-0">{money(p.profit)}</span>
               </button>
             ))}
           </div>
@@ -331,6 +371,7 @@ const ProfitLossReport = () => {
 // due-date field yet, so "days outstanding since invoice date" is the real
 // number available, rather than fabricating a due date that doesn't exist.
 const AgingReport = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const receivables = useSelector(showReceivables);
   const receivablesLoading = useSelector(showReceivablesLoading);
@@ -339,8 +380,8 @@ const AgingReport = () => {
   const [typeFilter, setTypeFilter] = useState(agingReportTypeOptions[0].id);
 
   useEffect(() => {
-    dispatch(fetchReceivables({ limit: 500 }));
-    dispatch(fetchPayables({ limit: 500 }));
+    dispatch(fetchReceivables({ limit: 1000 }));
+    dispatch(fetchPayables({ limit: 1000 }));
   }, [dispatch]);
 
   const rows = typeFilter === "AR" ? receivables : payables;
@@ -366,11 +407,11 @@ const AgingReport = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-2">
-        <h4 className="font-semibold text-slate-900 dark:text-white">Aging Report</h4>
+        <h4 className="font-semibold text-slate-900 dark:text-white">{t("reports:aging_report")}</h4>
         <div className="flex rounded-xl border border-slate-200 dark:border-white/20 overflow-hidden">
           {agingReportTypeOptions.map((opt) => (
             <button key={opt.id} onClick={() => setTypeFilter(opt.id)} className={`px-4 py-1.5 text-sm font-medium transition-colors ${typeFilter === opt.id ? "bg-[var(--color-teal-500)] text-white" : "bg-white dark:bg-white/10 text-slate-600 dark:text-white/60 hover:bg-slate-50"}`}>
-              {opt.id === "AR" ? "Accounts Receivable" : "Accounts Payable"}
+              {opt.id === "AR" ? t("reports:accounts_receivable") : t("reports:accounts_payable")}
             </button>
           ))}
         </div>
@@ -381,21 +422,21 @@ const AgingReport = () => {
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {bucketTotals.map(({ label, total, count }) => (
-            <SummaryCard key={label} label={label} value={formatMoneyWithCurrency(total)} sub={`${count} invoices`} color={label === "90+ days" ? "red" : label === "0–30 days" ? "teal" : "amber"} />
+            <SummaryCard key={label} label={agingLabel(t, label)} value={money(total)} sub={t("reports:invoices_count", { count })} color={label === "90+ days" ? "red" : label === "0–30 days" ? "teal" : "amber"} />
           ))}
         </div>
       )}
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
         <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
-          <h4 className="font-semibold text-slate-900 dark:text-white text-sm">{typeFilter === "AR" ? "Outstanding Receivables" : "Outstanding Payables"}</h4>
-          <span className="text-sm font-bold text-teal-600">Total: {formatMoneyWithCurrency(grandTotal)}</span>
+          <h4 className="font-semibold text-slate-900 dark:text-white text-sm">{typeFilter === "AR" ? t("reports:outstanding_receivables") : t("reports:outstanding_payables")}</h4>
+          <span className="text-sm font-bold text-teal-600">{t("reports:total_amount", { amount: money(grandTotal) })}</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-100 dark:border-white/10 text-xs font-medium text-slate-500 dark:text-white/40">
-                <TH>Invoice</TH><TH>{typeFilter === "AR" ? "Customer" : "Supplier"}</TH><TH>Amount Due</TH><TH>Invoice Date</TH><TH>Days Outstanding</TH><TH>Aging Bucket</TH>
+                <TH>{t("reports:invoice")}</TH><TH>{typeFilter === "AR" ? t("reports:customer") : t("reports:supplier")}</TH><TH>{t("reports:amount_due")}</TH><TH>{t("reports:invoice_date")}</TH><TH>{t("reports:days_outstanding")}</TH><TH>{t("reports:aging_bucket")}</TH>
               </tr>
             </thead>
             <tbody>
@@ -404,11 +445,11 @@ const AgingReport = () => {
                 <tr key={r.id} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5">
                   <TD className="font-mono text-xs text-blue-600">{r.invoiceNumber}</TD>
                   <TD className="font-medium">{typeFilter === "AR" ? r.customerName : r.supplierName}</TD>
-                  <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{formatMoneyWithCurrency(r.balanceDue)}</td>
+                  <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{money(r.balanceDue)}</td>
                   <TD className="text-slate-400">{formatReportDate(r.date)}</TD>
-                  <TD className={r.days > 60 ? "text-red-600 font-semibold" : "text-slate-500"}>{r.days} days</TD>
+                  <TD className={r.days > 60 ? "text-red-600 font-semibold" : "text-slate-500"}>{t("reports:days_count", { count: r.days })}</TD>
                   <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.bucket === "0–30 days" ? "bg-emerald-100 text-emerald-700" : r.bucket === "90+ days" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{r.bucket}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.bucket === "0–30 days" ? "bg-emerald-100 text-emerald-700" : r.bucket === "90+ days" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{agingLabel(t, r.bucket)}</span>
                   </td>
                 </tr>
               ))}
@@ -423,6 +464,7 @@ const AgingReport = () => {
 
 // -- Stock Expiry Report Tab ----------------------------------------------------
 const ExpiryReport = ({ initialBucket }) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const summaryLoading = useSelector(showExpiryBucketsLoading);
@@ -471,7 +513,7 @@ const ExpiryReport = ({ initialBucket }) => {
 
   return (
     <div className="space-y-6">
-      {summary?.asOf && <p className="text-xs text-slate-400">As of {summary.asOf}</p>}
+      {summary?.asOf && <p className="text-xs text-slate-400">{t("reports:as_of", { date: summary.asOf })}</p>}
       {summaryLoading && !summary ? (
         <SkeletonCards count={expiryBucketOrder.length} columns="grid-cols-2 md:grid-cols-4" />
       ) : (
@@ -481,15 +523,15 @@ const ExpiryReport = ({ initialBucket }) => {
               key={b.key}
               type="button"
               onClick={() => setFilters({ bucket: b.key, page: 1 })}
-              className={`text-left rounded-2xl border p-4 transition-all ${filters.bucket === b.key ? "ring-2 ring-teal-500" : ""} ${
+              className={`text-start rounded-2xl border p-4 transition-all ${filters.bucket === b.key ? "ring-2 ring-teal-500" : ""} ${
                 b.key === "expired" ? "bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-500/20" :
                 b.key === "within_1_month" ? "bg-amber-50 border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/20" :
                 "bg-slate-50 border-slate-200 dark:bg-white/5 dark:border-white/10"
               }`}
             >
-              <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{b.label}</p>
+              <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{expiryLabel(t, b)}</p>
               <p className="text-xl font-bold text-slate-900 dark:text-white">{b.count}</p>
-              <p className="text-xs text-slate-400 dark:text-white/40">{b.totalQty} units</p>
+              <p className="text-xs text-slate-400 dark:text-white/40">{b.totalQty} {t("reports:units")}</p>
             </button>
           ))}
         </div>
@@ -497,7 +539,7 @@ const ExpiryReport = ({ initialBucket }) => {
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
         <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10">
-          <h4 className="font-semibold text-slate-900 dark:text-white text-sm">{currentSummary?.label}</h4>
+          <h4 className="font-semibold text-slate-900 dark:text-white text-sm">{expiryLabel(t, currentSummary)}</h4>
         </div>
 
         {status === "pending" ? (
@@ -512,7 +554,7 @@ const ExpiryReport = ({ initialBucket }) => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-white/10 text-xs font-medium text-slate-500 dark:text-white/40">
-                    <TH>SKU</TH><TH>Product</TH><TH>Variant</TH><TH>Warehouse</TH><TH>Expiry Date</TH><TH>Days Left</TH><TH>Qty Remaining</TH>
+                    <TH>{t("reports:sku")}</TH><TH>{t("reports:product")}</TH><TH>{t("reports:variant")}</TH><TH>{t("reports:warehouse")}</TH><TH>{t("reports:expiry_date")}</TH><TH>{t("reports:days_left")}</TH><TH>{t("reports:qty_remaining")}</TH>
                   </tr>
                 </thead>
                 <tbody>
@@ -524,7 +566,7 @@ const ExpiryReport = ({ initialBucket }) => {
                       <TD className="text-slate-500">{r.warehouseName || "—"}</TD>
                       <TD>{formatDisplayDate(r.expiryDate)}</TD>
                       <td className={`px-4 py-3 font-semibold ${r.daysLeft < 0 ? "text-red-600" : r.daysLeft <= 30 ? "text-amber-600" : "text-slate-600"}`}>
-                        {r.daysLeft < 0 ? `${Math.abs(r.daysLeft)}d overdue` : `${r.daysLeft}d`}
+                        {r.daysLeft < 0 ? t("reports:days_overdue", { count: Math.abs(r.daysLeft) }) : t("reports:days_short", { count: r.daysLeft })}
                       </td>
                       <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.remainingQty}</td>
                     </tr>
@@ -542,7 +584,7 @@ const ExpiryReport = ({ initialBucket }) => {
                   hideClear
                   classes="!h-9 !rounded-lg !min-w-[80px]"
                 />
-                <span className="text-xs text-slate-500 dark:text-white/50 whitespace-nowrap">per page</span>
+                <span className="text-xs text-slate-500 dark:text-white/50 whitespace-nowrap">{t("reports:per_page")}</span>
               </div>
               <div className="pagination ltr:ml-auto rtl:mr-auto">
                 <Pagination
@@ -570,6 +612,7 @@ const ExpiryReport = ({ initialBucket }) => {
 const TAB_KEYS = ["hr", "inventory", "pnl", "aging", "expiry"];
 
 const Reports = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialTabKey = searchParams.get("tab");
@@ -584,21 +627,21 @@ const Reports = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Reports & Analytics</h1>
-          <p className="text-slate-500 dark:text-white/50 text-sm mt-1">HR, Inventory, Profit &amp; Loss, Expiry and AR/AP Aging — all live data</p>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">{t("reports:title")}</h1>
+          <p className="text-slate-500 dark:text-white/50 text-sm mt-1">{t("reports:subtitle")}</p>
         </div>
         <button onClick={() => navigate("/finance/reports")} className="flex items-center gap-2 h-9 px-4 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-slate-700 dark:text-white text-sm font-medium hover:bg-slate-50">
-          <FiDollarSign size={14} />Finance Reports
+          <FiDollarSign size={14} />{t("reports:finance_reports")}
         </button>
       </div>
 
       <TabGroup selectedIndex={tabIndex} onChange={setTabIndex}>
         <TabList className="flex flex-wrap gap-1 p-1.5 bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
-          <Tab className={tabCls}><FiUsers size={14} />HR Reports</Tab>
-          <Tab className={tabCls}><FiPackage size={14} />Inventory Reports</Tab>
-          <Tab className={tabCls}><FiTrendingUp size={14} />Profit &amp; Loss</Tab>
-          <Tab className={tabCls}><FiBarChart2 size={14} />AR / AP Aging</Tab>
-          <Tab className={tabCls}><FiClock size={14} />Stock Expiry</Tab>
+          <Tab className={tabCls}><FiUsers size={14} />{t("reports:tab_hr")}</Tab>
+          <Tab className={tabCls}><FiPackage size={14} />{t("reports:tab_inventory")}</Tab>
+          <Tab className={tabCls}><FiTrendingUp size={14} />{t("reports:tab_pnl")}</Tab>
+          <Tab className={tabCls}><FiBarChart2 size={14} />{t("reports:tab_aging")}</Tab>
+          <Tab className={tabCls}><FiClock size={14} />{t("reports:tab_expiry")}</Tab>
         </TabList>
         <TabPanels className="mt-6">
           <TabPanel><HRReport /></TabPanel>

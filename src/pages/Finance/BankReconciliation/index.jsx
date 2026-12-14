@@ -109,7 +109,7 @@ const BankReconciliation = () => {
     const desc = String(newLine.description || "").trim();
     const amt = parseFloat(newLine.amount);
     if (!selAccount?.id || !newLine.date || !desc || desc.length < 2) {
-      toast.error(t("finance:invalid_data"));
+      toast.error(t("finance:err_statement_line"));
       return;
     }
     if (newLine.date > today) {
@@ -134,7 +134,7 @@ const BankReconciliation = () => {
   const handleMatch = async (lineId) => {
     const pick = matchPicks[lineId];
     if (!pick?.id) {
-      toast.error(t("finance:invalid_data"));
+      toast.error(t("finance:err_pick_match"));
       return;
     }
     const result = await dispatch(matchStatementLine({ id: lineId, ledgerLineId: pick.id }));
@@ -156,7 +156,7 @@ const BankReconciliation = () => {
 
   const handleCreateSession = async () => {
     if (!selAccount?.id || !newSession.periodStart || !newSession.periodEnd || newSession.statementEndingBalance === "") {
-      toast.error(t("finance:invalid_data"));
+      toast.error(t("finance:err_session_fields"));
       return;
     }
     const result = await dispatch(

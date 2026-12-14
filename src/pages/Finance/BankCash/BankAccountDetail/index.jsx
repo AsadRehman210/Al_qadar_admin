@@ -1,6 +1,9 @@
 import { formatDisplayDate } from "global/helper";
-import { useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
+import { toast } from "react-toastify";
+import Popup from "components/Popup";
+import { localTodayIso } from "global/today";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { IoAdd } from "react-icons/io5";
@@ -9,6 +12,7 @@ import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
   fetchBankAccounts,
+  setBankOpeningBalance,
   fetchLedgerByAccount,
   clearLedgerByAccount,
   showBankAccounts,
@@ -22,7 +26,7 @@ import { SkeletonCards, SkeletonDetail, SkeletonTable } from "components/Skeleto
 import EmptyState from "components/EmptyState";
 import AuditMeta from "components/AuditMeta";
 
-const { view_finance_bank, add_finance_bank } = alqadar_role_ids;
+const { view_finance_bank, add_finance_bank, edit_finance_bank } = alqadar_role_ids;
 
 
 // A thin wrapper around Ledger's per-account view (getByAccount) — a bank/
@@ -42,8 +46,49 @@ const BankAccountDetail = () => {
   const account = useMemo(() => accounts.find((a) => a.id === accountId), [accounts, accountId]);
 
   useEffect(() => {
-    if (!accounts.length) dispatch(fetchBankAccounts());
-  }, [dispatch, accounts.length]);
+    if (!accounts.length || !accounts.some((a) => a.id === accountId)) dispatch(fetchBankAccounts());
+  }, [dispatch, accounts, accountId]);
+
+  // ── Opening balance popup ──
+  const obRef = useRef(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [obAmount, setObAmount] = useState("");
+  const [obDate, setObDate] = useState(localTodayIso());
+  const [obSaving, setObSaving] = useState(false);
+  const canEditOpening = checkRoleAuth(edit_finance_bank);
+  const openOpeningBalance = () => {
+    setObAmount(account?.openingBalanceDate ? String(account.openingBalance ?? 0) : "");
+    setObDate(account?.openingBalanceDate ? String(account.openingBalanceDate).slice(0, 10) : localTodayIso());
+    obRef.current?.openModal();
+  };
+  // Arriving from the "set opening balance" banner opens the popup directly.
+  useEffect(() => {
+    if (account && canEditOpening && searchParams.get("openingBalance") === "1") {
+      openOpeningBalance();
+      setSearchParams({}, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [account?.id]);
+  const saveOpeningBalance = async (e) => {
+    e.preventDefault();
+    const amount = Number(obAmount);
+    if (obAmount === "" || isNaN(amount) || amount < 0) {
+      toast.error(t("finance:err_opening_amount"));
+      return;
+    }
+    setObSaving(true);
+    try {
+      const result = await dispatch(setBankOpeningBalance({ id: accountId, data: { amount, date: obDate } }));
+      if (result.error) throw new Error(result.payload || t("finance:save_failed"));
+      toast.success(t("finance:update_success"));
+      obRef.current?.closeModal();
+      if (account?.chartAccountId) dispatch(fetchLedgerByAccount({ accountId: account.chartAccountId }));
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setObSaving(false);
+    }
+  };
 
   useEffect(() => {
     if (account?.chartAccountId) {
@@ -98,12 +143,37 @@ const BankAccountDetail = () => {
               <p className="text-xs uppercase tracking-wide text-slate-500 dark:text-white/60">
                 {t("finance:current_balance")}
               </p>
-              <p className="text-2xl font-bold tabular-nums text-[var(--color-teal-500)]">
+              <p className={`text-2xl font-bold tabular-nums ${Number(closingBalance) < 0 ? "text-red-600 dark:text-red-400" : "text-[var(--color-teal-500)]"}`}>
                 {formatAmount(closingBalance)} {account.currency}
               </p>
+              {Number(closingBalance) < 0 && (
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1 max-w-sm">{t("finance:negative_balance_hint")}</p>
+              )}
               <p className="text-sm text-mutedForeground mt-1">
                 {account.type} · {t("finance:bank_ledger_hint")}
+                {account.isSystem && (
+                  <span className="ms-2 inline-flex items-center rounded-md bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300" title={t("finance:default_account_hint")}>
+                    {t("finance:default_account")}
+                  </span>
+                )}
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                <span className="text-slate-500 dark:text-white/60">{t("finance:opening_balance")}:</span>
+                <span className="font-semibold tabular-nums dark:text-white">
+                  {account.openingBalanceDate
+                    ? `${formatAmount(account.openingBalance)} ${account.currency} · ${formatDisplayDate(account.openingBalanceDate)}`
+                    : t("finance:opening_balance_not_set")}
+                </span>
+                {canEditOpening && (
+                  <button
+                    type="button"
+                    onClick={openOpeningBalance}
+                    className="rounded-lg border border-teal-500 px-3 py-1 text-xs font-semibold text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-500/10"
+                  >
+                    {t("finance:set_opening_balance")}
+                  </button>
+                )}
+              </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <AuditMeta record={account} />
               </div>
@@ -158,6 +228,39 @@ const BankAccountDetail = () => {
           )}
         </>
       )}
+      <Popup ref={obRef} title={`${t("finance:set_opening_balance")} — ${account.name}`} className="!max-w-lg">
+        <form onSubmit={saveOpeningBalance} className="space-y-4 text-slate-800">
+          <p className="text-sm text-slate-600">{t("finance:opening_balance_help")}</p>
+          <label className="block text-sm font-medium">
+            {t("finance:opening_balance")} ({account.currency})
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              max="9999999999"
+              required
+              value={obAmount}
+              onChange={(e) => setObAmount(e.target.value)}
+              className="mt-1 h-[46px] w-full rounded-lg border border-slate-300 px-3 focus:border-teal-500 focus:outline-none"
+            />
+          </label>
+          <label className="block text-sm font-medium">
+            {t("finance:opening_balance_date")}
+            <input
+              type="date"
+              required
+              max={localTodayIso()}
+              value={obDate}
+              onChange={(e) => setObDate(e.target.value)}
+              className="mt-1 h-[46px] w-full rounded-lg border border-slate-300 px-3 focus:border-teal-500 focus:outline-none"
+            />
+          </label>
+          <div className="flex justify-end gap-3 pt-2">
+            <Button type="button" title={t("cancel")} onClick={() => obRef.current?.closeModal()} />
+            <Button type="submit" title={t("save")} btn="primary" disabled={obSaving} />
+          </div>
+        </form>
+      </Popup>
     </FinancePage>
   );
 };

@@ -146,7 +146,7 @@ const WarehouseDetail = () => {
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-start gap-4">
         <Button type="button" onClick={() => navigate("/warehouse")} icon={FiArrowLeft} className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 dark:bg-white/10 dark:border-white/20 dark:text-white/90 mt-1" iconClass="!text-lg" />
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-[200px]">
           <div className="flex flex-wrap items-center gap-3 mb-1">
             <h1 className="text-3xl font-bold tracking-tight dark:text-white">{warehouse.name}</h1>
             <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${warehouse.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{warehouse.status}</span>
@@ -365,7 +365,7 @@ const WarehouseDetail = () => {
                         <td className="px-4 py-3 text-slate-700 dark:text-white/80">{i.issueType}</td>
                         <td className="px-4 py-3 text-slate-600 dark:text-white/70">{i.issuedTo}</td>
                         <td className="px-4 py-3 text-slate-500">{i.items?.length}</td>
-                        <td className="px-4 py-3 text-slate-500">{i.issuedBy || "—"}</td>
+                        <td className="px-4 py-3 text-slate-500">{i.issuedByName || "—"}</td>
                       </tr>
                     ))}
                     </TableState>

@@ -25,7 +25,7 @@ const statusBadge = (s) =>
     : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/40";
 
 const SummaryCard = ({ icon: Icon, label, value, color }) => (
-  <div className={`bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-5 flex items-center gap-4`}>
+  <div className={`bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4`}>
     <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${color}`}>
       <Icon size={20} className="text-white" />
     </div>
@@ -170,7 +170,7 @@ const Warehouse = () => {
             <p className="font-mono text-xs text-slate-400 mb-1">{wh.code}</p>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{wh.name}</h3>
             <p className="text-xs text-slate-500 dark:text-white/50 mb-1">{wh.location}</p>
-            <p className="text-xs text-slate-400">Manager: {wh.manager}</p>
+            <p className="text-xs text-slate-400">{t("manager_label", "Manager")}: {wh.manager}</p>
             <AuditLine record={wh} className="mt-2" />
             <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
               <span className="text-xs text-slate-400">{wh.capacity?.toLocaleString()} {wh.unit} capacity</span>
@@ -183,7 +183,7 @@ const Warehouse = () => {
                 )}
                 {checkRoleAuth(view_warehouse) && (
                   <button onClick={() => navigate(`/warehouse/detail/${wh.id}`)} className="flex items-center gap-1 text-xs text-teal-600 dark:text-teal-400 hover:underline font-medium">
-                    <FiEye size={13} />View
+                    <FiEye size={13} />{t("view", { ns: "translation" })}
                   </button>
                 )}
               </div>

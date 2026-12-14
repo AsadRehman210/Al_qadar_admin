@@ -256,15 +256,15 @@ const HolidayCalendar = () => {
                 return (
                   <div
                     key={h.id}
-                    className={`flex items-center gap-4 p-4 rounded-2xl border transition-all ${past ? "border-slate-100 dark:border-white/10 opacity-60" : "border-slate-200 dark:border-white/15 hover:border-teal-300"}`}
+                    className={`flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4 p-4 rounded-2xl border transition-all ${past ? "border-slate-100 dark:border-white/10 opacity-60" : "border-slate-200 dark:border-white/15 hover:border-teal-300"}`}
                   >
                     <div className="flex flex-col items-center justify-center w-14 h-14 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-700 dark:text-teal-300 shrink-0">
                       <span className="text-lg font-bold leading-none">{dayjs(h.date).format("DD")}</span>
                       <span className="text-[10px] uppercase">{dayjs(h.date).format("MMM")}</span>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-800 dark:text-white">{h.name}</p>
-                      <p className="text-xs text-slate-500 dark:text-white/50 flex items-center gap-1.5">
+                    <div className="flex-1 min-w-[160px]">
+                      <p className="font-semibold text-slate-800 dark:text-white break-words">{h.name}</p>
+                      <p className="text-xs text-slate-500 dark:text-white/50 flex flex-wrap items-center gap-1.5">
                         <LuCalendarDays className="h-3.5 w-3.5" />
                         {dayjs(h.date).format("dddd, DD/MM/YYYY")}
                         {h.recurring && <span className="ml-1">· {t("hrhub:recurring")}</span>}

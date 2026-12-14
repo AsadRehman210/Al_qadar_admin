@@ -75,7 +75,10 @@ const IssueLineRow = ({
     erpGet(`${erpUrls.stockBatches}?${query}`)
       .then((res) => {
         if (cancelled) return;
-        setBatchOptionsRaw(res?.success ? res.result || [] : []);
+        // Stock held by open sale invoices is not free: use availableQty.
+        setBatchOptionsRaw(
+          (res?.success ? res.result || [] : []).map((b) => ({ ...b, remainingQty: Number(b.availableQty ?? b.remainingQty) || 0 }))
+        );
       })
       .catch(() => {
         if (!cancelled) setBatchOptionsRaw([]);
@@ -248,7 +251,6 @@ const AddStockIssue = () => {
   const [date, setDate] = useState(localTodayIso());
   const [issuedTo, setIssuedTo] = useState("");
   const [reference, setReference] = useState("");
-  const [issuedBy, setIssuedBy] = useState("");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState([emptyLine()]);
   const prevWhIdRef = useRef("");
@@ -308,11 +310,6 @@ const AddStockIssue = () => {
     const ref = String(reference || "").trim();
     if (ref && ref.length < 2) {
       toast.error(t("reference_min", { defaultValue: "Reference must be at least 2 characters" }));
-      return;
-    }
-    const by = String(issuedBy || "").trim();
-    if (by && by.length < 2) {
-      toast.error(t("issued_by_min", { defaultValue: "Issued by must be at least 2 characters" }));
       return;
     }
     if (!date) {
@@ -469,20 +466,6 @@ const AddStockIssue = () => {
               placeholder={t("reference_placeholder")}
               inputClass="!h-[46px] !rounded-lg"
               pattern={/[A-Za-z0-9\-_/]/}
-              minLength={2}
-              maxLength={100}
-            />
-          </div>
-          <div>
-            <FormInput
-              label={t("issued_by")}
-              labelClass="text-xs font-medium text-slate-600 dark:text-white/60"
-              name="issuedBy"
-              value={issuedBy}
-              onValueChange={setIssuedBy}
-              placeholder={t("issued_by_placeholder")}
-              inputClass="!h-[46px] !rounded-lg"
-              pattern={/[a-zA-Z0-9\s.'-]/}
               minLength={2}
               maxLength={100}
             />

@@ -226,7 +226,7 @@ const AddDesignation = () => {
               setSelected={setSelLevel}
               name="level"
               valueKey="id"
-              register={register}
+              register={register} errors={errors}
               setValue={setValue}
               trigger={trigger}
               hideClear
@@ -240,7 +240,7 @@ const AddDesignation = () => {
               setSelected={setSelGrade}
               name="grade"
               valueKey="id"
-              register={register}
+              register={register} errors={errors}
               setValue={setValue}
               trigger={trigger}
               hideClear

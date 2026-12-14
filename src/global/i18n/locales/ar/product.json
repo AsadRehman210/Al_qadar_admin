@@ -93,6 +93,9 @@
   "low_stock_qty_zero_error": "لا يمكن أن يكون حد المخزون المنخفض 0.",
   "cost_price": "تكلفة لكل وحدة",
   "stock_quantity": "كمية المخزون",
+  "reserved_qty": "محجوز {{qty}}",
+  "free_qty": "متاح {{qty}}",
+  "reserved_hint": "محجوز لفواتير بيع مفتوحة (قيد الانتظار / قيد النقل). لا يمكن للمبيعات أو الصرف أو التحويل أو الإنتاج الأخرى استخدام إلا الكمية المتاحة.",
   "select_product": "اختر المنتج",
   "linked_product": "المنتج",
   "view_variant": "عرض المتغير",
@@ -145,7 +148,6 @@
   "stock_status_out_of_stock": "نفد",
   "stock_empty": "لا توجد نتائج مطابقة للمرشحات.",
   "adj_date": "التاريخ",
-
   "export": "تصدير",
   "import_products": "استيراد",
   "import_desc": "إضافة منتجات بشكل مجمّع من ملف Excel/CSV.",
@@ -159,12 +161,10 @@
   "import_n_products": "استيراد {{count}} منتج",
   "name_required": "اسم المنتج مطلوب.",
   "not_authorized": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
-
   "raw_material": "مادة خام",
   "finished_product": "منتج نهائي",
   "product_type": "نوع المنتج",
   "all_types": "جميع الأنواع",
-
   "import_opening_stock": "استيراد المخزون الافتتاحي",
   "import_opening_desc": "استيراد لمرة واحدة عند بدء التشغيل. يجب أن تكون رموز SKU والمستودعات والموردون موجودة مسبقاً؛ يُستلم المخزون عبر فواتير الشراء.",
   "import_opening_hint": "مطلوب: sku, warehouseCode, qty, unitCost, supplierPhone. اختياري: expiryDate. يتم تجاهل الصفوف الفارغة. للهواتف: نسّق عمود supplierPhone كنص قبل اللصق، أو الصق بفاصلة عليا ('+923…). الاستيراد يسترجع الترميز العلمي إن ظهر. يجب أن يكون sku والمستودع وهاتف المورد موجودة مسبقاً.",
@@ -183,5 +183,8 @@
   "select_tenant_first": "اختر شركة مسؤول أو تاجراً أولاً.",
   "unlock_opening_stock": "إلغاء قفل المخزون الافتتاحي",
   "unlock_opening_stock_hint": "استوردت هذه الشركة المخزون الافتتاحي مسبقاً. إلغاء القفل يتيح تشغيل استيراد Excel مرة أخرى.",
-  "opening_stock_unlocked": "تم إلغاء قفل استيراد المخزون الافتتاحي."
+  "opening_stock_unlocked": "تم إلغاء قفل استيراد المخزون الافتتاحي.",
+  "save_failed": "تعذر الحفظ.",
+  "delete_success": "تم الحذف بنجاح.",
+  "delete_failed": "تعذر الحذف."
 }

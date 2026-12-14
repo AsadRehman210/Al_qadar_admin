@@ -164,7 +164,7 @@ export default function EmployeeDetail() {
                 <FiArrowLeft className="text-lg" />
               )}
             </Link>
-            <div className="flex flex-col space-y-2 min-w-0 flex-1">
+            <div className="flex flex-col space-y-2 min-w-[200px] flex-1">
               <h1 className="text-3xl font-bold tracking-tight">
                 {(emp.first_name || emp.name || "") +
                   " " +

@@ -457,7 +457,7 @@ const JobDetail = () => {
     <div>
       <div className="mb-6 flex flex-wrap items-start gap-4 dark:text-white">
         <Button type="button" onClick={() => navigate("/recruitment")} icon={isRTL ? FiArrowRight : FiArrowLeft} className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-teal-700 dark:bg-white/10 dark:border-white/20 dark:text-white/90 dark:hover:text-teal-300 mt-1" iconClass="!text-lg" />
-        <div className="flex-1">
+        <div className="flex-1 min-w-[200px]">
           <div className="flex flex-wrap items-center gap-3 mb-1">
             <h1 className="text-3xl font-bold tracking-tight">{job.title}</h1>
             <JobStatusMenu jobId={job.id} status={job.status} size="md" onChanged={() => dispatch(fetchJobById(id))} />

@@ -97,7 +97,7 @@ const StockTransferDetail = () => {
           className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20 dark:text-white/90"
           iconClass="!text-lg"
         />
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-[200px]">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight">{transfer.transferNo || t("transfer_details")}</h1>
             <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusBadge(transfer.status)}`}>
@@ -143,7 +143,7 @@ const StockTransferDetail = () => {
           <Field label={t("status")} value={transfer.status} />
           <Field label={t("from_warehouse")} value={transfer.fromWarehouseName} />
           <Field label={t("to_warehouse")} value={transfer.toWarehouseName} />
-          <Field label={t("approved_by")} value={transfer.approvedBy || "—"} />
+          <Field label={t("approved_by")} value={transfer.approvedByName || "—"} />
           <AuditMeta record={transfer} />
           <div className="md:col-span-2 lg:col-span-3 min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">{t("notes")}</p>

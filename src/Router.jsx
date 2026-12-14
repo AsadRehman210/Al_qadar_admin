@@ -9,7 +9,6 @@ import { Routes, Route, Navigate, Outlet, useNavigate, useLocation, useParams } 
 import { useTranslation } from "react-i18next";
 import "react-toastify/dist/ReactToastify.css";
 
-import { setupInterceptors } from "api";
 import { setupErpInterceptors } from "api/erpClient";
 import ToastWrapper from "./components/ToastWrapper";
 import { useDispatch, useSelector } from "react-redux";
@@ -153,18 +152,12 @@ const AddJournal = lazy(
 );
 const FinanceReceivable = lazy(() => import("pages/Finance/Receivable"));
 const FinancePayable = lazy(() => import("pages/Finance/Payable"));
-const AddBill = lazy(() => import("pages/Finance/Payable/AddBill"));
-const BillDetail = lazy(() => import("pages/Finance/Payable/BillDetail"));
 const FinanceExpenses = lazy(() => import("pages/Finance/Expenses"));
 const AddFinanceExpense = lazy(
   () => import("pages/Finance/Expenses/AddExpense"),
 );
 const FinanceIncome = lazy(() => import("pages/Finance/Income"));
 const AddFinanceIncome = lazy(() => import("pages/Finance/Income/AddIncome"));
-const FinancePayments = lazy(() => import("pages/Finance/Payments"));
-const AddFinancePayment = lazy(
-  () => import("pages/Finance/Payments/AddPayment"),
-);
 const BankCash = lazy(() => import("pages/Finance/BankCash"));
 const AddBankAccount = lazy(
   () => import("pages/Finance/BankCash/AddBankAccount"),
@@ -188,6 +181,7 @@ const StockIssue = lazy(() => import("pages/Warehouse/StockIssue"));
 const AddStockIssue = lazy(() => import("pages/Warehouse/StockIssue/AddStockIssue"));
 const StockIssueDetail = lazy(() => import("pages/Warehouse/StockIssue/StockIssueDetail"));
 const Settings = lazy(() => import("pages/Settings"));
+const Setup = lazy(() => import("pages/Setup"));
 const Roles = lazy(() => import("pages/Roles"));
 const AddRole = lazy(() => import("pages/Roles/AddRole"));
 const AccessUsers = lazy(() => import("pages/Users"));
@@ -206,9 +200,6 @@ const DesignationDetail = lazy(() => import("pages/Designations/DesignationDetai
 const MerchantManagement = lazy(() => import("pages/MerchantManagement"));
 const AddMerchant = lazy(() => import("pages/MerchantManagement/AddMerchant"));
 const MerchantDetail = lazy(() => import("pages/MerchantManagement/MerchantDetail"));
-const AllNotifications = lazy(
-  () => import("pages/Notifications/AllNotifications"),
-);
 const SalesQuotations = lazy(() => import("pages/Sales/Quotations"));
 const AddSalesQuotation = lazy(() => import("pages/Sales/Quotations/AddQuotation"));
 const SalesQuotationDetail = lazy(() => import("pages/Sales/Quotations/QuotationDetail"));
@@ -221,9 +212,16 @@ const DebitNoteDetail = lazy(() => import("pages/Purchases/DebitNotes/DebitNoteD
 // Dashboard routes require a live ERP session — previously there was no
 // guard at all, so any dashboard URL was reachable without logging in (the
 // pages would just fail their API calls silently).
+// First-login setup gate: until the Account's setup is done (owner fills it,
+// a sub-user just sees "pending with the owner") every portal URL lands on
+// /setup. The backend enforces the same rule (setup_required).
 const RequireAuth = () => {
   const token = useSelector(showToken);
-  return token ? <Outlet /> : <Navigate to="/" replace />;
+  const userData = useSelector(showUserData);
+  const { pathname } = useLocation();
+  if (!token) return <Navigate to="/" replace />;
+  if (userData?.setupCompleted === false && pathname !== "/setup") return <Navigate to="/setup" replace />;
+  return <Outlet />;
 };
 
 // Legacy singular `/designations/detail/:id` → Employees/Departments-style `details`.
@@ -272,7 +270,6 @@ function Router() {
 
   useEffect(() => {
     const initInterceptors = async () => {
-      await setupInterceptors(navigate);
       setupErpInterceptors(navigate);
       if (!token) {
         sessionRefreshed.current = false;
@@ -303,6 +300,7 @@ function Router() {
             </Route>
             {/* react outlet component to set different layout for below routes */}
             <Route element={<RequireAuth />}>
+            <Route path="setup" element={<Setup />} />
             <Route element={<LayoutDashboard />}>
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="customers" element={<Customers />} />
@@ -421,9 +419,6 @@ function Router() {
                 element={<FinanceReceivable />}
               />
               <Route path="finance/payable" element={<FinancePayable />} />
-              <Route path="finance/payable/add" element={<AddBill />} />
-              <Route path="finance/payable/edit/:id" element={<AddBill />} />
-              <Route path="finance/payable/:id" element={<BillDetail />} />
               <Route path="finance/expenses" element={<FinanceExpenses />} />
               <Route
                 path="finance/expenses/add"
@@ -438,15 +433,6 @@ function Router() {
               <Route
                 path="finance/income/edit/:id"
                 element={<AddFinanceIncome />}
-              />
-              <Route path="finance/payments" element={<FinancePayments />} />
-              <Route
-                path="finance/payments/add"
-                element={<AddFinancePayment />}
-              />
-              <Route
-                path="finance/payments/edit/:id"
-                element={<AddFinancePayment />}
               />
               <Route
                 path="finance/bank-cash/account/:accountId/entry/add"
@@ -594,7 +580,6 @@ function Router() {
               <Route path="expenses/add" element={<AddExpense />} />
               <Route path="expenses/edit/:id" element={<AddExpense />} />
               <Route path="expenses/details/:id" element={<ExpenseDetail />} />
-              <Route path="notifications" element={<AllNotifications />} />
             </Route>
             </Route>
             <Route path="/404" element={<NotFound />} />

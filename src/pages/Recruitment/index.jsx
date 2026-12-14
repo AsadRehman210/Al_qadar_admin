@@ -38,7 +38,7 @@ import ResetFiltersButton from "components/ResetFiltersButton";
 const { view_recruitment, add_recruitment, edit_recruitment, delete_recruitment } = alqadar_role_ids;
 
 const SummaryCard = ({ icon: Icon, label, value, color }) => (
-  <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-5 flex items-center gap-4">
+  <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
     <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${color}`}><Icon size={20} className="text-white" /></div>
     <div><p className="text-xs text-slate-500 dark:text-white/50">{label}</p><p className="text-2xl font-bold text-slate-900 dark:text-white">{value}</p></div>
   </div>

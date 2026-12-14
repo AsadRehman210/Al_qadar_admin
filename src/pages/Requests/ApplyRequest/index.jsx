@@ -201,7 +201,7 @@ const ApplyRequest = ({ hrMode = false }) => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg"
           />
-          <div className="flex flex-col space-y-1 min-w-0 flex-1">
+          <div className="flex flex-col space-y-1 min-w-[200px] flex-1">
             <h1 className="text-3xl font-bold tracking-tight">
               {hrMode ? t("requests:hr_entry_title") : t("requests:apply_title")}
             </h1>
@@ -250,7 +250,7 @@ const ApplyRequest = ({ hrMode = false }) => {
                 selected={selEmp || {}}
                 setSelected={(v) => setSelEmp(v?.id ? v : null)}
                 name="employeeId"
-                register={register}
+                register={register} errors={errors}
                 setValue={setValue}
                 trigger={trigger}
                 required

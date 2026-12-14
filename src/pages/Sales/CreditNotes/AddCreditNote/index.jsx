@@ -184,7 +184,7 @@ const AddCreditNote = () => {
 
   const onSubmit = async (data) => {
     if (!data.customerId) { toast.error(t("sales:customer_required")); return; }
-    if (!data.originalInvoiceId) { toast.error(t("sales:original_invoice")); return; }
+    if (!data.originalInvoiceId) { toast.error(t("sales:original_invoice_required", { defaultValue: "Please select the original sale invoice" })); return; }
     const linesToReturn = (data.products || []).filter((l) => Number(l.qty) > 0);
     if (!linesToReturn.length) { toast.error(t("sales:cn_no_lines", { defaultValue: "Select at least one item to return." })); return; }
     try {
@@ -220,7 +220,7 @@ const AddCreditNote = () => {
         <div className="mb-6 flex flex-wrap items-center gap-4 dark:text-white">
           <Button type="button" onClick={() => navigate("/credit-notes")} icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 dark:bg-white/10 dark:border-white/20" iconClass="!text-lg" />
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-3xl font-bold">{t("sales:add_credit_note")}</h1>
           </div>
         </div>

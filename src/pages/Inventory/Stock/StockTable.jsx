@@ -98,6 +98,15 @@ const StockTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 tabular-nums font-medium">
                       {row.totalQty ?? "—"}
+                      {Number(row.reservedQty) > 0 && (
+                        <div
+                          className="text-xs font-normal text-amber-600 dark:text-amber-400 whitespace-nowrap"
+                          title={t("product:reserved_hint")}
+                        >
+                          {t("product:reserved_qty", { qty: row.reservedQty })} ·{" "}
+                          {t("product:free_qty", { qty: row.availableQty ?? 0 })}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-4 align-middle">
                       <span

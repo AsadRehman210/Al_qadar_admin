@@ -92,5 +92,7 @@
   "withdrawal_approved": "Withdrawal approved",
   "withdrawal_paid": "Withdrawal marked as paid",
   "withdrawal_rejected": "Withdrawal rejected",
-  "action_failed": "Action failed"
+  "action_failed": "Action failed",
+  "requested": "Requested",
+  "pct_of_basic": "{{rate}}% of basic"
 }

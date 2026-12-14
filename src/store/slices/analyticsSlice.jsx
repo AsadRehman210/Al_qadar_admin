@@ -26,6 +26,9 @@ const initialState = {
 
   topProducts: [],
   topProductsLoading: false,
+
+  businessSummary: null,
+  businessSummaryLoading: false,
 };
 
 // ─── HR ──────────────────────────────────────────────────────────────────
@@ -111,6 +114,18 @@ export const fetchTopProducts = createAsyncThunk(
   },
 );
 
+// Cash position, this vs last month, sales vs purchases trend, YTD expense
+// breakdown and top customers — one call backing the Dashboard's finance row.
+export const fetchBusinessSummary = createAsyncThunk(
+  "analytics/fetchBusinessSummary",
+  async (params, { rejectWithValue }) => {
+    const query = buildQuery({ months: 12, ...params });
+    const response = await erpGet(`${erpUrls.salesAnalytics}/business-summary?${query}`);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 const analyticsSlice = createSlice({
   name: "analytics",
   initialState,
@@ -173,6 +188,16 @@ const analyticsSlice = createSlice({
         state.expiryBucketsLoading = false;
       })
 
+      .addCase(fetchBusinessSummary.pending, (state) => {
+        state.businessSummaryLoading = true;
+      })
+      .addCase(fetchBusinessSummary.fulfilled, (state, action) => {
+        state.businessSummaryLoading = false;
+        state.businessSummary = action.payload;
+      })
+      .addCase(fetchBusinessSummary.rejected, (state) => {
+        state.businessSummaryLoading = false;
+      })
       .addCase(fetchSalesOverview.pending, (state) => {
         state.salesOverviewLoading = true;
       })
@@ -233,3 +258,6 @@ export const showTopProducts = (state) => state.analytics.topProducts;
 export const showTopProductsLoading = (state) => state.analytics.topProductsLoading;
 
 export default analyticsSlice.reducer;
+
+export const showBusinessSummary = (state) => state.analytics.businessSummary;
+export const showBusinessSummaryLoading = (state) => state.analytics.businessSummaryLoading;

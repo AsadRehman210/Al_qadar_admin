@@ -1,3 +1,4 @@
+import { tenantCurrency } from "global/currency";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -27,9 +28,9 @@ import { showUserData } from "store/slices/uniqueSlice";
 const { view_special_payment_type, add_special_payment_type, edit_special_payment_type, delete_special_payment_type } = alqadar_role_ids;
 
 const AMOUNT_MODES = [
-  { id: "fixed",     label: "Fixed Amount (SAR)",       hint: "Every employee gets the same fixed SAR amount" },
-  { id: "pct_basic", label: "% of Basic Salary",        hint: "Calculated as percentage of each employee's basic salary" },
-  { id: "pct_gross", label: "% of Gross Salary",        hint: "Calculated as percentage of each employee's total gross earnings" },
+  { id: "fixed",     label: "sp_mode_fixed",     hint: "sp_mode_fixed_hint" },
+  { id: "pct_basic", label: "sp_mode_pct_basic", hint: "sp_mode_pct_basic_hint" },
+  { id: "pct_gross", label: "sp_mode_pct_gross", hint: "sp_mode_pct_gross_hint" },
 ];
 
 const EMOJI_PRESETS = ["🌙", "🐑", "✨", "🏆", "🎯", "🤝", "💰", "🎁", "⭐", "🎉", "💎", "🙌"];
@@ -116,8 +117,8 @@ const TypeForm = ({ initial, onSave, onCancel, t }) => {
               className={`flex items-start gap-2 p-3 rounded-xl border-2 cursor-pointer transition-all ${watchedMode === m.id ? "border-teal-400 bg-teal-50 dark:bg-teal-500/10" : "border-slate-200 dark:border-white/10 hover:border-teal-200"}`}>
               <input type="radio" value={m.id} {...register("amountMode", { required: true })} className="mt-0.5 accent-teal-500" />
               <div>
-                <p className="text-sm font-semibold text-slate-800 dark:text-white leading-tight">{m.label}</p>
-                <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">{m.hint}</p>
+                <p className="text-sm font-semibold text-slate-800 dark:text-white leading-tight">{t(`payroll:${m.label}`, { currency: tenantCurrency() })}</p>
+                <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">{t(`payroll:${m.hint}`, { currency: tenantCurrency() })}</p>
               </div>
             </label>
           ))}
@@ -206,13 +207,13 @@ const PaymentTypes = () => {
       <div className="hidden dark:block absolute inset-0 bg-slate-900 z-0" />
       <div className="relative z-[1] max-w-5xl mx-auto space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-4 dark:text-white">
+        <div className="flex flex-wrap items-center gap-4 dark:text-white">
           <Button type="button" onClick={() => navigate("/special-payments")}
             icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg" />
-          <div className="flex-1">
-            <h1 className="text-3xl font-bold">{t("payroll:sp_manage_types")}</h1>
+          <div className="flex-1 min-w-[200px]">
+            <h1 className="text-2xl sm:text-3xl font-bold break-words">{t("payroll:sp_manage_types")}</h1>
             <p className="text-mutedForeground mt-0.5">{t("payroll:sp_manage_types_desc")}</p>
           </div>
           {!showAdd && checkRoleAuth(add_special_payment_type) && (
@@ -264,15 +265,15 @@ const PaymentTypes = () => {
 
               return (
                 <div key={type.id}
-                  className="flex items-center gap-4 p-4 rounded-2xl border border-slate-100 dark:border-white/10 hover:border-teal-200 dark:hover:border-teal-500/30 transition-all bg-slate-50/50 dark:bg-white/5">
+                  className="flex flex-wrap sm:flex-nowrap items-center gap-4 p-4 rounded-2xl border border-slate-100 dark:border-white/10 hover:border-teal-200 dark:hover:border-teal-500/30 transition-all bg-slate-50/50 dark:bg-white/5">
                   {/* Icon */}
                   <span className="text-3xl shrink-0 w-12 h-12 flex items-center justify-center bg-white dark:bg-white/10 rounded-xl shadow-sm border border-slate-200 dark:border-white/10">
                     {type.icon || "💰"}
                   </span>
 
                   {/* Name + desc */}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900 dark:text-white">{type.name}</p>
+                  <div className="flex-1 min-w-[150px]">
+                    <p className="font-semibold text-slate-900 dark:text-white break-words">{type.name}</p>
                     <AuditLine record={type} className="mt-0.5" />
                     {type.description && (
                       <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">{type.description}</p>
@@ -285,7 +286,7 @@ const PaymentTypes = () => {
                       {modeLabel(type.amountMode, type.amountValue)}
                     </span>
                     <p className="text-xs text-slate-400 mt-1">
-                      {AMOUNT_MODES.find((m) => m.id === type.amountMode)?.label}
+                      {(() => { const m = AMOUNT_MODES.find((x) => x.id === type.amountMode); return m ? t(`payroll:${m.label}`, { currency: tenantCurrency() }) : ""; })()}
                     </p>
                   </div>
 

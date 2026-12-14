@@ -170,7 +170,7 @@ const LoanDetail = () => {
             icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg" />
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-[200px]">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{loan.loanNumber} — {employeeName}</h1>
               <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[loan.status] || ""}`}>{loan.status}</span>

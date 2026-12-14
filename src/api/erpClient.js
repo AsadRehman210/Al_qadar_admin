@@ -21,6 +21,8 @@ const DEACTIVATED_MESSAGE =
 
 let erpInterceptorsInitialized = false;
 
+const SETUP_REQUIRED = 428;
+
 export const setupErpInterceptors = (navigate) => {
   if (erpInterceptorsInitialized) return;
 
@@ -46,6 +48,9 @@ export const setupErpInterceptors = (navigate) => {
 
     if (sessionDead) {
       logOut(navigate);
+    } else if (body?.success === false && body.error_code === SETUP_REQUIRED && window.location.pathname !== "/setup") {
+      // First-login setup not done — the portal is locked to /setup.
+      navigate("/setup", { replace: true });
     }
     return response;
   });

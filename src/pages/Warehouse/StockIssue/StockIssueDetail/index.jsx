@@ -97,7 +97,7 @@ const StockIssueDetail = () => {
           className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20 dark:text-white/90"
           iconClass="!text-lg"
         />
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-[200px]">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight">{issue.issueNo || t("issue_details")}</h1>
             <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusBadge(status)}`}>
@@ -137,7 +137,7 @@ const StockIssueDetail = () => {
           <Field label={t("warehouse")} value={issue.warehouseName} />
           <Field label={t("issue_type")} value={issue.issueType} />
           <Field label={t("issued_to")} value={issue.issuedTo} />
-          <Field label={t("issued_by")} value={issue.issuedBy || "—"} />
+          <Field label={t("issued_by")} value={issue.issuedByName || "—"} />
           <Field label={t("reference")} value={issue.reference || "—"} />
           <AuditMeta record={issue} />
           {status === "Reversed" && (

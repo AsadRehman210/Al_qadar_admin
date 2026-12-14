@@ -147,7 +147,7 @@ const ApplyLeave = () => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg"
           />
-          <div className="flex flex-col space-y-1 min-w-0 flex-1">
+          <div className="flex flex-col space-y-1 min-w-[200px] flex-1">
             <h1 className="text-3xl font-bold tracking-tight">
               {t("leave:apply_leave")}
             </h1>
@@ -164,10 +164,10 @@ const ApplyLeave = () => {
             <p className="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-1">
               {t("leave:approval_flow_title")}
             </p>
-            <div className="flex items-center gap-3 mt-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2">
               {[t("leave:step_apply"), t("leave:step_manager"), t("leave:step_hr"), t("leave:step_approved")].map(
                 (step, i) => (
-                  <div key={step} className="flex items-center gap-2">
+                  <div key={step} className="flex items-center gap-2 shrink-0">
                     <div
                       className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
                         i === 0
@@ -177,7 +177,7 @@ const ApplyLeave = () => {
                     >
                       {i + 1}
                     </div>
-                    <span className="text-xs text-blue-700 dark:text-blue-300 font-medium">{step}</span>
+                    <span className="text-xs text-blue-700 dark:text-blue-300 font-medium whitespace-nowrap">{step}</span>
                     {i < 3 && <span className="text-blue-300 rtl:rotate-180">→</span>}
                   </div>
                 ),
@@ -194,7 +194,7 @@ const ApplyLeave = () => {
                 selected={selectedEmployee || {}}
                 setSelected={(v) => setSelectedEmployee(v?.id ? v : null)}
                 name="employeeId"
-                register={register}
+                register={register} errors={errors}
                 setValue={setValue}
                 trigger={trigger}
                 required
@@ -214,7 +214,7 @@ const ApplyLeave = () => {
               selected={selType || {}}
               setSelected={(v) => setSelType(v?.id ? v : defaultType)}
               name="leaveTypeId"
-              register={register}
+              register={register} errors={errors}
               setValue={setValue}
               trigger={trigger}
               required

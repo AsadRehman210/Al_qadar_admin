@@ -67,8 +67,8 @@ const ProvidentFund = () => {
 
   const STAT_CARDS = [
     { label: t("pf:total_fund"), value: `${tenantCurrency()} ${formatAmount(summary.totalFund)}`, sub: t("pf:current_balance"), color: "from-teal-500 to-teal-600" },
-    { label: t("pf:employee_contributions"), value: `${tenantCurrency()} ${formatAmount(summary.totalEmployeeContrib)}`, sub: policy ? `${policy.employeeRate}% of basic` : "", color: "from-blue-500 to-blue-600" },
-    { label: t("pf:employer_contributions"), value: `${tenantCurrency()} ${formatAmount(summary.totalEmployerContrib)}`, sub: policy ? `${policy.employerRate}% of basic` : "", color: "from-teal-400 to-teal-600" },
+    { label: t("pf:employee_contributions"), value: `${tenantCurrency()} ${formatAmount(summary.totalEmployeeContrib)}`, sub: policy ? t("pf:pct_of_basic", { rate: policy.employeeRate, defaultValue: "{{rate}}% of basic" }) : "", color: "from-blue-500 to-blue-600" },
+    { label: t("pf:employer_contributions"), value: `${tenantCurrency()} ${formatAmount(summary.totalEmployerContrib)}`, sub: policy ? t("pf:pct_of_basic", { rate: policy.employerRate, defaultValue: "{{rate}}% of basic" }) : "", color: "from-teal-400 to-teal-600" },
     { label: t("pf:total_withdrawn"), value: `${tenantCurrency()} ${formatAmount(summary.totalWithdrawn)}`, sub: t("pf:all_time_withdrawals"), color: "from-rose-500 to-rose-600" },
   ];
 

@@ -3,6 +3,7 @@ import { differenceInCalendarDays, format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { toast } from "react-toastify";
+import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -116,6 +117,7 @@ export function DateRangePicker({
   maxSelectableDays,
   maxSelectableDaysToastMessage,
 }: DateRangePickerProps) {
+  const { t } = useTranslation();
   const fromTime = toTimeString(value?.from) || defaultFromTime;
   const toTime = toTimeString(value?.to) || defaultToTime;
 
@@ -241,7 +243,7 @@ export function DateRangePicker({
                   format(value.from, enableTime ? "LLL dd, y hh:mm a" : "LLL dd, y")
                 )
               ) : (
-                "Pick a date range"
+                t("pick_date_range", "Pick a date range")
               )}
             </span>
           </Button>

@@ -39,11 +39,13 @@ export default function ApiMultiSelectDropdown({
     }
   }, [formValue, setValue, trigger, name]);
 
-  const errorMessage = useMemo(() => {
+  // Not memoised: react-hook-form mutates `errors` in place, so a memo keyed
+  // on it kept returning the first (empty) result and the message never showed.
+  const errorMessage = (() => {
     if (!name) return null;
     const error = errors?.[name];
     return error?.message || (error ? t("this_field_is_required") : null);
-  }, [errors, name, t]);
+  })();
 
   const selectedOptions = useMemo(
     () => items.map((item) => ({ ...item, value: keyOf(item), label: t(item?.title || "") })),

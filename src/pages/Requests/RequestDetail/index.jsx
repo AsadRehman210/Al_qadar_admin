@@ -170,7 +170,7 @@ const RequestDetail = () => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg"
           />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[200px] flex-1">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{typeName}</h1>
             <p className="text-mutedForeground">{req.requestNumber} · {employeeName}</p>
           </div>

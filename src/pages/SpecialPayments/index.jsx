@@ -91,8 +91,8 @@ const SpecialPayments = () => {
   const handleRowsChange = (v) => setFilters({ limitId: v.id, page: 1 });
 
   const STAT_CARDS = [
-    { label: t("payroll:sp_total_paid"), value: `${tenantCurrency()} ${formatAmount(summary.totalPaid)}`, sub: `${summary.paidCount} payments`, color: "from-emerald-500 to-emerald-600" },
-    { label: t("payroll:sp_pending_payment"), value: `${tenantCurrency()} ${formatAmount(summary.totalPending)}`, sub: `${summary.pendingCount} approved`, color: "from-blue-500 to-blue-600" },
+    { label: t("payroll:sp_total_paid"), value: `${tenantCurrency()} ${formatAmount(summary.totalPaid)}`, sub: t("payroll:sp_payments_count", { count: summary.paidCount, defaultValue: "{{count}} payments" }), color: "from-emerald-500 to-emerald-600" },
+    { label: t("payroll:sp_pending_payment"), value: `${tenantCurrency()} ${formatAmount(summary.totalPending)}`, sub: t("payroll:sp_approved_count", { count: summary.pendingCount, defaultValue: "{{count}} approved" }), color: "from-blue-500 to-blue-600" },
     { label: t("payroll:sp_draft"), value: summary.draftCount, sub: t("payroll:sp_awaiting_submission"), color: "from-slate-500 to-slate-600" },
     { label: t("payroll:sp_total_count"), value: summary.totalCount, sub: t("payroll:sp_all_time"), color: "from-teal-500 to-teal-600" },
   ];

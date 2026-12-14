@@ -82,5 +82,9 @@
   "all_categories": "جميع الفئات",
   "all_types": "جميع الأنواع",
   "joins_in_days": "ينضم خلال {{count}} يوم",
-  "started_days_ago": "بدأ منذ {{count}} يوم"
+  "started_days_ago": "بدأ منذ {{count}} يوم",
+  "search_announcements": "البحث في الإعلانات",
+  "hr_department": "قسم الموارد البشرية",
+  "holiday_type_required": "نوع العطلة مطلوب",
+  "search_holidays": "البحث في العطلات"
 }

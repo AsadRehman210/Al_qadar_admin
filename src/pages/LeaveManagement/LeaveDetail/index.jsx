@@ -219,7 +219,7 @@ const LeaveDetail = () => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg"
           />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-[200px] flex-1">
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold tracking-tight">{item.leaveNumber}</h1>
               <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold ${leaveStatusBadge[item.status] || ""}`}>
@@ -240,32 +240,33 @@ const LeaveDetail = () => {
         {/* Approval progress tracker */}
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-6">
           <h3 className="font-semibold text-slate-800 dark:text-white mb-5">{t("leave:approval_progress")}</h3>
-          <div className="flex items-start gap-0">
+          <div className="flex items-start gap-0 overflow-x-auto pb-1">
             {[
               {
                 label: t("leave:step_apply"),
-                sublabel: item.appliedAt,
+                sublabel: item.appliedAt ? formatDateTime(item.appliedAt) : "",
                 status: "Approved",
                 icon: "✓",
                 active: true,
               },
               {
                 label: t("leave:step_manager"),
-                sublabel: item.managerApproval?.approvedOn || "",
+                sublabel: item.managerApproval?.status === "Skipped" ? t("leave:step_skipped", "Skipped") : item.managerApproval?.approvedOn ? formatDateTime(item.managerApproval.approvedOn) : "",
                 status: item.managerApproval?.status,
-                icon: item.managerApproval?.status === "Approved" ? "✓" : item.managerApproval?.status === "Rejected" ? "✗" : "2",
-                active: true,
+                icon: item.managerApproval?.status === "Approved" ? "✓" : item.managerApproval?.status === "Rejected" ? "✗" : item.managerApproval?.status === "Skipped" ? "–" : "2",
+                // Skipped (no line manager / HR-created) is not pending — render it inactive.
+                active: item.managerApproval?.status !== "Skipped",
                 comments: item.managerApproval?.comments,
-                by: item.managerApproval?.approvedBy,
+                by: item.managerApproval?.approvedByName || null,
               },
               {
                 label: t("leave:step_hr"),
-                sublabel: item.hrApproval?.approvedOn || "",
+                sublabel: item.hrApproval?.approvedOn ? formatDateTime(item.hrApproval.approvedOn) : "",
                 status: item.hrApproval?.status,
                 icon: item.hrApproval?.status === "Approved" ? "✓" : item.hrApproval?.status === "Rejected" ? "✗" : "3",
                 active: item.status === "Pending HR" || item.status === "Approved",
                 comments: item.hrApproval?.comments,
-                by: item.hrApproval?.approvedBy,
+                by: item.hrApproval?.approvedByName || null,
               },
               {
                 label: t("leave:step_approved"),
@@ -276,7 +277,7 @@ const LeaveDetail = () => {
               },
             ].map((step, idx) => (
               <div key={step.label} className="flex items-start flex-1 last:flex-none">
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-center min-w-[96px]">
                   <div
                     className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
                       step.status === "Approved"

@@ -6,6 +6,8 @@ import { toast } from "react-toastify";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { checkRoleAuth, formatAmount, formatSignedAmount } from "global/helper";
 import { monthShortLabels } from "global/constant";
+import { showUserData } from "store/slices/uniqueSlice";
+import { fiscalStartMonthOf, fiscalStartYear, fiscalYearStartDate, fiscalYearLabel, rotateMonths } from "global/fiscalYear";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
   fetchTrialBalance,
@@ -41,7 +43,9 @@ const FinancialReports = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const today = localTodayIso();
-  const firstOfYear = today.slice(0, 4) + "-01-01";
+  // Default period = the current fiscal year (Settings → Financial).
+  const fyStartMonth = fiscalStartMonthOf(useSelector(showUserData));
+  const firstOfYear = fiscalYearStartDate(today, fyStartMonth);
 
   const [fromDate, setFromDate] = useState(firstOfYear);
   const [toDate, setToDate]     = useState(today);
@@ -57,14 +61,15 @@ const FinancialReports = () => {
   const budgetVsActual = useSelector(showBudgetVsActual);
   const budgetLoading = useSelector(showBudgetVsActualLoading);
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = fiscalStartYear(today, fyStartMonth);
   const [budgetYear, setBudgetYear] = useState(String(currentYear));
   const [budgetForm, setBudgetForm] = useState({ accountId: "", period: today.slice(0, 7), budgetAmount: "" });
   const [budgetSaving, setBudgetSaving] = useState(false);
 
   // Budget account picker: Revenue/Expense accounts, paginated + searched.
   const budgetAcctLoader = useMemo(() => loadCoaAccounts({ type: "Revenue,Expense" }), []);
-  const budgetYearOpts = [currentYear, currentYear - 1, currentYear - 2].map((y) => ({ id: String(y), title: String(y) }));
+  const budgetYearOpts = [currentYear + 1, currentYear, currentYear - 1, currentYear - 2].map((y) => ({ id: String(y), title: fiscalYearLabel(y, fyStartMonth) }));
+  const fiscalMonthLabels = rotateMonths(monthShortLabels, fyStartMonth);
 
   useEffect(() => {
     dispatch(fetchTrialBalance({ fromDate, toDate }));
@@ -97,7 +102,7 @@ const FinancialReports = () => {
         budgetAmount: parseFloat(budgetForm.budgetAmount) || 0,
       })).unwrap();
       setBudgetForm((f) => ({ ...f, budgetAmount: "" }));
-      const year = budgetForm.period.slice(0, 4);
+      const year = String(fiscalStartYear(budgetForm.period, fyStartMonth));
       if (year === budgetYear) dispatch(fetchBudgetVsActual({ year: budgetYear }));
       else setBudgetYear(year);
     } catch {
@@ -346,7 +351,7 @@ const FinancialReports = () => {
                       <tr className="bg-[var(--color-teal-500)] text-white">
                         <th className="px-3 py-2 text-start font-semibold rounded-tl-xl">{t("finance:account_name")}</th>
                         <th className="px-3 py-2 text-end font-semibold">{t("finance:budget_annual")}</th>
-                        {monthShortLabels.map((m) => (
+                        {fiscalMonthLabels.map((m) => (
                           <th key={m} className="px-2 py-2 text-end font-semibold">{m}</th>
                         ))}
                       </tr>
@@ -360,7 +365,7 @@ const FinancialReports = () => {
                           {row.months.map((m) => {
                             const diff = row.accountType === "Revenue" ? m.actual - m.budget : m.budget - m.actual;
                             return (
-                              <td key={m.month} className="px-2 py-2 text-end tabular-nums">
+                              <td key={m.period || m.month} className="px-2 py-2 text-end tabular-nums">
                                 {m.budget > 0 ? (
                                   <div>
                                     <div className="text-slate-600 dark:text-white/70">{formatAmount(m.actual)}</div>

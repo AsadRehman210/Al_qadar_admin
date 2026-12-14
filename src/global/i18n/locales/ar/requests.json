@@ -83,5 +83,8 @@
   "field_grievance_category": "الفئة",
   "field_disciplinary_type": "نوع الإجراء",
   "field_helpdesk_category": "الفئة",
-  "field_priority": "الأولوية"
+  "field_priority": "الأولوية",
+  "from_before_to": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساوياً له",
+  "apply_success": "تم إرسال الطلب.",
+  "apply_failed": "تعذر إرسال الطلب."
 }

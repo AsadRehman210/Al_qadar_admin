@@ -100,7 +100,7 @@ const ChartOfAccounts = () => {
                   onClick={() => setFilters({ filterType: opt.id, page: 1 })}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${filters.filterType === opt.id ? "bg-teal-600 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/70 hover:bg-teal-50"}`}
                 >
-                  {opt.title}
+                  {t(opt.title, { ns: "translation" })}
                 </button>
               ))}
             </div>

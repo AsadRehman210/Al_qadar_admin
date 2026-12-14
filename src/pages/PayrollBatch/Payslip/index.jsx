@@ -92,12 +92,12 @@ const Payslip = () => {
     <div className="relative min-h-[60vh]">
       <div className="hidden dark:block absolute inset-0 bg-slate-900 z-0" />
       <div className="relative z-[1]">
-        <div className="mb-6 flex items-center gap-4 dark:text-white no-print">
+        <div className="mb-6 flex flex-wrap items-center gap-4 dark:text-white no-print">
           <Button type="button" onClick={() => navigate(`/payroll-batch/details/${runId}`)}
             icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg" />
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-2xl font-bold">{t("payroll:payslip")} — {emp.employeeName}</h1>
             <p className="text-mutedForeground text-sm">{monthLabel} · {run.runNumber}</p>
           </div>

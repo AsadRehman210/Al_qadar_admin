@@ -128,7 +128,7 @@ const AssetReports = () => {
         <div className="mb-7 flex flex-wrap items-center gap-4 dark:text-white">
           <Button type="button" onClick={() => navigate("/assets")} icon={isRTL ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 dark:bg-white/10 dark:border-white/20" iconClass="!text-lg" />
-          <div className="flex-1 min-w-0">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-3xl font-bold">{t("asset:reports_title")}</h1>
             <p className="text-mutedForeground">{t("asset:reports_desc")}</p>
           </div>

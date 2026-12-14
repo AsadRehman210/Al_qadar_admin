@@ -47,22 +47,6 @@ const initialState = {
   bankAccountLoading: false,
   bankAccountCurrent: null,
 
-  vendorBillList: [],
-  vendorBillTotal: 0,
-  vendorBillLoading: false,
-  vendorBillCurrent: null,
-  vendorBillCurrentLoading: false,
-
-  customerInvoiceList: [],
-  customerInvoiceTotal: 0,
-  customerInvoiceLoading: false,
-  customerInvoiceCurrent: null,
-  customerInvoiceCurrentLoading: false,
-
-  paymentList: [],
-  paymentTotal: 0,
-  paymentLoading: false,
-
   incomeEntryList: [],
   incomeEntryTotal: 0,
   incomeEntryLoading: false,
@@ -298,143 +282,12 @@ export const postBankEntry = createAsyncThunk(
   },
 );
 
-// ─── Payable — Vendor Bills. Approving is the only moment a bill touches
-// the ledger (one multi-line journal entry); paidToDate only ever advances
-// via Phase 5's shared Payment write path. ─────────────────────────────────
-export const fetchVendorBills = createAsyncThunk(
-  "finance/fetchVendorBills",
-  async (params, { rejectWithValue }) => {
-    const query = buildQuery({ page: 1, limit: 50, ...params });
-    const response = await erpGet(`${erpUrls.vendorBills}?${query}`);
-    if (isEmptyListResponse(response)) return { result: [], total_records: 0 };
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response;
-  },
-);
-
-export const fetchVendorBillById = createAsyncThunk(
-  "finance/fetchVendorBillById",
-  async (id, { rejectWithValue }) => {
-    const response = await erpGet(`${erpUrls.vendorBills}/${id}`);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const createVendorBill = createAsyncThunk(
-  "finance/createVendorBill",
-  async (data, { rejectWithValue }) => {
-    const response = await erpPost(erpUrls.vendorBills, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const updateVendorBill = createAsyncThunk(
-  "finance/updateVendorBill",
+// Sets/corrects an account's opening balance; the backend posts only the
+// difference to the ledger (against Retained Earnings).
+export const setBankOpeningBalance = createAsyncThunk(
+  "finance/setBankOpeningBalance",
   async ({ id, data }, { rejectWithValue }) => {
-    const response = await erpPut(`${erpUrls.vendorBills}/${id}`, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const approveVendorBill = createAsyncThunk(
-  "finance/approveVendorBill",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.vendorBills}/${id}/approve`);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const cancelVendorBill = createAsyncThunk(
-  "finance/cancelVendorBill",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.vendorBills}/${id}/cancel`);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-// ─── Receivable — Customer Invoices. Sending is the only moment an invoice
-// touches the ledger (one multi-line journal entry); paidToDate only ever
-// advances via Phase 5's shared Payment write path. ────────────────────────
-export const fetchCustomerInvoices = createAsyncThunk(
-  "finance/fetchCustomerInvoices",
-  async (params, { rejectWithValue }) => {
-    const query = buildQuery({ page: 1, limit: 50, ...params });
-    const response = await erpGet(`${erpUrls.customerInvoices}?${query}`);
-    if (isEmptyListResponse(response)) return { result: [], total_records: 0 };
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response;
-  },
-);
-
-export const fetchCustomerInvoiceById = createAsyncThunk(
-  "finance/fetchCustomerInvoiceById",
-  async (id, { rejectWithValue }) => {
-    const response = await erpGet(`${erpUrls.customerInvoices}/${id}`);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const createCustomerInvoice = createAsyncThunk(
-  "finance/createCustomerInvoice",
-  async (data, { rejectWithValue }) => {
-    const response = await erpPost(erpUrls.customerInvoices, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const updateCustomerInvoice = createAsyncThunk(
-  "finance/updateCustomerInvoice",
-  async ({ id, data }, { rejectWithValue }) => {
-    const response = await erpPut(`${erpUrls.customerInvoices}/${id}`, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const sendCustomerInvoice = createAsyncThunk(
-  "finance/sendCustomerInvoice",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.customerInvoices}/${id}/send`);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-export const cancelCustomerInvoice = createAsyncThunk(
-  "finance/cancelCustomerInvoice",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.customerInvoices}/${id}/cancel`);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
-// ─── Payments — the one shared write path for every cash-in/cash-out event.
-// Recording a Payment against an invoice/bill is what actually advances its
-// paidToDate + status; a Payment is never edited once posted (same rule
-// Journal Entries follow). ──────────────────────────────────────────────────
-export const fetchPayments = createAsyncThunk(
-  "finance/fetchPayments",
-  async (params, { rejectWithValue }) => {
-    const query = buildQuery({ page: 1, limit: 50, ...params });
-    const response = await erpGet(`${erpUrls.payments}?${query}`);
-    if (isEmptyListResponse(response)) return { result: [], total_records: 0 };
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response;
-  },
-);
-
-export const createPayment = createAsyncThunk(
-  "finance/createPayment",
-  async (data, { rejectWithValue }) => {
-    const response = await erpPost(erpUrls.payments, data);
+    const response = await erpPost(`${erpUrls.bankAccounts}/${id}/opening-balance`, data);
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -576,14 +429,6 @@ const financeSlice = createSlice({
       state.ledgerOpeningBalance = 0;
       state.ledgerAccountLines = [];
       state.ledgerClosingBalance = 0;
-    },
-    clearCurrentVendorBill: (state) => {
-      state.vendorBillCurrent = null;
-      state.vendorBillCurrentLoading = false;
-    },
-    clearCurrentCustomerInvoice: (state) => {
-      state.customerInvoiceCurrent = null;
-      state.customerInvoiceCurrentLoading = false;
     },
     clearCurrentJournalEntry: (state) => {
       state.journalCurrent = null;
@@ -761,108 +606,15 @@ const financeSlice = createSlice({
       .addCase(createBankAccount.fulfilled, (state, action) => {
         if (action.payload) state.bankAccountList.unshift(action.payload);
       })
-      .addCase(updateBankAccount.fulfilled, (state, action) => {
+      .addCase(setBankOpeningBalance.fulfilled, (state, action) => {
         const idx = state.bankAccountList.findIndex((a) => a.id === action.payload?.id);
         if (idx !== -1) state.bankAccountList[idx] = action.payload;
         state.bankAccountCurrent = action.payload;
       })
-
-      .addCase(fetchVendorBills.pending, (state) => {
-        state.vendorBillLoading = true;
-      })
-      .addCase(fetchVendorBills.fulfilled, (state, action) => {
-        state.vendorBillLoading = false;
-        state.vendorBillList = action.payload.result || [];
-        state.vendorBillTotal = action.payload.total_records || 0;
-      })
-      .addCase(fetchVendorBills.rejected, (state) => {
-        state.vendorBillLoading = false;
-        state.vendorBillList = [];
-      })
-      .addCase(fetchVendorBillById.pending, (state) => {
-        state.vendorBillCurrentLoading = true;
-      })
-      .addCase(fetchVendorBillById.rejected, (state) => {
-        state.vendorBillCurrentLoading = false;
-      })
-      .addCase(fetchVendorBillById.fulfilled, (state, action) => {
-        state.vendorBillCurrentLoading = false;
-        state.vendorBillCurrent = action.payload;
-      })
-      .addCase(createVendorBill.fulfilled, (state, action) => {
-        if (action.payload) state.vendorBillList.unshift(action.payload);
-      })
-      .addCase(updateVendorBill.fulfilled, (state, action) => {
-        const idx = state.vendorBillList.findIndex((b) => b.id === action.payload?.id);
-        if (idx !== -1) state.vendorBillList[idx] = action.payload;
-        state.vendorBillCurrent = action.payload;
-      })
-      .addCase(approveVendorBill.fulfilled, (state, action) => {
-        const idx = state.vendorBillList.findIndex((b) => b.id === action.payload?.id);
-        if (idx !== -1) state.vendorBillList[idx] = action.payload;
-        state.vendorBillCurrent = action.payload;
-      })
-      .addCase(cancelVendorBill.fulfilled, (state, action) => {
-        const idx = state.vendorBillList.findIndex((b) => b.id === action.payload?.id);
-        if (idx !== -1) state.vendorBillList[idx] = action.payload;
-        state.vendorBillCurrent = action.payload;
-      })
-
-      .addCase(fetchCustomerInvoices.pending, (state) => {
-        state.customerInvoiceLoading = true;
-      })
-      .addCase(fetchCustomerInvoices.fulfilled, (state, action) => {
-        state.customerInvoiceLoading = false;
-        state.customerInvoiceList = action.payload.result || [];
-        state.customerInvoiceTotal = action.payload.total_records || 0;
-      })
-      .addCase(fetchCustomerInvoices.rejected, (state) => {
-        state.customerInvoiceLoading = false;
-        state.customerInvoiceList = [];
-      })
-      .addCase(fetchCustomerInvoiceById.pending, (state) => {
-        state.customerInvoiceCurrentLoading = true;
-      })
-      .addCase(fetchCustomerInvoiceById.rejected, (state) => {
-        state.customerInvoiceCurrentLoading = false;
-      })
-      .addCase(fetchCustomerInvoiceById.fulfilled, (state, action) => {
-        state.customerInvoiceCurrentLoading = false;
-        state.customerInvoiceCurrent = action.payload;
-      })
-      .addCase(createCustomerInvoice.fulfilled, (state, action) => {
-        if (action.payload) state.customerInvoiceList.unshift(action.payload);
-      })
-      .addCase(updateCustomerInvoice.fulfilled, (state, action) => {
-        const idx = state.customerInvoiceList.findIndex((b) => b.id === action.payload?.id);
-        if (idx !== -1) state.customerInvoiceList[idx] = action.payload;
-        state.customerInvoiceCurrent = action.payload;
-      })
-      .addCase(sendCustomerInvoice.fulfilled, (state, action) => {
-        const idx = state.customerInvoiceList.findIndex((b) => b.id === action.payload?.id);
-        if (idx !== -1) state.customerInvoiceList[idx] = action.payload;
-        state.customerInvoiceCurrent = action.payload;
-      })
-      .addCase(cancelCustomerInvoice.fulfilled, (state, action) => {
-        const idx = state.customerInvoiceList.findIndex((b) => b.id === action.payload?.id);
-        if (idx !== -1) state.customerInvoiceList[idx] = action.payload;
-        state.customerInvoiceCurrent = action.payload;
-      })
-
-      .addCase(fetchPayments.pending, (state) => {
-        state.paymentLoading = true;
-      })
-      .addCase(fetchPayments.fulfilled, (state, action) => {
-        state.paymentLoading = false;
-        state.paymentList = action.payload.result || [];
-        state.paymentTotal = action.payload.total_records || 0;
-      })
-      .addCase(fetchPayments.rejected, (state) => {
-        state.paymentLoading = false;
-        state.paymentList = [];
-      })
-      .addCase(createPayment.fulfilled, (state, action) => {
-        if (action.payload) state.paymentList.unshift(action.payload);
+      .addCase(updateBankAccount.fulfilled, (state, action) => {
+        const idx = state.bankAccountList.findIndex((a) => a.id === action.payload?.id);
+        if (idx !== -1) state.bankAccountList[idx] = action.payload;
+        state.bankAccountCurrent = action.payload;
       })
 
       .addCase(fetchIncomeEntries.pending, (state) => {
@@ -956,8 +708,6 @@ const financeSlice = createSlice({
 
 export const {
   clearLedgerByAccount,
-  clearCurrentVendorBill,
-  clearCurrentCustomerInvoice,
   clearCurrentJournalEntry,
 } = financeSlice.actions;
 
@@ -1001,21 +751,6 @@ export const showBankAccountsTotal = (state) => state.finance.bankAccountTotal;
 export const showBankAccountsLoading = (state) => state.finance.bankAccountLoading;
 export const showCurrentBankAccount = (state) => state.finance.bankAccountCurrent;
 
-export const showVendorBills = (state) => state.finance.vendorBillList;
-export const showVendorBillsTotal = (state) => state.finance.vendorBillTotal;
-export const showVendorBillsLoading = (state) => state.finance.vendorBillLoading;
-export const showCurrentVendorBill = (state) => state.finance.vendorBillCurrent;
-export const showCurrentVendorBillLoading = (state) => state.finance.vendorBillCurrentLoading;
-
-export const showCustomerInvoices = (state) => state.finance.customerInvoiceList;
-export const showCustomerInvoicesTotal = (state) => state.finance.customerInvoiceTotal;
-export const showCustomerInvoicesLoading = (state) => state.finance.customerInvoiceLoading;
-export const showCurrentCustomerInvoice = (state) => state.finance.customerInvoiceCurrent;
-export const showCurrentCustomerInvoiceLoading = (state) => state.finance.customerInvoiceCurrentLoading;
-
-export const showPayments = (state) => state.finance.paymentList;
-export const showPaymentsTotal = (state) => state.finance.paymentTotal;
-export const showPaymentsLoading = (state) => state.finance.paymentLoading;
 
 export const showIncomeEntries = (state) => state.finance.incomeEntryList;
 export const showIncomeEntriesTotal = (state) => state.finance.incomeEntryTotal;

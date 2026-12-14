@@ -76,16 +76,13 @@
   "qty_exceeds_available": "كمية التحويل لا يمكن أن تتجاوز المخزون المتاح في مستودع المصدر.",
   "qty_exceeds_available_named": "مخزون غير كافٍ لـ {{product}}: المتاح {{available}}، المطلوب {{requested}}",
   "edit": "تعديل",
-
   "cannot_delete_has_stock": "لا يمكن الحذف — لا يزال هذا المستودع يحتوي على مخزون. انقله أولاً.",
   "delete_warehouse": "حذف المستودع",
   "confirm_delete_warehouse": "حذف هذا المستودع؟ لا يمكن التراجع عن هذا الإجراء.",
   "delete_success": "تم حذف المستودع بنجاح.",
-
   "tab_issues": "صرف المخزون",
   "tab_adjustments": "التعديلات",
   "no_adjustments": "لا توجد تعديلات مخزون مسجلة لهذا المستودع.",
-
   "stock_issues": "صرف المخزون",
   "issues_desc": "صرف صادر — مخزون يغادر المستودع للاستخدام الداخلي أو العينات أو الشطب",
   "new_issue": "صرف جديد",
@@ -103,18 +100,26 @@
   "issue_created": "تم تسجيل صرف المخزون — تم خصم المخزون.",
   "no_issues": "لا توجد عمليات صرف مسجلة",
   "select_item_required": "أضف صنفاً واحداً على الأقل.",
-
   "batch": "الدفعة",
   "select_batch": "اختر الدفعة",
   "select_batch_required": "اختر دفعة لكل صنف",
   "batch_qty_exceeds": "الكمية تتجاوز المخزون المتاح في الدفعة المحددة لـ {{product}}",
   "expiry": "انتهاء الصلاحية",
-
   "status_issued": "تم الصرف",
   "status_reversed": "تم العكس",
   "reverse_issue": "عكس الصرف",
   "confirm_reverse_issue": "سيتم إعادة المخزون والدفعات وعكس قيد المصروف. هل تريد المتابعة؟",
   "issue_reverse_success": "تم عكس صرف المخزون — تمت إعادة المخزون.",
   "issue_reverse_failed": "تعذر عكس صرف المخزون.",
-  "reversed_at": "تاريخ العكس"
+  "reversed_at": "تاريخ العكس",
+  "save_error": "حدث خطأ ما",
+  "select_warehouses_required": "اختر مستودعاً",
+  "reference_min": "يجب أن يتكون المرجع من حرفين على الأقل",
+  "date_required": "التاريخ مطلوب",
+  "date_not_future": "لا يمكن أن يكون التاريخ في المستقبل",
+  "qty_required": "يجب أن تكون كمية كل صنف أكبر من 0",
+  "warehouse": "المستودع",
+  "created_by": "أنشئ بواسطة",
+  "updated_by": "حُدّث بواسطة",
+  "manager_label": "المدير"
 }

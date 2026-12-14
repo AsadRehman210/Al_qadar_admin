@@ -131,7 +131,7 @@ const AddLoan = ({ selfService = false }) => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-teal-700 hover:-translate-x-0.5 rtl:hover:translate-x-0.5 dark:bg-white/10 dark:border-white/20 dark:text-white/90 dark:hover:bg-white/20 dark:hover:text-teal-300 transition-all duration-250"
             iconClass="!text-lg"
           />
-          <div className="flex flex-col space-y-2 min-w-0 flex-1">
+          <div className="flex flex-col space-y-2 min-w-[200px] flex-1">
             <h1 className="text-3xl font-bold tracking-tight">
               {selfService ? t("loans:apply_loan") : t("loans:add_loan")}
             </h1>

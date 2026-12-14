@@ -115,7 +115,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                 </p>
               </div>
               <div className="p-5 sm:p-6">
-                <div className="grid grid-cols-3 divide-x divide-slate-100 dark:divide-white/10">
+                <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-white/10">
                   <div className="px-4 py-3 text-center">
                     <p className="mb-1 text-xs font-medium text-slate-500 dark:text-white/55">
                       {t("sales:subtotal")}

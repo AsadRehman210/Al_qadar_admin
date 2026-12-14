@@ -84,8 +84,10 @@ const DateField = forwardRef(function DateField(
     [ref, sync],
   );
 
+  // Dates are always DD/MM/YYYY, so the field stays left-to-right in Arabic
+  // too — otherwise the native calendar icon sits on top of the overlay text.
   return (
-    <div className={`relative ${wrapperClassName}`}>
+    <div dir="ltr" className={`relative ${wrapperClassName}`}>
       <input
         ref={attach}
         type="date"

@@ -10,7 +10,8 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
-import { loadCoaAccounts, bankAccountById } from "global/dropdownLoaders";
+import { loadCoaAccounts, loadBankAccounts, bankAccountById } from "global/dropdownLoaders";
+import { formatAmount } from "global/helper";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { bankTxTypeOptions } from "global/constant";
@@ -51,9 +52,19 @@ const AddBankEntry = () => {
     [ownChartId],
   );
   const [selContra, setSelContra] = useState(null);
+  const isTransfer = selType?.id === "transfer";
+  // Transfer target: any other active bank/cash account of this tenant.
+  const targetLoader = useMemo(() => {
+    const base = loadBankAccounts({ status: "Active" });
+    return async (args) => {
+      const res = await base(args);
+      return { ...res, options: res.options.filter((o) => o.value !== accountId) };
+    };
+  }, [accountId]);
+  const [selTarget, setSelTarget] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const { register, handleSubmit } = useForm({
+  const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
       date: localTodayIso(),
       amount: "",
@@ -70,8 +81,8 @@ const AddBankEntry = () => {
   }, [navigate, t, accountId]);
 
   const onSubmit = async (data) => {
-    if (!selContra?.id) {
-      toast.error(t("finance:invalid_data"));
+    if (isTransfer ? !selTarget?.id : !selContra?.id) {
+      toast.error(t("finance:err_select_contra"));
       return;
     }
     setSubmitting(true);
@@ -83,7 +94,7 @@ const AddBankEntry = () => {
             date: data.date,
             type: selType?.id,
             amount: Number(data.amount),
-            contraAccountId: selContra.id,
+            ...(isTransfer ? { targetBankAccountId: selTarget.id } : { contraAccountId: selContra.id }),
             description: data.description,
             reference: data.reference,
           },
@@ -134,9 +145,13 @@ const AddBankEntry = () => {
           onSubmit={handleSubmit(onSubmit)}
           className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]"
         >
-          <p className="text-sm text-mutedForeground mb-6">
-            {account.name} · {account.currency}
+          <p className="text-sm text-mutedForeground mb-1">
+            {account.name} · {account.currency} · {t("finance:available_balance")}:{" "}
+            <span className={`font-semibold tabular-nums ${Number(account.currentBalance) < 0 ? "text-red-600 dark:text-red-400" : ""}`}>
+              {formatAmount(account.currentBalance)}
+            </span>
           </p>
+          <p className="text-xs text-mutedForeground mb-6">{t("finance:no_overdraft_hint")}</p>
           <div className="grid md:grid-cols-2 gap-6">
             <SelectDropdown
               label={t("finance:tx_type")}
@@ -146,22 +161,37 @@ const AddBankEntry = () => {
               hideClear
               classes="!h-[46px] !rounded-lg"
             />
-            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} required max={localTodayIso()} />
-            <FormInput label={t("finance:amount")} name="amount" type="number" step="any" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} required />
-            <ApiSelectDropdown
-              label={t("finance:contra_account")}
-              loadOptions={contraLoader}
-              reloadKey={ownChartId}
-              selected={selContra || {}}
-              setSelected={(v) => setSelContra(v?.id ? v : null)}
-              hideClear
-              placeholder={t("finance:select_contra_account")}
-              classes="!h-[46px] !rounded-lg"
-            />
+            <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} errors={errors} required max={localTodayIso()} />
+            <FormInput label={t("finance:amount")} name="amount" type="number" step="any" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} required />
+            {isTransfer ? (
+              <ApiSelectDropdown
+                key="transfer-target"
+                label={t("finance:transfer_to")}
+                loadOptions={targetLoader}
+                reloadKey={accountId}
+                selected={selTarget || {}}
+                setSelected={(v) => setSelTarget(v?.id ? v : null)}
+                hideClear
+                placeholder={t("finance:select_transfer_target")}
+                classes="!h-[46px] !rounded-lg"
+              />
+            ) : (
+              <ApiSelectDropdown
+                key="contra"
+                label={t("finance:contra_account")}
+                loadOptions={contraLoader}
+                reloadKey={ownChartId}
+                selected={selContra || {}}
+                setSelected={(v) => setSelContra(v?.id ? v : null)}
+                hideClear
+                placeholder={t("finance:select_contra_account")}
+                classes="!h-[46px] !rounded-lg"
+              />
+            )}
             <div className="md:col-span-2">
-              <FormInput label={t("description")} name="description" maxLength={500} register={register} required />
+              <FormInput label={t("description")} name="description" maxLength={500} register={register} errors={errors} required={!isTransfer} />
             </div>
-            <FormInput label={t("finance:reference")} name="reference" pattern={/[A-Za-z0-9\-/]/} minLength={2} maxLength={100} register={register} />
+            <FormInput label={t("finance:reference")} name="reference" pattern={/[A-Za-z0-9\-/]/} minLength={2} maxLength={100} register={register} errors={errors} />
           </div>
           <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-200 dark:border-white/20">
             <Button type="button" title={t("cancel")} onClick={() => navigate(`/finance/bank-cash/account/${accountId}`)} />

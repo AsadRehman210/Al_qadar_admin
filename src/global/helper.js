@@ -119,7 +119,6 @@ const HREF_VIEW_PERMISSION = {
   "/finance/bank-reconciliation": "finance-reconciliation.view",
   "/finance/payable": "finance-payable.view",
   "/finance/receivable": "finance-receivable.view",
-  "/finance/payments": "finance-payment.view",
   "/finance/income": "finance-income.view",
   "/finance/expenses": "finance-expense.view",
   "/finance/recoverable-tax": "finance-vat.view",

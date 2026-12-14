@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PaginatedSelectBox from "components/PaginatedSelectBox";
 import Error from "images/icons/error.png";
@@ -55,7 +55,9 @@ export default function ApiSelectDropdown({
     }
   }, [formValue, setValue, trigger, name]);
 
-  const errorMessage = useMemo(() => {
+  // Not memoised: react-hook-form mutates `errors` in place, so a memo keyed
+  // on it kept returning the first (empty) result and the message never showed.
+  const errorMessage = (() => {
     if (!name) return null;
     let error = errors;
     for (const part of name.split(/[[\].]+/).filter(Boolean)) {
@@ -63,7 +65,7 @@ export default function ApiSelectDropdown({
       if (!error) break;
     }
     return error?.message || (error ? t("this_field_is_required") : null);
-  }, [errors, name, t]);
+  })();
 
   const hasSelection = selected && selected.id !== undefined && selected.id !== null && selected.id !== "";
 

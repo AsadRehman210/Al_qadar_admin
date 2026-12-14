@@ -92,5 +92,13 @@
   "withdrawal_approved": "تمت الموافقة على السحب",
   "withdrawal_paid": "تم تعيين السحب كمدفوع",
   "withdrawal_rejected": "تم رفض السحب",
-  "action_failed": "فشل الإجراء"
+  "action_failed": "فشل الإجراء",
+  "withdrawal_type_required": "نوع السحب مطلوب",
+  "amount_exceeds_balance": "لا يمكن أن يتجاوز المبلغ الرصيد الحالي",
+  "requested": "تاريخ الطلب",
+  "interest_frequency": "تكرار إضافة الفائدة",
+  "frequency_yearly": "سنوياً (المعدل السنوي الكامل، مع رواتب ديسمبر)",
+  "frequency_monthly": "شهرياً (المعدل ÷ 12، مع كل مسير رواتب)",
+  "interest_frequency_hint": "تُضاف عند تعليم مسير الرواتب كمدفوع — فقط للموظفين المدفوعين في ذلك المسير، على رصيدهم في الصندوق. لا تُضاف الفترة مرتين، وعكس المسير يستردها.",
+  "pct_of_basic": "{{rate}}% من الأساسي"
 }

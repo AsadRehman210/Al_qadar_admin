@@ -152,7 +152,7 @@ const Compliance = () => {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-bold text-xl text-slate-900 dark:text-white">{t("orgHr:all_documents")}</h2>
             <div className="flex flex-wrap gap-2">
-              <div className="flex gap-1 bg-slate-100 dark:bg-white/5 rounded-xl p-1">
+              <div className="flex gap-1 bg-slate-100 dark:bg-white/5 rounded-xl p-1 max-w-full overflow-x-auto whitespace-nowrap">
                 {[{ id: "all", label: t("orgHr:all_documents") }, ...DOC_FIELDS.map((d) => ({ id: d.key, label: t(d.labelKey) }))].map((opt) => (
                   <button
                     key={opt.id}
@@ -164,7 +164,7 @@ const Compliance = () => {
                   </button>
                 ))}
               </div>
-              <div className="flex gap-1 bg-slate-100 dark:bg-white/5 rounded-xl p-1">
+              <div className="flex gap-1 bg-slate-100 dark:bg-white/5 rounded-xl p-1 max-w-full overflow-x-auto whitespace-nowrap">
                 {WINDOW_OPTS.map((d) => (
                   <button
                     key={d}

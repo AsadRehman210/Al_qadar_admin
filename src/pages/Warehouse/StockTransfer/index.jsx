@@ -202,7 +202,7 @@ const StockTransfer = () => {
                           {tr.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-400">{tr.approvedBy || "—"}</td>
+                      <td className="px-4 py-3 text-slate-400">{tr.approvedByName || "—"}</td>
                       <td className="px-4 py-3 text-slate-500 whitespace-nowrap" title={labelOf(tr, "created") || ""}>
                         {labelOf(tr, "created") || "—"}
                       </td>

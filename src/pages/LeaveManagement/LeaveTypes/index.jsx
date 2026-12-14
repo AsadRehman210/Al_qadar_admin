@@ -219,7 +219,7 @@ const LeaveTypes = () => {
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg"
           />
-          <div className="flex-1">
+          <div className="flex-1 min-w-[200px]">
             <h1 className="text-3xl font-bold tracking-tight">{t("leave:leave_types")}</h1>
             <p className="text-mutedForeground">{t("leave:leave_types_desc")}</p>
           </div>

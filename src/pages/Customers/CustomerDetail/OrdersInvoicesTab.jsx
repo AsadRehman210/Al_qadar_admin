@@ -78,7 +78,7 @@ const OrdersInvoicesTab = ({ customer }) => {
       </div>
 
       <div className="flex flex-wrap items-center gap-3 p-3 mb-4 rounded-md border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/5">
-        <div className="w-72">
+        <div className="w-full sm:w-72">
           <DateRangePicker
             // The pasted component's placeholder styling (`text-muted-foreground`)
             // is gated on `!value` — the whole DateRange object, not `!value?.from`

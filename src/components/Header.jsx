@@ -8,7 +8,7 @@ import { showSidebar, toggleSidebar } from "store/slices/headerSlice";
 import ThemeSwitcher from "./ThemeSwitcher";
 import LanguageDropdown from "./LanguageDropdown";
 import UserNav from "components/UserNav";
-import NotificationDropdown from "./NotificationDropdown";
+import NotificationBell from "./NotificationBell";
 
 const Header = () => {
   const [data, setData] = useState({});
@@ -42,7 +42,7 @@ const Header = () => {
           <div className="ms-auto gap-3 flex items-center">
             <ThemeSwitcher />
             <LanguageDropdown className="!h-9 !min-h-9 !py-1.5 !px-2.5" />
-            {/* <NotificationDropdown /> */}
+            <NotificationBell />
             <UserNav />
             <div className="lg:hidden flex">
               <IoMenu

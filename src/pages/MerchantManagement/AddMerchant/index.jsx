@@ -11,6 +11,7 @@ import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import PhoneNumberInput from "components/PhoneNumberInput";
 import PaginatedSelectBox from "components/PaginatedSelectBox";
+import CountryCitySelect from "components/CountryCitySelect";
 import UploadSingleFile from "components/UploadSingleFile";
 import { SkeletonDetail } from "components/Skeleton";
 import { erpGet, buildQuery } from "api/erpClient";
@@ -87,56 +88,19 @@ const AddMerchant = () => {
     const res = await erpGet(`${erpUrls.currencies}?${query}`);
     if (!res?.success) return { options: [], hasNextPage: false };
     return {
-      options: (res.result || []).map((c) => ({ value: c.id, label: `${c.id} ? ${c.name}` })),
+      options: (res.result || []).map((c) => ({ value: c.id, label: `${c.id} — ${c.name}` })),
       hasNextPage: page < (res.total_pages || 0),
     };
   }, []);
 
-  // Country -> City, both backed by the /geo endpoints via PaginatedSelectBox
-  // ? same cascading pattern as Customers/AddCustomer/BasicInfoTab.
-  const [countryId, setCountryId] = useState(null);
-  const [countryLabel, setCountryLabel] = useState(null);
-  const [cityId, setCityId] = useState(null);
-  const [cityLabel, setCityLabel] = useState(null);
-
-  const handleCountryChange = (opt) => {
-    setCountryId(opt?.value ?? null);
-    setCountryLabel(opt?.label ?? null);
-    setValue("country", opt?.label || "");
-    setCityId(null);
-    setCityLabel(null);
-    setValue("city", "");
+  // Country -> City: shared paginated + searchable picker (components/
+  // CountryCitySelect). The form keeps the plain names in "country"/"city".
+  const countryVal = watch("country");
+  const cityVal = watch("city");
+  const handleGeoChange = ({ country, city }) => {
+    setValue("country", country, { shouldDirty: true });
+    setValue("city", city, { shouldDirty: true });
   };
-
-  const handleCityChange = (opt) => {
-    setCityId(opt?.value ?? null);
-    setCityLabel(opt?.label ?? null);
-    setValue("city", opt?.label || "");
-  };
-
-  const loadCountryOptions = useCallback(async ({ page, size, search }) => {
-    const query = buildQuery({ page, limit: size, search });
-    const res = await erpGet(`${erpUrls.countries}?${query}`);
-    if (!res?.success) return { options: [], hasNextPage: false };
-    return {
-      options: (res.result || []).map((c) => ({ value: c.id, label: c.name })),
-      hasNextPage: page < (res.total_pages || 0),
-    };
-  }, []);
-
-  const loadCityOptions = useCallback(
-    async ({ page, size, search }) => {
-      if (!countryId) return { options: [], hasNextPage: false };
-      const query = buildQuery({ page, limit: size, search });
-      const res = await erpGet(`${erpUrls.countries}/${countryId}/cities?${query}`);
-      if (!res?.success) return { options: [], hasNextPage: false };
-      return {
-        options: (res.result || []).map((c) => ({ value: c.id, label: c.name })),
-        hasNextPage: page < (res.total_pages || 0),
-      };
-    },
-    [countryId],
-  );
 
   useEffect(() => {
     if (existing) {
@@ -151,8 +115,9 @@ const AddMerchant = () => {
         website:      existing.website      || "",
         password: "", confirm_password: "",
       });
-      const cat = businessCategoryOptions.find((c) => c.id === existing.businessCategory);
-      if (cat) setSelCategory(cat);
+      // Category is optional: an existing merchant without one must stay empty,
+      // not silently become the first option (Retail) on the next save.
+      setSelCategory(businessCategoryOptions.find((c) => c.id === existing.businessCategory) || null);
       setThemeColor(existing.themeColor || "");
       setPortalExpiry(existing.portalExpiryDate ? String(existing.portalExpiryDate).slice(0, 10) : "");
     }
@@ -170,49 +135,12 @@ const AddMerchant = () => {
       if (cancelled || !res?.success) return;
       const match = (res.result || []).find((c) => c.id === existing.currency);
       setCurrencyId(existing.currency);
-      setCurrencyLabel(match ? `${match.id} ? ${match.name}` : existing.currency);
+      setCurrencyLabel(match ? `${match.id} — ${match.name}` : existing.currency);
     });
     return () => {
       cancelled = true;
     };
   }, [existing]);
-
-  // Hydrate the country/city pickers from a fetched merchant (edit mode) ?
-  // only the name strings are stored on the record, so resolve each back to
-  // a real {value,label} option via a one-off search against /geo.
-  useEffect(() => {
-    if (!existing?.country) return;
-    let cancelled = false;
-    const query = buildQuery({ search: existing.country, limit: 5 });
-    erpGet(`${erpUrls.countries}?${query}`).then((res) => {
-      if (cancelled || !res?.success) return;
-      const match = (res.result || []).find((c) => c.name === existing.country);
-      if (match) {
-        setCountryId(match.id);
-        setCountryLabel(match.name);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [existing]);
-
-  useEffect(() => {
-    if (!existing?.city || !countryId) return;
-    let cancelled = false;
-    const query = buildQuery({ search: existing.city, limit: 5 });
-    erpGet(`${erpUrls.countries}/${countryId}/cities?${query}`).then((res) => {
-      if (cancelled || !res?.success) return;
-      const match = (res.result || []).find((c) => c.name === existing.city);
-      if (match) {
-        setCityId(match.id);
-        setCityLabel(match.name);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [existing, countryId]);
 
   const today = localTodayIso();
 
@@ -229,12 +157,27 @@ const AddMerchant = () => {
       toast.error(t("phone_number_required"));
       return;
     }
-    if (!countryId) {
+    if (!getValues("country")) {
       toast.error(t("merchant:select_country", { defaultValue: "Select country" }));
       return;
     }
-    if (!cityId) {
+    if (!getValues("city")) {
       toast.error(t("merchant:select_city", { defaultValue: "Select city" }));
+      return;
+    }
+    // Currency is locked for good once the account exists, so never let the
+    // backend silently default it — make the user pick one.
+    if (!isEdit && !currencyId) {
+      toast.error(t("merchant:select_currency", { defaultValue: "Select currency" }));
+      return;
+    }
+    // No expiry date = no portal access, so the account could never log in.
+    if (!isEdit && !portalExpiry) {
+      toast.error(t("merchant:portal_expiry_required", { defaultValue: "Select a portal expiry date" }));
+      return;
+    }
+    if (!isEdit && portalExpiry < today) {
+      toast.error(t("merchant:portal_expiry_past", { defaultValue: "Portal expiry date cannot be in the past" }));
       return;
     }
     if (themeColor && !/^#?[0-9A-Fa-f]{6}$/.test(themeColor)) {
@@ -357,36 +300,16 @@ const AddMerchant = () => {
                 defPhone={existing?.phone}
                 labelClass="text-sm font-medium text-linkText mb-1"
               />
-              <div>
-                <PaginatedSelectBox
-                  label={t("merchant:country")}
-                  required
-                  loadOptions={loadCountryOptions}
-                  value={countryId}
-                  selectedOption={countryId ? { value: countryId, label: countryLabel } : null}
-                  onOptionChange={handleCountryChange}
-                  placeholder={t("merchant:select_country", { defaultValue: "Select country" })}
-                />
-                <input type="hidden" {...register("country")} />
-              </div>
-              <div>
-                <PaginatedSelectBox
-                  key={countryId || "none"}
-                  label={t("merchant:city")}
-                  required
-                  loadOptions={loadCityOptions}
-                  value={cityId}
-                  selectedOption={cityId ? { value: cityId, label: cityLabel } : null}
-                  onOptionChange={handleCityChange}
-                  disabled={!countryId}
-                  placeholder={
-                    countryId
-                      ? t("merchant:select_city", { defaultValue: "Select city" })
-                      : t("merchant:select_country_first", { defaultValue: "Select a country first" })
-                  }
-                />
-                <input type="hidden" {...register("city")} />
-              </div>
+              <CountryCitySelect
+                boxLabel
+                ns="merchant"
+                required
+                country={countryVal}
+                city={cityVal}
+                onChange={handleGeoChange}
+              />
+              <input type="hidden" {...register("country")} />
+              <input type="hidden" {...register("city")} />
               <FormInput label={t("merchant:address")} name="address" register={register} errors={errors} placeholder={t("merchant:address")} pattern={/[a-zA-Z0-9\s.'-]/} minLength={5} maxLength={250} />
               <FormInput label={t("merchant:tax_number")} name="taxNumber" register={register} errors={errors} placeholder="TAX-XXXXXXX" pattern={/[A-Za-z0-9-]/} minLength={3} maxLength={50} />
               <FormInput label={t("merchant:website")} name="website" register={register} errors={errors} placeholder="https://example.com" pattern={/[a-zA-Z0-9:/.\-_?=&%]/} maxLength={200} />
@@ -416,6 +339,7 @@ const AddMerchant = () => {
               <div>
                 <FormInput
                   label={t("merchant:payment_expiry")}
+                  required={!isEdit}
                   type="date"
                   value={portalExpiry}
                   onValueChange={setPortalExpiry}
