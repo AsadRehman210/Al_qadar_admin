@@ -41,9 +41,9 @@ const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
   const showDraft = run.status === RUN_STATUS.DRAFT && canEdit;
   const showPending = run.status === RUN_STATUS.PENDING_APPROVAL && canEdit;
   const showProcess = run.status === RUN_STATUS.APPROVED && canProcess;
-  const showMarkPaid = run.status === RUN_STATUS.PROCESSING && (canEdit || canProcess);
+  const showMarkPaid = run.status === RUN_STATUS.PROCESSING && canProcess;
   // Only runs paid with the stored split journal can be reversed exactly.
-  const showReverse = run.status === RUN_STATUS.PAID && run.reversible && (canEdit || canProcess);
+  const showReverse = run.status === RUN_STATUS.PAID && run.reversible && canProcess;
   const [showReverseForm, setShowReverseForm] = useState(false);
   const [reverseReason, setReverseReason] = useState("");
   // Approve / process / pay / cancel move money or lock the run — ask first.

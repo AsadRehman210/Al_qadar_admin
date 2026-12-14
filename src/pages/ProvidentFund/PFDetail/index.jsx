@@ -130,13 +130,16 @@ const PFDetail = () => {
     }
   };
 
+  const withdrawableBalance = account?.withdrawableBalance ?? account?.currentBalance ?? 0;
+
   const onAddWithdrawal = async (data) => {
     if (!wdType?.id) {
       toast.error(t("pf:withdrawal_type_required", "Withdrawal type is required"));
       return;
     }
-    if (Number(data.amount) > (account?.currentBalance || 0)) {
-      toast.error(t("pf:amount_exceeds_balance", "Amount cannot exceed current balance"));
+    // Only the vested part can be withdrawn while employed (server rule).
+    if (Number(data.amount) > withdrawableBalance) {
+      toast.error(t("pf:amount_exceeds_withdrawable", "Amount cannot exceed the withdrawable balance"));
       return;
     }
     setSubmittingWd(true);
@@ -409,6 +412,7 @@ const PFDetail = () => {
                   { label: t("pf:total_contributions"), value: `${tenantCurrency()} ${formatAmount(totalContrib)}`, color: "bg-teal-50 border-teal-200 text-teal-700" },
                   { label: t("pf:total_withdrawn"), value: `${tenantCurrency()} ${formatAmount(account?.totalWithdrawn || 0)}`, color: "bg-rose-50 border-rose-200 text-rose-700" },
                   { label: t("pf:current_balance"), value: `${tenantCurrency()} ${formatAmount(currentBalance)}`, color: "bg-emerald-50 border-emerald-200 text-emerald-700" },
+                  { label: t("pf:withdrawable_balance", "Withdrawable now"), value: `${tenantCurrency()} ${formatAmount(withdrawableBalance)}`, color: "bg-emerald-50 border-emerald-200 text-emerald-700" },
                 ].map((c) => (
                   <div key={c.label} className={`p-5 rounded-2xl border ${c.color}`}>
                     <p className="text-xs opacity-70 mb-1">{c.label}</p>

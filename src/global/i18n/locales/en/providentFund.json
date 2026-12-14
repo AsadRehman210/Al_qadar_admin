@@ -94,5 +94,7 @@
   "withdrawal_rejected": "Withdrawal rejected",
   "action_failed": "Action failed",
   "requested": "Requested",
-  "pct_of_basic": "{{rate}}% of basic"
+  "pct_of_basic": "{{rate}}% of basic",
+  "withdrawable_balance": "Withdrawable now",
+  "amount_exceeds_withdrawable": "Amount cannot exceed the withdrawable balance (employer share counts only after vesting)"
 }
