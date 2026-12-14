@@ -9,7 +9,7 @@ import { recordLoader, supplierById, warehouseById, toSelected } from "global/dr
 import { erpUrls } from "global/config";
 import Button from "components/Button";
 import {
-  purchaseStatusOptions,
+  purchaseCreateStatusOptions as purchaseStatusOptions,
   purchaseLineTypeOptions,
   purchasePaymentStatusOptions,
   purchaseTaxModeOptions,
