@@ -167,7 +167,7 @@ const PurchaseDetail = () => {
                 <span className="text-[10px] font-normal text-white/80">PDF</span>
               </span>
             </button>
-            {checkRoleAuth(status_purchase_invoice) && (
+            {checkRoleAuth(status_purchase_invoice) && invoice.status !== "Received" && invoice.status !== "Cancelled" && (
               <button
                 type="button"
                 onClick={() => {
@@ -181,7 +181,7 @@ const PurchaseDetail = () => {
             )}
             {/* A received invoice is locked (stock + AP already posted) —
                 returns go through a debit note instead of editing. */}
-            {invoice.status !== "Received" && (
+            {invoice.status !== "Received" && invoice.status !== "Cancelled" && (
             <Button
               title={t("edit")}
               icon={FaRegEdit}

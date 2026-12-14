@@ -1635,6 +1635,7 @@ export const purchaseStatusBadge = {
   Ordered: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 ring-1 ring-inset ring-amber-200 dark:ring-amber-500/30",
   Transit: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 ring-1 ring-inset ring-indigo-200 dark:ring-indigo-500/30",
   Received: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/30",
+  Cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300 ring-1 ring-inset ring-rose-200 dark:ring-rose-500/30",
 };
 
 // Shared Pending/Partial/Cleared payment-status pill classes — Purchase
@@ -1827,7 +1828,11 @@ export const purchaseStatusOptions = [
   { id: "Ordered", title: "purchase:st_ordered" },
   { id: "Transit", title: "purchase:st_transit" },
   { id: "Received", title: "purchase:st_received" },
+  { id: "Cancelled", title: "purchase:st_cancelled" },
 ];
+
+// A new invoice can't start out cancelled.
+export const purchaseCreateStatusOptions = purchaseStatusOptions.filter((o) => o.id !== "Cancelled");
 
 export const salePaymentStatusOptions = [
   { id: "Pending", title: "sales:pending" },

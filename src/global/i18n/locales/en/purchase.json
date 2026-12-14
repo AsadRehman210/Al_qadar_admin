@@ -169,5 +169,6 @@
   "all_statuses": "All Statuses",
   "all_payment_status": "All Payment Status",
   "warehouse_required": "Please select a warehouse",
-  "original_invoice_required": "Please select the original purchase invoice"
+  "original_invoice_required": "Please select the original purchase invoice",
+  "st_cancelled": "Cancelled"
 }

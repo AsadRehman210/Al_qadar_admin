@@ -169,5 +169,6 @@
   "max_refund_hint": "الحد الأقصى",
   "no_refund_history": "لم يتم تسجيل أي استرداد.",
   "tax_non_recoverable": "ضريبة غير قابلة للاسترداد",
-  "tax_recoverable_tag": "ضريبة قابلة للاسترداد"
+  "tax_recoverable_tag": "ضريبة قابلة للاسترداد",
+  "st_cancelled": "ملغى"
 }
