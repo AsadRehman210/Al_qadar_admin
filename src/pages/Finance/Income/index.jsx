@@ -1,5 +1,6 @@
 import { formatDisplayDate } from "global/helper";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -15,11 +16,11 @@ import { tableRows } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
 import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
-import { fetchIncomeEntries, showIncomeEntries, showIncomeEntriesTotal, showIncomeEntriesLoading } from "store/slices/financeSlice";
+import { fetchIncomeEntries, voidIncomeEntry, showIncomeEntries, showIncomeEntriesTotal, showIncomeEntriesLoading } from "store/slices/financeSlice";
 import FinancePage from "../FinancePage";
 import { labelOf } from "components/AuditMeta";
 
-const { view_finance_income, add_finance_income } = alqadar_role_ids;
+const { view_finance_income, add_finance_income, delete_finance_income } = alqadar_role_ids;
 
 
 // Misc revenue that doesn't need a formal Customer Invoice — every row here
@@ -35,10 +36,27 @@ const Income = () => {
   const [filters, setFilters] = useListFilters("finance-income", { search: "", page: 1, limitId: tableRows[0].id });
   const { search, page } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
+  const [reloadKey, setReloadKey] = useState(0);
+  const [voidingId, setVoidingId] = useState(null);
+  const canVoid = checkRoleAuth(delete_finance_income);
+
+  // Posts the opposite journal; the entry stays listed as Voided.
+  const handleVoid = async (row) => {
+    if (!window.confirm(t("finance:void_confirm"))) return;
+    setVoidingId(row.id);
+    const res = await dispatch(voidIncomeEntry(row.id));
+    setVoidingId(null);
+    if (res.meta.requestStatus === "fulfilled") {
+      toast.success(t("finance:voided_ok"));
+      setReloadKey((k) => k + 1);
+    } else {
+      toast.error(res.payload || t("finance:action_failed"));
+    }
+  };
 
   useEffect(() => {
     dispatch(fetchIncomeEntries({ page, limit: selRows.id, search: search || undefined }));
-  }, [dispatch, page, selRows.id, search]);
+  }, [reloadKey, dispatch, page, selRows.id, search]);
 
   const rows = useMemo(() => entries, [entries]);
   const totalPages = Math.max(1, Math.ceil((total || 0) / selRows.id));
@@ -93,6 +111,9 @@ const Income = () => {
                   <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
                     {t("updated_by")}
                   </th>
+                  <th className="px-4 py-4 text-end font-semibold text-white/95 border-none whitespace-nowrap pr-6">
+                    {t("finance:actions_col")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -114,6 +135,24 @@ const Income = () => {
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "updated") || ""}>
                         {labelOf(row, "updated") || "—"}
+                      </td>
+                      <td className="px-4 py-4 align-middle text-end pr-6 whitespace-nowrap">
+                        {row.status === "Voided" ? (
+                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                            {t("finance:voided")}
+                          </span>
+                        ) : canVoid ? (
+                          <button
+                            type="button"
+                            disabled={voidingId === row.id}
+                            onClick={() => handleVoid(row)}
+                            className="px-3 py-1 rounded-md border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 disabled:opacity-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10"
+                          >
+                            {t("finance:void")}
+                          </button>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                     </tr>
                 ))}

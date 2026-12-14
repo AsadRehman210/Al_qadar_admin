@@ -336,6 +336,35 @@ export const createBusinessExpense = createAsyncThunk(
   },
 );
 
+// Void a posted Income / Business Expense entry, or reverse a manual
+// journal: the backend posts the opposite journal and keeps the original.
+export const voidIncomeEntry = createAsyncThunk(
+  "finance/voidIncomeEntry",
+  async (id, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.incomeEntries}/${id}/void`, {});
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+export const voidBusinessExpense = createAsyncThunk(
+  "finance/voidBusinessExpense",
+  async (id, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.businessExpenses}/${id}/void`, {});
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+export const reverseJournalEntry = createAsyncThunk(
+  "finance/reverseJournalEntry",
+  async (id, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.journalEntries}/${id}/reverse`, {});
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 // ─── VAT summary — collected-vs-paid report read directly off the VAT
 // Payable/Receivable ledger accounts (same derived-report pattern as
 // Financial Reports). ───────────────────────────────────────────────────────
