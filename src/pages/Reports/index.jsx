@@ -8,8 +8,9 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import {
   FiUsers, FiPackage, FiTrendingUp, FiDollarSign,
-  FiBarChart2, FiClock, FiShoppingCart,
+  FiBarChart2, FiClock, FiShoppingCart, FiCreditCard,
 } from "react-icons/fi";
+import PayrollReport from "./PayrollReport";
 import {
   fetchHrOverview, showHrOverview, showHrOverviewLoading,
   fetchInventoryOverview, showInventoryOverview, showInventoryOverviewLoading,
@@ -734,7 +735,7 @@ const ExpiryReport = ({ initialBucket }) => {
 };
 
 // -- Main Reports Hub ----------------------------------------------------------
-const TAB_KEYS = ["hr", "inventory", "pnl", "purchases", "aging", "expiry"];
+const TAB_KEYS = ["hr", "inventory", "pnl", "purchases", "aging", "expiry", "payroll"];
 
 const Reports = () => {
   const { t } = useTranslation();
@@ -768,6 +769,7 @@ const Reports = () => {
           <Tab className={tabCls}><FiShoppingCart size={14} />{t("reports:tab_purchases")}</Tab>
           <Tab className={tabCls}><FiBarChart2 size={14} />{t("reports:tab_aging")}</Tab>
           <Tab className={tabCls}><FiClock size={14} />{t("reports:tab_expiry")}</Tab>
+          <Tab className={tabCls}><FiCreditCard size={14} />{t("reports:tab_payroll")}</Tab>
         </TabList>
         <TabPanels className="mt-6">
           <TabPanel><HRReport /></TabPanel>
@@ -776,6 +778,7 @@ const Reports = () => {
           <TabPanel><PurchaseReport /></TabPanel>
           <TabPanel><AgingReport /></TabPanel>
           <TabPanel><ExpiryReport initialBucket={initialBucket} /></TabPanel>
+          <TabPanel><PayrollReport /></TabPanel>
         </TabPanels>
       </TabGroup>
     </div>

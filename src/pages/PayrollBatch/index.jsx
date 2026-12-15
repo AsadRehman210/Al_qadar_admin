@@ -108,6 +108,12 @@ const PayrollBatch = () => {
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
             <MakerCheckerToggle />
+            <Button
+              className="!w-auto !rounded-lg !h-11 !px-4 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white !border !border-slate-200 dark:!border-white/20"
+              onClick={() => navigate("/reports?tab=payroll")}
+              type="button"
+              title={t("payroll:view_reports")}
+            />
             {checkRoleAuth(add_payroll_run) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700"
@@ -197,7 +203,7 @@ const PayrollBatch = () => {
                       <td className="px-4 py-4 text-slate-600 dark:text-white/70">{currency} {formatAmount(run.totalEmployerCost)}</td>
                       <td className="px-4 py-4">
                         <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
-                          {run.status}
+                          {t(`payroll:run_status_${String(run.status || "").toLowerCase().replace(/\s+/g, "_")}`, { defaultValue: run.status })}
                         </span>
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(run, "created") || ""}>

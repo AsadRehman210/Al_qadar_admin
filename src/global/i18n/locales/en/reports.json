@@ -103,5 +103,6 @@
   "purchases_received": "Purchases received",
   "purchase_returns": "Returns (debit notes)",
   "net_purchases": "Net purchases",
-  "qty_received": "Qty received"
+  "qty_received": "Qty received",
+  "tab_payroll": "Payroll"
 }

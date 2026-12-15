@@ -103,5 +103,6 @@
   "purchases_received": "المشتريات المستلمة",
   "purchase_returns": "المرتجعات (إشعارات مدينة)",
   "net_purchases": "صافي المشتريات",
-  "qty_received": "الكمية المستلمة"
+  "qty_received": "الكمية المستلمة",
+  "tab_payroll": "الرواتب"
 }

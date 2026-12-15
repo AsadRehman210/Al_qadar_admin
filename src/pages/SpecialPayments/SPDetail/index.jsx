@@ -1,5 +1,6 @@
 import { formatDisplayDate } from "global/helper";
 import { tenantCurrency } from "global/currency";
+import { downloadCsv } from "global/csv";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -116,14 +117,25 @@ const SPDetail = () => {
   );
 
   const exportCSV = () => {
-    const csvRows = [
-      ["Employee", "ID", "Amount", "Tax", "Net", "Status"],
-      ...lines.map((e) => [e.employeeName, e.employeeIdNo, e.amount, e.taxAmount || 0, e.netAmount ?? e.amount, e.paymentStatus]),
-    ];
-    const csv = csvRows.map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `${sp.title}.csv`; a.click();
+    const currency = tenantCurrency();
+    downloadCsv(`${sp.title || "special-payment"}.csv`, [
+      [
+        t("payroll:employee"),
+        t("payroll:employee_id"),
+        `${t("payroll:sp_amount", "Amount")} (${currency})`,
+        t("payroll:tax"),
+        t("payroll:net"),
+        t("payroll:payment_status"),
+      ],
+      ...lines.map((e) => [
+        e.employeeName,
+        e.employeeIdNo,
+        Number(e.amount) || 0,
+        Number(e.taxAmount) || 0,
+        Number(e.netAmount ?? e.amount) || 0,
+        t(`payroll:pay_status_${String(e.paymentStatus || "Pending").toLowerCase()}`, { defaultValue: e.paymentStatus }),
+      ]),
+    ]);
   };
 
   return (
