@@ -46,8 +46,11 @@ export const alqadar_role_ids = {
   approve_leave: "leave.approve",
   ...crud("leave-type"),
   ...crud("payroll-run"),
+  approve_payroll_run: "payroll-run.approve",
   process_payroll_run: "payroll-run.process",
   ...crud("special-payment"),
+  approve_special_payment: "special-payment.approve",
+  process_special_payment: "special-payment.process",
   ...crud("special-payment-type"),
   ...crud("provident-fund"),
   ...crud("employee-request"),
@@ -184,9 +187,14 @@ export const alqadar_roles = [
     grp("Salary", "sidebar_salary", crudRows("salary", "Salary")),
     grp("Payroll Runs", "sidebar_payroll_batch", [
       ...crudRows("payroll-run", "Payroll Run"),
+      [alqadar_role_ids.approve_payroll_run, "Approve Payroll", "approve_payroll_run"],
       [alqadar_role_ids.process_payroll_run, "Process Payroll", "process_payroll_run"],
     ]),
-    grp("Special Payments", "sidebar_special_payments", crudRows("special-payment", "Special Payment")),
+    grp("Special Payments", "sidebar_special_payments", [
+      ...crudRows("special-payment", "Special Payment"),
+      [alqadar_role_ids.approve_special_payment, "Approve Special Payment", "approve_special_payment"],
+      [alqadar_role_ids.process_special_payment, "Pay Special Payment", "process_special_payment"],
+    ]),
     grp("Special Payment Types", "special_payment_types", crudRows("special-payment-type", "Special Payment Type")),
     grp("Provident Fund", "sidebar_provident_fund", crudRows("provident-fund", "Provident Fund")),
     grp("Loans", "sidebar_loans", [

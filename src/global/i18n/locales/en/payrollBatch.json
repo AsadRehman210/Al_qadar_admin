@@ -181,7 +181,7 @@
   "sp_types_info_banner": "Define your organization's custom special payment types here. Each type has an amount rule — a fixed amount, or a percentage of basic / gross salary — which is auto-applied when creating payments.",
   "confirm_delete": "Delete?",
   "sp_zero_amount_warning": "{{count}} employee(s) get SAR 0 because they have no salary on file for this rule.",
-  "run_skipped_employees": "{{count}} employee(s) were not added — not employed during this month: {{names}}",
+  "run_skipped_employees": "{{count}} employee(s) were not added — not employed during this month, no salary set for it, or already paid in a final settlement: {{names}}",
   "all": "All",
   "sp_payments_count": "{{count}} payments",
   "sp_approved_count": "{{count}} approved",

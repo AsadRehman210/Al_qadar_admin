@@ -31,15 +31,16 @@ import { alqadar_role_ids } from "global/alqadarRoles";
 import AuditMeta from "components/AuditMeta";
 import { showUserData } from "store/slices/uniqueSlice";
 
-const { view_payroll_run, edit_payroll_run, process_payroll_run } = alqadar_role_ids;
+const { view_payroll_run, edit_payroll_run, approve_payroll_run, process_payroll_run } = alqadar_role_ids;
 
-const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
+const ActionBar = ({ run, onAction, canEdit, canApprove, canProcess }) => {
   const { t } = useTranslation();
   const [rejectReason, setRejectReason] = useState("");
   const [showReject, setShowReject] = useState(false);
 
   const showDraft = run.status === RUN_STATUS.DRAFT && canEdit;
-  const showPending = run.status === RUN_STATUS.PENDING_APPROVAL && canEdit;
+  // Approve / reject need the dedicated "Approve Payroll" permission.
+  const showPending = run.status === RUN_STATUS.PENDING_APPROVAL && canApprove;
   const showProcess = run.status === RUN_STATUS.APPROVED && canProcess;
   const showMarkPaid = run.status === RUN_STATUS.PROCESSING && canProcess;
   // Only runs paid with the stored split journal can be reversed exactly.
@@ -241,6 +242,7 @@ const RunDetail = () => {
   );
 
   const canEdit = checkRoleAuth(edit_payroll_run);
+  const canApprove = checkRoleAuth(approve_payroll_run);
   const canProcess = checkRoleAuth(process_payroll_run);
 
   const monthLabel = run.month ? new Date(`${run.month}-01`).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "—";
@@ -302,7 +304,7 @@ const RunDetail = () => {
         {/* Action bar */}
         {run.status !== RUN_STATUS.CANCELLED && run.status !== RUN_STATUS.REVERSED && (
           // A Paid run only shows the Reverse action (when reversible).
-          <ActionBar run={run} onAction={onAction} canEdit={canEdit} canProcess={canProcess} />
+          <ActionBar run={run} onAction={onAction} canEdit={canEdit} canApprove={canApprove} canProcess={canProcess} />
         )}
 
         {/* Summary strip */}

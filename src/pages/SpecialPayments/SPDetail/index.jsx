@@ -28,7 +28,7 @@ import { fetchDepartments, showDepartments } from "store/slices/departmentSlice"
 import { SkeletonDetail } from "components/Skeleton";
 import AuditMeta from "components/AuditMeta";
 
-const { view_special_payment, edit_special_payment } = alqadar_role_ids;
+const { view_special_payment, edit_special_payment, approve_special_payment, process_special_payment } = alqadar_role_ids;
 
 const FLOW_STEPS = [
   { key: SP_STATUS.DRAFT, label: "Created" },
@@ -149,7 +149,10 @@ const SPDetail = () => {
         </div>
 
         {/* Action bar */}
-        {checkRoleAuth(edit_special_payment) && sp.status !== SP_STATUS.PAID && sp.status !== SP_STATUS.CANCELLED && (
+        {/* Submit/cancel need Edit, approve/reject need Approve, paying needs Pay. */}
+        {((sp.status === SP_STATUS.DRAFT && checkRoleAuth(edit_special_payment)) ||
+          (sp.status === SP_STATUS.PENDING_APPROVAL && checkRoleAuth(approve_special_payment)) ||
+          (sp.status === SP_STATUS.APPROVED && checkRoleAuth(process_special_payment))) && (
           <div className="p-4 rounded-2xl border-2 border-teal-200 bg-teal-50 dark:bg-teal-500/10 dark:border-teal-500/30">
             <p className="text-sm font-semibold text-teal-800 dark:text-teal-300 mb-3">{t("payroll:available_actions")}</p>
             <div className="flex flex-wrap gap-2">
