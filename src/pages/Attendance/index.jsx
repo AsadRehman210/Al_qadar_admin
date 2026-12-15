@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 import Button from "components/Button";
+import ExportButton from "components/ExportButton";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { IoAdd } from "react-icons/io5";
 import { FiSettings } from "react-icons/fi";
 import AttendanceCard from "./AttendanceCard";
@@ -79,6 +82,28 @@ const Attendance = () => {
           </div>
           {(checkRoleAuth(view_attendance) || checkRoleAuth(add_attendance)) && (
           <div className="relative z-10 shrink-0 flex flex-wrap gap-2 justify-end">
+            {checkRoleAuth(view_attendance) && (
+              <ExportButton
+                filename="attendance.xlsx"
+                className="!w-auto !rounded-lg !h-11"
+                fetchData={() =>
+                  erpGet(`${erpUrls.attendance}?${buildQuery({ page: 1, limit: 0, search: filters.search || undefined, status: filters.filterStatus || undefined })}`)
+                    .then((res) => (res?.success ? res.result || [] : []))
+                }
+                columns={[
+                  { label: t("reports:mv_date"), value: (a) => (a.date ? String(a.date).slice(0, 10) : "") },
+                  { label: t("reports:hr_emp_code"), value: (a) => a.employeeCode || "" },
+                  { label: t("reports:hr_employee"), value: (a) => a.employeeName || "" },
+                  { label: t("reports:status"), value: (a) => a.status || "" },
+                  { label: t("reports:hr_check_in"), value: (a) => a.checkIn || "" },
+                  { label: t("reports:hr_check_out"), value: (a) => a.checkOut || "" },
+                  { label: t("reports:hr_late_min"), value: (a) => a.lateMinutes || 0 },
+                  { label: t("reports:hr_early_min"), value: (a) => a.earlyLeaveMinutes || 0 },
+                  { label: t("reports:hr_overtime_h"), value: (a) => a.overtimeHours || 0 },
+                  { label: t("reports:hr_notes"), value: (a) => a.notes || "" },
+                ]}
+              />
+            )}
             <Button
               type="button"
               title={t("attendance:attendance_policy")}

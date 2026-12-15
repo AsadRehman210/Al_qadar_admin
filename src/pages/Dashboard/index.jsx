@@ -457,7 +457,7 @@ const Dashboard = () => {
               color="teal"
               onClick={() => navigate("/employees")}
             />
-            <KpiCard icon={FiUserCheck} label={t("dashboard:present_today")} value={fmtNum(hr?.presentToday)} color="emerald" />
+            <KpiCard icon={FiUserCheck} label={t("dashboard:present_today")} value={fmtNum(hr?.presentToday)} sub={hr?.halfDayToday ? t("dashboard:incl_half_day", { count: hr.halfDayToday }) : undefined} color="emerald" />
             <KpiCard icon={FiUserX} label={t("dashboard:absent_today")} value={fmtNum(hr?.absentToday)} color="red" />
             <KpiCard icon={FiUsers} label={t("dashboard:on_leave_today")} value={fmtNum(hr?.onLeaveToday)} color="amber" />
             <KpiCard
@@ -475,7 +475,7 @@ const Dashboard = () => {
             <SkeletonChart height={240} />
           ) : (
             <Panel title={t("dashboard:attendance_trend")}>
-              {!attendanceTrend.some((d) => d.present || d.absent || d.leave) ? (
+              {!attendanceTrend.some((d) => d.present || d.halfDay || d.absent || d.leave) ? (
                 <Empty t={t} />
               ) : (
                 <ResponsiveContainer width="100%" height={240}>
@@ -486,6 +486,7 @@ const Dashboard = () => {
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(148,163,184,0.12)" }} />
                     <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="present" stackId="a" name={t("dashboard:present")} fill="#22c55e" maxBarSize={26} />
+                    <Bar dataKey="halfDay" stackId="a" name={t("dashboard:half_day")} fill="#86efac" maxBarSize={26} />
                     <Bar dataKey="leave" stackId="a" name={t("dashboard:leave")} fill="#f59e0b" maxBarSize={26} />
                     <Bar dataKey="absent" stackId="a" name={t("dashboard:absent")} fill="#ef4444" radius={[6, 6, 0, 0]} maxBarSize={26} />
                   </BarChart>

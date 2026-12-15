@@ -1,5 +1,8 @@
 import { useEffect, useMemo } from "react";
 import Button from "components/Button";
+import ExportButton from "components/ExportButton";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { IoAdd } from "react-icons/io5";
 import EmployeesCard from "./EmployeesCard";
 import EmployeesTable from "./EmployeesTable";
@@ -76,6 +79,28 @@ const Employees = () => {
               {t("employees:manage_employees_desc")}
             </p>
           </div>
+          <div className="relative z-10 shrink-0 flex flex-wrap items-center gap-2">
+          {checkRoleAuth(view_employee) && (
+            <ExportButton
+              filename="employees.xlsx"
+              className="!w-auto !rounded-lg !h-11"
+              fetchData={() =>
+                erpGet(`${erpUrls.employees}?${buildQuery({ page: 1, limit: 0, search: filters.search || undefined, status: filters.filterStatus || undefined })}`)
+                  .then((res) => (res?.success ? res.result || [] : []))
+              }
+              columns={[
+                { label: t("reports:hr_emp_code"), value: (e) => e.employeeCode || "" },
+                { label: t("reports:hr_employee"), value: (e) => `${e.first_name || ""} ${e.last_name || ""}`.trim() },
+                { label: t("reports:hr_department"), value: (e) => e.departmentName || "" },
+                { label: t("reports:hr_designation"), value: (e) => e.designationName || "" },
+                { label: t("reports:status"), value: (e) => t(`reports:emp_status_${e.status}`, { defaultValue: e.status || "" }) },
+                { label: t("reports:hr_employment_type"), value: (e) => t(`reports:emp_type_${e.employment_type}`, { defaultValue: e.employment_type || "" }) },
+                { label: t("reports:hr_joined_on"), value: (e) => (e.joining_date ? String(e.joining_date).slice(0, 10) : "") },
+                { label: t("reports:hr_email"), value: (e) => e.email || "" },
+                { label: t("reports:hr_phone"), value: (e) => e.phone || "" },
+              ]}
+            />
+          )}
           {checkRoleAuth(add_employee) && (
             <div className="relative z-10 shrink-0">
               <Button
@@ -93,6 +118,7 @@ const Employees = () => {
               />
             </div>
           )}
+          </div>
         </div>
         {checkRoleAuth(view_employee) &&
           (showSummarySkeleton ? (

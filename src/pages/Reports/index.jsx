@@ -12,9 +12,9 @@ import {
 } from "react-icons/fi";
 import PayrollReport from "./PayrollReport";
 import InventoryReport from "./InventoryReport";
+import HRReport from "./HRReport";
 import ExportButton from "components/ExportButton";
 import {
-  fetchHrOverview, showHrOverview, showHrOverviewLoading,
   fetchExpiryBuckets, showExpiryBuckets, showExpiryBucketsLoading,
   fetchSalesOverview, showSalesOverview, showSalesOverviewLoading,
   fetchProfitTrend, showProfitTrend, showProfitTrendLoading,
@@ -25,7 +25,7 @@ import { fetchPayables, showPayables, showPayablesLoading } from "store/slices/p
 import { fetchExpiryBucketDetail } from "global/drilldownFetchers";
 import { tableRows, agingBucketLabels, expiryBucketOrder, agingReportTypeOptions } from "global/constant";
 import { agingBucketOf, formatMoneyWithCurrency, formatReportDate } from "global/helper";
-import { SkeletonCards, SkeletonChart, SkeletonList, SkeletonTable } from "components/Skeleton";
+import { SkeletonCards, SkeletonList, SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import TableState from "components/TableState";
 import SelectDropdown from "components/SelectDropdown";
@@ -72,90 +72,6 @@ const SummaryCard = ({ label, value, sub, color = "teal" }) => {
 const AGING_KEYS = { "0–30 days": "bucket_0_30", "31–60 days": "bucket_31_60", "61–90 days": "bucket_61_90", "90+ days": "bucket_90_plus" };
 const agingLabel = (t, b) => t(`reports:${AGING_KEYS[b] || b}`, { defaultValue: b });
 const expiryLabel = (t, b) => (b ? t(`reports:expiry_${b.key}`, { defaultValue: b.label }) : "");
-const enumLabel = (t, prefix, v) => t(`reports:${prefix}_${String(v || "").toLowerCase().replace(/[\s-]+/g, "_")}`, { defaultValue: v });
-
-// -- HR Reports Tab ------------------------------------------------------------
-const HRReport = () => {
-  const { t } = useTranslation();
-  const dispatch = useDispatch();
-  const hr = useSelector(showHrOverview);
-  const loading = useSelector(showHrOverviewLoading);
-
-  useEffect(() => {
-    dispatch(fetchHrOverview());
-  }, [dispatch]);
-
-  if (loading && !hr) {
-    return (
-      <div className="space-y-6">
-        <SkeletonCards count={5} columns="grid-cols-2 md:grid-cols-5" />
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <SkeletonChart height={180} />
-          <SkeletonChart height={180} />
-        </div>
-      </div>
-    );
-  }
-  if (!hr) return null;
-
-  const maxDept = Math.max(1, ...hr.byDepartment.map((d) => d.count));
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <SummaryCard label={t("reports:total_employees")} value={hr.totalEmployees} color="teal" />
-        <SummaryCard label={t("reports:active")} value={hr.activeEmployees} color="blue" />
-        <SummaryCard label={t("reports:on_probation")} value={hr.onProbation} color="amber" />
-        <SummaryCard label={t("reports:present_today")} value={hr.presentToday} color="emerald" />
-        <SummaryCard label={t("reports:absent_today")} value={hr.absentToday} color="red" />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-          <h4 className={sectionTitle}>{t("reports:headcount_by_department")}</h4>
-          <div className="space-y-3">
-            {hr.byDepartment.map((d) => (
-              <div key={d.departmentId} className="flex items-center gap-3">
-                <span className="text-sm text-slate-600 dark:text-white/70 w-36 shrink-0">{d.departmentName}</span>
-                <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-teal-400 rounded-full" style={{ width: `${Math.round((d.count / maxDept) * 100)}%` }} />
-                </div>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-end">{d.count}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-          <h4 className={sectionTitle}>{t("reports:employment_status")}</h4>
-          <div className="space-y-3">
-            {hr.byStatus.map((s) => (
-              <div key={s.status} className="flex items-center gap-3">
-                <span className="text-sm text-slate-600 dark:text-white/70 w-36 shrink-0 capitalize">{enumLabel(t, "emp_status", s.status)}</span>
-                <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-blue-400 rounded-full" style={{ width: `${Math.round((s.count / hr.totalEmployees) * 100)}%` }} />
-                </div>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-end">{s.count}</span>
-              </div>
-            ))}
-          </div>
-          <h4 className={`${sectionTitle} mt-6`}>{t("reports:employment_type")}</h4>
-          <div className="space-y-3">
-            {hr.byEmploymentType.map((s) => (
-              <div key={s.type} className="flex items-center gap-3">
-                <span className="text-sm text-slate-600 dark:text-white/70 w-36 shrink-0 capitalize">{enumLabel(t, "emp_type", s.type)}</span>
-                <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-purple-400 rounded-full" style={{ width: `${Math.round((s.count / hr.totalEmployees) * 100)}%` }} />
-                </div>
-                <span className="text-sm font-semibold text-slate-900 dark:text-white w-8 text-end">{s.count}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 // -- Profit & Loss Report Tab --------------------------------------------------
 // Revenue and gross profit come off the ledger (Operating Revenue less Cost

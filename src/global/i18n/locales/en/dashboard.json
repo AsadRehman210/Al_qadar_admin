@@ -5,7 +5,7 @@
   "absent_today": "Absent Today",
   "on_leave_today": "On Leave Today",
   "not_marked_today": "Not Marked Today",
-  "attendance_not_marked_hint": "No attendance recorded yet",
+  "attendance_not_marked_hint": "Due at work today, no attendance yet (weekly offs and holidays excluded)",
   "total_products": "Total Products",
   "total_variants": "Total Variants",
   "low_out_of_stock": "Low / Out of Stock",
@@ -172,5 +172,7 @@
   "finance_section": "Finance",
   "people_section": "People",
   "inventory_section": "Inventory & Sales",
-  "other_label": "Other"
+  "other_label": "Other",
+  "half_day": "Half day",
+  "incl_half_day": "incl. {{count}} half day(s)"
 }
