@@ -30,7 +30,6 @@
   "no_customer_type_found": "No Customer Type Found",
   "enter_phone_number": "Enter Phone Number",
   "enter_passport_id": "Enter Passport ID",
-
   "customers": "Customers",
   "customers_module_desc": "Manage your customers and their information",
   "add_customer": "Add Customer",
@@ -45,7 +44,6 @@
   "individual": "Individual",
   "business": "Business",
   "customer_type": "Customer Type",
-
   "name": "Name",
   "email": "Email",
   "phone": "Phone",
@@ -76,7 +74,6 @@
   "edit": "Edit",
   "delete": "Delete",
   "invoices": "Invoices",
-
   "address": "Address",
   "company_name": "Company Name",
   "contact_person": "Contact Person",
@@ -109,19 +106,16 @@
   "business_type": "Business Type",
   "loyalty_points": "Loyalty Points",
   "notes": "Notes",
-
   "basic_info": "Basic Information",
   "contact_info": "Contact Information",
   "address_info": "Address Information",
   "tax_info": "Tax Information",
   "financial_info": "Financial Information",
   "additional_info": "Additional Information",
-
   "general_info": "General Info",
   "orders_invoices": "Orders/Invoices",
   "payment_history": "Payment History",
   "debit_credit_balance": "Debit/Credit Balance",
-
   "invoice_number": "Invoice #",
   "invoice_date": "Date",
   "amount": "Amount",
@@ -152,7 +146,6 @@
   "gst": "GST",
   "vat": "VAT",
   "none": "None",
-
   "no_customers": "No customers found",
   "add_customer_success": "Customer added successfully",
   "update_customer_success": "Customer updated successfully",
@@ -163,5 +156,7 @@
   "select_customer_type": "Select Customer Type",
   "select_tax_type": "Select Tax Type",
   "select_debit_credit_type": "Select Debit/Credit Type",
-  "select_business_type": "Select Business Type"
+  "select_business_type": "Select Business Type",
+  "opening_balance_date": "Opening balance date",
+  "opening_balance_date_hint": "The day this balance became due. Receivable/payable aging counts from here; leave blank to count from the day the record was created."
 }

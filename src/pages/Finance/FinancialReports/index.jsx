@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import * as XLSX from "xlsx";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { checkRoleAuth, formatAmount, formatSignedAmount } from "global/helper";
 import { monthShortLabels } from "global/constant";
@@ -115,6 +116,50 @@ const FinancialReports = () => {
     dispatch(fetchBudgetVsActual({ year: budgetYear }));
   }, [dispatch, budgetYear]);
 
+  // One workbook with every statement for the chosen period (a sheet each) —
+  // the figures are exactly what is on screen, not a second calculation.
+  const exportStatements = () => {
+    const book = XLSX.utils.book_new();
+    const sheet = (name, rows) => XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), name.slice(0, 31));
+    const num = (v) => Number(v) || 0;
+    const lines = (title, list, total) => [
+      [title, ""],
+      ...(list || []).map((r) => [`${r.code || ""} ${r.name || ""}`.trim(), num(r.amount)]),
+      [t("finance:totals"), num(total)],
+      ["", ""],
+    ];
+    sheet(t("finance:tab_trial"), [
+      [t("finance:account_code"), t("finance:account_name"), t("finance:debit"), t("finance:credit")],
+      ...(trialBalance.rows || []).map((r) => [r.code, r.name, num(r.debit), num(r.credit)]),
+      [t("finance:totals"), "", num(trialBalance.totalDebit), num(trialBalance.totalCredit)],
+    ]);
+    sheet(t("finance:tab_pl"), [
+      [`${fromDate} → ${toDate}`, cur],
+      ...lines(t("finance:revenue"), pl.revenue, pl.totalRevenue),
+      [t("finance:cost_of_sales"), num(pl.costOfSales)],
+      [t("finance:gross_profit"), num(pl.grossProfit)],
+      ...lines(t("finance:expenses"), pl.expenses, pl.totalExpenses),
+      [t("finance:net_income"), num(pl.netProfit)],
+    ]);
+    sheet(t("finance:tab_bs"), [
+      [toDate, cur],
+      ...lines(t("finance:total_assets"), balanceSheet.assets, balanceSheet.totalAssets),
+      ...lines(t("finance:total_liabilities"), balanceSheet.liabilities, balanceSheet.totalLiabilities),
+      ...lines(t("finance:equity"), balanceSheet.equity, balanceSheet.totalEquity),
+    ]);
+    sheet(t("finance:tab_cashflow"), [
+      [`${fromDate} → ${toDate}`, cur],
+      [t("finance:opening_balance"), num(cashFlow.openingBalance)],
+      ...(cashFlow.sections || []).flatMap((s) => [
+        [t(`finance:cf_${s.key}`), num(s.net)],
+        ...(s.categories || []).map((c) => [`   ${c.label}`, num(c.net)]),
+      ]),
+      [t("finance:cf_net_change"), num(cashFlow.netChange)],
+      [t("finance:closing_balance"), num(cashFlow.closingBalance)],
+    ]);
+    XLSX.writeFile(book, `financial-reports-${fromDate}_${toDate}.xlsx`);
+  };
+
   const handleBudgetSubmit = async (e) => {
     e.preventDefault();
     const todayMonth = new Date().toISOString().slice(0, 7);
@@ -174,6 +219,14 @@ const FinancialReports = () => {
             <button onClick={() => { setFromDate(firstOfYear); setToDate(today); }}
               className="h-10 px-4 rounded-lg bg-slate-200 dark:bg-white/20 text-sm font-medium hover:bg-slate-300 transition-colors">
               {t("finance:reset_filter")}
+            </button>
+            <button onClick={exportStatements}
+              className="h-10 px-4 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors">
+              {t("finance:export_statements")}
+            </button>
+            <button onClick={() => window.print()}
+              className="h-10 px-4 rounded-lg bg-slate-200 dark:bg-white/20 text-sm font-medium hover:bg-slate-300 transition-colors print:hidden">
+              {t("finance:print")}
             </button>
           </div>
 

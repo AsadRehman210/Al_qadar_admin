@@ -221,5 +221,7 @@
   "stock_on_hand": "المتوفر",
   "stock_reserved": "محجوز",
   "stock_available": "المتاح",
-  "stock_min": "الحد الأدنى"
+  "stock_min": "الحد الأدنى",
+  "count_add_item": "إضافة صنف غير مدرج",
+  "count_add_item_hint": "ابحث عن منتج أو رمز SKU — يبدأ من 0 في هذا المستودع"
 }

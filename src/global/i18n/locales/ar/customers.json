@@ -30,7 +30,6 @@
   "no_customer_type_found": "لم يتم العثور على نوع عميل",
   "enter_phone_number": "أدخل رقم الهاتف",
   "enter_passport_id": "أدخل رقم جواز السفر",
-
   "customers": "العملاء",
   "customers_module_desc": "إدارة عملائك ومعلوماتهم",
   "add_customer": "إضافة عميل",
@@ -45,7 +44,6 @@
   "individual": "فرد",
   "business": "شركة",
   "customer_type": "نوع العميل",
-
   "name": "الاسم",
   "email": "البريد الإلكتروني",
   "phone": "الهاتف",
@@ -76,7 +74,6 @@
   "edit": "تعديل",
   "delete": "حذف",
   "invoices": "الفواتير",
-
   "address": "العنوان",
   "company_name": "اسم الشركة",
   "contact_person": "جهة الاتصال",
@@ -109,19 +106,16 @@
   "business_type": "نوع النشاط",
   "loyalty_points": "نقاط الولاء",
   "notes": "ملاحظات",
-
   "basic_info": "المعلومات الأساسية",
   "contact_info": "معلومات الاتصال",
   "address_info": "معلومات العنوان",
   "tax_info": "المعلومات الضريبية",
   "financial_info": "المعلومات المالية",
   "additional_info": "معلومات إضافية",
-
   "general_info": "معلومات عامة",
   "orders_invoices": "الطلبات/الفواتير",
   "payment_history": "سجل المدفوعات",
   "debit_credit_balance": "رصيد المدين/الدائن",
-
   "invoice_number": "رقم الفاتورة",
   "invoice_date": "التاريخ",
   "amount": "المبلغ",
@@ -152,7 +146,6 @@
   "gst": "ضريبة القيمة المضافة",
   "vat": "ضريبة القيمة المضافة",
   "none": "لا شيء",
-
   "no_customers": "لم يتم العثور على عملاء",
   "add_customer_success": "تم إضافة العميل بنجاح",
   "update_customer_success": "تم تحديث العميل بنجاح",
@@ -163,5 +156,7 @@
   "select_customer_type": "اختر نوع العميل",
   "select_tax_type": "اختر نوع الضريبة",
   "select_debit_credit_type": "اختر نوع المدين/الدائن",
-  "select_business_type": "اختر نوع النشاط"
+  "select_business_type": "اختر نوع النشاط",
+  "opening_balance_date": "تاريخ الرصيد الافتتاحي",
+  "opening_balance_date_hint": "اليوم الذي استحق فيه هذا الرصيد. يحتسب تقادم الذمم من هذا التاريخ؛ اتركه فارغاً للاحتساب من تاريخ إنشاء السجل."
 }

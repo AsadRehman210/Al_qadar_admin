@@ -90,20 +90,25 @@ const ProfitLossReport = () => {
   const topProductsLoading = useSelector(showTopProductsLoading);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+  const [sortBy, setSortBy] = useState("qty");
 
   useEffect(() => {
     const range = { fromDate: fromDate || undefined, toDate: toDate || undefined };
     dispatch(fetchSalesOverview(range));
-    // Top products follow the same From/To range as the summary cards.
-    dispatch(fetchTopProducts({ limit: 10, ...range }));
   }, [dispatch, fromDate, toDate]);
+
+  useEffect(() => {
+    // Top products follow the same From/To range as the summary cards.
+    dispatch(fetchTopProducts({ limit: 10, fromDate: fromDate || undefined, toDate: toDate || undefined, sortBy }));
+  }, [dispatch, fromDate, toDate, sortBy]);
 
   useEffect(() => {
     dispatch(fetchProfitTrend({ months: 12 }));
   }, [dispatch]);
 
   const grossMargin = sales?.totalRevenue > 0 ? (sales.totalProfit / sales.totalRevenue) * 100 : 0;
-  const maxQty = Math.max(1, ...topProducts.map((p) => p.qtySold));
+  const rankValue = (p) => (sortBy === "revenue" ? p.revenue : sortBy === "profit" ? p.profit : p.qtySold) || 0;
+  const maxRank = Math.max(1, ...topProducts.map((p) => Math.abs(rankValue(p))));
 
   return (
     <div className="space-y-6">
@@ -173,7 +178,17 @@ const ProfitLossReport = () => {
       </div>
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-        <h4 className={sectionTitle}>{t("reports:top_products_by_qty")}</h4>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h4 className={`${sectionTitle} !mb-0`}>{t(`reports:top_products_by_${sortBy}`)}</h4>
+          <div className="flex rounded-xl border border-slate-200 dark:border-white/20 overflow-hidden">
+            {["qty", "revenue", "profit"].map((k) => (
+              <button key={k} type="button" onClick={() => setSortBy(k)}
+                className={`px-3 py-1 text-xs font-medium transition-colors ${sortBy === k ? "bg-[var(--color-teal-500)] text-white" : "bg-white dark:bg-white/10 text-slate-600 dark:text-white/60 hover:bg-slate-50"}`}>
+                {t(`reports:sort_${k}`)}
+              </button>
+            ))}
+          </div>
+        </div>
         {topProductsLoading && !topProducts.length ? (
           <SkeletonList rows={5} />
         ) : !topProducts.length ? (
@@ -185,9 +200,10 @@ const ProfitLossReport = () => {
                 className="w-full flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl p-2 -m-2 text-start">
                 <span className="text-sm text-slate-600 dark:text-white/70 w-40 shrink-0">{p.productName}</span>
                 <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
-                  <div className="h-full bg-teal-400 rounded-full" style={{ width: `${Math.round((p.qtySold / maxQty) * 100)}%` }} />
+                  <div className="h-full bg-teal-400 rounded-full" style={{ width: `${Math.max(0, Math.round((rankValue(p) / maxRank) * 100))}%` }} />
                 </div>
                 <span className="text-sm font-semibold text-slate-900 dark:text-white w-16 text-end shrink-0">{p.qtySold}</span>
+                <span className="text-sm text-slate-500 w-24 text-end shrink-0">{money(p.revenue)}</span>
                 <span className="text-sm text-emerald-600 w-24 text-end shrink-0">{money(p.profit)}</span>
               </button>
             ))}

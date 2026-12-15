@@ -4,7 +4,7 @@ import { toast } from "react-toastify";
 import Popup from "components/Popup";
 import Button from "components/Button";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
-import { loadWarehouses } from "global/dropdownLoaders";
+import { loadWarehouses, makeLoader } from "global/dropdownLoaders";
 import { erpGet, erpPost, buildQuery } from "api/erpClient";
 import { erpUrls } from "global/config";
 
@@ -24,6 +24,33 @@ const StockCountModal = forwardRef(function StockCountModal({ onDone }, ref) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const warehouseLoader = useMemo(() => loadWarehouses({ status: "Active" }), []);
+  // Items the system does not list in this warehouse (found on the shelf but
+  // never received here) can still be counted — they start from 0.
+  const variantLoader = useMemo(
+    () =>
+      makeLoader(erpUrls.variants, (v) => ({
+        value: v.id,
+        label: `${[v.productName, v.variantName].filter(Boolean).join(" · ") || v.sku || v.id}${v.sku ? ` (${v.sku})` : ""}`,
+        variant: v,
+      })),
+    [],
+  );
+  const addItem = (opt) => {
+    if (!opt?.value) return;
+    setRows((prev) =>
+      prev.some((r) => String(r.variantId) === String(opt.value))
+        ? prev
+        : [
+            ...prev,
+            {
+              variantId: opt.value,
+              name: opt.label,
+              sku: opt.variant?.sku || "",
+              systemQty: 0,
+            },
+          ],
+    );
+  };
 
   const reset = () => {
     setWarehouse(null);
@@ -46,7 +73,7 @@ const StockCountModal = forwardRef(function StockCountModal({ onDone }, ref) {
     if (!wh?.id) return;
     setLoading(true);
     try {
-      const res = await erpGet(`${erpUrls.stock}?${buildQuery({ page: 1, limit: 1000, warehouseId: wh.id })}`);
+      const res = await erpGet(`${erpUrls.stock}?${buildQuery({ page: 1, limit: 0, warehouseId: wh.id })}`);
       const list = res?.success ? res.result || [] : [];
       setRows(
         list.map((r) => {
@@ -160,6 +187,16 @@ const StockCountModal = forwardRef(function StockCountModal({ onDone }, ref) {
               </tbody>
             </table>
           </div>
+        )}
+        {warehouse?.id && (
+          <ApiSelectDropdown
+            label={t("product:count_add_item")}
+            loadOptions={variantLoader}
+            selected={{}}
+            setSelected={addItem}
+            placeholder={t("product:count_add_item_hint")}
+            classes="!h-10 !rounded-lg"
+          />
         )}
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">{t("product:count_reason")}</label>

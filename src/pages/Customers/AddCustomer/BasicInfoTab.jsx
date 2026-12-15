@@ -227,6 +227,15 @@ const BasicInfoTab = ({ existing }) => {
               ? t("customers:opening_balance_locked_hint")
               : t("customers:opening_balance_hint")}
           </p>
+          <FormInput
+            label={t("customers:opening_balance_date")}
+            labelClass="text-sm text-linkText font-medium"
+            type="date"
+            name="openingBalanceDate"
+            register={register}
+            errors={errors}
+          />
+          <p className="text-xs text-slate-500 dark:text-white/50 mt-1.5">{t("customers:opening_balance_date_hint")}</p>
         </div>
       </div>
     </div>

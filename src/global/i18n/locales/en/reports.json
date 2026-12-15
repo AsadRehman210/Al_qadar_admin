@@ -248,5 +248,10 @@
   "hr_joined_on": "Joined on",
   "hr_left_on": "Last working day",
   "hr_reason": "Reason",
-  "hr_turnover_hint": "A leaver's date is the last working day of their completed exit (Offboarding). Opening = employed the day before From; closing = employed on To."
+  "hr_turnover_hint": "A leaver's date is the last working day of their completed exit (Offboarding). Opening = employed the day before From; closing = employed on To.",
+  "top_products_by_revenue": "Top products by revenue",
+  "top_products_by_profit": "Top products by profit",
+  "sort_qty": "Quantity",
+  "sort_revenue": "Revenue",
+  "sort_profit": "Profit"
 }

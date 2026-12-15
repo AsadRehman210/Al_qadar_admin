@@ -103,5 +103,7 @@
   "record_opening_payment": "Pay opening balance",
   "opening_payment_remaining_hint": "Remaining opening balance: {{amount}} SAR",
   "opening_payment_amount_required": "Enter a payment amount greater than zero.",
-  "opening_payment_recorded": "Opening balance payment recorded."
+  "opening_payment_recorded": "Opening balance payment recorded.",
+  "opening_balance_date": "Opening balance date",
+  "opening_balance_date_hint": "The day this balance became due. Receivable/payable aging counts from here; leave blank to count from the day the record was created."
 }
