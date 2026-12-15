@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext, useFieldArray, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
+import { localTodayIso } from "global/today";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
 import PaginatedSelectBox from "components/PaginatedSelectBox";
@@ -318,6 +319,17 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
             />
             <input type="hidden" {...register("warehouseId")} />
           </div>
+          <FormInput
+            label={t("sales:invoice_date_label")}
+            name="invoiceDate"
+            type="date"
+            register={register}
+            errors={errors}
+            required={!isEdit}
+            disabled={isEdit}
+            max={localTodayIso()}
+            labelClass="text-sm text-linkText font-medium"
+          />
           <FormInput
             label={t("sales:delivery_date")}
             name="deliveryDate"

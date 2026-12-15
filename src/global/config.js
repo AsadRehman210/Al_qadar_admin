@@ -70,6 +70,7 @@ export const erpUrls = {
   financeReports: "/finance/reports",
   bankAccounts: "/finance/bank-account",
   incomeEntries: "/finance/income-entry",
+  vatSettlements: "/finance/vat-settlement",
   businessExpenses: "/finance/business-expense",
   bankStatementLines: "/finance/bank-statement-line",
   reconciliationSessions: "/finance/reconciliation-session",

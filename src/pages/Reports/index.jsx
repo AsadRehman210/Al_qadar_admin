@@ -8,7 +8,7 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import {
   FiUsers, FiPackage, FiTrendingUp, FiDollarSign,
-  FiBarChart2, FiClock,
+  FiBarChart2, FiClock, FiShoppingCart,
 } from "react-icons/fi";
 import {
   fetchHrOverview, showHrOverview, showHrOverviewLoading,
@@ -31,6 +31,9 @@ import SelectDropdown from "components/SelectDropdown";
 import DateField from "components/DateField";
 import { useListFilters } from "hooks/useListFilters";
 import { tenantCurrency } from "global/currency";
+import { localTodayIso } from "global/today";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine } from "recharts";
 
 const compactNum = (n) => new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(parseFloat(n) || 0);
@@ -242,10 +245,10 @@ const InventoryReport = () => {
 };
 
 // -- Profit & Loss Report Tab --------------------------------------------------
-// Revenue/profit are read straight off the real Sale Invoice lines
-// (analytics/sales/overview and /top-products, aggregated server-side) —
-// nothing is re-derived client-side, and both numbers are the exact same
-// ones Finance's own P&L page would show for the same range.
+// Revenue and gross profit come off the ledger (Operating Revenue less Cost
+// of Goods Sold, credit notes included — analytics/sales/overview), so they
+// match Finance's own P&L for the same range. Top products are net of
+// returns in the range.
 const ProfitLossReport = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -295,7 +298,7 @@ const ProfitLossReport = () => {
         <SkeletonCards count={4} columns="grid-cols-2 md:grid-cols-4" />
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <SummaryCard label={t("reports:sales_revenue")} value={money(sales?.totalRevenue)} sub={t("reports:from_sale_invoices")} color="teal" />
+          <SummaryCard label={t("reports:sales_revenue")} value={money(sales?.totalRevenue)} sub={t("reports:net_of_returns")} color="teal" />
           <SummaryCard label={t("reports:invoices")} value={sales?.totalInvoices ?? 0} color="blue" />
           <SummaryCard label={t("reports:gross_profit")} value={money(sales?.totalProfit)} color={(sales?.totalProfit || 0) >= 0 ? "teal" : "red"} />
           <SummaryCard label={t("reports:gross_margin")} value={`${grossMargin.toFixed(1)}%`} color={grossMargin >= 0 ? "blue" : "red"} />
@@ -380,8 +383,9 @@ const AgingReport = () => {
   const [typeFilter, setTypeFilter] = useState(agingReportTypeOptions[0].id);
 
   useEffect(() => {
-    dispatch(fetchReceivables({ limit: 1000 }));
-    dispatch(fetchPayables({ limit: 1000 }));
+    // Every open row — a fixed page size silently left the rest out.
+    dispatch(fetchReceivables({ limit: "all" }));
+    dispatch(fetchPayables({ limit: "all" }));
   }, [dispatch]);
 
   const rows = typeFilter === "AR" ? receivables : payables;
@@ -392,8 +396,10 @@ const AgingReport = () => {
     return rows
       .filter((r) => (r.balanceDue || 0) > 0)
       .map((r) => {
-        const days = Math.max(0, Math.floor((now - new Date(r.date)) / 86400000));
-        return { ...r, days, bucket: agingBucketOf(days) };
+        // Payables age from the day the goods were received (agingDate).
+        const since = r.agingDate || r.date;
+        const days = Math.max(0, Math.floor((now - new Date(since)) / 86400000));
+        return { ...r, since, days, bucket: agingBucketOf(days) };
       });
   }, [rows]);
 
@@ -403,6 +409,10 @@ const AgingReport = () => {
     count: ageRows.filter((r) => r.bucket === b).length,
   }));
   const grandTotal = ageRows.reduce((s, r) => s + (r.balanceDue || 0), 0);
+  // Money owed the other way (overpaid / returned after payment) — not aged,
+  // but shown so the net position is visible.
+  const refundRows = rows.filter((r) => (r.refundDue || 0) > 0);
+  const refundTotal = refundRows.reduce((s, r) => s + (r.refundDue || 0), 0);
 
   return (
     <div className="space-y-6">
@@ -446,7 +456,7 @@ const AgingReport = () => {
                   <TD className="font-mono text-xs text-blue-600">{r.invoiceNumber}</TD>
                   <TD className="font-medium">{typeFilter === "AR" ? r.customerName : r.supplierName}</TD>
                   <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{money(r.balanceDue)}</td>
-                  <TD className="text-slate-400">{formatReportDate(r.date)}</TD>
+                  <TD className="text-slate-400">{formatReportDate(r.since)}</TD>
                   <TD className={r.days > 60 ? "text-red-600 font-semibold" : "text-slate-500"}>{t("reports:days_count", { count: r.days })}</TD>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.bucket === "0–30 days" ? "bg-emerald-100 text-emerald-700" : r.bucket === "90+ days" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>{agingLabel(t, r.bucket)}</span>
@@ -457,6 +467,121 @@ const AgingReport = () => {
             </tbody>
           </table>
         </div>
+        {refundTotal > 0 && (
+          <div className="px-6 py-3 border-t border-slate-100 dark:border-white/10 text-sm text-amber-700 dark:text-amber-300">
+            {typeFilter === "AR"
+              ? t("reports:refund_due_to_customers", { amount: money(refundTotal), count: refundRows.length })
+              : t("reports:refund_due_from_suppliers", { amount: money(refundTotal), count: refundRows.length })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// -- Purchases Report Tab -------------------------------------------------------
+// Goods received in the range (by received date, opening stock left out),
+// less debit notes in the range — ex-VAT, by supplier or by product.
+const PurchaseReport = () => {
+  const { t } = useTranslation();
+  const [fromDate, setFromDate] = useState(localTodayIso().slice(0, 7) + "-01");
+  const [toDate, setToDate] = useState(localTodayIso());
+  const [groupBy, setGroupBy] = useState("supplier");
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState({ result: [], totals: null, total_records: 0 });
+  const [loading, setLoading] = useState(false);
+  const limit = 20;
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    erpGet(`${erpUrls.salesAnalytics}/purchase-report?${buildQuery({ fromDate: fromDate || undefined, toDate: toDate || undefined, groupBy, page, limit })}`)
+      .then((res) => {
+        if (alive) setData(res?.success ? res.result : { result: [], totals: null, total_records: 0 });
+      })
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, [fromDate, toDate, groupBy, page]);
+
+  const rows = data?.result || [];
+  const totals = data?.totals || { purchased: 0, returned: 0, net: 0 };
+  const totalPages = Math.max(1, Math.ceil((data?.total_records || 0) / limit));
+  const byProduct = groupBy === "product";
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap gap-3 items-end">
+        <div>
+          <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">{t("reports:from")}</label>
+          <DateField value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className={inputCls} />
+        </div>
+        <div>
+          <label className="text-xs font-medium text-slate-500 dark:text-white/50 block mb-1">{t("reports:to")}</label>
+          <DateField value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className={inputCls} />
+        </div>
+        <div className="flex rounded-xl border border-slate-200 dark:border-white/20 overflow-hidden">
+          {["supplier", "product"].map((g) => (
+            <button key={g} onClick={() => { setGroupBy(g); setPage(1); }} className={`px-4 py-1.5 text-sm font-medium transition-colors ${groupBy === g ? "bg-[var(--color-teal-500)] text-white" : "bg-white dark:bg-white/10 text-slate-600 dark:text-white/60 hover:bg-slate-50"}`}>
+              {g === "supplier" ? t("reports:by_supplier") : t("reports:by_product")}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <SummaryCard label={t("reports:purchases_received")} value={money(totals.purchased)} color="blue" />
+        <SummaryCard label={t("reports:purchase_returns")} value={money(totals.returned)} color="amber" />
+        <SummaryCard label={t("reports:net_purchases")} value={money(totals.net)} color="teal" />
+      </div>
+
+      <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-100 dark:border-white/10">
+                <TH>{byProduct ? t("reports:product") : t("reports:supplier")}</TH>
+                <TH>{byProduct ? t("reports:qty_received") : t("reports:invoices")}</TH>
+                <TH>{t("reports:purchases_received")}</TH>
+                <TH>{t("reports:purchase_returns")}</TH>
+                <TH>{t("reports:net_purchases")}</TH>
+              </tr>
+            </thead>
+            <tbody>
+              <TableState loading={loading} data={rows} colSpan={5}>
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-b border-slate-50 dark:border-white/5">
+                    <TD className="font-medium">
+                      {r.name}
+                      {r.sku && <span className="block text-xs text-slate-400">{r.sku}</span>}
+                    </TD>
+                    <TD>{byProduct ? `${r.qty || 0}${r.returnedQty ? ` (−${r.returnedQty})` : ""}` : r.invoices || 0}</TD>
+                    <td className="px-4 py-3 tabular-nums">{money(r.purchased)}</td>
+                    <td className="px-4 py-3 tabular-nums text-amber-700 dark:text-amber-300">{r.returned ? money(r.returned) : "—"}</td>
+                    <td className="px-4 py-3 tabular-nums font-semibold">{money(r.net)}</td>
+                  </tr>
+                ))}
+              </TableState>
+            </tbody>
+          </table>
+        </div>
+        {totalPages > 1 && (
+          <div className="px-6 py-4 flex justify-end">
+            <Pagination
+              breakLabel="..."
+              nextLabel={<FaAngleRight />}
+              previousLabel={<FaAngleLeft />}
+              onPageChange={(e) => setPage(e.selected + 1)}
+              pageRangeDisplayed={3}
+              marginPagesDisplayed={1}
+              pageCount={totalPages}
+              forcePage={page - 1}
+              renderOnZeroPageCount={null}
+              containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
+            />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -609,7 +734,7 @@ const ExpiryReport = ({ initialBucket }) => {
 };
 
 // -- Main Reports Hub ----------------------------------------------------------
-const TAB_KEYS = ["hr", "inventory", "pnl", "aging", "expiry"];
+const TAB_KEYS = ["hr", "inventory", "pnl", "purchases", "aging", "expiry"];
 
 const Reports = () => {
   const { t } = useTranslation();
@@ -640,6 +765,7 @@ const Reports = () => {
           <Tab className={tabCls}><FiUsers size={14} />{t("reports:tab_hr")}</Tab>
           <Tab className={tabCls}><FiPackage size={14} />{t("reports:tab_inventory")}</Tab>
           <Tab className={tabCls}><FiTrendingUp size={14} />{t("reports:tab_pnl")}</Tab>
+          <Tab className={tabCls}><FiShoppingCart size={14} />{t("reports:tab_purchases")}</Tab>
           <Tab className={tabCls}><FiBarChart2 size={14} />{t("reports:tab_aging")}</Tab>
           <Tab className={tabCls}><FiClock size={14} />{t("reports:tab_expiry")}</Tab>
         </TabList>
@@ -647,6 +773,7 @@ const Reports = () => {
           <TabPanel><HRReport /></TabPanel>
           <TabPanel><InventoryReport /></TabPanel>
           <TabPanel><ProfitLossReport /></TabPanel>
+          <TabPanel><PurchaseReport /></TabPanel>
           <TabPanel><AgingReport /></TabPanel>
           <TabPanel><ExpiryReport initialBucket={initialBucket} /></TabPanel>
         </TabPanels>

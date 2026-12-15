@@ -167,7 +167,7 @@
   "sales": "المبيعات",
   "purchases": "المشتريات",
   "expense_breakdown": "توزيع المصروفات (هذا العام)",
-  "top_customers": "أفضل العملاء",
+  "top_customers": "أفضل العملاء (آخر 12 شهرًا، بدون ضريبة، بعد المرتجعات)",
   "total_label": "الإجمالي",
   "finance_section": "المالية",
   "people_section": "الموظفون",

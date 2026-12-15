@@ -21,6 +21,8 @@ import {
   showCollectedTaxLoading,
 } from "store/slices/saleInvoiceSlice";
 import FinancePage from "../FinancePage";
+import FormInput from "components/FormInput";
+import { localTodayIso } from "global/today";
 
 const { view_finance_vat } = alqadar_role_ids;
 
@@ -32,13 +34,20 @@ const CollectedTax = () => {
   const total = useSelector(showCollectedTaxTotal);
   const totalAmount = useSelector(showCollectedTaxTotalAmount);
   const loading = useSelector(showCollectedTaxLoading);
-  const [filters, setFilters] = useListFilters("finance-collected-tax", { search: "", page: 1, limitId: tableRows[0].id });
-  const { search, page } = filters;
+  const [filters, setFilters] = useListFilters("finance-collected-tax", {
+    search: "",
+    page: 1,
+    limitId: tableRows[0].id,
+    // Defaults to the current month — the period a VAT return covers.
+    fromDate: localTodayIso().slice(0, 7) + "-01",
+    toDate: localTodayIso(),
+  });
+  const { search, page, fromDate, toDate } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 
   useEffect(() => {
-    dispatch(fetchCollectedTaxReport({ page, limit: selRows.id, search: search || undefined }));
-  }, [dispatch, page, selRows.id, search]);
+    dispatch(fetchCollectedTaxReport({ page, limit: selRows.id, search: search || undefined, fromDate: fromDate || undefined, toDate: toDate || undefined }));
+  }, [dispatch, page, selRows.id, search, fromDate, toDate]);
 
   const totalPages = Math.ceil((total || 0) / selRows.id) || 1;
   const handlePageClick = (event) => setFilters({ page: event.selected + 1 });
@@ -58,8 +67,30 @@ const CollectedTax = () => {
             )}
           </div>
 
-          <div className="mb-5 max-w-md">
-            <SearchInput placeholder={t("finance:search_placeholder")} onSearch={(v) => setFilters({ search: v, page: 1 })} initialValue={search} />
+          <div className="mb-5 flex flex-wrap gap-4 items-end">
+            <div className="max-w-md flex-1 min-w-[240px]">
+              <SearchInput placeholder={t("finance:search_placeholder")} onSearch={(v) => setFilters({ search: v, page: 1 })} initialValue={search} />
+            </div>
+            <FormInput
+              label={t("finance:from_date")}
+              labelClass="!text-xs font-medium text-slate-500"
+              name="fromDate"
+              type="date"
+              value={fromDate}
+              onValueChange={(v) => setFilters({ fromDate: v, page: 1 })}
+              wrapperClass="min-w-[160px]"
+              inputClass="!h-10 !rounded-lg"
+            />
+            <FormInput
+              label={t("finance:to_date")}
+              labelClass="!text-xs font-medium text-slate-500"
+              name="toDate"
+              type="date"
+              value={toDate}
+              onValueChange={(v) => setFilters({ toDate: v, page: 1 })}
+              wrapperClass="min-w-[160px]"
+              inputClass="!h-10 !rounded-lg"
+            />
           </div>
 
           <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
@@ -78,12 +109,22 @@ const CollectedTax = () => {
                   {rows.map((row) => (
                     <tr key={row.id} className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0">
                       <td className="px-4 py-4 align-middle pl-6 font-mono text-xs">
-                        <Link to={`/sales/detail/${row.id}`} className="text-teal-700 hover:underline dark:text-teal-400">{row.invoiceNumber}</Link>
+                        {row.source === "credit_note" || row.source === "cancellation" ? (
+                          <span>
+                            {row.invoiceNumber}{" "}
+                            <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-[10px] font-sans text-amber-700 dark:text-amber-300">
+                              {row.source === "credit_note" ? t("finance:credit_note_row") : t("finance:cancellation_row")}
+                            </span>
+                            {row.originalInvoiceNumber && <span className="block text-[10px] font-sans text-slate-400 mt-0.5">{t("finance:against_invoice", { number: row.originalInvoiceNumber })}</span>}
+                          </span>
+                        ) : (
+                          <Link to={`/sales/detail/${row.id}`} className="text-teal-700 hover:underline dark:text-teal-400">{row.invoiceNumber}</Link>
+                        )}
                       </td>
                       <td className="px-4 py-4 align-middle">{row.customerName}</td>
                       <td className="px-4 py-4 align-middle">{formatDisplayDate(row.date, "—")}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{formatAmount(row.subtotal)} {row.currency}</td>
-                      <td className="px-4 py-4 align-middle text-end tabular-nums font-semibold pr-6">{formatAmount(row.taxAmount)} {row.currency}</td>
+                      <td className={`px-4 py-4 align-middle text-end tabular-nums font-semibold pr-6 ${row.taxAmount < 0 ? "text-amber-700 dark:text-amber-300" : ""}`}>{formatAmount(row.taxAmount)} {row.currency}</td>
                     </tr>
                   ))}
                 </TableState>

@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { useEffect } from "react";
 import { askReason } from "global/askReason";
 import { FormProvider, useForm } from "react-hook-form";
@@ -31,7 +32,9 @@ const DEFAULT_SALE_FORM = {
   shippingAddress: "",
   deliveryDate: "",
   notes: "",
-  currency: "SAR",
+  // The invoice's own date (books revenue and VAT on this day). Currency
+  // isn't sent: the server always uses the company currency.
+  invoiceDate: localTodayIso(),
 };
 
 const AddSaleInvoice = () => {
@@ -83,6 +86,7 @@ const AddSaleInvoice = () => {
           ...inv,
           taxRecoverable: inv.taxRecoverable === false ? "no" : "yes",
           deliveryDate: inv.deliveryDate ? new Date(inv.deliveryDate).toISOString().slice(0, 10) : "",
+          invoiceDate: inv.date ? String(inv.date).slice(0, 10) : "",
           products: inv.products?.length > 0 ? inv.products.map((l) => ({ ...defaultLine(), ...l })) : [defaultLine()],
         });
       })
@@ -111,7 +115,6 @@ const AddSaleInvoice = () => {
       taxPercent: fromQuotation.taxPercent ?? 0,
       taxRecoverable: fromQuotation.taxRecoverable === false ? "no" : "yes",
       notes: fromQuotation.notes || "",
-      currency: fromQuotation.currency || "SAR",
       products: fromQuotation.lines?.length
         ? fromQuotation.lines.map((l) => ({
             ...defaultLine(),
@@ -151,7 +154,9 @@ const AddSaleInvoice = () => {
       toast.error(t("sales:fix_line_qty"));
       return;
     }
-    const { invoiceNumber, date, ...rest } = data;
+    const { invoiceNumber, date, currency, ...rest } = data;
+    // The invoice date is fixed once the invoice is posted.
+    if (id) delete rest.invoiceDate;
     rest.taxRecoverable = rest.taxRecoverable !== "no";
     try {
       if (id) {

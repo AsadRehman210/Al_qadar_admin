@@ -93,5 +93,15 @@
   "emp_type_trainee": "متدرب",
   "emp_type_part_time": "دوام جزئي",
   "emp_type_intern": "متدرب صيفي",
-  "emp_type_unspecified": "غير محدد"
+  "emp_type_unspecified": "غير محدد",
+  "net_of_returns": "بعد المرتجعات (من دفتر الأستاذ)",
+  "refund_due_to_customers": "مبالغ مستردة مستحقة للعملاء: {{amount}} على {{count}} فاتورة — غير مشمولة في الأعمار أعلاه.",
+  "refund_due_from_suppliers": "مبالغ مستردة مستحقة من الموردين: {{amount}} على {{count}} فاتورة — غير مشمولة في الأعمار أعلاه.",
+  "tab_purchases": "المشتريات",
+  "by_supplier": "حسب المورد",
+  "by_product": "حسب المنتج",
+  "purchases_received": "المشتريات المستلمة",
+  "purchase_returns": "المرتجعات (إشعارات مدينة)",
+  "net_purchases": "صافي المشتريات",
+  "qty_received": "الكمية المستلمة"
 }

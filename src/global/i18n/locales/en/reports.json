@@ -93,5 +93,15 @@
   "emp_type_trainee": "Trainee",
   "emp_type_part_time": "Part time",
   "emp_type_intern": "Intern",
-  "emp_type_unspecified": "Unspecified"
+  "emp_type_unspecified": "Unspecified",
+  "net_of_returns": "net of returns (ledger)",
+  "refund_due_to_customers": "Refund due to customers: {{amount}} on {{count}} invoice(s) — not included in the aging above.",
+  "refund_due_from_suppliers": "Refund due from suppliers: {{amount}} on {{count}} invoice(s) — not included in the aging above.",
+  "tab_purchases": "Purchases",
+  "by_supplier": "By supplier",
+  "by_product": "By product",
+  "purchases_received": "Purchases received",
+  "purchase_returns": "Returns (debit notes)",
+  "net_purchases": "Net purchases",
+  "qty_received": "Qty received"
 }
