@@ -5,7 +5,8 @@
 
 export const computeStatus = (quantity, minStock) => {
   if (quantity <= 0) return "out_of_stock";
-  if (minStock > 0 && quantity < minStock) return "low_stock";
+  // At or below the minimum is low — same rule as the server and the alerts.
+  if (minStock > 0 && quantity <= minStock) return "low_stock";
   return "in_stock";
 };
 

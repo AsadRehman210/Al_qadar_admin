@@ -3,6 +3,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import Button from "components/Button";
+import ExportButton from "components/ExportButton";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
+import { tenantCurrency } from "global/currency";
 import StockCards from "./StockCards";
 import StockFilters from "./StockFilters";
 import StockTable from "./StockTable";
@@ -75,6 +79,34 @@ const InventoryStock = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {checkRoleAuth(view_warehouse_stock) && (
+              <ExportButton
+                filename="stock.xlsx"
+                className="!w-auto !rounded-lg !h-11"
+                fetchData={() =>
+                  erpGet(`${erpUrls.stock}?${buildQuery({
+                    page: 1,
+                    limit: 0,
+                    search: search || undefined,
+                    status: statusId === "all" ? undefined : statusId,
+                    warehouseId: warehouseId === "all" ? undefined : warehouseId,
+                  })}`).then((res) => (res?.success ? res.result || [] : []))
+                }
+                columns={[
+                  { label: t("product:stock_sku", { defaultValue: "SKU" }), value: (r) => r.sku || "" },
+                  { label: t("product:stock_product", { defaultValue: "Product" }), value: (r) => r.productName || "" },
+                  { label: t("product:stock_variant", { defaultValue: "Variant" }), value: (r) => r.variantName || "" },
+                  { label: t("product:stock_unit", { defaultValue: "Unit" }), value: (r) => r.unit || "" },
+                  { label: t("product:stock_on_hand", { defaultValue: "On hand" }), value: (r) => r.totalQty },
+                  { label: t("product:stock_reserved", { defaultValue: "Reserved" }), value: (r) => r.reservedQty || 0 },
+                  { label: t("product:stock_available", { defaultValue: "Available" }), value: (r) => r.availableQty ?? r.totalQty },
+                  { label: t("product:stock_min", { defaultValue: "Min qty" }), value: (r) => r.minQty || 0 },
+                  { label: `${t("product:stock_value")} (${tenantCurrency()})`, value: (r) => r.stockValue || 0 },
+                  { label: t("product:stock_stock_status"), value: (r) => t(`product:stock_status_${r.status || "in_stock"}`) },
+                  { label: t("product:stock_location", { defaultValue: "Location" }), value: (r) => (r.byWarehouse || []).filter((w) => w.qty > 0).map((w) => `${w.warehouseName}: ${w.qty}`).join(", ") },
+                ]}
+              />
+            )}
             {checkRoleAuth(add_warehouse_stock) && (
               <Button
                 type="button"

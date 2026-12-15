@@ -11,15 +11,15 @@ import {
   FiBarChart2, FiClock, FiShoppingCart, FiCreditCard,
 } from "react-icons/fi";
 import PayrollReport from "./PayrollReport";
+import InventoryReport from "./InventoryReport";
+import ExportButton from "components/ExportButton";
 import {
   fetchHrOverview, showHrOverview, showHrOverviewLoading,
-  fetchInventoryOverview, showInventoryOverview, showInventoryOverviewLoading,
   fetchExpiryBuckets, showExpiryBuckets, showExpiryBucketsLoading,
   fetchSalesOverview, showSalesOverview, showSalesOverviewLoading,
   fetchProfitTrend, showProfitTrend, showProfitTrendLoading,
   fetchTopProducts, showTopProducts, showTopProductsLoading,
 } from "store/slices/analyticsSlice";
-import { fetchStock, showStock, showStockLoading } from "store/slices/stockSlice";
 import { fetchReceivables, showReceivables, showReceivablesLoading } from "store/slices/saleInvoiceSlice";
 import { fetchPayables, showPayables, showPayablesLoading } from "store/slices/purchaseInvoiceSlice";
 import { fetchExpiryBucketDetail } from "global/drilldownFetchers";
@@ -153,94 +153,6 @@ const HRReport = () => {
           </div>
         </div>
       </div>
-    </div>
-  );
-};
-
-// -- Inventory Reports Tab -----------------------------------------------------
-const InventoryReport = () => {
-  const { t } = useTranslation();
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const overview = useSelector(showInventoryOverview);
-  const overviewLoading = useSelector(showInventoryOverviewLoading);
-  const stockRows = useSelector(showStock);
-  const stockLoading = useSelector(showStockLoading);
-
-  useEffect(() => {
-    dispatch(fetchInventoryOverview());
-    dispatch(fetchStock({ limit: 1000 }));
-  }, [dispatch]);
-
-  const lowStock = useMemo(() => stockRows.filter((r) => r.status === "low_stock"), [stockRows]);
-  const outStock = useMemo(() => stockRows.filter((r) => r.status === "out_of_stock"), [stockRows]);
-
-  return (
-    <div className="space-y-6">
-      {overviewLoading && !overview ? (
-        <SkeletonCards count={4} columns="grid-cols-2 md:grid-cols-4" />
-      ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <SummaryCard label={t("reports:total_skus")} value={overview?.totalSkus ?? 0} color="teal" />
-          <SummaryCard label={t("reports:total_units")} value={(overview?.totalUnits ?? 0).toLocaleString()} color="blue" />
-          <SummaryCard label={t("reports:stock_value")} value={money(overview?.totalStockValue)} color="purple" sub={t("reports:at_cost_price")} />
-          <SummaryCard label={t("reports:low_out")} value={`${overview?.lowStockCount ?? 0} / ${overview?.outOfStockCount ?? 0}`} color={(overview?.outOfStockCount || 0) > 0 ? "red" : "amber"} />
-        </div>
-      )}
-
-      {lowStock.length > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl p-5">
-          <h4 className="font-semibold text-amber-800 dark:text-amber-300 mb-3">⚠ {t("reports:low_stock_items", { count: lowStock.length })}</h4>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead><tr className="border-b border-amber-200"><TH>{t("reports:sku")}</TH><TH>{t("reports:product")}</TH><TH>{t("reports:qty")}</TH><TH>{t("reports:min_qty")}</TH></tr></thead>
-              <tbody>
-                {lowStock.map((r) => (
-                  <tr key={r.variantId} className="border-b border-amber-100 cursor-pointer hover:bg-amber-100/50" onClick={() => navigate(`/inventory/stock/detail/${r.variantId}`)}>
-                    <td className="px-4 py-2 font-mono text-xs text-amber-600">{r.sku}</td>
-                    <TD>{r.productName}</TD>
-                    <td className="px-4 py-2 font-bold text-amber-700">{r.totalQty}</td>
-                    <TD>{r.minQty}</TD>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
-        <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10"><h4 className="font-semibold text-slate-900 dark:text-white text-sm">{t("reports:stock_levels")}</h4></div>
-        <div className="overflow-x-auto max-h-[480px] overflow-y-auto">
-          <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-white dark:bg-slate-800">
-              <tr className="border-b border-slate-100 dark:border-white/10 text-xs font-medium text-slate-500 dark:text-white/40">
-                <TH>{t("reports:sku")}</TH><TH>{t("reports:product")}</TH><TH>{t("reports:variant")}</TH><TH>{t("reports:on_hand")}</TH><TH>{t("reports:reserved")}</TH><TH>{t("reports:available")}</TH><TH>{t("reports:status")}</TH>
-              </tr>
-            </thead>
-            <tbody>
-              <TableState loading={stockLoading} data={stockRows} colSpan={7}>
-                {stockRows.map((r) => (
-                  <tr key={r.variantId} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5 cursor-pointer" onClick={() => navigate(`/inventory/stock/detail/${r.variantId}`)}>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-400">{r.sku}</td>
-                    <TD className="font-medium">{r.productName}</TD>
-                    <TD className="text-slate-400">{r.variantName || "—"}</TD>
-                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.totalQty}</td>
-                    <td className="px-4 py-3 text-slate-500">{r.reservedQty || 0}</td>
-                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.availableQty ?? r.totalQty}</td>
-                    <td className="px-4 py-3">
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${r.status === "out_of_stock" ? "bg-red-100 text-red-700" : r.status === "low_stock" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}>
-                        {r.status === "out_of_stock" ? t("reports:status_out") : r.status === "low_stock" ? t("reports:status_low") : t("reports:status_ok")}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </TableState>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      {outStock.length > 0 && <p className="text-xs text-slate-400">{t("reports:out_of_stock_note", { count: outStock.length })}</p>}
     </div>
   );
 };
@@ -658,19 +570,40 @@ const ExpiryReport = ({ initialBucket }) => {
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{expiryLabel(t, b)}</p>
               <p className="text-xl font-bold text-slate-900 dark:text-white">{b.count}</p>
               <p className="text-xs text-slate-400 dark:text-white/40">{b.totalQty} {t("reports:units")}</p>
+              <p className="text-xs font-semibold text-slate-600 dark:text-white/70 mt-0.5">{money(b.totalValue)}</p>
             </button>
           ))}
         </div>
       )}
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
-        <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10">
-          <h4 className="font-semibold text-slate-900 dark:text-white text-sm">{expiryLabel(t, currentSummary)}</h4>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-100 dark:border-white/10">
+          <h4 className="font-semibold text-slate-900 dark:text-white text-sm">
+            {expiryLabel(t, currentSummary)}
+            {currentSummary && <span className="ms-2 text-xs font-normal text-slate-400">{t("reports:expiry_value_at_cost", { amount: money(currentSummary.totalValue) })}</span>}
+          </h4>
+          <ExportButton
+            filename={`stock-expiry-${filters.bucket}-${summary?.asOf || ""}.xlsx`}
+            fetchData={() => fetchExpiryBucketDetail(filters.bucket)({ page: 1, limit: 0 }).then((res) => res?.result || []).catch(() => [])}
+            columns={[
+              { label: t("reports:sku"), value: (r) => r.sku || "—" },
+              { label: t("reports:product"), value: (r) => r.productName || "—" },
+              { label: t("reports:variant"), value: (r) => r.variantName || "—" },
+              { label: t("reports:batch_no"), value: (r) => r.batchNo || "—" },
+              { label: t("reports:warehouse"), value: (r) => r.warehouseName || "—" },
+              { label: t("reports:expiry_date"), value: (r) => r.expiryDate },
+              { label: t("reports:days_left"), value: (r) => r.daysLeft },
+              { label: t("reports:qty_remaining"), value: (r) => r.remainingQty },
+              { label: t("reports:inv_unit"), value: (r) => r.unit || "" },
+              { label: `${t("reports:inv_unit_cost")} (${tenantCurrency()})`, value: (r) => r.unitCost },
+              { label: `${t("reports:inv_value")} (${tenantCurrency()})`, value: (r) => r.value },
+            ]}
+          />
         </div>
 
         {status === "pending" ? (
           <div className="p-6">
-            <SkeletonTable rows={limit.id > 10 ? 8 : limit.id} columns={7} />
+            <SkeletonTable rows={limit.id > 10 ? 8 : limit.id} columns={9} />
           </div>
         ) : status === "error" || !rows.length ? (
           <EmptyState />
@@ -680,7 +613,7 @@ const ExpiryReport = ({ initialBucket }) => {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-100 dark:border-white/10 text-xs font-medium text-slate-500 dark:text-white/40">
-                    <TH>{t("reports:sku")}</TH><TH>{t("reports:product")}</TH><TH>{t("reports:variant")}</TH><TH>{t("reports:warehouse")}</TH><TH>{t("reports:expiry_date")}</TH><TH>{t("reports:days_left")}</TH><TH>{t("reports:qty_remaining")}</TH>
+                    <TH>{t("reports:sku")}</TH><TH>{t("reports:product")}</TH><TH>{t("reports:variant")}</TH><TH>{t("reports:warehouse")}</TH><TH>{t("reports:batch_no")}</TH><TH>{t("reports:expiry_date")}</TH><TH>{t("reports:days_left")}</TH><TH>{t("reports:qty_remaining")}</TH><TH>{t("reports:inv_value")}</TH>
                   </tr>
                 </thead>
                 <tbody>
@@ -690,11 +623,13 @@ const ExpiryReport = ({ initialBucket }) => {
                       <TD className="font-medium">{r.productName}</TD>
                       <TD className="text-slate-400">{r.variantName || "—"}</TD>
                       <TD className="text-slate-500">{r.warehouseName || "—"}</TD>
+                      <TD className="font-mono text-xs text-slate-500">{r.batchNo || "—"}</TD>
                       <TD>{formatDisplayDate(r.expiryDate)}</TD>
                       <td className={`px-4 py-3 font-semibold ${r.daysLeft < 0 ? "text-red-600" : r.daysLeft <= 30 ? "text-amber-600" : "text-slate-600"}`}>
-                        {r.daysLeft < 0 ? t("reports:days_overdue", { count: Math.abs(r.daysLeft) }) : t("reports:days_short", { count: r.daysLeft })}
+                        {r.daysLeft < 0 ? t("reports:days_overdue", { count: Math.abs(r.daysLeft) }) : r.daysLeft === 0 ? t("reports:expires_today") : t("reports:days_short", { count: r.daysLeft })}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.remainingQty}</td>
+                      <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{r.remainingQty} <span className="text-xs font-normal text-slate-400">{r.unit || ""}</span></td>
+                      <td className="px-4 py-3 text-slate-700 dark:text-white/80 tabular-nums">{money(r.value)}</td>
                     </tr>
                   ))}
                 </tbody>

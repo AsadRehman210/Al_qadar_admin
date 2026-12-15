@@ -115,5 +115,9 @@
   "reversed_at": "Reversed At",
   "created_by": "Created By",
   "updated_by": "Updated By",
-  "manager_label": "Manager"
+  "manager_label": "Manager",
+  "stock_value": "Stock value",
+  "stock_status_in": "In Stock",
+  "stock_status_low": "Low Stock",
+  "stock_status_out": "Out of Stock"
 }

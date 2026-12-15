@@ -19,6 +19,7 @@ import BatchTableFilters from "../../BatchTableFilters";
 import { DEFAULT_BATCH_TABLE_FILTERS } from "../../batchTableHelpers";
 import TableState from "components/TableState";
 import { SkeletonDetail } from "components/Skeleton";
+import StockMovementHistory from "components/StockMovementHistory";
 
 const formatTs = (iso) => {
   if (!iso) return "—";
@@ -382,6 +383,12 @@ const StockDetail = () => {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Every change to this item's stock, in every warehouse */}
+      <div className="mt-6">
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-3">{t("reports:mv_title")}</h3>
+        <StockMovementHistory variantId={id} />
       </div>
     </div>
   );

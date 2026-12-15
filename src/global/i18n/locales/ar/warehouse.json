@@ -121,5 +121,9 @@
   "warehouse": "المستودع",
   "created_by": "أنشئ بواسطة",
   "updated_by": "حُدّث بواسطة",
-  "manager_label": "المدير"
+  "manager_label": "المدير",
+  "stock_value": "قيمة المخزون",
+  "stock_status_in": "متوفر",
+  "stock_status_low": "مخزون منخفض",
+  "stock_status_out": "نفد المخزون"
 }

@@ -5,6 +5,8 @@ import { TbAlertTriangle } from "react-icons/tb";
 import Card from "components/Card";
 import { SkeletonCards } from "components/Skeleton";
 import { useTranslation } from "react-i18next";
+import { formatAmount } from "global/helper";
+import { tenantCurrency } from "global/currency";
 
 const StockCards = ({ summary, loading = false }) => {
   const { t } = useTranslation();
@@ -13,25 +15,32 @@ const StockCards = ({ summary, loading = false }) => {
     return <SkeletonCards count={4} columns="grid-cols-1 sm:grid-cols-2 xl:grid-cols-4" />;
   }
 
-  const s = summary || {
+  const s = {
     totalSkus: 0,
     totalUnits: 0,
+    unitsByUom: [],
     lowStockCount: 0,
     outOfStockCount: 0,
+    totalValue: 0,
+    ...(summary || {}),
   };
+  // Units of different measures (kg, pcs, litre…) can't be added together.
+  const units = (s.unitsByUom || []).length
+    ? s.unitsByUom.slice(0, 3).map((u) => `${Number(u.qty || 0).toLocaleString()} ${u.unit}`).join(" · ")
+    : Number(s.totalUnits || 0).toLocaleString();
 
   const cards = [
     {
       key: "skus",
       label: t("product:stock_total_skus"),
       value: s.totalSkus,
-      sub: null,
+      sub: `${t("product:stock_value")}: ${formatAmount(s.totalValue)} ${tenantCurrency()}`,
       icon: FiPackage,
     },
     {
       key: "units",
       label: t("product:stock_total_units"),
-      value: s.totalUnits.toLocaleString(),
+      value: <span className="text-lg">{units}</span>,
       sub: null,
       icon: MdOutlineInventory2,
     },

@@ -212,5 +212,14 @@
   "count_post": "ترحيل الجرد",
   "count_saving": "جارٍ الترحيل…",
   "count_saved": "تم ترحيل الجرد. الخسارة {{loss}}، الزيادة {{gain}}.",
-  "count_failed": "تعذر ترحيل الجرد."
+  "count_failed": "تعذر ترحيل الجرد.",
+  "stock_value": "قيمة المخزون",
+  "stock_sku": "الرمز",
+  "stock_product": "المنتج",
+  "stock_variant": "المتغير",
+  "stock_unit": "الوحدة",
+  "stock_on_hand": "المتوفر",
+  "stock_reserved": "محجوز",
+  "stock_available": "المتاح",
+  "stock_min": "الحد الأدنى"
 }

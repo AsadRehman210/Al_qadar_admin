@@ -215,5 +215,14 @@
   "count_post": "Post count",
   "count_saving": "Posting…",
   "count_saved": "Stock count posted. Loss {{loss}}, gain {{gain}}.",
-  "count_failed": "Could not post the stock count."
+  "count_failed": "Could not post the stock count.",
+  "stock_value": "Stock value",
+  "stock_sku": "SKU",
+  "stock_product": "Product",
+  "stock_variant": "Variant",
+  "stock_unit": "Unit",
+  "stock_on_hand": "On hand",
+  "stock_reserved": "Reserved",
+  "stock_available": "Available",
+  "stock_min": "Min qty"
 }
