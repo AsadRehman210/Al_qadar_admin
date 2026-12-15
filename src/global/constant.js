@@ -2448,6 +2448,7 @@ export const SP_STATUS = {
   APPROVED: "Approved",
   PAID: "Paid",
   CANCELLED: "Cancelled",
+  REVERSED: "Reversed",
 };
 
 export const SP_STATUS_BADGE = {
@@ -2456,6 +2457,7 @@ export const SP_STATUS_BADGE = {
   Approved: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
   Paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
   Cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+  Reversed: "bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300",
 };
 
 export const payrollRunStatusFilterOptions = [

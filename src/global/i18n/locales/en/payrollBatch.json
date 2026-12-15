@@ -190,5 +190,10 @@
   "sp_mode_pct_basic": "% of Basic Salary",
   "sp_mode_pct_basic_hint": "Calculated as percentage of each employee's basic salary",
   "sp_mode_pct_gross": "% of Gross Salary",
-  "sp_mode_pct_gross_hint": "Calculated as percentage of each employee's total gross earnings"
+  "sp_mode_pct_gross_hint": "Calculated as percentage of each employee's total gross earnings",
+  "month_in_progress": "This month isn't over yet: absences are counted only up to the day each line was calculated, and the rest of the month is assumed worked. Recalculate the lines (or wait for month end) before paying.",
+  "sp_reverse": "Reverse Payment",
+  "sp_reverse_reason": "Reason for reversing this payment?",
+  "reverse_reason_required": "Enter the reason for this reversal",
+  "action_failed": "Action failed"
 }

@@ -22,7 +22,9 @@ import {
   rejectSpecialPayment,
   markSpecialPaymentPaid,
   cancelSpecialPayment,
+  reverseSpecialPayment,
 } from "store/slices/payrollBatchSlice";
+import { toast } from "react-toastify";
 import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { SkeletonDetail } from "components/Skeleton";
@@ -41,6 +43,9 @@ const StatusFlow = ({ status }) => {
   const activeIdx = FLOW_STEPS.findIndex((s) => s.key === status);
   if (status === SP_STATUS.CANCELLED) {
     return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-rose-100 text-rose-700">Cancelled</span>;
+  }
+  if (status === SP_STATUS.REVERSED) {
+    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-100 text-orange-700">Reversed</span>;
   }
   return (
     <div className="flex items-center gap-0">
@@ -149,6 +154,27 @@ const SPDetail = () => {
         </div>
 
         {/* Action bar */}
+        {/* A paid payment can be reversed (mirror journal) by whoever may pay it. */}
+        {sp.status === SP_STATUS.PAID && checkRoleAuth(process_special_payment) && (
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              title={t("payroll:sp_reverse", "Reverse Payment")}
+              onClick={async () => {
+                const reason = window.prompt(t("payroll:sp_reverse_reason", "Reason for reversing this payment?"));
+                if (reason === null) return;
+                if (!reason.trim()) {
+                  toast.error(t("payroll:reverse_reason_required", "Enter the reason for this reversal"));
+                  return;
+                }
+                const res = await dispatch(reverseSpecialPayment({ id, data: { reason: reason.trim() } }));
+                if (res.error) toast.error(res.payload || t("payroll:action_failed", "Action failed"));
+                refresh();
+              }}
+              className="!w-auto !rounded-lg !h-9 !px-4 !bg-orange-100 !text-orange-700 dark:!bg-orange-500/20 dark:!text-orange-300"
+            />
+          </div>
+        )}
         {/* Submit/cancel need Edit, approve/reject need Approve, paying needs Pay. */}
         {((sp.status === SP_STATUS.DRAFT && checkRoleAuth(edit_special_payment)) ||
           (sp.status === SP_STATUS.PENDING_APPROVAL && checkRoleAuth(approve_special_payment)) ||

@@ -79,7 +79,14 @@ const RecoverableTax = () => {
                   {rows.map((row) => (
                     <tr key={row.id} className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0">
                       <td className="px-4 py-4 align-middle pl-6 font-mono text-xs">
-                        <Link to={`/purchases/detail/${row.id}`} className="text-teal-700 hover:underline dark:text-teal-400">{row.invoiceNumber}</Link>
+                        {row.source === "expense" ? (
+                          <span>
+                            {row.invoiceNumber}{" "}
+                            <span className="ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-[10px] font-sans text-slate-500">{t("finance:expense_row", "Expense")}</span>
+                          </span>
+                        ) : (
+                          <Link to={`/purchases/detail/${row.id}`} className="text-teal-700 hover:underline dark:text-teal-400">{row.invoiceNumber}</Link>
+                        )}
                       </td>
                       <td className="px-4 py-4 align-middle">{row.supplierName}</td>
                       <td className="px-4 py-4 align-middle">{formatDisplayDate(row.date, "—")}</td>

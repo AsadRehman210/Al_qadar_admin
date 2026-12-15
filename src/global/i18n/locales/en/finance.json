@@ -292,5 +292,7 @@
   "reversed": "Reversed",
   "reversal_entry": "Reversal",
   "reverse_confirm": "Reverse this journal entry? An opposite entry dated today will be posted.",
-  "reversed_ok": "Journal entry reversed"
+  "reversed_ok": "Journal entry reversed",
+  "vat_included": "VAT included in amount (optional)",
+  "expense_row": "Expense"
 }

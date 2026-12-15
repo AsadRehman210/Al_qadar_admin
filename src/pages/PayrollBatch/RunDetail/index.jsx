@@ -301,6 +301,11 @@ const RunDetail = () => {
           </div>
         </div>
 
+        {run.monthInProgress && run.status !== RUN_STATUS.PAID && run.status !== RUN_STATUS.CANCELLED && (
+          <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300 text-sm">
+            {t("payroll:month_in_progress", "This month isn't over yet: absences are counted only up to the day each line was calculated, and the rest of the month is assumed worked. Recalculate the lines (or wait for month end) before paying.")}
+          </div>
+        )}
         {/* Action bar */}
         {run.status !== RUN_STATUS.CANCELLED && run.status !== RUN_STATUS.REVERSED && (
           // A Paid run only shows the Reverse action (when reversible).
