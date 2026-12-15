@@ -11,6 +11,7 @@ import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import SearchInput from "components/SearchInput";
 import FormInput from "components/FormInput";
+import BankAccountSelect from "components/BankAccountSelect";
 import Table from "components/Table";
 import { salesPaymentMethodOptions, tableRows } from "global/constant";
 import {
@@ -47,6 +48,7 @@ const PaymentHistoryTab = ({ customer }) => {
   const [payAmount, setPayAmount] = useState("");
   const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
   const [reference, setReference] = useState("");
+  const [selBank, setSelBank] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const remainingOpening = Number(
@@ -104,12 +106,14 @@ const PaymentHistoryTab = ({ customer }) => {
             amount: Number(payAmount),
             method: selMethod.id,
             reference,
+            bankAccountId: selMethod.id !== "Cash" && selBank?.id ? selBank.id : undefined,
           },
         }),
       ).unwrap();
       toast.success(res.message || t("customers:opening_payment_recorded"));
       setPayAmount("");
       setReference("");
+      setSelBank(null);
       setShowForm(false);
       dispatch(fetchSalesCustomerById(customer.id));
       reload();
@@ -187,6 +191,11 @@ const PaymentHistoryTab = ({ customer }) => {
                 classes="!h-9 !rounded-lg"
               />
             </div>
+            {selMethod.id !== "Cash" && (
+              <div className="w-52">
+                <BankAccountSelect value={selBank} onChange={setSelBank} classes="!h-9 !rounded-lg" />
+              </div>
+            )}
             <div>
               <FormInput
                 label={t("customers:reference")}
