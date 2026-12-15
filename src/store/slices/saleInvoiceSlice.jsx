@@ -96,8 +96,8 @@ export const updateSaleInvoice = createAsyncThunk(
 
 export const updateSaleDeliveryStatus = createAsyncThunk(
   "saleInvoice/updateDeliveryStatus",
-  async ({ id, status }, { rejectWithValue }) => {
-    const response = await erpPatch(`${erpUrls.saleInvoices}/${id}/delivery-status`, { status });
+  async ({ id, status, reason }, { rejectWithValue }) => {
+    const response = await erpPatch(`${erpUrls.saleInvoices}/${id}/delivery-status`, { status, reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -123,8 +123,12 @@ export const addSaleRefund = createAsyncThunk(
 
 export const deleteSaleInvoice = createAsyncThunk(
   "saleInvoice/delete",
-  async (id, { rejectWithValue }) => {
-    const response = await erpDelete(`${erpUrls.saleInvoices}/${id}`);
+  // `reason` is required when the invoice is not cancelled yet: deleting it
+  // reverses its billing journal, and the reason goes with that reversal.
+  async (arg, { rejectWithValue }) => {
+    const { id, reason } = typeof arg === "object" ? arg : { id: arg };
+    const query = reason ? `?reason=${encodeURIComponent(reason)}` : "";
+    const response = await erpDelete(`${erpUrls.saleInvoices}/${id}${query}`);
     if (!response?.success) return rejectWithValue(response?.message);
     return id;
   },

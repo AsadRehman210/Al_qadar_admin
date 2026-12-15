@@ -1,13 +1,10 @@
 import { formatDisplayDate } from "global/helper";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import Button from "components/Button";
-import { IoAdd } from "react-icons/io5";
 import SearchInput from "components/SearchInput";
 import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth, formatAmount } from "global/helper";
@@ -16,15 +13,15 @@ import { financeJournalStatusBadge, tableRows } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
 import { SkeletonCards } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
+import { askReason } from "global/askReason";
 import { fetchJournalEntries, reverseJournalEntry, showJournalEntries, showJournalEntriesTotal, showJournalEntriesLoading } from "store/slices/financeSlice";
 import FinancePage from "../FinancePage";
 import { AuditLine } from "components/AuditMeta";
 
-const { view_finance_journal, add_finance_journal, delete_finance_journal } = alqadar_role_ids;
+const { view_finance_journal, delete_finance_journal } = alqadar_role_ids;
 
 const JournalEntries = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const dispatch = useDispatch();
   const journals = useSelector(showJournalEntries);
   const total = useSelector(showJournalEntriesTotal);
@@ -36,12 +33,14 @@ const JournalEntries = () => {
   const [reversingId, setReversingId] = useState(null);
   const canReverse = checkRoleAuth(delete_finance_journal);
 
-  // Only manual entries can be reversed here; system entries are corrected
-  // from the document that created them.
+  // Journals are posted automatically by finance entries and reversed from
+  // them. Only older manual entries (made before manual entry was closed)
+  // can still be reversed here — with a reason.
   const handleReverse = async (j) => {
-    if (!window.confirm(t("finance:reverse_confirm"))) return;
+    const reason = askReason(t, t("finance:reverse_reason_prompt"));
+    if (!reason) return;
     setReversingId(j.id);
-    const res = await dispatch(reverseJournalEntry(j.id));
+    const res = await dispatch(reverseJournalEntry({ id: j.id, reason }));
     setReversingId(null);
     if (res.meta.requestStatus === "fulfilled") {
       toast.success(t("finance:reversed_ok"));
@@ -62,19 +61,9 @@ const JournalEntries = () => {
     <FinancePage
       title={t("finance:journal_title")}
       description={t("finance:journal_desc")}
-      action={
-        checkRoleAuth(add_finance_journal) ? (
-          <Button
-            className="!w-auto !rounded-lg !h-11 !px-5 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600"
-            onClick={() => navigate("/finance/journal/add")}
-            title={t("finance:add_journal")}
-            icon={IoAdd}
-            btn="primary"
-            iconClass="h-4 w-4 text-white"
-          />
-        ) : null
-      }
+      action={null}
     >
+      <p className="mb-5 text-sm text-mutedForeground">{t("finance:journal_auto_only")}</p>
       {checkRoleAuth(view_finance_journal) && (
         <>
           <div className="mb-6 max-w-md">
@@ -134,6 +123,11 @@ const JournalEntries = () => {
                   </div>
                   <AuditLine record={j} className="mt-1" />
                   <p className="text-sm text-mutedForeground mb-3">{j.memo}</p>
+                  {j.reversalReason && (
+                    <p className="text-xs text-rose-600 dark:text-rose-300 -mt-2 mb-3">
+                      {t("finance:reason")}: {j.reversalReason}
+                    </p>
+                  )}
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="text-left text-xs text-mutedForeground">

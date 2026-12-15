@@ -118,5 +118,12 @@
   "purpose_required": "اختر الغرض من القرض",
   "confirm_manager_approve": "الموافقة على طلب القرض هذا وإرساله إلى الموارد البشرية؟",
   "confirm_manager_reject": "رفض طلب القرض هذا؟",
-  "confirm_disburse": "صرف هذا القرض؟ يتم دفع المبلغ وترحيله إلى المالية."
+  "confirm_disburse": "صرف هذا القرض؟ يتم دفع المبلغ وترحيله إلى المالية.",
+  "interest_method": "طريقة احتساب الفائدة",
+  "interest_method_flat_total": "ثابتة — النسبة مرة واحدة على كامل القرض",
+  "interest_method_flat_annual": "ثابتة — النسبة لكل سنة من المدة",
+  "interest_method_reducing_balance": "متناقصة — النسبة سنوياً على الرصيد المتبقي",
+  "interest_method_hint": "سياسة الشركة لفائدة القروض. تُطبق على القروض المقدمة بعد التغيير؛ القروض الحالية تحتفظ بطريقتها.",
+  "interest_method_saved": "تم حفظ طريقة الفائدة — تُطبق على القروض الجديدة",
+  "interest_method_failed": "تعذر تغيير طريقة الفائدة"
 }

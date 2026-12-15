@@ -6,6 +6,7 @@ import { FiPlus } from "react-icons/fi";
 import Button from "components/Button";
 import SelectDropdown from "components/SelectDropdown";
 import FormInput from "components/FormInput";
+import BankAccountSelect from "components/BankAccountSelect";
 import { purchasePaymentMethodOptions } from "global/constant";
 import { formatAmount, formatDisplayDate } from "global/helper";
 
@@ -16,6 +17,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
   const [amount, setAmount] = useState("");
   const [selMethod, setSelMethod] = useState(purchasePaymentMethodOptions[1]);
   const [reference, setReference] = useState("");
+  const [selBank, setSelBank] = useState(null);
 
   const handleSave = async () => {
     if (!amount || Number(amount) <= 0) {
@@ -28,11 +30,13 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
         amount: Number(amount),
         method: selMethod.id,
         reference,
+        bankAccountId: selMethod.id !== "Cash" && selBank?.id ? selBank.id : undefined,
       });
       toast.success(t("purchase:payment_recorded"));
       setDate(localTodayIso());
       setAmount("");
       setReference("");
+      setSelBank(null);
       setShowForm(false);
       onRefresh?.();
     } catch (err) {
@@ -94,6 +98,11 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
               classes="!h-9 !rounded-lg"
             />
           </div>
+          {selMethod.id !== "Cash" && (
+            <div className="w-52">
+              <BankAccountSelect value={selBank} onChange={setSelBank} />
+            </div>
+          )}
           <div>
             <FormInput
               label={t("purchase:reference")}

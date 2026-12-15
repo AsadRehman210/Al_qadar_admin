@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { askReason } from "global/askReason";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate, useLocation } from "react-router";
@@ -161,11 +162,18 @@ const AddSaleInvoice = () => {
         const payload = productsFrozen
           ? (({ products, taxPercent, ...fields }) => fields)(rest)
           : rest;
+        // Cancelling reverses the invoice's journal — a reason is required.
+        // Asked before anything is saved, so cancelling the prompt changes nothing.
+        let cancelReason;
+        if (data.deliveryStatus === "Cancelled" && current?.deliveryStatus !== "Cancelled") {
+          cancelReason = askReason(t, t("sales:cancel_reason_prompt"));
+          if (!cancelReason) return;
+        }
         await dispatch(updateSaleInvoice({ id, data: payload })).unwrap();
         // deliveryStatus (especially Delivered) posts stock/COGS via the
         // dedicated PATCH — the generic PUT never applies it.
         if (data.deliveryStatus && data.deliveryStatus !== current?.deliveryStatus) {
-          await dispatch(updateSaleDeliveryStatus({ id, status: data.deliveryStatus })).unwrap();
+          await dispatch(updateSaleDeliveryStatus({ id, status: data.deliveryStatus, reason: cancelReason })).unwrap();
         }
         toast.success(t("sales:update_success"));
         navigate(`/sales/detail/${id}`);

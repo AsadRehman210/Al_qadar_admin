@@ -118,15 +118,6 @@ export const fetchJournalEntryById = createAsyncThunk(
   },
 );
 
-export const createJournalEntry = createAsyncThunk(
-  "finance/createJournalEntry",
-  async (data, { rejectWithValue }) => {
-    const response = await erpPost(erpUrls.journalEntries, data);
-    if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
-  },
-);
-
 // ─── Ledger ─────────────────────────────────────────────────────────────────
 export const fetchLedger = createAsyncThunk(
   "finance/fetchLedger",
@@ -340,8 +331,8 @@ export const createBusinessExpense = createAsyncThunk(
 // journal: the backend posts the opposite journal and keeps the original.
 export const voidIncomeEntry = createAsyncThunk(
   "finance/voidIncomeEntry",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.incomeEntries}/${id}/void`, {});
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.incomeEntries}/${id}/void`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -349,8 +340,8 @@ export const voidIncomeEntry = createAsyncThunk(
 
 export const voidBusinessExpense = createAsyncThunk(
   "finance/voidBusinessExpense",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.businessExpenses}/${id}/void`, {});
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.businessExpenses}/${id}/void`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -358,8 +349,8 @@ export const voidBusinessExpense = createAsyncThunk(
 
 export const reverseJournalEntry = createAsyncThunk(
   "finance/reverseJournalEntry",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.journalEntries}/${id}/reverse`, {});
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.journalEntries}/${id}/reverse`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -497,9 +488,6 @@ const financeSlice = createSlice({
       .addCase(fetchJournalEntries.rejected, (state) => {
         state.journalLoading = false;
         state.journalList = [];
-      })
-      .addCase(createJournalEntry.fulfilled, (state, action) => {
-        if (action.payload) state.journalList.unshift(action.payload);
       })
 
       .addCase(fetchJournalEntryById.pending, (state) => {

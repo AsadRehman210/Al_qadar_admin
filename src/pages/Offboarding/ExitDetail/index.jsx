@@ -583,7 +583,7 @@ const ExitDetail = () => {
                 canEdit={canEdit}
                 pfPayable={
                   settlement
-                    ? Math.max(0, (settlement.pfBalance || 0) - ((settlement.pfForfeited || 0) - (settlement.pfNoticeDeducted || 0)))
+                    ? Math.max(0, (settlement.pfBalance || 0) + (settlement.pfExitInterest || 0) - ((settlement.pfForfeited || 0) - (settlement.pfNoticeDeducted || 0)))
                     : null
                 }
                 onSaved={() => { dispatch(fetchExitById(id)); dispatch(fetchSettlementPreview(id)); }}
@@ -608,6 +608,11 @@ const ExitDetail = () => {
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:pf_balance")}</span>
                     <span className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.pfPayout ?? settlement.pfBalance)}</span>
                   </div>
+                  {settlement.pfExitInterest > 0 && (
+                    <p className="text-xs text-emerald-600 dark:text-emerald-300 -mt-2">
+                      {t("pf:settlement_exit_interest")}: +{formatAmount(settlement.pfExitInterest)}
+                    </p>
+                  )}
                   {(settlement.pfForfeited || 0) - (settlement.pfNoticeDeducted || 0) > 0 && (
                     <p className="text-xs text-amber-600 dark:text-amber-300 -mt-2">
                       {t("offboarding:pf_forfeited", "Unvested employer PF forfeited")}: {formatAmount((settlement.pfForfeited || 0) - (settlement.pfNoticeDeducted || 0))}

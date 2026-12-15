@@ -8,6 +8,7 @@ import Button from "components/Button";
 import Table from "components/Table";
 import SelectDropdown from "components/SelectDropdown";
 import FormInput from "components/FormInput";
+import BankAccountSelect from "components/BankAccountSelect";
 import { salesPaymentMethodOptions } from "global/constant";
 import { formatAmount } from "global/helper";
 
@@ -18,6 +19,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
   const [amount, setAmount] = useState("");
   const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
   const [reference, setReference] = useState("");
+  const [selBank, setSelBank] = useState(null);
 
   const handleSave = async () => {
     if (!amount || Number(amount) <= 0) {
@@ -32,11 +34,13 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
         amount: Number(amount),
         method: selMethod.id,
         reference,
+        bankAccountId: selMethod.id !== "Cash" && selBank?.id ? selBank.id : undefined,
       });
       toast.success(t("sales:payment_recorded"));
       setDate(localTodayIso());
       setAmount("");
       setReference("");
+      setSelBank(null);
       setShowForm(false);
       onRefresh?.();
     } catch (err) {
@@ -98,6 +102,11 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
               classes="!h-9 !rounded-md"
             />
           </div>
+          {selMethod.id !== "Cash" && (
+            <div className="w-52">
+              <BankAccountSelect value={selBank} onChange={setSelBank} />
+            </div>
+          )}
           <div>
             <FormInput
               label={t("sales:reference")}

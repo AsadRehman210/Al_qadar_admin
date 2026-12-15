@@ -195,5 +195,19 @@
   "sp_reverse": "Reverse Payment",
   "sp_reverse_reason": "Reason for reversing this payment?",
   "reverse_reason_required": "Enter the reason for this reversal",
-  "action_failed": "Action failed"
+  "action_failed": "Action failed",
+  "sp_tax_mode": "Tax withheld",
+  "sp_tax_none": "No tax",
+  "sp_tax_fixed_pct": "Fixed % of the payment",
+  "sp_tax_salary_pct": "Employee's salary tax %",
+  "sp_tax_percent": "Tax %",
+  "sp_tax_hint": "Tax is withheld from each employee's amount when the payment is created and booked to Income Tax Payable when it is paid (Dr Salaries gross / Cr Tax Payable / Cr Bank net).",
+  "sp_tax_badge_fixed": "Tax {{pct}}% withheld",
+  "sp_tax_badge_salary": "Salary tax % withheld",
+  "sp_period": "Salary period (optional)",
+  "sp_period_hint": "The month this payment is for. Percentage amounts use that month's salary; leave empty to use the current salary.",
+  "sp_tax_withheld": "Tax withheld",
+  "sp_net_paid": "Net paid",
+  "sp_tax": "Tax",
+  "sp_net": "Net"
 }

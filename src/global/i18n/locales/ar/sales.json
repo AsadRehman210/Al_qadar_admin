@@ -213,5 +213,7 @@
   "max_refund_hint": "الحد الأقصى",
   "no_refund_history": "لم يتم تسجيل أي استرداد.",
   "delete_success": "تم الحذف بنجاح.",
-  "delete_failed": "تعذر الحذف."
+  "delete_failed": "تعذر الحذف.",
+  "cancel_reason_prompt": "لماذا يتم إلغاء هذا البيع؟ سيتم عكس قيد الفاتورة مع هذا السبب.",
+  "delete_reason_prompt": "لماذا يتم حذف هذه الفاتورة؟ سيتم عكس قيدها مع هذا السبب."
 }

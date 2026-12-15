@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import LoansFilter from "./LoansFilter";
+import LoanInterestMethodSelect from "./LoanInterestMethodSelect";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows } from "global/constant";
@@ -59,6 +60,7 @@ const Loans = () => {
             </p>
           </div>
           <div className="relative z-10 shrink-0 flex flex-wrap gap-2">
+            <LoanInterestMethodSelect />
             <Button
               className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border-0 !text-white !bg-gradient-to-br !from-purple-500 !to-purple-600 hover:!from-purple-600 hover:!to-purple-700"
               onClick={() => navigate("/loans/apply")}

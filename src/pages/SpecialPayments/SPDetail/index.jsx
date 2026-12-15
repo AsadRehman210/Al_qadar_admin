@@ -117,8 +117,8 @@ const SPDetail = () => {
 
   const exportCSV = () => {
     const csvRows = [
-      ["Employee", "ID", "Amount", "Status"],
-      ...lines.map((e) => [e.employeeName, e.employeeIdNo, e.amount, e.paymentStatus]),
+      ["Employee", "ID", "Amount", "Tax", "Net", "Status"],
+      ...lines.map((e) => [e.employeeName, e.employeeIdNo, e.amount, e.taxAmount || 0, e.netAmount ?? e.amount, e.paymentStatus]),
     ];
     const csv = csvRows.map((r) => r.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -237,6 +237,13 @@ const SPDetail = () => {
             { label: t("payroll:sp_employees"), value: lines.length, cls: "text-slate-700 dark:text-white" },
             { label: t("payroll:sp_per_employee"), value: `${tenantCurrency()} ${formatAmount(lines.length ? sp.totalAmount / lines.length : 0)}`, cls: "text-teal-600" },
             { label: t("payroll:sp_total"), value: `${tenantCurrency()} ${formatAmount(sp.totalAmount)}`, cls: "text-emerald-600 font-bold text-lg" },
+            ...(sp.period ? [{ label: t("payroll:sp_period"), value: sp.period, cls: "text-slate-700 dark:text-white" }] : []),
+            ...(sp.totalTax > 0
+              ? [
+                  { label: t("payroll:sp_tax_withheld"), value: `${tenantCurrency()} ${formatAmount(sp.totalTax)}`, cls: "text-amber-600" },
+                  { label: t("payroll:sp_net_paid"), value: `${tenantCurrency()} ${formatAmount(sp.totalNet)}`, cls: "text-emerald-600 font-bold" },
+                ]
+              : []),
           ].map((c) => (
             <div key={c.label} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{c.label}</p>
@@ -300,7 +307,14 @@ const SPDetail = () => {
                       <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                       <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
                     </td>
-                    <td className="px-4 py-3 font-bold text-teal-600 dark:text-teal-400">{tenantCurrency()} {formatAmount(e.amount)}</td>
+                    <td className="px-4 py-3 font-bold text-teal-600 dark:text-teal-400">
+                      {tenantCurrency()} {formatAmount(e.amount)}
+                      {e.taxAmount > 0 && (
+                        <p className="text-xs font-normal text-slate-500 dark:text-white/60">
+                          {t("payroll:sp_tax")} {formatAmount(e.taxAmount)} · {t("payroll:sp_net")} {formatAmount(e.netAmount)}
+                        </p>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
                         {e.paymentStatus}

@@ -294,5 +294,13 @@
   "reverse_confirm": "Reverse this journal entry? An opposite entry dated today will be posted.",
   "reversed_ok": "Journal entry reversed",
   "vat_included": "VAT included in amount (optional)",
-  "expense_row": "Expense"
+  "expense_row": "Expense",
+  "reason": "Reason",
+  "reason_prompt": "Reason (saved with the reversing journal entry):",
+  "reason_required": "Please give a reason (at least 3 characters).",
+  "void_reason_prompt": "Why are you voiding this entry? An opposite journal entry will be posted with this reason.",
+  "reverse_reason_prompt": "Why are you reversing this journal entry? An opposite entry dated today will be posted with this reason.",
+  "journal_auto_only": "Journal entries are posted automatically from finance entries (invoices, payments, expenses, income, payroll). To correct one, void or reverse the entry that created it — its journal is reversed with your reason.",
+  "bank_account_hint": "Leave empty to use the default bank account.",
+  "reverse_entry_reason_prompt": "Why are you reversing this? Its journal entry will be reversed with this reason."
 }

@@ -65,7 +65,7 @@ const CreateSpecialPayment = () => {
   }, [typeLoader, deptLoader]);
 
   const { register, handleSubmit, watch, formState: { errors } } = useForm({
-    defaultValues: { title: "", notes: "" },
+    defaultValues: { title: "", notes: "", period: "" },
   });
   const watchedTitle = watch("title");
 
@@ -100,6 +100,7 @@ const CreateSpecialPayment = () => {
       employeeId: target.id === "individual" ? selEmp?.id : undefined,
       customEmployeeIds: target.id === "custom" ? customEmps.map((e) => e.id) : undefined,
       notes: data.notes,
+      period: data.period || undefined,
     }));
     setSubmitting(false);
     if (createSpecialPayment.fulfilled.match(result) && result.payload?.id) {
@@ -192,10 +193,28 @@ const CreateSpecialPayment = () => {
                       </span>
                     </div>
                     <p className="text-xs text-slate-400">{amountHint}</p>
+                    {selType.taxMode && selType.taxMode !== "none" && (
+                      <p className="text-xs text-amber-600 dark:text-amber-300">
+                        {selType.taxMode === "fixed_pct"
+                          ? t("payroll:sp_tax_badge_fixed", { pct: selType.taxPercent })
+                          : t("payroll:sp_tax_badge_salary")}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <p className="text-xs text-slate-400 italic">{t("payroll:sp_select_type_first")}</p>
                 )}
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-linkText mb-1.5 block">{t("payroll:sp_period")}</label>
+                <input
+                  type="month"
+                  max={new Date().toISOString().slice(0, 7)}
+                  {...register("period")}
+                  className="w-full h-11 rounded-md border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 px-3 text-sm dark:text-white"
+                />
+                <p className="text-xs text-slate-400 mt-1">{t("payroll:sp_period_hint")}</p>
               </div>
 
               <FormInput label={t("payroll:notes")} name="notes" register={register} errors={errors}

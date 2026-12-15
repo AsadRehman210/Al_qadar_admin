@@ -43,8 +43,9 @@ export const createStockIssue = createAsyncThunk(
 
 export const reverseStockIssue = createAsyncThunk(
   "stockIssue/reverse",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.stockIssues}/${id}/reverse`);
+  async (arg, { rejectWithValue }) => {
+    const { id, reason } = typeof arg === "object" ? arg : { id: arg };
+    const response = await erpPost(`${erpUrls.stockIssues}/${id}/reverse`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },

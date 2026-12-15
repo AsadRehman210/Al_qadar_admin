@@ -118,5 +118,12 @@
   "confirm_manager_approve": "Approve this loan request and send it to HR?",
   "confirm_manager_reject": "Reject this loan request?",
   "confirm_disburse": "Disburse this loan? The amount is paid out and posted to Finance.",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "interest_method": "Interest method",
+  "interest_method_flat_total": "Flat — % once for the whole loan",
+  "interest_method_flat_annual": "Flat — % per year of tenure",
+  "interest_method_reducing_balance": "Reducing balance — % per year",
+  "interest_method_hint": "Company policy for loan interest. Applies to loans applied for after a change; existing loans keep their method.",
+  "interest_method_saved": "Interest method saved — it applies to new loans",
+  "interest_method_failed": "Could not change the interest method"
 }

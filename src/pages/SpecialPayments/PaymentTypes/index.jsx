@@ -58,13 +58,20 @@ const TypeForm = ({ initial, onSave, onCancel, t }) => {
       icon: initial?.icon || "💰",
       amountMode: initial?.amountMode || "fixed",
       amountValue: initial?.amountValue || "",
+      taxMode: initial?.taxMode || "none",
+      taxPercent: initial?.taxPercent || "",
     },
   });
   const watchedMode = watch("amountMode");
+  const watchedTaxMode = watch("taxMode");
   const watchedIcon = watch("icon");
 
   return (
-    <form onSubmit={handleSubmit((data) => onSave({ ...data, amountValue: parseFloat(data.amountValue) || 0 }))}
+    <form onSubmit={handleSubmit((data) => onSave({
+      ...data,
+      amountValue: parseFloat(data.amountValue) || 0,
+      taxPercent: data.taxMode === "fixed_pct" ? parseFloat(data.taxPercent) || 0 : 0,
+    }))}
       className="bg-white dark:bg-white/10 border-2 border-teal-200 dark:border-teal-500/30 rounded-2xl p-6 space-y-5">
       <h3 className="font-bold text-slate-800 dark:text-white">
         {isEdit ? t("payroll:sp_edit_type") : t("payroll:sp_add_type")}
@@ -138,6 +145,31 @@ const TypeForm = ({ initial, onSave, onCancel, t }) => {
         <p className="text-sm text-slate-500 dark:text-white/60 pb-1">
           {watchedMode === "fixed" ? "SAR" : "%"}
         </p>
+      </div>
+
+      {/* Tax withheld */}
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="w-full sm:w-72">
+          <label className="text-sm font-medium text-linkText mb-2 block">{t("payroll:sp_tax_mode")}</label>
+          <select
+            {...register("taxMode")}
+            className="w-full h-11 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 px-3 text-sm dark:text-white dark:[&>option]:text-slate-900"
+          >
+            <option value="none">{t("payroll:sp_tax_none")}</option>
+            <option value="fixed_pct">{t("payroll:sp_tax_fixed_pct")}</option>
+            <option value="salary_pct">{t("payroll:sp_tax_salary_pct")}</option>
+          </select>
+        </div>
+        {watchedTaxMode === "fixed_pct" && (
+          <div className="w-32">
+            <FormInput
+              label={t("payroll:sp_tax_percent")}
+              name="taxPercent" type="number" register={register} errors={errors} required
+              min={0} max={100} decimal decimalPlaces={2} maxLength={6}
+              placeholder="e.g. 5" />
+          </div>
+        )}
+        <p className="w-full text-xs text-slate-500 dark:text-white/60">{t("payroll:sp_tax_hint")}</p>
       </div>
 
       {/* Buttons */}
@@ -288,6 +320,13 @@ const PaymentTypes = () => {
                     <p className="text-xs text-slate-400 mt-1">
                       {(() => { const m = AMOUNT_MODES.find((x) => x.id === type.amountMode); return m ? t(`payroll:${m.label}`, { currency: tenantCurrency() }) : ""; })()}
                     </p>
+                    {type.taxMode && type.taxMode !== "none" && (
+                      <p className="text-xs text-amber-600 dark:text-amber-300 mt-0.5">
+                        {type.taxMode === "fixed_pct"
+                          ? t("payroll:sp_tax_badge_fixed", { pct: type.taxPercent })
+                          : t("payroll:sp_tax_badge_salary")}
+                      </p>
+                    )}
                   </div>
 
                   {/* Usage */}
