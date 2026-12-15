@@ -1,4 +1,7 @@
-import { formatDisplayDate } from "global/helper";
+import { formatDisplayDate, checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
+import { askReason } from "global/askReason";
+import { toast } from "react-toastify";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -11,12 +14,14 @@ import {
   showCurrentQuarantineLot,
   showCurrentQuarantineLotLoading,
   clearCurrentQuarantineLot,
+  disposeQuarantineLot,
 } from "store/slices/quarantineLotSlice";
 
 const STATUS_BADGE = {
   Open: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
   Partial: "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
   Consumed: "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300",
+  Disposed: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
 };
 
 const QuarantineDetail = () => {
@@ -51,7 +56,19 @@ const QuarantineDetail = () => {
     );
   }
 
-  const canRenew = (lot.remainingQty || 0) > 0;
+  const canRenew = (lot.remainingQty || 0) > 0 && lot.status !== "Disposed";
+  const canDispose = canRenew && checkRoleAuth(alqadar_role_ids.delete_inventory_quarantine);
+
+  const handleDispose = async () => {
+    const reason = askReason(t, t("product:quarantine_dispose_prompt"));
+    if (!reason) return;
+    try {
+      await dispatch(disposeQuarantineLot({ id: lot.id, reason })).unwrap();
+      toast.success(t("product:quarantine_disposed_ok"));
+    } catch (err) {
+      toast.error(typeof err === "string" ? err : t("product:quarantine_dispose_failed"));
+    }
+  };
   const panelCls = "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 border-l-4 !border-l-[var(--color-teal-500)]";
 
   return (
@@ -75,14 +92,24 @@ const QuarantineDetail = () => {
             </div>
             <p className="text-mutedForeground text-sm mt-1">{t("product:quarantine_held_hint")}</p>
           </div>
-          {canRenew && (
-            <Button
-              title={t("product:quarantine_renew")}
-              btn="primary"
-              onClick={() => navigate(`/inventory/production/add?lotId=${lot.id}`)}
-              className="!w-auto !rounded-md !h-11 !px-5 !border-0 !text-white !bg-teal-500"
-            />
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {canDispose && (
+              <Button
+                type="button"
+                title={t("product:quarantine_dispose")}
+                onClick={handleDispose}
+                className="!w-auto !rounded-md !h-11 !px-5 !bg-red-50 dark:!bg-red-500/10 !border !border-red-200 dark:!border-red-500/30 !text-red-600 dark:!text-red-300"
+              />
+            )}
+            {canRenew && (
+              <Button
+                title={t("product:quarantine_renew")}
+                btn="primary"
+                onClick={() => navigate(`/inventory/production/add?lotId=${lot.id}`)}
+                className="!w-auto !rounded-md !h-11 !px-5 !border-0 !text-white !bg-teal-500"
+              />
+            )}
+          </div>
         </div>
 
         <div className={panelCls}>
@@ -105,6 +132,13 @@ const QuarantineDetail = () => {
               },
               { label: t("product:quarantine_customer"), value: lot.customerName || "—" },
               { label: t("product:quarantine_date"), value: formatDisplayDate(lot.createdAt, "—") },
+              ...(lot.status === "Disposed" || Number(lot.disposedQty) > 0
+                ? [
+                    { label: t("product:quarantine_disposed_qty"), value: lot.disposedQty ?? 0 },
+                    { label: t("product:quarantine_disposal_reason"), value: lot.disposalReason || "—" },
+                    { label: t("product:quarantine_disposed_at"), value: formatDisplayDate(lot.disposedAt, "—") },
+                  ]
+                : []),
             ].map((f) => (
               <div key={f.label} className="flex justify-between gap-4">
                 <dt className="text-mutedForeground">{f.label}</dt>

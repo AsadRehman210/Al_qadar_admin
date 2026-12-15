@@ -94,6 +94,7 @@ export const alqadar_role_ids = {
   ...crud("warehouse"),
   ...crud("warehouse-stock"),
   ...crud("warehouse-transfer"),
+  approve_warehouse_transfer: "warehouse-transfer.approve",
   ...crud("warehouse-issue"),
 
   // Sales
@@ -242,7 +243,10 @@ export const alqadar_roles = [
   section("Warehouse", "sidebar_warehouse", [
     grp("Warehouses", "sidebar_warehouses", crudRows("warehouse", "Warehouse")),
     grp("Warehouse Stock", "sidebar_stock", crudRows("warehouse-stock", "Stock")),
-    grp("Stock Transfers", "sidebar_stock_transfers", crudRows("warehouse-transfer", "Stock Transfer")),
+    grp("Stock Transfers", "sidebar_stock_transfers", [
+      ...crudRows("warehouse-transfer", "Stock Transfer"),
+      [alqadar_role_ids.approve_warehouse_transfer, "Approve Stock Transfer", "approve_warehouse_transfer"],
+    ]),
     grp("Stock Issues", "sidebar_stock_issues", crudRows("warehouse-issue", "Stock Issue")),
   ]),
   section("Clients & Vendors", "sidebar_clients_vendors", [

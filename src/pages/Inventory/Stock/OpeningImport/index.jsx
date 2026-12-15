@@ -85,7 +85,8 @@ const downloadTemplate = () => {
     ["2. supplierPhone: before pasting, select the column → Format Cells → Text."],
     ["3. Or paste with a leading apostrophe, e.g. '+923001234567 (Excel keeps it as text)."],
     ["4. If Excel shows 9.23E+11, import still recovers the full number — but Text format is cleaner."],
-    ["5. SKU, warehouseCode, and supplier phone must already exist in the system."],
+    ["5. SKU and warehouseCode must already exist in the system."],
+    ["6. supplierPhone is optional. Fill it only for stock you still owe a supplier for; blank rows go to the \"Opening Stock\" supplier."],
   ]);
   instructions["!cols"] = [{ wch: 100 }];
 
@@ -148,7 +149,6 @@ const OpeningImport = () => {
           if (!String(r.warehouseCode || "").trim()) errors.push(t("product:warehouse_code_required"));
           if (!Number.isFinite(qty) || qty <= 0) errors.push(t("product:qty_required"));
           if (!Number.isFinite(unitCost) || unitCost < 0) errors.push(t("product:unit_cost_required"));
-          if (!supplierPhone) errors.push(t("product:supplier_phone_required"));
           return {
             sku: String(r.sku || "").trim(),
             warehouseCode: String(r.warehouseCode || "").trim(),

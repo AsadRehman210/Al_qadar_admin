@@ -19,7 +19,7 @@ import {
 } from "store/slices/stockIssueSlice";
 
 const typeBadge = (t) => {
-  if (t === "Damage") return "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300";
+  if (t === "Damage" || t === "Expired") return "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300";
   if (t === "Sample") return "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300";
   if (t === "Internal Use") return "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300";
   return "bg-slate-100 text-slate-500";

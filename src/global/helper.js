@@ -1252,6 +1252,13 @@ export const formatCalendarDate = (value) =>
  * Any date for display as DD/MM/YYYY. A plain "YYYY-MM-DD" (or a UTC-midnight
  * ISO date) is taken literally; a real timestamp is shown in local time.
  */
+/** True when a batch's expiry date is before today (expired stock can't be sold or produced). */
+export const isBatchExpired = (expiryDate) => {
+  if (!expiryDate) return false;
+  const exp = String(expiryDate).slice(0, 10);
+  return exp < moment().format("YYYY-MM-DD");
+};
+
 export const formatDisplayDate = (value, fallback = "—") => {
   if (!value) return fallback;
   const s = typeof value === "string" ? value : null;

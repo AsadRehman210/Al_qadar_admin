@@ -25,7 +25,7 @@ import { labelOf } from "components/AuditMeta";
 const { view_warehouse_issue, add_warehouse_issue } = alqadar_role_ids;
 
 const typeBadge = (t) => {
-  if (t === "Damage") return "bg-red-100 text-red-700";
+  if (t === "Damage" || t === "Expired") return "bg-red-100 text-red-700";
   if (t === "Sample") return "bg-purple-100 text-purple-700";
   if (t === "Internal Use") return "bg-blue-100 text-blue-700";
   return "bg-slate-100 text-slate-500";

@@ -26,6 +26,7 @@ const STATUS_BADGE = {
   Open: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300",
   Partial: "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
   Consumed: "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300",
+  Disposed: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
 };
 
 const QuarantineLots = () => {

@@ -1,4 +1,4 @@
-import { formatDisplayDate } from "global/helper";
+import { formatDisplayDate, isBatchExpired } from "global/helper";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useForm, useFieldArray, useFormContext, FormProvider, useWatch } from "react-hook-form";
@@ -501,7 +501,9 @@ function LineRow({ index, sr, register, setValue, itemLoader, itemDetails, wareh
     });
     return batchOptionsRaw
       .map((b) => ({ ...b, remainingQty: Math.max(0, (Number(b.remainingQty) || 0) - (siblingReserved.get(b.id) || 0)) }))
-      .filter((b) => b.remainingQty > 0 || b.id === row.batchId);
+      .filter((b) => b.remainingQty > 0 || b.id === row.batchId)
+      // Expired stock can't be sold (only written off via Stock Issue).
+      .filter((b) => !isBatchExpired(b.expiryDate));
   }, [batchOptionsRaw, allLines, index, row.batchId]);
 
   // FEFO default — batches come back sorted earliest-expiry-first, so once

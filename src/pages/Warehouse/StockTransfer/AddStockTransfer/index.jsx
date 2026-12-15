@@ -1,4 +1,4 @@
-import { formatDisplayDate } from "global/helper";
+import { formatDisplayDate, isBatchExpired } from "global/helper";
 import { localTodayIso } from "global/today";
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams, useParams } from "react-router";
@@ -36,7 +36,7 @@ const formatBatchTitle = (b) => {
   const exp = formatDisplayDate(b.expiryDate, "—");
   const qty = Number(b.remainingQty) || 0;
   const label = b.batchNo || (b.id ? String(b.id).slice(-6) : "—");
-  return `Exp ${exp} · Qty ${qty} · ${label}`;
+  return `${isBatchExpired(b.expiryDate) ? "⚠ EXPIRED · " : ""}Exp ${exp} · Qty ${qty} · ${label}`;
 };
 
 /** Persist raw remainingQty from the API (siblings subtracted only for display). */
