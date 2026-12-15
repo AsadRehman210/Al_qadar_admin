@@ -281,5 +281,16 @@
   "err_session_fields": "Select a bank account, period start, period end and the statement ending balance.",
   "err_bank_and_expense": "Select both the paying bank/cash account and the expense account.",
   "err_bank_and_revenue": "Select both the receiving bank/cash account and the revenue account.",
-  "none_root_account": "— None (root account) —"
+  "none_root_account": "— None (root account) —",
+  "actions_col": "Actions",
+  "void": "Void",
+  "voided": "Voided",
+  "void_confirm": "Void this entry? An opposite journal entry will be posted and the entry will stay listed as Voided.",
+  "voided_ok": "Entry voided",
+  "action_failed": "Something went wrong. Please try again.",
+  "reverse": "Reverse",
+  "reversed": "Reversed",
+  "reversal_entry": "Reversal",
+  "reverse_confirm": "Reverse this journal entry? An opposite entry dated today will be posted.",
+  "reversed_ok": "Journal entry reversed"
 }

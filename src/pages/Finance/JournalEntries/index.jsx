@@ -1,5 +1,6 @@
 import { formatDisplayDate } from "global/helper";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -15,11 +16,11 @@ import { financeJournalStatusBadge, tableRows } from "global/constant";
 import { useListFilters } from "hooks/useListFilters";
 import { SkeletonCards } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
-import { fetchJournalEntries, showJournalEntries, showJournalEntriesTotal, showJournalEntriesLoading } from "store/slices/financeSlice";
+import { fetchJournalEntries, reverseJournalEntry, showJournalEntries, showJournalEntriesTotal, showJournalEntriesLoading } from "store/slices/financeSlice";
 import FinancePage from "../FinancePage";
 import { AuditLine } from "components/AuditMeta";
 
-const { view_finance_journal, add_finance_journal } = alqadar_role_ids;
+const { view_finance_journal, add_finance_journal, delete_finance_journal } = alqadar_role_ids;
 
 const JournalEntries = () => {
   const { t } = useTranslation();
@@ -31,10 +32,28 @@ const JournalEntries = () => {
   const [filters, setFilters] = useListFilters("finance-journal-entries", { search: "", page: 1, limitId: tableRows[0].id });
   const { search, page } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
+  const [reloadKey, setReloadKey] = useState(0);
+  const [reversingId, setReversingId] = useState(null);
+  const canReverse = checkRoleAuth(delete_finance_journal);
+
+  // Only manual entries can be reversed here; system entries are corrected
+  // from the document that created them.
+  const handleReverse = async (j) => {
+    if (!window.confirm(t("finance:reverse_confirm"))) return;
+    setReversingId(j.id);
+    const res = await dispatch(reverseJournalEntry(j.id));
+    setReversingId(null);
+    if (res.meta.requestStatus === "fulfilled") {
+      toast.success(t("finance:reversed_ok"));
+      setReloadKey((k) => k + 1);
+    } else {
+      toast.error(res.payload || t("finance:action_failed"));
+    }
+  };
 
   useEffect(() => {
     dispatch(fetchJournalEntries({ page, limit: selRows.id, search: search || undefined }));
-  }, [dispatch, page, selRows.id, search]);
+  }, [reloadKey, dispatch, page, selRows.id, search]);
 
   const totalPages = Math.ceil((total || 0) / selRows.id) || 1;
   const handlePageClick = (event) => setFilters({ page: event.selected + 1 });
@@ -91,6 +110,26 @@ const JournalEntries = () => {
                       >
                         {j.status === "Posted" ? t("finance:posted") : t("finance:draft")}
                       </span>
+                      {j.reversedById && (
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                          {t("finance:reversed")}
+                        </span>
+                      )}
+                      {j.reversalOfId && (
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                          {t("finance:reversal_entry")}
+                        </span>
+                      )}
+                      {canReverse && j.isManual && !j.reversedById && !j.reversalOfId && (
+                        <button
+                          type="button"
+                          disabled={reversingId === j.id}
+                          onClick={() => handleReverse(j)}
+                          className="px-3 py-1 rounded-md border border-rose-200 text-rose-600 text-xs font-semibold hover:bg-rose-50 disabled:opacity-50 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10"
+                        >
+                          {t("finance:reverse")}
+                        </button>
+                      )}
                     </div>
                   </div>
                   <AuditLine record={j} className="mt-1" />
