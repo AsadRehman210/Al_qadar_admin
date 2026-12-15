@@ -215,6 +215,7 @@ export const approveSpecialPayment = spPatchAction("approveSp", "approve");
 export const rejectSpecialPayment = spPatchAction("rejectSp", "reject");
 export const markSpecialPaymentPaid = spPatchAction("markSpPaid", "mark-paid");
 export const cancelSpecialPayment = spPatchAction("cancelSp", "cancel");
+export const reverseSpecialPayment = spPatchAction("reverseSp", "reverse");
 
 // ── Slice ──────────────────────────────────────────────────
 
@@ -356,6 +357,7 @@ const payrollBatchSlice = createSlice({
             rejectSpecialPayment.fulfilled.type,
             markSpecialPaymentPaid.fulfilled.type,
             cancelSpecialPayment.fulfilled.type,
+            reverseSpecialPayment.fulfilled.type,
           ].includes(action.type),
         (state, action) => { upsertSp(state, action.payload); state.lastUpdated = Date.now(); },
       );

@@ -27,7 +27,7 @@ import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
 
-const { view_warehouse_transfer, add_warehouse_transfer, edit_warehouse_transfer, delete_warehouse_transfer } = alqadar_role_ids;
+const { view_warehouse_transfer, add_warehouse_transfer, edit_warehouse_transfer, delete_warehouse_transfer, approve_warehouse_transfer } = alqadar_role_ids;
 
 const statusBadge = (s) => {
   if (s === "Completed") return "bg-emerald-100 text-emerald-700";
@@ -243,7 +243,7 @@ const StockTransfer = () => {
                                   <AiOutlineDelete className="h-4 w-4" />
                                 </button>
                               )}
-                              {checkRoleAuth(edit_warehouse_transfer) && (
+                              {checkRoleAuth(approve_warehouse_transfer) && (
                                 <button
                                   type="button"
                                   onClick={() => handleApprove(tr.id)}

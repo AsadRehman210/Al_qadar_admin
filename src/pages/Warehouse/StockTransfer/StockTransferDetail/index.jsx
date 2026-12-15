@@ -1,4 +1,5 @@
-import { formatDisplayDate } from "global/helper";
+import { formatDisplayDate, checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -123,12 +124,14 @@ const StockTransferDetail = () => {
               onClick={() => popupRef.current?.openModal?.(transfer)}
               className="!rounded-md !bg-red-50 dark:!bg-red-500/10 !border !border-red-200 dark:!border-red-500/30 !text-red-600 dark:!text-red-300"
             />
-            <Button
-              type="button"
-              title={t("approve")}
-              onClick={handleApprove}
-              className="!rounded-md !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] !text-white !border-0"
-            />
+            {checkRoleAuth(alqadar_role_ids.approve_warehouse_transfer) && (
+              <Button
+                type="button"
+                title={t("approve")}
+                onClick={handleApprove}
+                className="!rounded-md !bg-[var(--color-teal-500)] hover:!bg-[var(--color-teal-600)] !text-white !border-0"
+              />
+            )}
           </div>
         )}
       </div>

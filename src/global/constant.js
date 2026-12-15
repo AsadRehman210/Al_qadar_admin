@@ -1777,6 +1777,7 @@ export const assetStatusBadge = {
   "In storage": "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
   Maintenance: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200",
   Disposed: "bg-slate-200 text-slate-700 dark:bg-white/15 dark:text-white/70",
+  Voided: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
 };
 
 // Credit note / debit note lifecycle statuses.
@@ -1957,6 +1958,7 @@ export const stockIssueTypeOptions = [
   { id: "Internal Use", title: "Internal Use" },
   { id: "Sample", title: "Sample" },
   { id: "Damage", title: "Damage" },
+  { id: "Expired", title: "Expired" },
   { id: "Other", title: "Other" },
 ];
 
@@ -1999,6 +2001,7 @@ export const quarantineStatusFilterOptions = [
   { id: "Open", title: "product:quarantine_st_open" },
   { id: "Partial", title: "product:quarantine_st_partial" },
   { id: "Consumed", title: "product:quarantine_st_consumed" },
+  { id: "Disposed", title: "product:quarantine_st_disposed" },
 ];
 
 export const productionStatusFilterOptions = [
@@ -2016,6 +2019,7 @@ export const assetStatusFilterOptions = [
   { id: "In storage", title: "asset:st_storage" },
   { id: "Maintenance", title: "asset:st_maintenance" },
   { id: "Disposed", title: "asset:st_disposed" },
+  { id: "Voided", title: "asset:st_voided" },
 ];
 
 export const assetDepreciationMethodOptions = [
@@ -2448,6 +2452,7 @@ export const SP_STATUS = {
   APPROVED: "Approved",
   PAID: "Paid",
   CANCELLED: "Cancelled",
+  REVERSED: "Reversed",
 };
 
 export const SP_STATUS_BADGE = {
@@ -2456,6 +2461,7 @@ export const SP_STATUS_BADGE = {
   Approved: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300",
   Paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
   Cancelled: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
+  Reversed: "bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300",
 };
 
 export const payrollRunStatusFilterOptions = [

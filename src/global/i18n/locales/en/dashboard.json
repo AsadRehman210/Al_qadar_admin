@@ -167,7 +167,7 @@
   "sales": "Sales",
   "purchases": "Purchases",
   "expense_breakdown": "Expense Breakdown (this year)",
-  "top_customers": "Top Customers",
+  "top_customers": "Top Customers (last 12 months, ex-VAT, net of returns)",
   "total_label": "Total",
   "finance_section": "Finance",
   "people_section": "People",

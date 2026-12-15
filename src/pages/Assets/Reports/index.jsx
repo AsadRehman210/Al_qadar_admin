@@ -18,43 +18,12 @@ const fmt = (n) => `${(parseFloat(n) || 0).toLocaleString("en-US", { minimumFrac
 
 const sectionCls = "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 border-l-4 !border-l-[var(--color-teal-500)]";
 
-// Mirrors the server's calcBookValueAt (asset-service.ts) — evaluated at an
-// arbitrary "as of" date, not just "today", so the Disposal report can show
-// the book value that was actually realized at disposal time.
-const calcBookValueAt = (asset, asOfDate) => {
-  const cost = parseFloat(asset.purchaseCost) || parseFloat(asset.currentValue) || 0;
-  const salvage = parseFloat(asset.salvageValue) || 0;
-  const years = parseInt(asset.usefulLifeYears, 10) || 5;
-  const method = asset.depreciationMethod || "straight_line";
-  const purchaseDate = asset.purchaseDate ? new Date(asset.purchaseDate) : new Date();
-
-  const rows = [];
-  if (method === "straight_line") {
-    const annualDep = (cost - salvage) / years;
-    let bookValue = cost;
-    for (let y = 1; y <= years; y++) {
-      bookValue = Math.max(salvage, Math.round((bookValue - Math.round(annualDep * 100) / 100) * 100) / 100);
-      rows.push(bookValue);
-    }
-  } else {
-    const rate = 2 / years;
-    let bookValue = cost;
-    for (let y = 1; y <= years; y++) {
-      const dep = Math.max(0, Math.round(Math.min(bookValue * rate, bookValue - salvage) * 100) / 100);
-      bookValue = Math.max(salvage, Math.round((bookValue - dep) * 100) / 100);
-      rows.push(bookValue);
-    }
-  }
-  const asOf = asOfDate ? new Date(asOfDate) : new Date();
-  let yearsElapsed = asOf.getFullYear() - purchaseDate.getFullYear();
-  const anniversaryPassed =
-    asOf.getMonth() > purchaseDate.getMonth() ||
-    (asOf.getMonth() === purchaseDate.getMonth() && asOf.getDate() >= purchaseDate.getDate());
-  if (!anniversaryPassed) yearsElapsed -= 1;
-  if (yearsElapsed <= 0) return cost;
-  const idx = Math.min(yearsElapsed, rows.length) - 1;
-  return rows[idx] ?? rows[rows.length - 1] ?? 0;
-};
+// Every figure comes from what is actually posted to the books: the
+// capitalized cost, the depreciation posted so far and the book value the
+// ledger carries (it used to be re-estimated here from yearly steps, which
+// never matched the monthly journals).
+const costOf = (a) => parseFloat(a.capitalizedAmount) || parseFloat(a.purchaseCost) || 0;
+const bookValueOf = (a) => parseFloat(a.currentValue) || 0;
 
 const daysUntil = (dateStr) => {
   if (!dateStr) return null;
@@ -71,7 +40,8 @@ const AssetReports = () => {
   const loading = useSelector(showAssetsLoading);
 
   useEffect(() => {
-    dispatch(fetchAssets({ limit: 1000 }));
+    // The whole register, not just the first 1000.
+    dispatch(fetchAssets({ limit: "all" }));
   }, [dispatch]);
 
   const depreciationRows = useMemo(
@@ -79,9 +49,9 @@ const AssetReports = () => {
       assets
         .filter((a) => a.status !== "Disposed")
         .map((a) => {
-          const cost = parseFloat(a.purchaseCost) || parseFloat(a.currentValue) || 0;
-          const bookValue = calcBookValueAt(a, new Date());
-          return { ...a, cost, bookValue, accDep: Math.max(0, cost - bookValue) };
+          const cost = costOf(a);
+          const bookValue = bookValueOf(a);
+          return { ...a, cost, bookValue, accDep: parseFloat(a.postedDepreciationAmount) || 0 };
         }),
     [assets],
   );
@@ -99,10 +69,12 @@ const AssetReports = () => {
       assets
         .filter((a) => a.disposal)
         .map((a) => {
-          const cost = parseFloat(a.purchaseCost) || parseFloat(a.currentValue) || 0;
+          const cost = costOf(a);
           const salePrice = parseFloat(a.disposal.salePrice) || 0;
-          const bookValueAtDisposal = calcBookValueAt(a, a.disposal.date);
-          return { ...a, cost, salePrice, gain: salePrice - bookValueAtDisposal };
+          // The book value at disposal is what the asset carries once disposed
+          // (the disposal journal used exactly this figure).
+          const bookValueAtDisposal = bookValueOf(a);
+          return { ...a, cost, salePrice, bookValueAtDisposal, gain: salePrice - bookValueAtDisposal };
         }),
     [assets],
   );
@@ -147,7 +119,7 @@ const AssetReports = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
               <div>
                 <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:depreciation_report")}</h2>
-                <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:schedule_estimate_hint")}</p>
+                <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("asset:report_posted_hint")}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
               <ExportButton
@@ -215,6 +187,7 @@ const AssetReports = () => {
                   { label: t("asset:asset_name"), key: "name" },
                   { label: t("asset:disposal_date"), value: (r) => (formatDisplayDate(r.disposal.date, "—")) },
                   { label: t("asset:disposal_method"), value: (r) => r.disposal.method },
+                  { label: t("asset:book_value"), value: (r) => fmt(r.bookValueAtDisposal) },
                   { label: t("asset:sale_price"), value: (r) => fmt(r.salePrice) },
                   { label: t("asset:gain_loss"), value: (r) => fmt(r.gain) },
                 ]}
@@ -227,7 +200,7 @@ const AssetReports = () => {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-rose-500">
-                      {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:disposal_date"), t("asset:disposal_method"), t("asset:sale_price"), t("asset:gain_loss")].map((h) => (
+                      {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:disposal_date"), t("asset:disposal_method"), t("asset:book_value"), t("asset:sale_price"), t("asset:gain_loss")].map((h) => (
                         <th key={h} className="px-4 py-3 text-start font-semibold text-white/90 text-xs">{h}</th>
                       ))}
                     </tr>
@@ -239,6 +212,7 @@ const AssetReports = () => {
                         <td className="px-4 py-2.5">{r.name}</td>
                         <td className="px-4 py-2.5 text-xs">{formatDisplayDate(r.disposal.date, "—")}</td>
                         <td className="px-4 py-2.5 text-xs">{r.disposal.method}</td>
+                        <td className="px-4 py-2.5">{fmt(r.bookValueAtDisposal)}</td>
                         <td className="px-4 py-2.5">{fmt(r.salePrice)}</td>
                         <td className={`px-4 py-2.5 font-semibold ${r.gain < 0 ? "text-rose-600" : "text-emerald-600"}`}>{fmt(r.gain)}</td>
                       </tr>

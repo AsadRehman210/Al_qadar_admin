@@ -1,8 +1,9 @@
-import { formatDisplayDate } from "global/helper";
+import { formatDisplayDate, isBatchExpired } from "global/helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext, useFieldArray, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
+import { localTodayIso } from "global/today";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
 import PaginatedSelectBox from "components/PaginatedSelectBox";
@@ -318,6 +319,17 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
             />
             <input type="hidden" {...register("warehouseId")} />
           </div>
+          <FormInput
+            label={t("sales:invoice_date_label")}
+            name="invoiceDate"
+            type="date"
+            register={register}
+            errors={errors}
+            required={!isEdit}
+            disabled={isEdit}
+            max={localTodayIso()}
+            labelClass="text-sm text-linkText font-medium"
+          />
           <FormInput
             label={t("sales:delivery_date")}
             name="deliveryDate"
@@ -707,7 +719,9 @@ function LineRow({ index, sr, register, setValue, loadVariantOptions, warehouseS
       // Keep this row's own current selection visible even if siblings have
       // just claimed the rest of it — otherwise the dropdown blanks out
       // mid-edit before the user's finished splitting the quantities.
-      .filter((b) => b.remainingQty > 0 || b.id === row.batchId);
+      .filter((b) => b.remainingQty > 0 || b.id === row.batchId)
+      // Expired stock can't be sold (only written off via Stock Issue).
+      .filter((b) => !isBatchExpired(b.expiryDate));
   }, [batchOptionsRaw, allLines, index, row.batchId]);
 
   // FEFO default — batches come back sorted earliest-expiry-first, so once

@@ -1,4 +1,6 @@
+import { localTodayIso } from "global/today";
 import { useEffect } from "react";
+import { askReason } from "global/askReason";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useParams, useNavigate, useLocation } from "react-router";
@@ -30,7 +32,9 @@ const DEFAULT_SALE_FORM = {
   shippingAddress: "",
   deliveryDate: "",
   notes: "",
-  currency: "SAR",
+  // The invoice's own date (books revenue and VAT on this day). Currency
+  // isn't sent: the server always uses the company currency.
+  invoiceDate: localTodayIso(),
 };
 
 const AddSaleInvoice = () => {
@@ -82,6 +86,7 @@ const AddSaleInvoice = () => {
           ...inv,
           taxRecoverable: inv.taxRecoverable === false ? "no" : "yes",
           deliveryDate: inv.deliveryDate ? new Date(inv.deliveryDate).toISOString().slice(0, 10) : "",
+          invoiceDate: inv.date ? String(inv.date).slice(0, 10) : "",
           products: inv.products?.length > 0 ? inv.products.map((l) => ({ ...defaultLine(), ...l })) : [defaultLine()],
         });
       })
@@ -110,7 +115,6 @@ const AddSaleInvoice = () => {
       taxPercent: fromQuotation.taxPercent ?? 0,
       taxRecoverable: fromQuotation.taxRecoverable === false ? "no" : "yes",
       notes: fromQuotation.notes || "",
-      currency: fromQuotation.currency || "SAR",
       products: fromQuotation.lines?.length
         ? fromQuotation.lines.map((l) => ({
             ...defaultLine(),
@@ -150,7 +154,9 @@ const AddSaleInvoice = () => {
       toast.error(t("sales:fix_line_qty"));
       return;
     }
-    const { invoiceNumber, date, ...rest } = data;
+    const { invoiceNumber, date, currency, ...rest } = data;
+    // The invoice date is fixed once the invoice is posted.
+    if (id) delete rest.invoiceDate;
     rest.taxRecoverable = rest.taxRecoverable !== "no";
     try {
       if (id) {
@@ -161,11 +167,18 @@ const AddSaleInvoice = () => {
         const payload = productsFrozen
           ? (({ products, taxPercent, ...fields }) => fields)(rest)
           : rest;
+        // Cancelling reverses the invoice's journal — a reason is required.
+        // Asked before anything is saved, so cancelling the prompt changes nothing.
+        let cancelReason;
+        if (data.deliveryStatus === "Cancelled" && current?.deliveryStatus !== "Cancelled") {
+          cancelReason = askReason(t, t("sales:cancel_reason_prompt"));
+          if (!cancelReason) return;
+        }
         await dispatch(updateSaleInvoice({ id, data: payload })).unwrap();
         // deliveryStatus (especially Delivered) posts stock/COGS via the
         // dedicated PATCH — the generic PUT never applies it.
         if (data.deliveryStatus && data.deliveryStatus !== current?.deliveryStatus) {
-          await dispatch(updateSaleDeliveryStatus({ id, status: data.deliveryStatus })).unwrap();
+          await dispatch(updateSaleDeliveryStatus({ id, status: data.deliveryStatus, reason: cancelReason })).unwrap();
         }
         toast.success(t("sales:update_success"));
         navigate(`/sales/detail/${id}`);

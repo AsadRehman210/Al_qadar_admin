@@ -174,7 +174,7 @@ const QuotationDetail = () => {
               <SelectDropdown
                 label={t("sales:status")}
                 labelClass="!text-xs"
-                data={quotationStatusOptions}
+                data={quotationStatusOptions.filter((o) => o.id !== "Converted")}
                 selected={{ id: newStatus, title: newStatus }}
                 setSelected={(o) => setNewStatus(o?.id || newStatus)}
                 valueKey="id"

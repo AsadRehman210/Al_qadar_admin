@@ -14,6 +14,8 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
+import BankAccountSelect from "components/BankAccountSelect";
+import { askReason } from "global/askReason";
 import { checkRoleAuth, toDateInput } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
@@ -38,6 +40,8 @@ import {
   postAssetDepreciation,
   postAssetAppreciation,
   addAssetPayment,
+  reverseAssetPayment,
+  voidAsset,
   showCurrentAsset,
   showCurrentAssetLoading,
   clearCurrentAsset,
@@ -51,7 +55,7 @@ import {
 } from "store/slices/financeSlice";
 import { SkeletonDetail, SkeletonTable } from "components/Skeleton";
 
-const { edit_asset } = alqadar_role_ids;
+const { edit_asset, delete_asset } = alqadar_role_ids;
 
 const TAB_CLASS = "whitespace-nowrap cursor-pointer py-3 px-5 rounded-lg h-11 flex items-center gap-1.5 font-medium text-sm text-slate-500 dark:text-white/70 transition-all outline-none data-[selected]:bg-[var(--color-teal-500)] data-[selected]:text-white hover:text-teal-700 hover:bg-teal-500/10 dark:hover:text-white dark:hover:bg-teal-500/20";
 
@@ -65,6 +69,7 @@ const statusKey = (s) => {
     "In storage": "asset:st_storage",
     Maintenance: "asset:st_maintenance",
     Disposed: "asset:st_disposed",
+    Voided: "asset:st_voided",
   };
   return map[s] || "asset:st_in_use";
 };
@@ -234,6 +239,9 @@ const AssetDetail = () => {
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState(null);
   const [payRef, setPayRef] = useState("");
+  const [payBank, setPayBank] = useState(null);
+  const [maintBank, setMaintBank] = useState(null);
+  const [dispBank, setDispBank] = useState(null);
 
   useEffect(() => {
     if (!payMethod && payMethodOpts.length) setPayMethod(payMethodOpts[0]);
@@ -260,7 +268,7 @@ const AssetDetail = () => {
 
   // Disposal form state
   const [showDisposalForm, setShowDisposalForm] = useState(false);
-  const [disp, setDisp] = useState({ date: localTodayIso(), method: "Sold", salePrice: "", reason: "" });
+  const [disp, setDisp] = useState({ date: localTodayIso(), method: "Sold", salePrice: "", taxPercent: "", reason: "" });
 
   // Location transfer form state
   const [showTransferForm, setShowTransferForm] = useState(false);
@@ -300,10 +308,13 @@ const AssetDetail = () => {
   const grossCapitalized = parseFloat(asset.capitalizedAmount) || purchaseCost;
   const accDep = Math.max(0, Math.round((grossCapitalized - bookValue) * 100) / 100);
   const monthlySuggestion = suggestMonthlyDep(asset);
+  // Disposed and voided assets are closed — nothing can change on them.
+  const closed = asset.status === "Disposed" || asset.status === "Voided";
+  // Only an asset that put an amount in Accounts Payable has a balance to
+  // pay (an opening asset booked to equity has none).
   const showAssetPayments =
     asset.acquisitionType === "purchased" ||
-    asset.acquisitionType === "opening" ||
-    Boolean(asset.paymentStatus) ||
+    (asset.acquisitionType === "opening" && Boolean(asset.paymentStatus)) ||
     (Array.isArray(asset.paymentHistory) && asset.paymentHistory.length > 0);
   // Fallback when API has not yet stamped payment fields on older opening assets.
   const payableFallback =
@@ -312,7 +323,7 @@ const AssetDetail = () => {
     Number(asset.currentValue) ||
     0;
   const paidFallback = Array.isArray(asset.paymentHistory)
-    ? asset.paymentHistory.reduce((s, p) => s + (Number(p.amount) || 0), 0)
+    ? asset.paymentHistory.filter((p) => !p.reversedAt).reduce((s, p) => s + (Number(p.amount) || 0), 0)
     : Number(asset.paidAmount) || 0;
   const balanceDue =
     asset.balanceDue != null && asset.balanceDue !== ""
@@ -348,6 +359,7 @@ const AssetDetail = () => {
           amount,
           method: payMethod.id,
           reference: payRef || undefined,
+          bankAccountId: payBank?.id || undefined,
         },
       })).unwrap();
       toast.success(t("purchase:payment_recorded"));
@@ -355,6 +367,7 @@ const AssetDetail = () => {
       setPayRef("");
       setPayDate(localTodayIso());
       setPayMethod(payMethodOpts[0] || null);
+      setPayBank(null);
     } catch (message) {
       toast.error(message || t("asset:action_failed"));
     } finally {
@@ -429,11 +442,18 @@ const AssetDetail = () => {
       toast.error(t("asset:description_min", { defaultValue: "Description must be at least 5 characters" }));
       return;
     }
+    const maintCost = parseFloat(maint.cost) || 0;
+    // A cost is booked as an expense and paid from a bank/cash account.
+    if (maintCost > 0 && !maintBank?.id) {
+      toast.error(t("asset:maint_bank_required"));
+      return;
+    }
     try {
-      await dispatch(addAssetMaintenance({ id, data: { ...maint, cost: parseFloat(maint.cost) || 0 } })).unwrap();
+      await dispatch(addAssetMaintenance({ id, data: { ...maint, cost: maintCost, bankAccountId: maintCost > 0 ? maintBank.id : undefined } })).unwrap();
       toast.success(t("asset:maintenance_added"));
       setShowMaintForm(false);
       setMaint({ date: localTodayIso(), type: "Scheduled", description: "", cost: "", vendor: "", status: "Planned", nextMaintenanceDate: "" });
+      setMaintBank(null);
     } catch (message) { toast.error(message || t("asset:action_failed")); }
   };
   const handleSaveInsurance = async () => {
@@ -478,9 +498,36 @@ const AssetDetail = () => {
       return;
     }
     try {
-      await dispatch(disposeAsset({ id, data: { ...disp, salePrice: parseFloat(disp.salePrice) || 0 } })).unwrap();
+      const salePrice = parseFloat(disp.salePrice) || 0;
+      await dispatch(disposeAsset({
+        id,
+        data: {
+          ...disp,
+          salePrice,
+          taxPercent: salePrice > 0 ? parseFloat(disp.taxPercent) || 0 : 0,
+          bankAccountId: salePrice > 0 ? dispBank?.id || undefined : undefined,
+        },
+      })).unwrap();
       toast.success(t("asset:asset_disposed"));
       setShowDisposalForm(false);
+    } catch (message) { toast.error(message || t("asset:action_failed")); }
+  };
+
+  const handleReversePayment = async (p) => {
+    const reason = askReason(t, t("asset:reverse_payment_prompt"));
+    if (!reason) return;
+    try {
+      await dispatch(reverseAssetPayment({ id, paymentId: p.id, reason })).unwrap();
+      toast.success(t("asset:payment_reversed"));
+    } catch (message) { toast.error(message || t("asset:action_failed")); }
+  };
+
+  const handleVoid = async () => {
+    const reason = askReason(t, t("asset:void_asset_prompt"));
+    if (!reason) return;
+    try {
+      await dispatch(voidAsset({ id, reason })).unwrap();
+      toast.success(t("asset:asset_voided"));
     } catch (message) { toast.error(message || t("asset:action_failed")); }
   };
 
@@ -576,12 +623,22 @@ const AssetDetail = () => {
               )}
             </div>
             <p className="text-mutedForeground text-sm mt-1 font-mono">{asset.assetTag} — {asset.categoryName || "—"}</p>
+            {asset.status === "Voided" && (
+              <p className="text-rose-600 text-sm mt-1">{t("asset:voided_on", { date: fmtDate(asset.voidedAt) })}{asset.voidReason ? ` — ${asset.voidReason}` : ""}</p>
+            )}
           </div>
           <Button title={t("asset:print_tag")} icon={FiPrinter} type="button" onClick={openTagModal}
             className="!w-auto !rounded-md !h-11 !px-5 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white !border !border-slate-200 dark:!border-white/20" />
-          {checkRoleAuth(edit_asset) && asset.status !== "Disposed" && (
+          {checkRoleAuth(edit_asset) && !closed && (
             <Button title={t("edit")} icon={FaRegEdit} type="button" onClick={() => navigate(`/assets/edit/${asset.id}`)}
               className="!w-auto !rounded-md !h-11 !px-5 !border-0 !text-white !bg-teal-500" />
+          )}
+          {/* Void: only for an asset recorded by mistake, before anything
+              else happened to it (the server checks). Assets from an asset
+              purchase are voided by voiding that purchase. */}
+          {checkRoleAuth(delete_asset) && !closed && !asset.assetPurchaseId && !asset.lastDepreciationThrough && (
+            <Button title={t("asset:void_asset")} icon={AiOutlineDelete} type="button" onClick={handleVoid}
+              className="!w-auto !rounded-md !h-11 !px-5 !border-0 !text-white !bg-rose-500" />
           )}
         </div>
 
@@ -709,7 +766,7 @@ const AssetDetail = () => {
                     <h3 className="flex items-center gap-2 font-semibold text-slate-700 dark:text-white/90">
                       <FiMapPin className="h-4 w-4" /> {t("asset:location_history")}
                     </h3>
-                    {asset.status !== "Disposed" && checkRoleAuth(edit_asset) && !showTransferForm && (
+                    {!closed && checkRoleAuth(edit_asset) && !showTransferForm && (
                       <button type="button" onClick={openTransferForm}
                         className="px-4 py-2 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">
                         {t("asset:transfer_location")}
@@ -817,7 +874,7 @@ const AssetDetail = () => {
                     </div>
                   </div>
 
-                  {checkRoleAuth(edit_asset) && asset.status !== "Disposed" && balanceDue > 0 && (
+                  {checkRoleAuth(edit_asset) && !closed && balanceDue > 0 && (
                     <div className="mb-7 p-5 rounded-2xl border-2 border-teal-200 dark:border-teal-500/30 bg-teal-50/40 dark:bg-teal-500/5 space-y-4">
                       <h3 className="font-semibold text-slate-800 dark:text-white">{t("purchase:record_payment")}</h3>
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -851,6 +908,9 @@ const AssetDetail = () => {
                           onValueChange={setPayRef}
                           maxLength={100}
                         />
+                        {payMethod?.id !== "Cash" && (
+                          <BankAccountSelect value={payBank} onChange={setPayBank} classes="!h-[46px] !rounded-lg" />
+                        )}
                       </div>
                       <div className="flex justify-end">
                         <Button
@@ -876,15 +936,24 @@ const AssetDetail = () => {
                             <th className="p-3 font-semibold">{t("purchase:amount_paid")}</th>
                             <th className="p-3 font-semibold">{t("purchase:payment_method")}</th>
                             <th className="p-3 font-semibold">{t("purchase:reference")}</th>
+                            <th className="p-3 font-semibold">{t("asset:status")}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {(asset.paymentHistory || []).map((p, i) => (
-                            <tr key={p.id || i} className="border-t border-slate-100 dark:border-white/10">
+                            <tr key={p.id || i} className={`border-t border-slate-100 dark:border-white/10 ${p.reversedAt ? "opacity-60 line-through" : ""}`}>
                               <td className="p-3">{String(p.date || "").slice(0, 10) || "—"}</td>
                               <td className="p-3 font-semibold">{fmt(p.amount, asset.currency)}</td>
                               <td className="p-3">{methodLabel(p.method)}</td>
                               <td className="p-3">{p.reference || "—"}</td>
+                              <td className="p-3">
+                                {p.reversedAt ? (
+                                  <span className="text-xs text-rose-600" title={p.reverseReason || ""}>{t("asset:payment_reversed_label")}</span>
+                                ) : p.id && p.journalEntryId && !closed && checkRoleAuth(delete_asset) ? (
+                                  <button type="button" onClick={() => handleReversePayment(p)}
+                                    className="text-xs font-semibold text-rose-600 hover:underline">{t("asset:reverse")}</button>
+                                ) : "—"}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -898,7 +967,7 @@ const AssetDetail = () => {
             {/* -- DEPRECIATION -- */}
             <TabPanel>
               <div className={panelCls}>
-                {asset.status !== "Disposed" && checkRoleAuth(edit_asset) && (
+                {!closed && checkRoleAuth(edit_asset) && (
                   <div className="mb-8 p-5 rounded-2xl border border-teal-200 dark:border-teal-500/30 bg-teal-50/50 dark:bg-teal-500/5">
                     <h3 className="font-bold text-slate-800 dark:text-white mb-1">{t("asset:valuation_depreciation")}</h3>
                     <p className="text-xs text-slate-500 dark:text-white/60 mb-2">{t("asset:auto_depreciation_note")}</p>
@@ -1027,7 +1096,7 @@ const AssetDetail = () => {
               <div className={panelCls}>
                 <div className="flex items-center justify-between mb-5">
                   <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:assignments")}</h2>
-                  {asset.status !== "Disposed" && (
+                  {!closed && (
                     <div className="flex gap-2">
                       {asset.assignedToId ? (
                         <button type="button" onClick={() => setShowReturn(true)}
@@ -1163,7 +1232,7 @@ const AssetDetail = () => {
               <div className={panelCls}>
                 <div className="flex items-center justify-between mb-5">
                   <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:maintenance_history")}</h2>
-                  {asset.status !== "Disposed" && (
+                  {!closed && (
                     <button type="button" onClick={() => setShowMaintForm(!showMaintForm)}
                       className="px-4 py-2 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">
                       {showMaintForm ? t("cancel") : t("asset:add_maintenance")}
@@ -1211,6 +1280,9 @@ const AssetDetail = () => {
                         hideClear
                         classes="!h-9 !rounded-lg"
                       />
+                      {(parseFloat(maint.cost) || 0) > 0 && (
+                        <BankAccountSelect value={maintBank} onChange={setMaintBank} />
+                      )}
                       <FormTextarea
                         wrapperClass="sm:col-span-2 lg:col-span-3"
                         label={t("asset:description")}
@@ -1270,7 +1342,7 @@ const AssetDetail = () => {
               <div className={panelCls}>
                 <div className="flex items-center justify-between mb-5">
                   <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:insurance")}</h2>
-                  {asset.status !== "Disposed" && (
+                  {!closed && (
                     <button type="button" onClick={openInsuranceForm}
                       className="px-4 py-2 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">
                       {asset.insurance ? t("asset:edit_insurance") : t("asset:add_insurance")}
@@ -1361,7 +1433,7 @@ const AssetDetail = () => {
               <div className={panelCls}>
                 <div className="flex items-center justify-between mb-1">
                   <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:asset_documents")}</h2>
-                  {asset.status !== "Disposed" && checkRoleAuth(edit_asset) && (
+                  {!closed && checkRoleAuth(edit_asset) && (
                     <button type="button" onClick={() => setShowDocForm((v) => !v)}
                       className="px-4 py-2 rounded-xl bg-teal-500 text-white text-sm font-semibold hover:bg-teal-600">
                       {showDocForm ? t("cancel") : t("asset:add_document")}
@@ -1456,7 +1528,7 @@ const AssetDetail = () => {
               <div className={panelCls}>
                 <div className="flex items-center justify-between mb-5">
                   <h2 className="text-lg font-bold text-slate-800 dark:text-white">{t("asset:disposal")}</h2>
-                  {asset.status !== "Disposed" && !showDisposalForm && (
+                  {!closed && !showDisposalForm && (
                     <button type="button" onClick={() => setShowDisposalForm(true)}
                       className="px-4 py-2 rounded-xl bg-rose-500 text-white text-sm font-semibold hover:bg-rose-600">
                       {t("asset:dispose_asset")}
@@ -1474,6 +1546,7 @@ const AssetDetail = () => {
                       {[
                         { label: t("asset:disposal_date"),   field: "date",        type: "date", min: purchaseMin || undefined, max: todayStr },
                         { label: t("asset:sale_price"),       field: "salePrice",   type: "number", decimal: true, min: 0, decimalPlaces: 3, maxLength: 10 },
+                        { label: t("asset:sale_vat_percent"), field: "taxPercent",  type: "number", decimal: true, min: 0, max: 100, decimalPlaces: 2, maxLength: 6 },
                       ].map(({ label, field, type, decimal, ...rest }) => (
                         <FormInput
                           key={field}
@@ -1496,6 +1569,9 @@ const AssetDetail = () => {
                         hideClear
                         classes="!h-9 !rounded-lg"
                       />
+                      {(parseFloat(disp.salePrice) || 0) > 0 && (
+                        <BankAccountSelect value={dispBank} onChange={setDispBank} />
+                      )}
                       <FormTextarea
                         wrapperClass="sm:col-span-2"
                         label={t("asset:disposal_reason")}
@@ -1522,7 +1598,10 @@ const AssetDetail = () => {
                       {[
                         { label: t("asset:disposal_date"),   value: fmtDate(asset.disposal.date) },
                         { label: t("asset:disposal_method"), value: disposalMethodOpts.find((o) => o.id === asset.disposal.method)?.title || asset.disposal.method },
-                        { label: t("asset:sale_price"),       value: fmt(asset.disposal.salePrice) },
+                        { label: t("asset:sale_price"),       value: fmt(asset.disposal.salePrice, asset.currency) },
+                        ...((asset.disposal.taxAmount || 0) > 0
+                          ? [{ label: t("asset:sale_vat"), value: `${fmt(asset.disposal.taxAmount, asset.currency)} (${asset.disposal.taxPercent}%)` }]
+                          : []),
                       ].map((f) => (
                         <div key={f.label} className="p-4 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
                           <p className="text-xs text-slate-500">{f.label}</p>

@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "global/helper";
+import { askReason } from "global/askReason";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -88,9 +89,12 @@ const ProductionDetail = () => {
   };
 
   const handleReverse = async () => {
+    // The journal is reversed too — a reason is required and saved with it.
+    const reason = askReason(t, t("finance:reverse_entry_reason_prompt"));
+    if (!reason) return;
     setReversing(true);
     try {
-      await dispatch(reverseProduction(id)).unwrap();
+      await dispatch(reverseProduction({ id, reason })).unwrap();
       toast.success(t("production:reverse_success"));
     } catch (err) {
       toast.error(err || t("production:reverse_failed"));
@@ -199,6 +203,12 @@ const ProductionDetail = () => {
                 </div>
               ))}
             </dl>
+            {order.status === "Reversed" && order.reversalReason && (
+              <div className="mt-5 pt-5 border-t border-slate-200 dark:border-white/15">
+                <p className="text-sm text-mutedForeground mb-1">{t("finance:reason")}</p>
+                <p className="text-rose-600 dark:text-rose-300 text-sm whitespace-pre-wrap">{order.reversalReason}</p>
+              </div>
+            )}
             {order.notes && (
               <div className="mt-5 pt-5 border-t border-slate-200 dark:border-white/15">
                 <p className="text-sm text-mutedForeground mb-1">{t("production:notes")}</p>

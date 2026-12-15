@@ -29,17 +29,19 @@ import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import AuditMeta from "components/AuditMeta";
-import { showUserData } from "store/slices/uniqueSlice";
+import ExportButton from "components/ExportButton";
+import { tenantCurrency } from "global/currency";
 
-const { view_payroll_run, edit_payroll_run, process_payroll_run } = alqadar_role_ids;
+const { view_payroll_run, edit_payroll_run, approve_payroll_run, process_payroll_run } = alqadar_role_ids;
 
-const ActionBar = ({ run, onAction, canEdit, canProcess }) => {
+const ActionBar = ({ run, onAction, canEdit, canApprove, canProcess }) => {
   const { t } = useTranslation();
   const [rejectReason, setRejectReason] = useState("");
   const [showReject, setShowReject] = useState(false);
 
   const showDraft = run.status === RUN_STATUS.DRAFT && canEdit;
-  const showPending = run.status === RUN_STATUS.PENDING_APPROVAL && canEdit;
+  // Approve / reject need the dedicated "Approve Payroll" permission.
+  const showPending = run.status === RUN_STATUS.PENDING_APPROVAL && canApprove;
   const showProcess = run.status === RUN_STATUS.APPROVED && canProcess;
   const showMarkPaid = run.status === RUN_STATUS.PROCESSING && canProcess;
   // Only runs paid with the stored split journal can be reversed exactly.
@@ -198,7 +200,7 @@ const RunDetail = () => {
   const loading = useSelector(showCurrentRunLoading);
   const employees = useSelector(showEmployees);
   const departments = useSelector(showDepartments);
-  const currency = useSelector(showUserData)?.currency || "SAR";
+  const currency = tenantCurrency();
 
   useEffect(() => {
     dispatch(fetchPayrollRunById(id));
@@ -222,10 +224,12 @@ const RunDetail = () => {
   const lines = useMemo(() => {
     if (!run) return [];
     return (run.employees || []).map((e) => {
+      // Name, code and department come from the server (the department the
+      // line was computed under); the client lists are only a fallback.
       const emp = employeesById[e.employeeId];
-      const employeeName = emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—";
-      const department = emp?.departmentId ? departmentsById[emp.departmentId] || "—" : "—";
-      return { ...e, employeeName, employeeIdNo: emp?.employeeCode || "—", department };
+      const employeeName = e.employeeName || (emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—");
+      const department = e.departmentName || (emp?.departmentId ? departmentsById[emp.departmentId] || "—" : "—");
+      return { ...e, employeeName, employeeIdNo: e.employeeCode || emp?.employeeCode || "—", department };
     });
   }, [run, employeesById, departmentsById]);
 
@@ -241,6 +245,7 @@ const RunDetail = () => {
   );
 
   const canEdit = checkRoleAuth(edit_payroll_run);
+  const canApprove = checkRoleAuth(approve_payroll_run);
   const canProcess = checkRoleAuth(process_payroll_run);
 
   const monthLabel = run.month ? new Date(`${run.month}-01`).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "—";
@@ -292,17 +297,22 @@ const RunDetail = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold tracking-tight">{run.runNumber}</h1>
               <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
-                {run.status}
+                {t(`payroll:run_status_${String(run.status || "").toLowerCase().replace(/\s+/g, "_")}`, { defaultValue: run.status })}
               </span>
             </div>
             <p className="text-mutedForeground mt-0.5">{monthLabel} · {lines.length} {t("payroll:employees")} · {currency} {formatAmount(run.totalNet)} {t("payroll:net")}</p>
           </div>
         </div>
 
+        {run.monthInProgress && run.status !== RUN_STATUS.PAID && run.status !== RUN_STATUS.CANCELLED && (
+          <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300 text-sm">
+            {t("payroll:month_in_progress", "This month isn't over yet: absences are counted only up to the day each line was calculated, and the rest of the month is assumed worked. Recalculate the lines (or wait for month end) before paying.")}
+          </div>
+        )}
         {/* Action bar */}
         {run.status !== RUN_STATUS.CANCELLED && run.status !== RUN_STATUS.REVERSED && (
           // A Paid run only shows the Reverse action (when reversible).
-          <ActionBar run={run} onAction={onAction} canEdit={canEdit} canProcess={canProcess} />
+          <ActionBar run={run} onAction={onAction} canEdit={canEdit} canApprove={canApprove} canProcess={canProcess} />
         )}
 
         {/* Summary strip */}
@@ -312,11 +322,12 @@ const RunDetail = () => {
             { label: t("payroll:total_gross"), value: `${currency} ${formatAmount(run.totalGross)}`, cls: "text-slate-700 dark:text-white" },
             { label: t("payroll:total_deductions"), value: `${currency} ${formatAmount(run.totalDeductions)}`, cls: "text-rose-600" },
             { label: t("payroll:total_net"), value: `${currency} ${formatAmount(run.totalNet)}`, cls: "text-emerald-600 text-lg font-bold" },
-            { label: t("payroll:employer_cost"), value: `${currency} ${formatAmount(run.totalEmployerCost)}`, cls: "text-teal-600" },
+            { label: t("payroll:employer_cost"), value: `${currency} ${formatAmount(run.totalEmployerCost)}`, hint: t("payroll:employer_cost_hint"), cls: "text-teal-600" },
           ].map((c) => (
             <div key={c.label} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{c.label}</p>
               <p className={`font-bold text-sm ${c.cls}`}>{c.value}</p>
+              {c.hint && <p className="text-[11px] text-slate-400 mt-1">{c.hint}</p>}
             </div>
           ))}
         </div>
@@ -510,12 +521,50 @@ const RunDetail = () => {
           {/* ── Tab: Summary (dept-wise) ── */}
           {activeTab === "summary" && (
             <div className="space-y-4">
-              <h3 className="font-semibold text-slate-800 dark:text-white">{t("payroll:dept_summary")}</h3>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-semibold text-slate-800 dark:text-white">{t("payroll:dept_summary")}</h3>
+                {/* The full payroll register: one row per employee with every component. */}
+                <ExportButton
+                  data={lines}
+                  filename={`payroll-register-${run.month || ""}-${run.runNumber || ""}.xlsx`}
+                  title={t("payroll:export_register")}
+                  columns={[
+                    { label: t("payroll:employee_id"), value: (e) => e.employeeIdNo },
+                    { label: t("payroll:employee"), value: (e) => e.employeeName },
+                    { label: t("payroll:department"), value: (e) => e.department },
+                    { label: t("payroll:slip_basic"), value: (e) => e.basic || 0 },
+                    { label: t("payroll:slip_hra"), value: (e) => e.hra || 0 },
+                    { label: t("payroll:slip_medical"), value: (e) => e.medical || 0 },
+                    { label: t("payroll:slip_transport"), value: (e) => e.transport || 0 },
+                    { label: t("payroll:slip_food"), value: (e) => e.food || 0 },
+                    { label: t("payroll:slip_mobile"), value: (e) => e.mobile || 0 },
+                    { label: t("payroll:slip_travel"), value: (e) => e.travel || 0 },
+                    { label: t("payroll:slip_other_allowances"), value: (e) => e.otherAllowances || 0 },
+                    { label: t("payroll:slip_overtime"), value: (e) => e.overtime || 0 },
+                    { label: t("payroll:slip_bonus"), value: (e) => e.bonus || 0 },
+                    { label: t("payroll:slip_arrears"), value: (e) => e.arrears || 0 },
+                    { label: t("payroll:gross_earnings"), value: (e) => e.grossEarnings || 0 },
+                    { label: t("payroll:slip_pf_employee"), value: (e) => e.pfEmployee || 0 },
+                    { label: t("payroll:slip_income_tax"), value: (e) => e.incomeTax || 0 },
+                    { label: t("payroll:slip_insurance"), value: (e) => e.insurance || 0 },
+                    { label: t("payroll:slip_loan"), value: (e) => e.loanDeduction || 0 },
+                    { label: t("payroll:slip_advance"), value: (e) => e.advance || 0 },
+                    { label: t("payroll:slip_absence"), value: (e) => e.attendanceDeduction || 0 },
+                    { label: t("payroll:slip_late"), value: (e) => e.lateDeduction || 0 },
+                    { label: t("payroll:slip_other_deductions"), value: (e) => e.otherDeductions || 0 },
+                    { label: t("payroll:total_deductions"), value: (e) => e.totalDeductions || 0 },
+                    { label: t("payroll:net_pay"), value: (e) => e.netPay || 0 },
+                    { label: t("payroll:pf_employer"), value: (e) => e.pfEmployer || 0 },
+                    { label: t("payroll:employer_cost"), value: (e) => e.employerCost || 0 },
+                    { label: t("payroll:payment_status"), value: (e) => t(`payroll:pay_status_${String(e.paymentStatus || "Pending").toLowerCase()}`) },
+                  ]}
+                />
+              </div>
               <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-[var(--color-teal-500)]">
-                      {[t("payroll:department"), t("payroll:employees"), t("payroll:gross"), t("payroll:deductions"), t("payroll:net_pay"), "% of Total"].map((h) => (
+                      {[t("payroll:department"), t("payroll:employees"), t("payroll:gross"), t("payroll:deductions"), t("payroll:net_pay"), t("payroll:pct_of_total")].map((h) => (
                         <th key={h} className="px-5 py-3 text-start font-semibold text-white/90 whitespace-nowrap">{h}</th>
                       ))}
                     </tr>
@@ -553,15 +602,22 @@ const RunDetail = () => {
                   { label: "HRA", value: lines.reduce((s, e) => s + (e.hra || 0), 0), cls: "text-teal-500" },
                   { label: t("payroll:medical"), value: lines.reduce((s, e) => s + (e.medical || 0), 0), cls: "text-teal-400" },
                   { label: t("payroll:transport"), value: lines.reduce((s, e) => s + (e.transport || 0), 0), cls: "text-teal-400" },
+                  { label: t("payroll:food"), value: lines.reduce((s, e) => s + (e.food || 0), 0), cls: "text-teal-400" },
+                  { label: t("payroll:mobile"), value: lines.reduce((s, e) => s + (e.mobile || 0), 0), cls: "text-teal-400" },
+                  { label: t("payroll:travel"), value: lines.reduce((s, e) => s + (e.travel || 0), 0), cls: "text-teal-400" },
+                  { label: t("payroll:other_allowances"), value: lines.reduce((s, e) => s + (e.otherAllowances || 0), 0), cls: "text-teal-400" },
                   { label: t("payroll:overtime"), value: lines.reduce((s, e) => s + (e.overtime || 0), 0), cls: "text-amber-600" },
                   { label: t("payroll:bonus"), value: lines.reduce((s, e) => s + (e.bonus || 0), 0), cls: "text-teal-600" },
-                  { label: "PF (Emp)", value: lines.reduce((s, e) => s + (e.pfEmployee || 0), 0), cls: "text-rose-500" },
-                  { label: "PF (Emp'r)", value: lines.reduce((s, e) => s + (e.pfEmployer || 0), 0), cls: "text-rose-400" },
+                  { label: t("payroll:arrears"), value: lines.reduce((s, e) => s + (e.arrears || 0), 0), cls: "text-teal-600" },
+                  { label: t("payroll:slip_pf_employee"), value: lines.reduce((s, e) => s + (e.pfEmployee || 0), 0), cls: "text-rose-500" },
+                  { label: t("payroll:pf_employer"), value: lines.reduce((s, e) => s + (e.pfEmployer || 0), 0), cls: "text-rose-400" },
                   { label: t("payroll:loan_ded"), value: lines.reduce((s, e) => s + (e.loanDeduction || 0), 0), cls: "text-rose-500" },
                   { label: t("payroll:tax"), value: lines.reduce((s, e) => s + (e.incomeTax || 0), 0), cls: "text-rose-500" },
                   { label: t("payroll:insurance"), value: lines.reduce((s, e) => s + (e.insurance || 0), 0), cls: "text-rose-400" },
+                  { label: t("payroll:advance"), value: lines.reduce((s, e) => s + (e.advance || 0), 0), cls: "text-rose-400" },
                   { label: t("payroll:absence_ded", "Absence / unpaid leave"), value: lines.reduce((s, e) => s + (e.attendanceDeduction || 0), 0), cls: "text-rose-500" },
                   { label: t("payroll:late_ded", "Late / early"), value: lines.reduce((s, e) => s + (e.lateDeduction || 0), 0), cls: "text-rose-500" },
+                  { label: t("payroll:slip_other_deductions"), value: lines.reduce((s, e) => s + (e.otherDeductions || 0), 0), cls: "text-rose-400" },
                 ].map((c) => (
                   <div key={c.label} className="bg-slate-50 dark:bg-white/5 rounded-xl p-3">
                     <p className="text-xs text-slate-500 dark:text-white/60">{c.label}</p>
@@ -577,12 +633,29 @@ const RunDetail = () => {
             <div>
               <div className="flex justify-between items-center mb-4">
                 <h3 className="font-semibold text-slate-800 dark:text-white">{t("payroll:bank_transfer_list")}</h3>
+                <ExportButton
+                  data={lines}
+                  filename={`bank-transfer-${run.month || ""}-${run.runNumber || ""}.xlsx`}
+                  title={t("payroll:export_bank_list")}
+                  columns={[
+                    { label: t("payroll:employee_id"), value: (e) => e.employeeIdNo },
+                    { label: t("payroll:employee"), value: (e) => e.employeeName },
+                    { label: t("payroll:bank_name"), value: (e) => e.bankName || "" },
+                    { label: t("payroll:bank_branch"), value: (e) => e.bankBranch || "" },
+                    { label: t("payroll:bank_account_iban"), value: (e) => e.bankAccountNo || "" },
+                    { label: `${t("payroll:net_pay")} (${currency})`, value: (e) => e.netPay || 0 },
+                    { label: t("payroll:payment_ref"), value: (e) => e.paymentRef || "" },
+                  ]}
+                />
               </div>
+              {lines.some((e) => !e.bankAccountNo) && (
+                <p className="mb-3 text-xs text-amber-700 dark:text-amber-300">{t("payroll:bank_missing_hint")}</p>
+              )}
               <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
                 <table className="w-full text-sm min-w-[700px]">
                   <thead>
                     <tr className="bg-[var(--color-teal-500)]">
-                      {["#", t("payroll:employee"), t("payroll:net_pay"), t("payroll:payment_ref"), t("payroll:payment_status")].map((h) => (
+                      {["#", t("payroll:employee"), t("payroll:bank_name"), t("payroll:bank_account_iban"), t("payroll:net_pay"), t("payroll:payment_ref"), t("payroll:payment_status")].map((h) => (
                         <th key={h} className="px-4 py-3 text-start font-semibold text-white/90 text-xs whitespace-nowrap first:pl-5">{h}</th>
                       ))}
                     </tr>
@@ -595,17 +668,19 @@ const RunDetail = () => {
                           <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                           <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
                         </td>
+                        <td className="px-4 py-3 text-xs">{e.bankName || "—"}{e.bankBranch ? ` · ${e.bankBranch}` : ""}</td>
+                        <td className={`px-4 py-3 text-xs font-mono ${e.bankAccountNo ? "" : "text-amber-600"}`}>{e.bankAccountNo || t("payroll:bank_missing")}</td>
                         <td className="px-4 py-3 font-bold text-emerald-600">{currency} {formatAmount(e.netPay)}</td>
                         <td className="px-4 py-3 text-xs text-slate-500">{e.paymentRef || "—"}</td>
                         <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                            {e.paymentStatus}
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : e.paymentStatus === "Reversed" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>
+                            {t(`payroll:pay_status_${String(e.paymentStatus || "Pending").toLowerCase()}`, { defaultValue: e.paymentStatus })}
                           </span>
                         </td>
                       </tr>
                     ))}
                     <tr className="bg-slate-50 dark:bg-white/5 font-bold">
-                      <td colSpan={2} className="px-4 py-3 pl-5 text-slate-700 dark:text-white">{t("payroll:total")}</td>
+                      <td colSpan={4} className="px-4 py-3 pl-5 text-slate-700 dark:text-white">{t("payroll:total")}</td>
                       <td className="px-4 py-3 text-emerald-600">{currency} {formatAmount(run.totalNet)}</td>
                       <td colSpan={2} />
                     </tr>

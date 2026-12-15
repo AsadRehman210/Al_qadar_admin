@@ -354,5 +354,20 @@
   "reason_min": "Reason must be at least 5 characters",
   "sale_price_required": "Sale price is required when method is Sold",
   "document_name_required": "Document name required",
-  "document_url_invalid": "URL must start with http:// or https://"
+  "document_url_invalid": "URL must start with http:// or https://",
+  "report_posted_hint": "Figures as posted to the books: capitalized cost, depreciation posted so far and the current book value.",
+  "st_voided": "Voided",
+  "void_asset": "Void",
+  "void_asset_prompt": "Why is this asset being voided? (Its acquisition journal will be reversed.)",
+  "asset_voided": "Asset voided",
+  "voided_on": "Voided on {{date}}",
+  "reverse": "Reverse",
+  "reverse_payment_prompt": "Why is this payment being reversed?",
+  "payment_reversed": "Payment reversed",
+  "payment_reversed_label": "Reversed",
+  "maint_bank_required": "Choose the bank/cash account the maintenance cost was paid from.",
+  "sale_vat_percent": "VAT % on sale",
+  "sale_vat": "Output VAT",
+  "void_purchase_prompt": "Why is this purchase being voided? (Its journal is reversed and the assets it created are removed.)",
+  "purchase_voided": "Asset purchase voided"
 }

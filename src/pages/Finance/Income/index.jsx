@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "global/helper";
+import { askReason } from "global/askReason";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router";
@@ -42,9 +43,10 @@ const Income = () => {
 
   // Posts the opposite journal; the entry stays listed as Voided.
   const handleVoid = async (row) => {
-    if (!window.confirm(t("finance:void_confirm"))) return;
+    const reason = askReason(t, t("finance:void_reason_prompt"));
+    if (!reason) return;
     setVoidingId(row.id);
-    const res = await dispatch(voidIncomeEntry(row.id));
+    const res = await dispatch(voidIncomeEntry({ id: row.id, reason }));
     setVoidingId(null);
     if (res.meta.requestStatus === "fulfilled") {
       toast.success(t("finance:voided_ok"));
@@ -138,7 +140,10 @@ const Income = () => {
                       </td>
                       <td className="px-4 py-4 align-middle text-end pr-6 whitespace-nowrap">
                         {row.status === "Voided" ? (
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                          <span
+                            className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+                            title={row.voidReason ? `${t("finance:reason")}: ${row.voidReason}` : undefined}
+                          >
                             {t("finance:voided")}
                           </span>
                         ) : canVoid ? (

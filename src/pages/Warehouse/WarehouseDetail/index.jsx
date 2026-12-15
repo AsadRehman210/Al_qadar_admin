@@ -10,9 +10,12 @@ import { fetchWarehouseById, showCurrentWarehouse, showCurrentWarehouseLoading, 
 import { SkeletonDetail, SkeletonCards } from "components/Skeleton";
 import { fetchStockTransfers, approveStockTransfer, showStockTransfers, showStockTransfersLoading, clearStockTransfersList } from "store/slices/stockTransferSlice";
 import { fetchStockIssues, showStockIssues, showStockIssuesLoading, clearStockIssuesList } from "store/slices/stockIssueSlice";
-import { fetchStock, showStock, showStockLoading, fetchAdjustmentHistory, showAdjustmentHistory, showAdjustmentHistoryLoading, clearStockList } from "store/slices/stockSlice";
+import { fetchStock, showStock, showStockLoading, showStockSummary, clearStockList } from "store/slices/stockSlice";
 import TableState from "components/TableState";
-import { formatDisplayDate } from "global/helper";
+import ExportButton from "components/ExportButton";
+import StockMovementHistory from "components/StockMovementHistory";
+import { formatDisplayDate, formatAmount } from "global/helper";
+import { tenantCurrency } from "global/currency";
 
 
 const statusBadge = (s) => {
@@ -23,17 +26,15 @@ const statusBadge = (s) => {
   return "bg-slate-100 text-slate-500";
 };
 
-const stockStatusBadge = (qty, minQty) => {
-  if (qty <= 0)        return "bg-red-100 text-red-700";
-  if (minQty > 0 && qty < minQty)   return "bg-amber-100 text-amber-700";
+// Status comes from the server (at or below the minimum = low).
+const stockStatusBadge = (status) => {
+  if (status === "out_of_stock") return "bg-red-100 text-red-700";
+  if (status === "low_stock") return "bg-amber-100 text-amber-700";
   return "bg-emerald-100 text-emerald-700";
 };
 
-const stockStatusLabel = (qty, minQty) => {
-  if (qty <= 0)      return "Out of Stock";
-  if (minQty > 0 && qty < minQty) return "Low Stock";
-  return "In Stock";
-};
+const stockStatusKey = (status) =>
+  status === "out_of_stock" ? "stock_status_out" : status === "low_stock" ? "stock_status_low" : "stock_status_in";
 
 const InfoRow = ({ label, value }) => (
   <div className="flex flex-col sm:flex-row sm:items-start gap-1 py-3 border-b border-slate-100 dark:border-white/10 last:border-0 min-w-0">
@@ -79,15 +80,19 @@ const WarehouseDetail = () => {
   const transfersLoading = useSelector(showStockTransfersLoading);
   const issues       = useSelector(showStockIssues);
   const issuesLoading = useSelector(showStockIssuesLoading);
-  const adjustments  = useSelector(showAdjustmentHistory);
-  const adjustmentsLoading = useSelector(showAdjustmentHistoryLoading);
+  const stockSummary = useSelector(showStockSummary);
+  const [movementTotal, setMovementTotal] = useState(0);
+  const [movementKey, setMovementKey] = useState(0);
+  const currency = tenantCurrency();
 
+  // Every item held here (limit 0 = all rows — the old 1000-row cap cut big
+  // warehouses short), with totals worked out on the server.
   const refresh = () => {
     dispatch(fetchWarehouseById(id));
-    dispatch(fetchStock({ warehouseId: id, limit: 1000 }));
+    dispatch(fetchStock({ warehouseId: id, status: "in_stock,low_stock", limit: 0 }));
     dispatch(fetchStockTransfers());
     dispatch(fetchStockIssues({ warehouseId: id }));
-    dispatch(fetchAdjustmentHistory({ warehouseId: id, limit: 1000 }));
+    setMovementKey((k) => k + 1);
   };
 
   useEffect(() => {
@@ -121,9 +126,8 @@ const WarehouseDetail = () => {
     );
   }
 
-  const totalQty    = stock.reduce((s, r) => s + r.totalQty, 0);
-  const lowCount    = stock.filter((r) => r.totalQty > 0 && r.minQty > 0 && r.totalQty < r.minQty).length;
-  const outCount    = stock.filter((r) => r.totalQty <= 0).length;
+  const unitsText   = (stockSummary?.unitsByUom || []).slice(0, 3).map((u) => `${Number(u.qty || 0).toLocaleString()} ${u.unit}`).join(" · ") || "0";
+  const lowCount    = stockSummary?.lowStockCount || 0;
   const pendingTxfr = transfers.filter((t) => t.status === "Pending").length;
 
   const handleApprove = async (tId) => {
@@ -166,7 +170,7 @@ const WarehouseDetail = () => {
           <Tab className={tabCls}><FiPackage size={14} />{t("tab_stock")} <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{stock.length}</span></Tab>
           <Tab className={tabCls}><FiTruck size={14} />{t("tab_transfers")} {pendingTxfr > 0 && <span className="w-4 h-4 text-[10px] bg-amber-400 text-white rounded-full flex items-center justify-center">{pendingTxfr}</span>}</Tab>
           <Tab className={tabCls}><FiLogOut size={14} />{t("tab_issues")} <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{issues.length}</span></Tab>
-          <Tab className={tabCls}><FiSliders size={14} />{t("tab_adjustments")} <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{adjustments.length}</span></Tab>
+          <Tab className={tabCls}><FiSliders size={14} />{t("tab_adjustments")} <span className="text-xs bg-white/20 px-1.5 py-0.5 rounded-full">{movementTotal}</span></Tab>
         </TabList>
 
         <TabPanels>
@@ -176,10 +180,10 @@ const WarehouseDetail = () => {
               <SkeletonCards count={4} columns="grid-cols-2 md:grid-cols-4" />
             ) : (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                <SummaryCard label={t("total_sku")}      value={stock.length}                   color="teal" />
-                <SummaryCard label={t("total_qty")}      value={totalQty.toLocaleString()}        color="blue" />
+                <SummaryCard label={t("total_sku")}      value={stockSummary?.totalSkus ?? stock.length} color="teal" />
+                <SummaryCard label={t("total_qty")}      value={<span className="text-base">{unitsText}</span>} color="blue" />
                 <SummaryCard label={t("low_stock_items")} value={lowCount}                        color="amber" />
-                <SummaryCard label={t("out_of_stock")}   value={outCount}                         color={outCount > 0 ? "red" : "teal"} />
+                <SummaryCard label={`${t("stock_value")} (${currency})`} value={formatAmount(stockSummary?.totalValue)} color="teal" />
               </div>
             )}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
@@ -217,7 +221,23 @@ const WarehouseDetail = () => {
             <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
               <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
                 <h3 className="font-semibold text-slate-900 dark:text-white">{t("stock_in_warehouse")}</h3>
-                <button onClick={() => navigate("/inventory/stock")} className="text-sm text-teal-600 dark:text-teal-400 hover:underline">{t("full_stock_view")}</button>
+                <div className="flex items-center gap-3">
+                  <ExportButton
+                    data={stock}
+                    filename={`stock-${warehouse.code || id}.xlsx`}
+                    columns={[
+                      { label: "SKU", value: (s) => s.sku || "" },
+                      { label: t("product"), value: (s) => s.productName || "" },
+                      { label: t("variant"), value: (s) => s.variantName || "" },
+                      { label: t("unit"), value: (s) => s.unit || "" },
+                      { label: t("qty"), value: (s) => s.totalQty },
+                      { label: t("min_qty"), value: (s) => s.minQty },
+                      { label: `${t("stock_value")} (${currency})`, value: (s) => s.stockValue },
+                      { label: t("status"), value: (s) => t(stockStatusKey(s.status)) },
+                    ]}
+                  />
+                  <button onClick={() => navigate("/inventory/stock")} className="text-sm text-teal-600 dark:text-teal-400 hover:underline">{t("full_stock_view")}</button>
+                </div>
               </div>
               {stockLoading ? (
                 <div className="overflow-x-auto p-2">
@@ -239,6 +259,7 @@ const WarehouseDetail = () => {
                         <th className="px-4 py-3">{t("variant")}</th>
                         <th className="px-4 py-3">{t("qty")}</th>
                         <th className="px-4 py-3">{t("min_qty")}</th>
+                        <th className="px-4 py-3 text-end">{t("stock_value")}</th>
                         <th className="px-4 py-3">{t("status")}</th>
                       </tr>
                     </thead>
@@ -252,9 +273,10 @@ const WarehouseDetail = () => {
                             </Link>
                           </td>
                           <td className="px-4 py-3 text-slate-500">{s.variantName || "—"}</td>
-                          <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{s.totalQty.toLocaleString()}</td>
+                          <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">{s.totalQty.toLocaleString()} <span className="text-xs font-normal text-slate-400">{s.unit || ""}</span></td>
                           <td className="px-4 py-3 text-slate-500">{s.minQty}</td>
-                          <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${stockStatusBadge(s.totalQty, s.minQty)}`}>{stockStatusLabel(s.totalQty, s.minQty)}</span></td>
+                          <td className="px-4 py-3 text-end tabular-nums text-slate-700 dark:text-white/80">{formatAmount(s.stockValue)}</td>
+                          <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${stockStatusBadge(s.status)}`}>{t(stockStatusKey(s.status))}</span></td>
                         </tr>
                       ))}
                     </tbody>
@@ -375,48 +397,9 @@ const WarehouseDetail = () => {
             </div>
           </TabPanel>
 
-          {/* Stock Adjustments */}
+          {/* Stock movements — every change in this warehouse, filtered and paged on the server */}
           <TabPanel>
-            <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
-              <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10">
-                <h3 className="font-semibold text-slate-900 dark:text-white">{t("tab_adjustments")}</h3>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="text-left text-xs font-medium text-slate-500 dark:text-white/40 border-b border-slate-100 dark:border-white/10">
-                      <th className="px-6 py-3">{t("date")}</th>
-                      <th className="px-4 py-3">{t("product")}</th>
-                      <th className="px-4 py-3">{t("qty")}</th>
-                      <th className="px-4 py-3">Before</th>
-                      <th className="px-4 py-3">After</th>
-                      <th className="px-4 py-3">{t("notes")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <TableState loading={adjustmentsLoading} data={adjustments} colSpan={6}>
-                      {adjustments.map((a) => (
-                      <tr key={a.id} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5">
-                        <td className="px-6 py-3 text-slate-500">{formatDisplayDate(a.createdAt, "—")}</td>
-                        <td className="px-4 py-3">
-                          <p className="font-medium text-slate-900 dark:text-white">{a.variantName}</p>
-                          <p className="text-xs font-mono text-slate-400">{a.sku}</p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={`text-xs font-bold ${a.type === "add" ? "text-emerald-600" : a.type === "subtract" ? "text-rose-600" : "text-blue-600"}`}>
-                            {a.type === "add" ? "+" : a.type === "subtract" ? "-" : "="}{a.qty}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-slate-500 tabular-nums">{a.balanceBefore}</td>
-                        <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white tabular-nums">{a.balanceAfter}</td>
-                        <td className="px-4 py-3 text-slate-500" title={a.reason}>{a.reason}</td>
-                      </tr>
-                    ))}
-                    </TableState>
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <StockMovementHistory key={movementKey} warehouseId={id} onTotal={setMovementTotal} />
           </TabPanel>
         </TabPanels>
       </TabGroup>

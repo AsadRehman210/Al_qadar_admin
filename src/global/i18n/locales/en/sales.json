@@ -213,5 +213,8 @@
   "no_refund_history": "No refunds recorded.",
   "all_delivery_status": "All Delivery Status",
   "all_payment_status": "All Payment Status",
-  "original_invoice_required": "Please select the original sale invoice"
+  "original_invoice_required": "Please select the original sale invoice",
+  "cancel_reason_prompt": "Why is this sale being cancelled? The invoice's journal entry will be reversed with this reason.",
+  "delete_reason_prompt": "Why is this invoice being deleted? Its journal entry will be reversed with this reason.",
+  "invoice_date_label": "Invoice date"
 }

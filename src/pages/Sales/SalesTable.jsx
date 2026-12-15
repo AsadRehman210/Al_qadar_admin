@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "global/helper";
+import { askReason } from "global/askReason";
 import { useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -32,8 +33,14 @@ const SalesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
 
   const onDelete = (row) => popupRef.current?.openModal?.(row);
   const onConfirmDelete = async (row) => {
+    // Deleting an invoice that isn't cancelled reverses its journal — ask why.
+    let reason = null;
+    if (row.deliveryStatus !== "Cancelled") {
+      reason = askReason(t, t("sales:delete_reason_prompt"));
+      if (!reason) return;
+    }
     try {
-      await dispatch(deleteSaleInvoice(row.id)).unwrap();
+      await dispatch(deleteSaleInvoice({ id: row.id, reason })).unwrap();
       await onDeleted?.();
       toast.success(t("sales:delete_success"));
     } catch (err) {

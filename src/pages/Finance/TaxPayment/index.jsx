@@ -8,6 +8,7 @@ import { fetchVatSummary, showVatSummary, showVatSummaryLoading } from "store/sl
 import { SkeletonDetail } from "components/Skeleton";
 import FinancePage from "../FinancePage";
 import FormInput from "components/FormInput";
+import VatSettlementPanel from "./VatSettlementPanel";
 
 const { view_finance_vat } = alqadar_role_ids;
 
@@ -78,8 +79,20 @@ const TaxPayment = () => {
               </div>
             </dl>
           )}
+          {/* Settlement journals are left out of the figures above, so a
+              settled period still shows what was collected and paid. */}
+          {(vatSummary.outstandingOutput || vatSummary.outstandingInput) ? (
+            <p className="mt-3 text-xs text-slate-500">
+              {t("finance:vat_outstanding_note", {
+                output: formatAmount(vatSummary.outstandingOutput),
+                input: formatAmount(vatSummary.outstandingInput),
+                date: toDate,
+              })}
+            </p>
+          ) : null}
         </>
       )}
+      <VatSettlementPanel onChanged={() => dispatch(fetchVatSummary({ fromDate, toDate }))} />
     </FinancePage>
   );
 };

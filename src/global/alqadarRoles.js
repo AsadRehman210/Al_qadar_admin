@@ -46,8 +46,11 @@ export const alqadar_role_ids = {
   approve_leave: "leave.approve",
   ...crud("leave-type"),
   ...crud("payroll-run"),
+  approve_payroll_run: "payroll-run.approve",
   process_payroll_run: "payroll-run.process",
   ...crud("special-payment"),
+  approve_special_payment: "special-payment.approve",
+  process_special_payment: "special-payment.process",
   ...crud("special-payment-type"),
   ...crud("provident-fund"),
   ...crud("employee-request"),
@@ -72,6 +75,7 @@ export const alqadar_role_ids = {
   ...crud("finance-income"),
   ...crud("finance-expense"),
   ...crud("finance-vat"),
+  ...crud("finance-vat-settlement"),
   ...crud("finance-bank-statement"),
   ...crud("finance-reconciliation"),
   ...crud("finance-budget"),
@@ -91,6 +95,7 @@ export const alqadar_role_ids = {
   ...crud("warehouse"),
   ...crud("warehouse-stock"),
   ...crud("warehouse-transfer"),
+  approve_warehouse_transfer: "warehouse-transfer.approve",
   ...crud("warehouse-issue"),
 
   // Sales
@@ -184,9 +189,14 @@ export const alqadar_roles = [
     grp("Salary", "sidebar_salary", crudRows("salary", "Salary")),
     grp("Payroll Runs", "sidebar_payroll_batch", [
       ...crudRows("payroll-run", "Payroll Run"),
+      [alqadar_role_ids.approve_payroll_run, "Approve Payroll", "approve_payroll_run"],
       [alqadar_role_ids.process_payroll_run, "Process Payroll", "process_payroll_run"],
     ]),
-    grp("Special Payments", "sidebar_special_payments", crudRows("special-payment", "Special Payment")),
+    grp("Special Payments", "sidebar_special_payments", [
+      ...crudRows("special-payment", "Special Payment"),
+      [alqadar_role_ids.approve_special_payment, "Approve Special Payment", "approve_special_payment"],
+      [alqadar_role_ids.process_special_payment, "Pay Special Payment", "process_special_payment"],
+    ]),
     grp("Special Payment Types", "special_payment_types", crudRows("special-payment-type", "Special Payment Type")),
     grp("Provident Fund", "sidebar_provident_fund", crudRows("provident-fund", "Provident Fund")),
     grp("Loans", "sidebar_loans", [
@@ -234,7 +244,10 @@ export const alqadar_roles = [
   section("Warehouse", "sidebar_warehouse", [
     grp("Warehouses", "sidebar_warehouses", crudRows("warehouse", "Warehouse")),
     grp("Warehouse Stock", "sidebar_stock", crudRows("warehouse-stock", "Stock")),
-    grp("Stock Transfers", "sidebar_stock_transfers", crudRows("warehouse-transfer", "Stock Transfer")),
+    grp("Stock Transfers", "sidebar_stock_transfers", [
+      ...crudRows("warehouse-transfer", "Stock Transfer"),
+      [alqadar_role_ids.approve_warehouse_transfer, "Approve Stock Transfer", "approve_warehouse_transfer"],
+    ]),
     grp("Stock Issues", "sidebar_stock_issues", crudRows("warehouse-issue", "Stock Issue")),
   ]),
   section("Clients & Vendors", "sidebar_clients_vendors", [
@@ -283,7 +296,7 @@ export const alqadar_roles = [
     grp("Accounts Receivable", "sidebar_finance_ar", crudRows("finance-receivable", "Accounts Receivable")),
     grp("Income", "sidebar_finance_income", crudRows("finance-income", "Income")),
     grp("Business Expenses", "sidebar_finance_expenses_module", crudRows("finance-expense", "Business Expense")),
-    grp("VAT Config", "sidebar_finance_vat", crudRows("finance-vat", "VAT Config")),
+    grp("VAT Config", "sidebar_finance_vat", [...crudRows("finance-vat", "VAT Config"), ...crudRows("finance-vat-settlement", "VAT Settlement")]),
     grp("Bank Statements", "bank_statements", crudRows("finance-bank-statement", "Bank Statement")),
     grp("Reconciliation", "sidebar_finance_reconciliation", crudRows("finance-reconciliation", "Reconciliation")),
     grp("Budgets", "budgets", crudRows("finance-budget", "Budget")),

@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "global/helper";
+import { askReason } from "global/askReason";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -217,8 +218,13 @@ const SaleDetail = () => {
               <button
                 type="button"
                 onClick={async () => {
+                  let reason;
+                  if (selNewStatus.id === "Cancelled") {
+                    reason = askReason(t, t("sales:cancel_reason_prompt"));
+                    if (!reason) return;
+                  }
                   try {
-                    await dispatch(updateSaleDeliveryStatus({ id: invoice.id, status: selNewStatus.id })).unwrap();
+                    await dispatch(updateSaleDeliveryStatus({ id: invoice.id, status: selNewStatus.id, reason })).unwrap();
                     toast.success(
                       selNewStatus.id === "Cancelled"
                         ? t("sales:sale_cancelled", { defaultValue: "Sale cancelled — invoice has been reversed on the ledger." })
@@ -249,6 +255,12 @@ const SaleDetail = () => {
               </p>
             )}
           </div>
+        )}
+
+        {invoice.deliveryStatus === "Cancelled" && invoice.cancellationReason && (
+          <p className="mb-6 text-sm text-rose-600 dark:text-rose-300">
+            {t("finance:reason")}: {invoice.cancellationReason}
+          </p>
         )}
 
         <TabGroup>

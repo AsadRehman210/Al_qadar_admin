@@ -21,6 +21,8 @@ import {
   showRecoverableTaxLoading,
 } from "store/slices/purchaseInvoiceSlice";
 import FinancePage from "../FinancePage";
+import FormInput from "components/FormInput";
+import { localTodayIso } from "global/today";
 
 const { view_finance_vat } = alqadar_role_ids;
 
@@ -32,13 +34,20 @@ const RecoverableTax = () => {
   const total = useSelector(showRecoverableTaxTotal);
   const totalAmount = useSelector(showRecoverableTaxTotalAmount);
   const loading = useSelector(showRecoverableTaxLoading);
-  const [filters, setFilters] = useListFilters("finance-recoverable-tax", { search: "", page: 1, limitId: tableRows[0].id });
-  const { search, page } = filters;
+  const [filters, setFilters] = useListFilters("finance-recoverable-tax", {
+    search: "",
+    page: 1,
+    limitId: tableRows[0].id,
+    // Defaults to the current month — the period a VAT return covers.
+    fromDate: localTodayIso().slice(0, 7) + "-01",
+    toDate: localTodayIso(),
+  });
+  const { search, page, fromDate, toDate } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 
   useEffect(() => {
-    dispatch(fetchRecoverableTaxReport({ page, limit: selRows.id, search: search || undefined }));
-  }, [dispatch, page, selRows.id, search]);
+    dispatch(fetchRecoverableTaxReport({ page, limit: selRows.id, search: search || undefined, fromDate: fromDate || undefined, toDate: toDate || undefined }));
+  }, [dispatch, page, selRows.id, search, fromDate, toDate]);
 
   const totalPages = Math.ceil((total || 0) / selRows.id) || 1;
   const handlePageClick = (event) => setFilters({ page: event.selected + 1 });
@@ -58,8 +67,30 @@ const RecoverableTax = () => {
             )}
           </div>
 
-          <div className="mb-5 max-w-md">
-            <SearchInput placeholder={t("finance:search_placeholder")} onSearch={(v) => setFilters({ search: v, page: 1 })} initialValue={search} />
+          <div className="mb-5 flex flex-wrap gap-4 items-end">
+            <div className="max-w-md flex-1 min-w-[240px]">
+              <SearchInput placeholder={t("finance:search_placeholder")} onSearch={(v) => setFilters({ search: v, page: 1 })} initialValue={search} />
+            </div>
+            <FormInput
+              label={t("finance:from_date")}
+              labelClass="!text-xs font-medium text-slate-500"
+              name="fromDate"
+              type="date"
+              value={fromDate}
+              onValueChange={(v) => setFilters({ fromDate: v, page: 1 })}
+              wrapperClass="min-w-[160px]"
+              inputClass="!h-10 !rounded-lg"
+            />
+            <FormInput
+              label={t("finance:to_date")}
+              labelClass="!text-xs font-medium text-slate-500"
+              name="toDate"
+              type="date"
+              value={toDate}
+              onValueChange={(v) => setFilters({ toDate: v, page: 1 })}
+              wrapperClass="min-w-[160px]"
+              inputClass="!h-10 !rounded-lg"
+            />
           </div>
 
           <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
@@ -70,22 +101,34 @@ const RecoverableTax = () => {
                   <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">{t("purchase:supplier")}</th>
                   <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">{t("purchase:date")}</th>
                   <th className="px-4 py-4 text-end font-semibold text-white/95 border-none whitespace-nowrap">{t("purchase:subtotal")}</th>
-                  <th className="px-4 py-4 text-end font-semibold text-white/95 border-none whitespace-nowrap">{t("finance:returned_tax")}</th>
                   <th className="px-4 py-4 text-end font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">{t("purchase:tax_amount")}</th>
                 </tr>
               </thead>
               <tbody>
-                <TableState loading={loading} data={rows} colSpan={6}>
+                <TableState loading={loading} data={rows} colSpan={5}>
                   {rows.map((row) => (
                     <tr key={row.id} className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0">
                       <td className="px-4 py-4 align-middle pl-6 font-mono text-xs">
-                        <Link to={`/purchases/detail/${row.id}`} className="text-teal-700 hover:underline dark:text-teal-400">{row.invoiceNumber}</Link>
+                        {row.source && row.source !== "invoice" ? (
+                          <span>
+                            {row.invoiceNumber}{" "}
+                            <span className="ml-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/10 text-[10px] font-sans text-slate-500">
+                              {row.source === "debit_note"
+                                ? t("finance:debit_note_row")
+                                : row.source === "asset_purchase"
+                                  ? t("finance:asset_purchase_row")
+                                  : t("finance:expense_row", "Expense")}
+                            </span>
+                            {row.originalInvoiceNumber && <span className="block text-[10px] font-sans text-slate-400 mt-0.5">{t("finance:against_invoice", { number: row.originalInvoiceNumber })}</span>}
+                          </span>
+                        ) : (
+                          <Link to={`/purchases/detail/${row.id}`} className="text-teal-700 hover:underline dark:text-teal-400">{row.invoiceNumber}</Link>
+                        )}
                       </td>
                       <td className="px-4 py-4 align-middle">{row.supplierName}</td>
                       <td className="px-4 py-4 align-middle">{formatDisplayDate(row.date, "—")}</td>
                       <td className="px-4 py-4 align-middle text-end tabular-nums">{formatAmount(row.subtotal)} {row.currency}</td>
-                      <td className="px-4 py-4 align-middle text-end tabular-nums text-amber-700 dark:text-amber-300">{row.returnedTaxAmount ? `${formatAmount(row.returnedTaxAmount)} ${row.currency}` : "—"}</td>
-                      <td className="px-4 py-4 align-middle text-end tabular-nums font-semibold pr-6">{formatAmount(row.taxAmount)} {row.currency}</td>
+                      <td className={`px-4 py-4 align-middle text-end tabular-nums font-semibold pr-6 ${row.taxAmount < 0 ? "text-amber-700 dark:text-amber-300" : ""}`}>{formatAmount(row.taxAmount)} {row.currency}</td>
                     </tr>
                   ))}
                 </TableState>

@@ -16,7 +16,7 @@ import AuditMeta from "components/AuditMeta";
 
 const { edit_provident_fund } = alqadar_role_ids;
 
-const DEFAULTS = { employeeRate: 10, employerRate: 12, employerContributionMultiplier: 1, minServiceMonths: 0, vestingYears: 0, interestRate: 0, interestCreditFrequency: "yearly" };
+const DEFAULTS = { employeeRate: 10, employerRate: 12, employerContributionMultiplier: 1, minServiceMonths: 0, vestingYears: 0, interestRate: 0, interestCreditFrequency: "yearly", exitInterest: "none" };
 
 const PFPolicy = () => {
   const { t } = useTranslation();
@@ -44,6 +44,7 @@ const PFPolicy = () => {
         vestingYears: policy.vestingYears || 0,
         interestRate: policy.interestRate || 0,
         interestCreditFrequency: policy.interestCreditFrequency || "yearly",
+        exitInterest: policy.exitInterest === "prorata" ? "prorata" : "none",
       });
     }
   }, [policy, reset]);
@@ -59,6 +60,7 @@ const PFPolicy = () => {
         vestingYears: +data.vestingYears,
         interestRate: +data.interestRate,
         interestCreditFrequency: data.interestCreditFrequency === "monthly" ? "monthly" : "yearly",
+        exitInterest: data.exitInterest === "prorata" ? "prorata" : "none",
       })).unwrap();
       setSaved(true);
       toast.success(t("pf:policy_saved"));
@@ -140,6 +142,19 @@ const PFPolicy = () => {
               <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
                 {t("pf:interest_frequency_hint", "Credited when a payroll run is marked Paid — only to employees paid in that run, on their PF balance. A period is never credited twice; reversing the run takes it back.")}
               </p>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-white/80 mb-1.5">
+                {t("pf:exit_interest")}
+              </label>
+              <select
+                {...register("exitInterest")}
+                className="w-full h-11 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 px-3 text-sm dark:text-white"
+              >
+                <option value="none">{t("pf:exit_interest_none")}</option>
+                <option value="prorata">{t("pf:exit_interest_prorata")}</option>
+              </select>
+              <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("pf:exit_interest_hint")}</p>
             </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-4 pt-2">

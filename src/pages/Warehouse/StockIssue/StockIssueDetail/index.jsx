@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "global/helper";
+import { askReason } from "global/askReason";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,7 +19,7 @@ import {
 } from "store/slices/stockIssueSlice";
 
 const typeBadge = (t) => {
-  if (t === "Damage") return "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300";
+  if (t === "Damage" || t === "Expired") return "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300";
   if (t === "Sample") return "bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300";
   if (t === "Internal Use") return "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300";
   return "bg-slate-100 text-slate-500";
@@ -54,9 +55,12 @@ const StockIssueDetail = () => {
   }, [id, dispatch]);
 
   const handleReverse = async () => {
+    // The journal is reversed too — a reason is required and saved with it.
+    const reason = askReason(t, t("finance:reverse_entry_reason_prompt"));
+    if (!reason) return;
     setReversing(true);
     try {
-      await dispatch(reverseStockIssue(id)).unwrap();
+      await dispatch(reverseStockIssue({ id, reason })).unwrap();
       toast.success(t("issue_reverse_success"));
     } catch (err) {
       toast.error(err || t("issue_reverse_failed"));
@@ -145,6 +149,9 @@ const StockIssueDetail = () => {
               label={t("reversed_at")}
               value={issue.reversedAt ? String(issue.reversedAt).slice(0, 19).replace("T", " ") : "—"}
             />
+          )}
+          {status === "Reversed" && issue.reversalReason && (
+            <Field label={t("finance:reason")} value={issue.reversalReason} />
           )}
           <div className="md:col-span-2 lg:col-span-3 min-w-0">
             <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase">{t("notes")}</p>

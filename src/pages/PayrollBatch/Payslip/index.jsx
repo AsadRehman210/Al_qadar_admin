@@ -17,12 +17,13 @@ import { fetchDesignations, showDesignations } from "store/slices/designationSli
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth, formatAmount, tenantDisplayName } from "global/helper";
 import { showUserData } from "store/slices/uniqueSlice";
+import { tenantCurrency } from "global/currency";
 import { alqadar_role_ids } from "global/alqadarRoles";
 
 const { view_payroll_run } = alqadar_role_ids;
 
 const Row = ({ label, value, bold, positive, negative, separator }) => {
-  const currency = useSelector(showUserData)?.currency || "SAR";
+  const currency = tenantCurrency();
   return (
   <>
     {separator && <tr><td colSpan={2} className="py-1"><div className="border-t border-dashed border-slate-300 dark:border-white/20" /></td></tr>}
@@ -45,7 +46,7 @@ const Payslip = () => {
 
   const run = useSelector(showCurrentRun);
   const userData = useSelector(showUserData);
-  const currency = userData?.currency || "SAR";
+  const currency = tenantCurrency();
   const companyName = tenantDisplayName(userData);
   const loading = useSelector(showCurrentRunLoading);
   const employees = useSelector(showEmployees);
@@ -64,12 +65,13 @@ const Payslip = () => {
     const line = run?.employees?.find((e) => e.employeeId === empId);
     if (!line) return null;
     const employee = employees.find((e) => e.id === empId);
-    const department = departments.find((d) => d.id === employee?.departmentId)?.name || "—";
+    // Department as it was for this run (server); client lists are a fallback.
+    const department = line.departmentName || departments.find((d) => d.id === employee?.departmentId)?.name || "—";
     const designation = designations.find((d) => d.id === employee?.designationId)?.title || "—";
     return {
       ...line,
-      employeeName: employee ? `${employee.first_name || ""} ${employee.last_name || ""}`.trim() : "—",
-      employeeIdNo: employee?.employeeCode || "—",
+      employeeName: line.employeeName || (employee ? `${employee.first_name || ""} ${employee.last_name || ""}`.trim() : "—"),
+      employeeIdNo: line.employeeCode || employee?.employeeCode || "—",
       department,
       designation,
     };
@@ -106,14 +108,22 @@ const Payslip = () => {
             className="!w-auto !rounded-lg !h-10 !px-4 no-print !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white" />
         </div>
 
+        {/* A run that is not paid yet can still change (or was undone) —
+            the slip says so, on screen and in print. */}
+        {run.status !== "Paid" && (
+          <div className="max-w-3xl mx-auto mb-4 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-sm font-semibold print:max-w-full">
+            {t("payroll:slip_not_final", { status: t(`payroll:run_status_${String(run.status || "").toLowerCase().replace(/\s+/g, "_")}`, { defaultValue: run.status }) })}
+          </div>
+        )}
+
         {/* ── Payslip Document ── */}
         <div id="payslip" className="bg-white dark:bg-[#1e2535] border border-slate-200 dark:border-white/20 rounded-3xl p-8 max-w-3xl mx-auto print:max-w-full print:rounded-none print:border-0 print:p-6">
           {/* Company Header */}
           <div className="flex items-center justify-between pb-6 border-b-2 border-teal-500 mb-6">
             <div>
-              <h2 className="text-2xl font-extrabold text-teal-600">PAYSLIP</h2>
+              <h2 className="text-2xl font-extrabold text-teal-600 uppercase">{t("payroll:payslip")}</h2>
               <p className="text-slate-500 dark:text-white/60 text-sm">{monthLabel}</p>
-              <p className="text-slate-500 dark:text-white/60 text-xs mt-0.5">Ref: {run.runNumber}</p>
+              <p className="text-slate-500 dark:text-white/60 text-xs mt-0.5">{t("payroll:slip_run")}: {run.runNumber}</p>
             </div>
             <div className="text-right">
               <p className="font-bold text-slate-800 dark:text-white text-lg">{companyName}</p>
@@ -129,6 +139,7 @@ const Payslip = () => {
               { label: t("payroll:designation"), value: emp.designation },
               { label: t("payroll:payment_date"), value: emp.paymentDate ? formatDisplayDate(emp.paymentDate) : "—" },
               { label: t("payroll:payment_ref"), value: emp.paymentRef || "—" },
+              { label: t("payroll:slip_bank_account"), value: [emp.bankName, emp.bankAccountNo].filter(Boolean).join(" — ") || "—" },
             ].map((f) => (
               <div key={f.label}>
                 <p className="text-xs text-slate-500 dark:text-white/60">{f.label}</p>
@@ -148,7 +159,7 @@ const Payslip = () => {
                 <table className="w-full">
                   <tbody>
                     <Row label={t("payroll:basic")} value={emp.basic} />
-                    <Row label="HRA" value={emp.hra} />
+                    <Row label={t("payroll:slip_hra")} value={emp.hra} />
                     <Row label={t("payroll:medical")} value={emp.medical} />
                     <Row label={t("payroll:transport")} value={emp.transport} />
                     <Row label={t("payroll:food")} value={emp.food} />
@@ -172,7 +183,7 @@ const Payslip = () => {
               <div className="border border-t-0 border-slate-200 dark:border-white/15 rounded-b-xl p-4">
                 <table className="w-full">
                   <tbody>
-                    <Row label="PF (Employee)" value={emp.pfEmployee} negative />
+                    <Row label={t("payroll:slip_pf_employee")} value={emp.pfEmployee} negative />
                     <Row label={t("payroll:income_tax")} value={emp.incomeTax} negative />
                     <Row label={t("payroll:insurance")} value={emp.insurance} negative />
                     {emp.loanDeduction > 0 && <Row label={t("payroll:loan_ded")} value={emp.loanDeduction} negative />}

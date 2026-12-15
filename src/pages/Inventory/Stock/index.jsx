@@ -1,18 +1,23 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import Button from "components/Button";
+import ExportButton from "components/ExportButton";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
+import { tenantCurrency } from "global/currency";
 import StockCards from "./StockCards";
 import StockFilters from "./StockFilters";
 import StockTable from "./StockTable";
+import StockCountModal from "./StockCountModal";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows } from "global/constant";
 import { fetchStock, showStock, showStockTotal, showStockLoading, showStockSummary, fetchOpeningStockStatus, showOpeningStockImported, clearStockList } from "store/slices/stockSlice";
 import { useListFilters } from "hooks/useListFilters";
 
-const { view_warehouse_stock, add_inventory_opening_stock } = alqadar_role_ids;
+const { view_warehouse_stock, add_warehouse_stock, add_inventory_opening_stock } = alqadar_role_ids;
 
 const InventoryStock = () => {
   const { t } = useTranslation();
@@ -40,6 +45,8 @@ const InventoryStock = () => {
   const loading = useSelector(showStockLoading);
   const summary = useSelector(showStockSummary);
   const openingImported = useSelector(showOpeningStockImported);
+  const countRef = useRef(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     dispatch(fetchStock({
@@ -50,7 +57,7 @@ const InventoryStock = () => {
       warehouseId: warehouseId === "all" ? undefined : warehouseId,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, page, selRows, search, statusId, warehouseId]);
+  }, [dispatch, page, selRows, search, statusId, warehouseId, reloadKey]);
 
   useEffect(() => {
     dispatch(fetchOpeningStockStatus());
@@ -71,14 +78,53 @@ const InventoryStock = () => {
               {t("product:stock_module_desc")}
             </p>
           </div>
-          {checkRoleAuth(add_inventory_opening_stock) && !openingImported && (
-            <Button
-              type="button"
-              title={t("product:import_opening_stock")}
-              onClick={() => navigate("/inventory/stock/opening-import")}
-              className="!w-auto !rounded-lg !h-11 !px-5 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white !border !border-slate-200 dark:!border-white/20"
-            />
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {checkRoleAuth(view_warehouse_stock) && (
+              <ExportButton
+                filename="stock.xlsx"
+                className="!w-auto !rounded-lg !h-11"
+                fetchData={() =>
+                  erpGet(`${erpUrls.stock}?${buildQuery({
+                    page: 1,
+                    limit: 0,
+                    search: search || undefined,
+                    status: statusId === "all" ? undefined : statusId,
+                    warehouseId: warehouseId === "all" ? undefined : warehouseId,
+                  })}`).then((res) => (res?.success ? res.result || [] : []))
+                }
+                columns={[
+                  { label: t("product:stock_sku", { defaultValue: "SKU" }), value: (r) => r.sku || "" },
+                  { label: t("product:stock_product", { defaultValue: "Product" }), value: (r) => r.productName || "" },
+                  { label: t("product:stock_variant", { defaultValue: "Variant" }), value: (r) => r.variantName || "" },
+                  { label: t("product:stock_unit", { defaultValue: "Unit" }), value: (r) => r.unit || "" },
+                  { label: t("product:stock_on_hand", { defaultValue: "On hand" }), value: (r) => r.totalQty },
+                  { label: t("product:stock_reserved", { defaultValue: "Reserved" }), value: (r) => r.reservedQty || 0 },
+                  { label: t("product:stock_available", { defaultValue: "Available" }), value: (r) => r.availableQty ?? r.totalQty },
+                  { label: t("product:stock_min", { defaultValue: "Min qty" }), value: (r) => r.minQty || 0 },
+                  { label: `${t("product:stock_value")} (${tenantCurrency()})`, value: (r) => r.stockValue || 0 },
+                  { label: t("product:stock_stock_status"), value: (r) => t(`product:stock_status_${r.status || "in_stock"}`) },
+                  { label: t("product:stock_location", { defaultValue: "Location" }), value: (r) => (r.byWarehouse || []).filter((w) => w.qty > 0).map((w) => `${w.warehouseName}: ${w.qty}`).join(", ") },
+                ]}
+              />
+            )}
+            {checkRoleAuth(add_warehouse_stock) && (
+              <Button
+                type="button"
+                title={t("product:count_button")}
+                onClick={() => countRef.current?.openModal?.()}
+                className="!w-auto !rounded-lg !h-11 !px-5 !border-0 !text-white !bg-[var(--color-teal-500)]"
+              />
+            )}
+            {checkRoleAuth(add_inventory_opening_stock) && !openingImported && (
+              <Button
+                type="button"
+                title={t("product:import_opening_stock")}
+                onClick={() => navigate("/inventory/stock/opening-import")}
+                className="!w-auto !rounded-lg !h-11 !px-5 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white !border !border-slate-200 dark:!border-white/20"
+              />
+            )}
+          </div>
+          <StockCountModal ref={countRef} onDone={() => setReloadKey((k) => k + 1)} />
         </div>
 
         {checkRoleAuth(view_warehouse_stock) ? (

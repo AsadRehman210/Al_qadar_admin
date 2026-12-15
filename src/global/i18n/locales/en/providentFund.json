@@ -96,5 +96,10 @@
   "requested": "Requested",
   "pct_of_basic": "{{rate}}% of basic",
   "withdrawable_balance": "Withdrawable now",
-  "amount_exceeds_withdrawable": "Amount cannot exceed the withdrawable balance (employer share counts only after vesting)"
+  "amount_exceeds_withdrawable": "Amount cannot exceed the withdrawable balance (employer share counts only after vesting)",
+  "exit_interest": "Interest on exit (yearly policy)",
+  "exit_interest_none": "None — leavers before December get no interest for this year",
+  "exit_interest_prorata": "Pro-rata — pay this year's months up to the last working month",
+  "exit_interest_hint": "Only used with yearly crediting. Paid in the final settlement with the PF balance (Dr PF Expense / Cr PF Payable) and recorded as this year's credit, so it is never paid twice.",
+  "settlement_exit_interest": "PF interest on exit"
 }

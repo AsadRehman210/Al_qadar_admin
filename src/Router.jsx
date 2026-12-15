@@ -147,9 +147,6 @@ const AddCOAAccount = lazy(
 );
 const FinanceLedger = lazy(() => import("pages/Finance/Ledger"));
 const JournalEntries = lazy(() => import("pages/Finance/JournalEntries"));
-const AddJournal = lazy(
-  () => import("pages/Finance/JournalEntries/AddJournal"),
-);
 const FinanceReceivable = lazy(() => import("pages/Finance/Receivable"));
 const FinancePayable = lazy(() => import("pages/Finance/Payable"));
 const FinanceExpenses = lazy(() => import("pages/Finance/Expenses"));
@@ -412,8 +409,6 @@ function Router() {
               <Route path="finance/coa/edit/:id" element={<AddCOAAccount />} />
               <Route path="finance/ledger" element={<FinanceLedger />} />
               <Route path="finance/journal" element={<JournalEntries />} />
-              <Route path="finance/journal/add" element={<AddJournal />} />
-              <Route path="finance/journal/edit/:id" element={<AddJournal />} />
               <Route
                 path="finance/receivable"
                 element={<FinanceReceivable />}

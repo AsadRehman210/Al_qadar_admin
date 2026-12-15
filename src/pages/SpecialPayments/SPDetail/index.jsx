@@ -1,5 +1,6 @@
 import { formatDisplayDate } from "global/helper";
 import { tenantCurrency } from "global/currency";
+import { downloadCsv } from "global/csv";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -22,13 +23,15 @@ import {
   rejectSpecialPayment,
   markSpecialPaymentPaid,
   cancelSpecialPayment,
+  reverseSpecialPayment,
 } from "store/slices/payrollBatchSlice";
+import { toast } from "react-toastify";
 import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { SkeletonDetail } from "components/Skeleton";
 import AuditMeta from "components/AuditMeta";
 
-const { view_special_payment, edit_special_payment } = alqadar_role_ids;
+const { view_special_payment, edit_special_payment, approve_special_payment, process_special_payment } = alqadar_role_ids;
 
 const FLOW_STEPS = [
   { key: SP_STATUS.DRAFT, label: "Created" },
@@ -41,6 +44,9 @@ const StatusFlow = ({ status }) => {
   const activeIdx = FLOW_STEPS.findIndex((s) => s.key === status);
   if (status === SP_STATUS.CANCELLED) {
     return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-rose-100 text-rose-700">Cancelled</span>;
+  }
+  if (status === SP_STATUS.REVERSED) {
+    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-100 text-orange-700">Reversed</span>;
   }
   return (
     <div className="flex items-center gap-0">
@@ -111,14 +117,25 @@ const SPDetail = () => {
   );
 
   const exportCSV = () => {
-    const csvRows = [
-      ["Employee", "ID", "Amount", "Status"],
-      ...lines.map((e) => [e.employeeName, e.employeeIdNo, e.amount, e.paymentStatus]),
-    ];
-    const csv = csvRows.map((r) => r.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = `${sp.title}.csv`; a.click();
+    const currency = tenantCurrency();
+    downloadCsv(`${sp.title || "special-payment"}.csv`, [
+      [
+        t("payroll:employee"),
+        t("payroll:employee_id"),
+        `${t("payroll:sp_amount", "Amount")} (${currency})`,
+        t("payroll:tax"),
+        t("payroll:net"),
+        t("payroll:payment_status"),
+      ],
+      ...lines.map((e) => [
+        e.employeeName,
+        e.employeeIdNo,
+        Number(e.amount) || 0,
+        Number(e.taxAmount) || 0,
+        Number(e.netAmount ?? e.amount) || 0,
+        t(`payroll:pay_status_${String(e.paymentStatus || "Pending").toLowerCase()}`, { defaultValue: e.paymentStatus }),
+      ]),
+    ]);
   };
 
   return (
@@ -149,7 +166,31 @@ const SPDetail = () => {
         </div>
 
         {/* Action bar */}
-        {checkRoleAuth(edit_special_payment) && sp.status !== SP_STATUS.PAID && sp.status !== SP_STATUS.CANCELLED && (
+        {/* A paid payment can be reversed (mirror journal) by whoever may pay it. */}
+        {sp.status === SP_STATUS.PAID && checkRoleAuth(process_special_payment) && (
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              title={t("payroll:sp_reverse", "Reverse Payment")}
+              onClick={async () => {
+                const reason = window.prompt(t("payroll:sp_reverse_reason", "Reason for reversing this payment?"));
+                if (reason === null) return;
+                if (!reason.trim()) {
+                  toast.error(t("payroll:reverse_reason_required", "Enter the reason for this reversal"));
+                  return;
+                }
+                const res = await dispatch(reverseSpecialPayment({ id, data: { reason: reason.trim() } }));
+                if (res.error) toast.error(res.payload || t("payroll:action_failed", "Action failed"));
+                refresh();
+              }}
+              className="!w-auto !rounded-lg !h-9 !px-4 !bg-orange-100 !text-orange-700 dark:!bg-orange-500/20 dark:!text-orange-300"
+            />
+          </div>
+        )}
+        {/* Submit/cancel need Edit, approve/reject need Approve, paying needs Pay. */}
+        {((sp.status === SP_STATUS.DRAFT && checkRoleAuth(edit_special_payment)) ||
+          (sp.status === SP_STATUS.PENDING_APPROVAL && checkRoleAuth(approve_special_payment)) ||
+          (sp.status === SP_STATUS.APPROVED && checkRoleAuth(process_special_payment))) && (
           <div className="p-4 rounded-2xl border-2 border-teal-200 bg-teal-50 dark:bg-teal-500/10 dark:border-teal-500/30">
             <p className="text-sm font-semibold text-teal-800 dark:text-teal-300 mb-3">{t("payroll:available_actions")}</p>
             <div className="flex flex-wrap gap-2">
@@ -208,6 +249,13 @@ const SPDetail = () => {
             { label: t("payroll:sp_employees"), value: lines.length, cls: "text-slate-700 dark:text-white" },
             { label: t("payroll:sp_per_employee"), value: `${tenantCurrency()} ${formatAmount(lines.length ? sp.totalAmount / lines.length : 0)}`, cls: "text-teal-600" },
             { label: t("payroll:sp_total"), value: `${tenantCurrency()} ${formatAmount(sp.totalAmount)}`, cls: "text-emerald-600 font-bold text-lg" },
+            ...(sp.period ? [{ label: t("payroll:sp_period"), value: sp.period, cls: "text-slate-700 dark:text-white" }] : []),
+            ...(sp.totalTax > 0
+              ? [
+                  { label: t("payroll:sp_tax_withheld"), value: `${tenantCurrency()} ${formatAmount(sp.totalTax)}`, cls: "text-amber-600" },
+                  { label: t("payroll:sp_net_paid"), value: `${tenantCurrency()} ${formatAmount(sp.totalNet)}`, cls: "text-emerald-600 font-bold" },
+                ]
+              : []),
           ].map((c) => (
             <div key={c.label} className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4">
               <p className="text-xs text-slate-500 dark:text-white/60 mb-1">{c.label}</p>
@@ -271,7 +319,14 @@ const SPDetail = () => {
                       <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                       <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
                     </td>
-                    <td className="px-4 py-3 font-bold text-teal-600 dark:text-teal-400">{tenantCurrency()} {formatAmount(e.amount)}</td>
+                    <td className="px-4 py-3 font-bold text-teal-600 dark:text-teal-400">
+                      {tenantCurrency()} {formatAmount(e.amount)}
+                      {e.taxAmount > 0 && (
+                        <p className="text-xs font-normal text-slate-500 dark:text-white/60">
+                          {t("payroll:sp_tax")} {formatAmount(e.taxAmount)} · {t("payroll:sp_net")} {formatAmount(e.netAmount)}
+                        </p>
+                      )}
+                    </td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
                         {e.paymentStatus}

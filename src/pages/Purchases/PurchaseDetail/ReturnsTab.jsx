@@ -9,6 +9,7 @@ import Button from "components/Button";
 import Table from "components/Table";
 import SelectDropdown from "components/SelectDropdown";
 import FormInput from "components/FormInput";
+import BankAccountSelect from "components/BankAccountSelect";
 import { noteStatusBadge as DN_STATUS_BADGE, purchasePaymentMethodOptions } from "global/constant";
 import { formatAmount } from "global/helper";
 
@@ -19,6 +20,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("Bank Transfer");
   const [reference, setReference] = useState("");
+  const [selBank, setSelBank] = useState(null);
   const refundDue = Number(invoice.refundDue) || 0;
 
   const handleSave = async () => {
@@ -27,11 +29,12 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
       return;
     }
     try {
-      await onAddRefund({ date, amount: Number(amount), method, reference });
+      await onAddRefund({ date, amount: Number(amount), method, reference, bankAccountId: method !== "Cash" && selBank?.id ? selBank.id : undefined });
       toast.success(t("purchase:refund_recorded", { defaultValue: "Refund recorded." }));
       setDate(localTodayIso());
       setAmount("");
       setReference("");
+      setSelBank(null);
       setShowForm(false);
       onRefresh?.();
     } catch (err) {
@@ -164,6 +167,11 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                 classes="!h-9 !rounded-md"
               />
             </div>
+            {method !== "Cash" && (
+              <div className="w-52">
+                <BankAccountSelect value={selBank} onChange={setSelBank} />
+              </div>
+            )}
             <div>
               <FormInput
                 label={t("purchase:reference")}

@@ -33,7 +33,7 @@ const AddExpense = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const { register, handleSubmit, formState: { errors } } = useForm({
-    defaultValues: { date: localTodayIso(), category: "", description: "", amount: "" },
+    defaultValues: { date: localTodayIso(), category: "", description: "", amount: "", taxAmount: "" },
   });
 
   useEffect(() => {
@@ -56,6 +56,8 @@ const AddExpense = () => {
           category: data.category,
           description: data.description,
           amount: parseFloat(data.amount) || 0,
+          // Input VAT included in the amount (optional) — goes to VAT Receivable.
+          taxAmount: parseFloat(data.taxAmount) || 0,
           bankAccountId: selBank.id,
           expenseAccountId: selExpense.id,
         }),
@@ -98,6 +100,7 @@ const AddExpense = () => {
               <FormInput label={t("description")} name="description" maxLength={500} register={register} errors={errors} />
             </div>
             <FormInput label={t("finance:amount")} name="amount" type="number" step="0.01" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} required />
+            <FormInput label={t("finance:vat_included", "VAT included in amount (optional)")} name="taxAmount" type="number" step="0.01" min={0} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} />
             <ApiSelectDropdown label={t("finance:bank_title")} loadOptions={bankLoader} selected={selBank || {}} setSelected={(v) => setSelBank(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
             <ApiSelectDropdown label={t("finance:category")} loadOptions={expenseLoader} selected={selExpense || {}} setSelected={(v) => setSelExpense(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
           </div>

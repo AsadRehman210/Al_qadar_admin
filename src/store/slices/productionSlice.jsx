@@ -61,8 +61,9 @@ export const completeProduction = createAsyncThunk(
 
 export const reverseProduction = createAsyncThunk(
   "production/reverse",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPost(`${erpUrls.production}/${id}/reverse`);
+  async (arg, { rejectWithValue }) => {
+    const { id, reason } = typeof arg === "object" ? arg : { id: arg };
+    const response = await erpPost(`${erpUrls.production}/${id}/reverse`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },

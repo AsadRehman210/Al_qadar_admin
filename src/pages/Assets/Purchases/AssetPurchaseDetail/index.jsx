@@ -9,6 +9,8 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
+import BankAccountSelect from "components/BankAccountSelect";
+import { askReason } from "global/askReason";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -17,21 +19,26 @@ import {
   fetchAssetPurchaseById,
   postAssetPurchase,
   addAssetPurchasePayment,
+  reverseAssetPurchasePayment,
+  voidAssetPurchase,
   showCurrentAssetPurchase,
   showCurrentAssetPurchaseLoading,
   clearCurrentAssetPurchase,
 } from "store/slices/assetPurchaseSlice";
 
-const { view_asset_purchase, edit_asset_purchase } = alqadar_role_ids;
+const { view_asset_purchase, edit_asset_purchase, delete_asset_purchase } = alqadar_role_ids;
 
 const purchaseStatusClass = (s) =>
   s === "Posted"
     ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-    : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70";
+    : s === "Voided"
+      ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+      : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70";
 
 const purchaseStatusKey = (s) => {
   if (s === "Posted") return "asset:purchase_st_posted";
   if (s === "Draft") return "asset:purchase_st_draft";
+  if (s === "Voided") return "asset:st_voided";
   return null;
 };
 
@@ -66,6 +73,7 @@ const AssetPurchaseDetail = () => {
   const [payAmount, setPayAmount] = useState("");
   const [payMethod, setPayMethod] = useState(null);
   const [payRef, setPayRef] = useState("");
+  const [payBank, setPayBank] = useState(null);
 
   const payMethodOpts = useMemo(
     () =>
@@ -129,6 +137,7 @@ const AssetPurchaseDetail = () => {
           amount,
           method: payMethod.id,
           reference: payRef || undefined,
+          bankAccountId: payBank?.id || undefined,
         },
       })).unwrap();
       toast.success(t("purchase:payment_recorded"));
@@ -136,10 +145,33 @@ const AssetPurchaseDetail = () => {
       setPayRef("");
       setPayDate(localTodayIso());
       setPayMethod(payMethodOpts[0] || null);
+      setPayBank(null);
     } catch (err) {
       toast.error(err?.message || err || "");
     } finally {
       setPaying(false);
+    }
+  };
+
+  const handleReversePayment = async (p) => {
+    const reason = askReason(t, t("asset:reverse_payment_prompt"));
+    if (!reason) return;
+    try {
+      await dispatch(reverseAssetPurchasePayment({ id, paymentId: p.id, reason })).unwrap();
+      toast.success(t("asset:payment_reversed"));
+    } catch (err) {
+      toast.error(err?.message || err || "");
+    }
+  };
+
+  const handleVoid = async () => {
+    const reason = askReason(t, t("asset:void_purchase_prompt"));
+    if (!reason) return;
+    try {
+      await dispatch(voidAssetPurchase({ id, reason })).unwrap();
+      toast.success(t("asset:purchase_voided"));
+    } catch (err) {
+      toast.error(err?.message || err || "");
     }
   };
 
@@ -159,7 +191,16 @@ const AssetPurchaseDetail = () => {
               className="!rounded-md !border-0 !text-white !bg-teal-500 hover:!bg-teal-600" />
           </div>
         )}
+        {current.status === "Posted" && checkRoleAuth(delete_asset_purchase) && (
+          <Button type="button" title={t("asset:void_asset")} onClick={handleVoid}
+            className="!w-auto !rounded-md !px-5 !border-0 !text-white !bg-rose-500 hover:!bg-rose-600" />
+        )}
       </div>
+      {current.status === "Voided" && (
+        <p className="text-rose-600 text-sm">
+          {t("asset:voided_on", { date: formatDisplayDate(current.voidedAt, "—") })}{current.voidReason ? ` — ${current.voidReason}` : ""}
+        </p>
+      )}
 
       <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7 border-l-4 !border-l-[var(--color-teal-500)]">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-5 text-sm">
@@ -239,13 +280,23 @@ const AssetPurchaseDetail = () => {
           ) : (
             <ul className="space-y-2">
               {(current.paymentHistory || []).map((p, i) => (
-                <li key={i} className="flex justify-between text-sm border-b border-slate-100 dark:border-white/10 pb-2">
-                  <span>
+                <li key={p.id || i} className="flex justify-between gap-3 text-sm border-b border-slate-100 dark:border-white/10 pb-2">
+                  <span className={p.reversedAt ? "line-through opacity-60" : ""}>
                     {formatDisplayDate(p.date, "—")}
                     {p.method ? ` · ${translatePaymentMethod(p.method, t)}` : ""}
+                    {p.bankAccountName ? ` · ${p.bankAccountName}` : ""}
                     {p.reference ? ` · ${p.reference}` : ""}
                   </span>
-                  <span className="font-semibold">{fmt(p.amount)}</span>
+                  <span className="flex items-center gap-3">
+                    <span className={`font-semibold ${p.reversedAt ? "line-through opacity-60" : ""}`}>{fmt(p.amount)}</span>
+                    {p.reversedAt ? (
+                      <span className="text-xs text-rose-600" title={p.reverseReason || ""}>{t("asset:payment_reversed_label")}</span>
+                    ) : p.id && p.journalEntryId && checkRoleAuth(delete_asset_purchase) ? (
+                      <button type="button" onClick={() => handleReversePayment(p)} className="text-xs font-semibold text-rose-600 hover:underline">
+                        {t("asset:reverse")}
+                      </button>
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -266,6 +317,9 @@ const AssetPurchaseDetail = () => {
                   classes="!h-[46px] !rounded-lg"
                 />
                 <FormInput label={t("purchase:reference")} value={payRef} onValueChange={setPayRef} maxLength={100} />
+                {payMethod?.id !== "Cash" && (
+                  <BankAccountSelect value={payBank} onChange={setPayBank} classes="!h-[46px] !rounded-lg" />
+                )}
               </div>
               <div className="flex justify-end">
                 <Button type="button" title={t("purchase:record_payment")} loading={paying} onClick={handlePay}

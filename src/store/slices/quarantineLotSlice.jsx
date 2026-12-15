@@ -1,12 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { erpUrls } from "global/config";
-import { erpGet, isEmptyListResponse, buildQuery } from "api/erpClient";
+import { erpGet, erpPost, isEmptyListResponse, buildQuery } from "api/erpClient";
 
 const initialState = {
   list: [],
   totalRecords: 0,
   current: null,
-  loading: false,  error: null,
+  loading: false,
+  error: null,
 };
 
 export const fetchQuarantineLots = createAsyncThunk(
@@ -24,6 +25,16 @@ export const fetchQuarantineLotById = createAsyncThunk(
   "quarantineLot/fetchById",
   async (id, { rejectWithValue }) => {
     const response = await erpGet(`${erpUrls.quarantineLots}/${id}`);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+// Write off what is left of a lot (scrapped / destroyed) — reason required.
+export const disposeQuarantineLot = createAsyncThunk(
+  "quarantineLot/dispose",
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.quarantineLots}/${id}/dispose`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -70,6 +81,9 @@ const quarantineLotSlice = createSlice({
       .addCase(fetchQuarantineLotById.rejected, (state) => {
         state.loading = false;
         state.current = null;
+      })
+      .addCase(disposeQuarantineLot.fulfilled, (state, action) => {
+        if (action.payload) state.current = action.payload;
       });
   },
 });
