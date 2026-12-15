@@ -21,7 +21,6 @@ const TEMPLATE_COLUMNS = [
   { label: "purchaseDate", key: "purchaseDate" },
   { label: "purchaseCost", key: "purchaseCost" },
   { label: "currentValue", key: "currentValue" },
-  { label: "currency", key: "currency" },
 ];
 
 const ImportAssets = () => {
@@ -76,7 +75,6 @@ const ImportAssets = () => {
             purchaseDate: r.purchaseDate || "",
             purchaseCost: parseFloat(r.purchaseCost) || 0,
             currentValue: parseFloat(r.currentValue) || parseFloat(r.purchaseCost) || 0,
-            currency: r.currency || "SAR",
             valid: errors.length === 0,
             errors,
           };
@@ -112,7 +110,6 @@ const ImportAssets = () => {
           purchaseDate: r.purchaseDate || undefined,
           purchaseCost: r.purchaseCost > 0 ? r.purchaseCost : undefined,
           currentValue: r.currentValue > 0 ? r.currentValue : r.purchaseCost || undefined,
-          currency: r.currency,
         })).unwrap();
         successCount += 1;
       } catch {

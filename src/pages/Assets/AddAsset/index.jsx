@@ -198,7 +198,6 @@ const AddAsset = () => {
         isOpeningCreate && data.currentValue !== ""
           ? parseFloat(data.currentValue)
           : undefined,
-      currency: "SAR",
       depreciationMethod: selDeprMethod?.id || "straight_line",
       usefulLifeYears: data.usefulLifeYears === "" ? undefined : parseInt(data.usefulLifeYears, 10),
       salvageValue: data.salvageValue === "" ? undefined : parseFloat(data.salvageValue),

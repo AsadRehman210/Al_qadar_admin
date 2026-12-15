@@ -65,6 +65,26 @@ export const addAssetPurchasePayment = createAsyncThunk(
   },
 );
 
+export const reverseAssetPurchasePayment = createAsyncThunk(
+  "assetPurchase/reversePayment",
+  async ({ id, paymentId, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assetPurchases}/${id}/payments/${paymentId}/reverse`, { reason });
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+// Voids a posted purchase recorded by mistake: its journal is reversed and
+// the assets it created are removed.
+export const voidAssetPurchase = createAsyncThunk(
+  "assetPurchase/void",
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assetPurchases}/${id}/void`, { reason });
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 export const deleteAssetPurchase = createAsyncThunk(
   "assetPurchase/delete",
   async (id, { rejectWithValue }) => {
@@ -117,6 +137,12 @@ const assetPurchaseSlice = createSlice({
         if (action.payload) state.current = action.payload;
       })
       .addCase(addAssetPurchasePayment.fulfilled, (state, action) => {
+        if (action.payload) state.current = action.payload;
+      })
+      .addCase(reverseAssetPurchasePayment.fulfilled, (state, action) => {
+        if (action.payload) state.current = action.payload;
+      })
+      .addCase(voidAssetPurchase.fulfilled, (state, action) => {
         if (action.payload) state.current = action.payload;
       });
   },

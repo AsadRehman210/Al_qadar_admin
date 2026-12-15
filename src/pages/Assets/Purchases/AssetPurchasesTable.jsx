@@ -20,11 +20,14 @@ const { edit_asset_purchase, delete_asset_purchase } = alqadar_role_ids;
 const purchaseStatusClass = (s) =>
   s === "Posted"
     ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-    : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70";
+    : s === "Voided"
+      ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
+      : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70";
 
 const purchaseStatusKey = (s) => {
   if (s === "Posted") return "asset:purchase_st_posted";
   if (s === "Draft") return "asset:purchase_st_draft";
+  if (s === "Voided") return "asset:st_voided";
   return null;
 };
 
@@ -118,12 +121,12 @@ const AssetPurchasesTable = ({
                           <Link to={`/assets/purchases/detail/${row.id}`} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10" title={t("view")}>
                             <FiEye className="h-4 w-4" />
                           </Link>
-                          {checkRoleAuth(edit_asset_purchase) && row.status !== "Posted" && (
+                          {checkRoleAuth(edit_asset_purchase) && row.status === "Draft" && (
                             <Link to={`/assets/purchases/edit/${row.id}`} className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10" title={t("edit")}>
                               <AiOutlineEdit className="h-4 w-4" />
                             </Link>
                           )}
-                          {checkRoleAuth(delete_asset_purchase) && row.status !== "Posted" && (
+                          {checkRoleAuth(delete_asset_purchase) && row.status === "Draft" && (
                             <button type="button" onClick={() => { setRowToDelete(row); popupRef.current?.openModal?.(row); }} className="p-2 rounded-lg hover:bg-rose-50 text-rose-600" title={t("delete")}>
                               <AiOutlineDelete className="h-4 w-4" />
                             </button>

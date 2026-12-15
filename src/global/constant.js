@@ -1777,6 +1777,7 @@ export const assetStatusBadge = {
   "In storage": "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300",
   Maintenance: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200",
   Disposed: "bg-slate-200 text-slate-700 dark:bg-white/15 dark:text-white/70",
+  Voided: "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300",
 };
 
 // Credit note / debit note lifecycle statuses.
@@ -2018,6 +2019,7 @@ export const assetStatusFilterOptions = [
   { id: "In storage", title: "asset:st_storage" },
   { id: "Maintenance", title: "asset:st_maintenance" },
   { id: "Disposed", title: "asset:st_disposed" },
+  { id: "Voided", title: "asset:st_voided" },
 ];
 
 export const assetDepreciationMethodOptions = [

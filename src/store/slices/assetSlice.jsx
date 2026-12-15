@@ -235,6 +235,26 @@ export const addAssetPayment = createAsyncThunk(
   },
 );
 
+// Reverses one payment (the reason is saved with the reversing journal).
+export const reverseAssetPayment = createAsyncThunk(
+  "asset/reverseAssetPayment",
+  async ({ id, paymentId, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assets}/${id}/payments/${paymentId}/reverse`, { reason });
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
+// Voids an asset recorded by mistake (its acquisition journal is reversed).
+export const voidAsset = createAsyncThunk(
+  "asset/voidAsset",
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assets}/${id}/void`, { reason });
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 export const fetchAssetsByQuery = createAsyncThunk(
   "asset/fetchAssetsByQuery",
   async (params, { rejectWithValue }) => {
@@ -339,6 +359,8 @@ const assetSlice = createSlice({
             postAssetDepreciation.fulfilled.type,
             postAssetAppreciation.fulfilled.type,
             addAssetPayment.fulfilled.type,
+            reverseAssetPayment.fulfilled.type,
+            voidAsset.fulfilled.type,
           ].includes(action.type),
         (state, action) => {
           if (!action.payload) return;
