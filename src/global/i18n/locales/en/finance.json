@@ -326,5 +326,12 @@
   "vat_settle_reversed_ok": "VAT settlement reversed.",
   "vat_period": "Period",
   "vat_no_settlements": "No VAT settlements yet.",
-  "vat_up_to": "Up to"
+  "vat_up_to": "Up to",
+  "tb_balanced": "Debits equal credits.",
+  "tb_not_balanced": "Debits and credits don't agree — please report this.",
+  "bs_balanced": "Assets = Liabilities + Equity.",
+  "bs_not_balanced": "Assets don't equal Liabilities + Equity — please report this.",
+  "cost_of_sales": "Cost of sales",
+  "gross_profit": "Gross profit",
+  "cf_opening_recorded": "Opening balances recorded in this period (not cash received)"
 }

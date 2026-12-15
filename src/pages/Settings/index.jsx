@@ -119,6 +119,12 @@ const CompanyTab = ({ canEdit }) => {
 // those are not settings.
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const fyEndIndex = (m) => ((m + 10) % 12) + 1;
+// Business time zones offered for the books' calendar (journals posted
+// "now" are booked on this zone's date).
+const TIMEZONES = [
+  "Asia/Riyadh", "Asia/Dubai", "Asia/Qatar", "Asia/Bahrain", "Asia/Kuwait", "Asia/Muscat",
+  "Asia/Karachi", "Asia/Kolkata", "Africa/Cairo", "Europe/London", "UTC",
+];
 
 const useTenantSettings = () => {
   const { t } = useTranslation();
@@ -137,15 +143,25 @@ const FinancialTab = ({ canEdit }) => {
   const dispatch = useDispatch();
   const [data, setData] = useTenantSettings();
   const [month, setMonth] = useState(null);
+  const [timezone, setTimezone] = useState("");
+  const [lockedUntil, setLockedUntil] = useState("");
   const [saving, setSaving] = useState(false);
   useEffect(() => {
-    if (data && month === null) setMonth(data.fiscalYearStartMonth || 1);
+    if (data && month === null) {
+      setMonth(data.fiscalYearStartMonth || 1);
+      setTimezone(data.timezone || "Asia/Riyadh");
+      setLockedUntil(data.booksLockedUntil || "");
+    }
   }, [data, month]);
 
   const save = async () => {
     setSaving(true);
     try {
-      const res = await erpPut(erpUrls.tenantSettings, { fiscalYearStartMonth: month });
+      const res = await erpPut(erpUrls.tenantSettings, {
+        fiscalYearStartMonth: month,
+        timezone,
+        booksLockedUntil: lockedUntil || null,
+      });
       if (!res?.success) {
         toast.error(res?.message || t("set_save_financial_failed", "Could not save financial settings."));
         return;
@@ -181,6 +197,31 @@ const FinancialTab = ({ canEdit }) => {
           {t("set_fy_hint", "Financial Reports open on this period and Budget vs Actual uses these 12 months.")}
         </p>
         <p className="text-xs text-slate-500 dark:text-white/50 mt-2">{t("set_journal_hint", "Journal entries are always created automatically and amounts use 2 decimal places.")}</p>
+      </div>
+      <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
+        <h3 className={sectionHead}>{t("set_books_heading", "Books calendar & closing")}</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div>
+            <label className={labelCls}>{t("set_timezone", "Business time zone")}</label>
+            <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputCls} disabled={!canEdit}>
+              {[...new Set([timezone, ...TIMEZONES])].filter(Boolean).map((z) => <option key={z} value={z}>{z}</option>)}
+            </select>
+          </div>
+          <FormInput
+            label={t("set_books_locked", "Books closed up to")}
+            type="date"
+            name="booksLockedUntil"
+            value={lockedUntil}
+            max={localTodayIso()}
+            onValueChange={setLockedUntil}
+            disabled={!canEdit}
+            inputClass={formInputCls}
+            labelClass={labelCls}
+          />
+        </div>
+        <p className="text-xs text-slate-500 dark:text-white/50 mt-3">
+          {t("set_books_hint", "Entries are booked on this time zone's date. Nothing can be posted on or before the closing date — corrections go on a later date. Leave it empty to keep every period open. VAT entries are also blocked inside a settled VAT period.")}
+        </p>
       </div>
       {canEdit && (
         <div className="flex justify-end">

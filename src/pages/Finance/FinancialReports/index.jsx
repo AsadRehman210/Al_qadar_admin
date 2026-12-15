@@ -34,6 +34,38 @@ import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { loadCoaAccounts, coaById } from "global/dropdownLoaders";
+import { tenantCurrency } from "global/currency";
+
+// Account lines of one report section, with its total.
+const AccountList = ({ title, rows, total, cur, t }) => (
+  <div className="rounded-xl border border-slate-200 dark:border-white/10 overflow-hidden">
+    <div className="flex justify-between items-center px-4 py-2 bg-slate-50 dark:bg-white/5 font-semibold text-sm">
+      <span>{title}</span>
+      <span className="tabular-nums">{formatSignedAmount(total)} {cur}</span>
+    </div>
+    {(rows || []).length === 0 ? (
+      <div className="px-4 py-3 text-sm text-slate-400">{t("finance:empty_list")}</div>
+    ) : (
+      <table className="w-full text-sm">
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.accountId} className="border-t border-slate-100 dark:border-white/5">
+              <td className="px-4 py-1.5 font-mono text-xs w-20">{r.code || ""}</td>
+              <td className="px-4 py-1.5">{r.name}</td>
+              <td className="px-4 py-1.5 text-end tabular-nums">{formatSignedAmount(r.amount)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+);
+
+const BalanceCheck = ({ ok, okText, badText }) => (
+  <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${ok ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300" : "bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300"}`}>
+    {ok ? "✓" : "!"} {ok ? okText : badText}
+  </div>
+);
 
 const { view_finance_reports } = alqadar_role_ids;
 
@@ -42,6 +74,7 @@ const TAB = "min-w-[120px] whitespace-nowrap cursor-pointer py-3 px-4 rounded-lg
 const FinancialReports = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const cur = tenantCurrency();
   const today = localTodayIso();
   // Default period = the current fiscal year (Settings → Financial).
   const fyStartMonth = fiscalStartMonthOf(useSelector(showUserData));
@@ -171,8 +204,8 @@ const FinancialReports = () => {
                           <tr key={row.accountId} className="border-t border-slate-100 dark:border-white/10">
                             <td className="px-4 py-2 font-mono text-xs">{row.code}</td>
                             <td className="px-4 py-2">{row.name}</td>
-                            <td className="px-4 py-2 text-end tabular-nums">{formatAmount(row.totalDebit)}</td>
-                            <td className="px-4 py-2 text-end tabular-nums">{formatAmount(row.totalCredit)}</td>
+                            <td className="px-4 py-2 text-end tabular-nums">{row.debit ? formatAmount(row.debit) : "—"}</td>
+                            <td className="px-4 py-2 text-end tabular-nums">{row.credit ? formatAmount(row.credit) : "—"}</td>
                           </tr>
                         ))}
                       </TableState>
@@ -186,6 +219,11 @@ const FinancialReports = () => {
                     </tfoot>
                   </table>
                 </div>
+                {!tbLoading && (trialBalance.rows || []).length > 0 && (
+                  <div className="mt-3">
+                    <BalanceCheck ok={trialBalance.balanced !== false} okText={t("finance:tb_balanced")} badText={t("finance:tb_not_balanced")} />
+                  </div>
+                )}
               </TabPanel>
 
               {/* P&L */}
@@ -193,20 +231,23 @@ const FinancialReports = () => {
                 {plLoading ? (
                   <SkeletonDetail fields={3} />
                 ) : (
-                  <dl className="grid sm:grid-cols-2 gap-4 max-w-lg">
-                    <div className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
-                      <dt className="text-sm text-mutedForeground">{t("finance:revenue")}</dt>
-                      <dd className="text-2xl font-bold tabular-nums mt-1">{formatAmount(pl.totalRevenue)} SAR</dd>
-                    </div>
-                    <div className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
-                      <dt className="text-sm text-mutedForeground">{t("finance:expenses")}</dt>
-                      <dd className="text-2xl font-bold tabular-nums mt-1">{formatAmount(pl.totalExpenses)} SAR</dd>
-                    </div>
-                    <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 p-4 sm:col-span-2">
-                      <dt className="text-sm text-mutedForeground">{t("finance:net_income")}</dt>
-                      <dd className={`text-2xl font-bold tabular-nums mt-1 ${pl.netProfit >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600"}`}>{formatSignedAmount(pl.netProfit)} SAR</dd>
-                    </div>
-                  </dl>
+<div className="space-y-4 max-w-3xl">
+                    <dl className="grid sm:grid-cols-4 gap-4">
+                      {[
+                        { label: t("finance:revenue"), val: pl.totalRevenue },
+                        { label: t("finance:cost_of_sales"), val: pl.costOfSales },
+                        { label: t("finance:gross_profit"), val: pl.grossProfit },
+                        { label: t("finance:net_income"), val: pl.netProfit, strong: true },
+                      ].map(({ label, val, strong }) => (
+                        <div key={label} className={`rounded-xl border p-4 ${strong ? "border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10" : "border-slate-200 dark:border-white/10"}`}>
+                          <dt className="text-sm text-mutedForeground">{label}</dt>
+                          <dd className={`text-xl font-bold tabular-nums mt-1 ${strong ? ((val || 0) >= 0 ? "text-emerald-700 dark:text-emerald-300" : "text-red-600") : ""}`}>{formatSignedAmount(val)} {cur}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <AccountList title={t("finance:revenue")} rows={pl.revenue} total={pl.totalRevenue} cur={cur} t={t} />
+                    <AccountList title={t("finance:expenses")} rows={pl.expenses} total={pl.totalExpenses} cur={cur} t={t} />
+                  </div>
                 )}
               </TabPanel>
 
@@ -215,26 +256,32 @@ const FinancialReports = () => {
                 {bsLoading ? (
                   <SkeletonDetail fields={3} />
                 ) : (
-                  <dl className="grid sm:grid-cols-3 gap-4">
-                    {[
-                      { label: t("finance:total_assets"),      val: balanceSheet.totalAssets },
-                      { label: t("finance:total_liabilities"), val: balanceSheet.totalLiabilities },
-                      { label: t("finance:equity"),            val: balanceSheet.totalEquity },
-                    ].map(({ label, val }) => (
-                      <div key={label} className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
-                        <dt className="text-sm text-mutedForeground">{label}</dt>
-                        <dd className="text-xl font-bold tabular-nums mt-1">{formatSignedAmount(val)} SAR</dd>
-                      </div>
-                    ))}
-                  </dl>
+<div className="space-y-4 max-w-3xl">
+                    <dl className="grid sm:grid-cols-3 gap-4">
+                      {[
+                        { label: t("finance:total_assets"),      val: balanceSheet.totalAssets },
+                        { label: t("finance:total_liabilities"), val: balanceSheet.totalLiabilities },
+                        { label: t("finance:equity"),            val: balanceSheet.totalEquity },
+                      ].map(({ label, val }) => (
+                        <div key={label} className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
+                          <dt className="text-sm text-mutedForeground">{label}</dt>
+                          <dd className="text-xl font-bold tabular-nums mt-1">{formatSignedAmount(val)} {cur}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <BalanceCheck ok={balanceSheet.balanced !== false} okText={t("finance:bs_balanced")} badText={t("finance:bs_not_balanced")} />
+                    <AccountList title={t("finance:total_assets")} rows={balanceSheet.assets} total={balanceSheet.totalAssets} cur={cur} t={t} />
+                    <AccountList title={t("finance:total_liabilities")} rows={balanceSheet.liabilities} total={balanceSheet.totalLiabilities} cur={cur} t={t} />
+                    <AccountList title={t("finance:equity")} rows={balanceSheet.equity} total={balanceSheet.totalEquity} cur={cur} t={t} />
+                  </div>
                 )}
               </TabPanel>
 
-              {/* Cash Flow Statement — derived live from Cash on Hand (1000) +
-                  Bank - Main (1010) ledger lines for the selected period.
-                  Only Operating Activities are shown: this app tracks no
-                  Investing (fixed-asset) or Financing (loan/equity) cash
-                  movements anywhere, so those sections would always be zero. */}
+              {/* Cash Flow Statement — every bank/cash account's ledger lines
+                  for the period, split into Operating / Investing (fixed
+                  assets) / Financing (owner equity). Opening balances typed
+                  in for an account are shown on their own line, not as cash
+                  received. */}
               <TabPanel>
                 {cfLoading ? (
                   <SkeletonDetail fields={4} />
@@ -243,37 +290,46 @@ const FinancialReports = () => {
                     <dl className="grid sm:grid-cols-2 gap-4">
                       <div className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
                         <dt className="text-sm text-mutedForeground">{t("finance:opening_balance")}</dt>
-                        <dd className="text-xl font-bold tabular-nums mt-1">{formatSignedAmount(cashFlow.openingBalance)} SAR</dd>
+                        <dd className="text-xl font-bold tabular-nums mt-1">{formatSignedAmount(cashFlow.openingBalance)} {cur}</dd>
                       </div>
                       <div className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
                         <dt className="text-sm text-mutedForeground">{t("finance:closing_balance")}</dt>
-                        <dd className="text-xl font-bold tabular-nums mt-1">{formatSignedAmount(cashFlow.closingBalance)} SAR</dd>
+                        <dd className="text-xl font-bold tabular-nums mt-1">{formatSignedAmount(cashFlow.closingBalance)} {cur}</dd>
                       </div>
                     </dl>
 
-                    <div className="rounded-2xl border border-teal-200 dark:border-teal-500/20 overflow-hidden">
-                      <div className="bg-teal-50 dark:bg-teal-500/10 px-5 py-3 flex justify-between items-center">
-                        <h3 className="font-semibold text-slate-800 dark:text-white">{t("finance:cf_operating")}</h3>
-                        <span className={`font-bold tabular-nums text-sm ${cashFlow.netChange >= 0 ? "text-emerald-700" : "text-red-600"}`}>
-                          {formatSignedAmount(cashFlow.netChange)} SAR
-                        </span>
+                    {(cashFlow.sections || []).map((section) => (
+                      <div key={section.key} className="rounded-2xl border border-teal-200 dark:border-teal-500/20 overflow-hidden">
+                        <div className="bg-teal-50 dark:bg-teal-500/10 px-5 py-3 flex justify-between items-center">
+                          <h3 className="font-semibold text-slate-800 dark:text-white">{t(`finance:cf_${section.key}`)}</h3>
+                          <span className={`font-bold tabular-nums text-sm ${section.net >= 0 ? "text-emerald-700" : "text-red-600"}`}>
+                            {formatSignedAmount(section.net)} {cur}
+                          </span>
+                        </div>
+                        <div className="divide-y divide-slate-100 dark:divide-white/5">
+                          {section.categories.length === 0 ? (
+                            <div className="px-5 py-4 text-sm text-slate-400">{t("finance:empty_list")}</div>
+                          ) : section.categories.map((cat) => (
+                            <div key={cat.label} className="flex justify-between items-center px-5 py-2 text-sm">
+                              <span className="text-slate-600 dark:text-white/70">{cat.label}</span>
+                              <span className={`tabular-nums font-medium ${cat.net >= 0 ? "text-emerald-700" : "text-red-600"}`}>{formatSignedAmount(cat.net)} {cur}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <div className="divide-y divide-slate-100 dark:divide-white/5">
-                        {(cashFlow.categories || []).length === 0 ? (
-                          <div className="px-5 py-4 text-sm text-slate-400">{t("finance:empty_list")}</div>
-                        ) : cashFlow.categories.map((cat) => (
-                          <div key={cat.label} className="flex justify-between items-center px-5 py-2 text-sm">
-                            <span className="text-slate-600 dark:text-white/70">{cat.label}</span>
-                            <span className={`tabular-nums font-medium ${cat.net >= 0 ? "text-emerald-700" : "text-red-600"}`}>{formatSignedAmount(cat.net)} SAR</span>
-                          </div>
-                        ))}
+                    ))}
+
+                    {Math.abs(cashFlow.openingBalancesRecorded || 0) > 0.004 && (
+                      <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 px-5 py-3 flex justify-between items-center text-sm">
+                        <span>{t("finance:cf_opening_recorded")}</span>
+                        <span className="tabular-nums font-medium">{formatSignedAmount(cashFlow.openingBalancesRecorded)} {cur}</span>
                       </div>
-                    </div>
+                    )}
 
                     <div className="rounded-xl border border-slate-200 dark:border-white/10 px-5 py-3 flex justify-between items-center bg-slate-50 dark:bg-white/5">
                       <span className="font-semibold">{t("finance:cf_net_change")}</span>
                       <span className={`font-bold tabular-nums ${cashFlow.netChange >= 0 ? "text-emerald-700" : "text-red-600"}`}>
-                        {formatSignedAmount(cashFlow.netChange)} SAR
+                        {formatSignedAmount(cashFlow.netChange)} {cur}
                       </span>
                     </div>
                   </div>
@@ -304,7 +360,6 @@ const FinancialReports = () => {
                     name="budgetPeriod"
                     type="month"
                     required
-                    max={new Date().toISOString().slice(0, 7)}
                     value={budgetForm.period}
                     onValueChange={(v) => setBudgetForm((f) => ({ ...f, period: v }))}
                     wrapperClass="min-w-[160px]"
