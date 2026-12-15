@@ -5,8 +5,9 @@ import i18n from "i18next";
 const initialState = {
   userData: {},
   token: "",
-  email: "",
-  password: "",
+  // True once this page load has the profile / permissions from the API
+  // (login or /auth/me). Never stored — a reload starts false.
+  sessionReady: false,
   editRoleData: null,
   companyId: "",
   customerId: "",
@@ -37,22 +38,24 @@ const uniqueSlice = createSlice({
   reducers: {
     clearToken: (state) => {
       state.token = "";
+      state.sessionReady = false;
     },
     clearUserData: (state) => {
       state.userData = {};
       state.userRoles = [];
+      state.sessionReady = false;
     },
     addUserData: (state, action) => {
       state.userData = action.payload;
+      state.sessionReady = true;
+    },
+    // /auth/me finished without a profile (offline, token already rejected):
+    // stop waiting; the request layer handles a dead session.
+    markSessionChecked: (state) => {
+      state.sessionReady = true;
     },
     addToken: (state, action) => {
       state.token = action.payload;
-    },
-    addEmail: (state, action) => {
-      state.email = action.payload;
-    },
-    addPassword: (state, action) => {
-      state.password = action.payload;
     },
     addEditableRoleData: (state, action) => {
       state.editRoleData = action.payload;
@@ -77,8 +80,7 @@ export const {
   clearUserData,
   addUserData,
   addToken,
-  addEmail,
-  addPassword,
+  markSessionChecked,
   addEditableRoleData,
   addCompanyId,
   addCustomerId,
@@ -88,9 +90,8 @@ export const {
 
 export const showUserData = (state) => state.unique.userData;
 export const showToken = (state) => state.unique.token;
-export const showEmail = (state) => state.unique.email;
+export const showSessionReady = (state) => state.unique.sessionReady;
 export const showEditableRoleData = (state) => state.unique.editRoleData;
-export const showPassword = (state) => state.unique.password;
 export const showCompanyId = (state) => state.unique.companyId;
 export const showCustomerId = (state) => state.unique.customerId;
 export const showStaffId = (state) => state.unique.staffId;

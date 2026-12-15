@@ -12,7 +12,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { setupErpInterceptors } from "api/erpClient";
 import ToastWrapper from "./components/ToastWrapper";
 import { useDispatch, useSelector } from "react-redux";
-import { showToken, showUserData } from "store/slices/uniqueSlice";
+import { showToken, showUserData, showSessionReady } from "store/slices/uniqueSlice";
 import { updateNavigation, refreshSession } from "store/slices/authSlice";
 import { generateColorRamp, DEFAULT_THEME_COLOR } from "global/colorRamp";
 const Login = lazy(() => import("pages/Auth/Login"));
@@ -215,8 +215,12 @@ const DebitNoteDetail = lazy(() => import("pages/Purchases/DebitNotes/DebitNoteD
 const RequireAuth = () => {
   const token = useSelector(showToken);
   const userData = useSelector(showUserData);
+  const sessionReady = useSelector(showSessionReady);
   const { pathname } = useLocation();
   if (!token) return <Navigate to="/" replace />;
+  // Profile and permissions are not stored in the browser: wait for them
+  // (login or /auth/me) before drawing any signed-in page.
+  if (!sessionReady) return <LoaderContainer />;
   if (userData?.setupCompleted === false && pathname !== "/setup") return <Navigate to="/setup" replace />;
   return <Outlet />;
 };

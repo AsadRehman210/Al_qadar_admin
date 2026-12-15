@@ -61,18 +61,28 @@ const encryptor = encryptTransform({
   },
 });
 
-// Persist configuration with encryption transform
-const persistConfig = {
-  key: "root",
+// Nothing but the login token is kept in the browser (so a refresh doesn't
+// sign the user out). Profile, permissions, company details and every list
+// come from the API each time — they are never read back from storage.
+const authPersistConfig = {
+  key: "auth",
   storage,
-  whitelist: ["unique"], // Only persist the 'unique' slice
-  transforms: [encryptor], // Add the encryption transform here
+  whitelist: ["token"],
+  transforms: [encryptor],
 };
+
+// Older versions saved the whole 'unique' slice (profile, permissions,
+// remembered email and password) under "persist:root". Drop it.
+try {
+  localStorage.removeItem("persist:root");
+} catch {
+  // storage unavailable — nothing to clean up
+}
 
 // Combine reducers
 const rootReducer = combineReducers({
   auth: authSlice,
-  unique: uniqueSlice,
+  unique: persistReducer(authPersistConfig, uniqueSlice),
   header: headerSlice,
   employee: employeeSlice,
   attendance: attendanceSlice,
@@ -120,12 +130,9 @@ const rootReducer = combineReducers({
   erpUser: erpUserSlice,
 });
 
-// Wrap rootReducer with persistReducer
-const persistedReducer = persistReducer(persistConfig, rootReducer);
-
 // Configure the store
 const store = configureStore({
-  reducer: persistedReducer,
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: false, // Disable serializable checks for redux-persist
