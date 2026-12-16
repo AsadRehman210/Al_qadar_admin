@@ -379,5 +379,6 @@
   "receipt_amount": "المبلغ المستلم",
   "record_receipt": "تسجيل الدفعة",
   "receipt_amount_required": "أدخل المبلغ المستلم.",
-  "receipt_saved": "تم تسجيل الدفعة"
+  "receipt_saved": "تم تسجيل الدفعة",
+  "import_opening_hint": "يسجّل الاستيراد الأصول الحالية بقيمتها الدفترية الحالية (قيد افتتاحي)."
 }
