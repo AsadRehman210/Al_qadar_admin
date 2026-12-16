@@ -111,6 +111,8 @@ const Receivable = () => {
                             <Link to={`/customers/detail/${row.customerId}`} className="hover:underline">
                               {t("finance:opening_balance", { defaultValue: row.invoiceNumber || "Opening balance" })}
                             </Link>
+                          ) : row.source === "asset_sale" ? (
+                            <Link to={`/assets/detail/${row.id}`} className="hover:underline">{row.invoiceNumber}</Link>
                           ) : (
                             <Link to={`/sales/detail/${row.id}`} className="hover:underline">{row.invoiceNumber}</Link>
                           )}

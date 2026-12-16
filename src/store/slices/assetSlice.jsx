@@ -226,6 +226,16 @@ export const postAssetAppreciation = createAsyncThunk(
   },
 );
 
+// Money received from the customer an asset was sold to on credit.
+export const addAssetDisposalReceipt = createAsyncThunk(
+  "asset/addAssetDisposalReceipt",
+  async ({ id, data }, { rejectWithValue }) => {
+    const response = await erpPost(`${erpUrls.assets}/${id}/disposal-receipts`, data);
+    if (!response?.success) return rejectWithValue(response?.message);
+    return response.result;
+  },
+);
+
 export const addAssetPayment = createAsyncThunk(
   "asset/addAssetPayment",
   async ({ id, data }, { rejectWithValue }) => {
@@ -359,6 +369,7 @@ const assetSlice = createSlice({
             postAssetDepreciation.fulfilled.type,
             postAssetAppreciation.fulfilled.type,
             addAssetPayment.fulfilled.type,
+            addAssetDisposalReceipt.fulfilled.type,
             reverseAssetPayment.fulfilled.type,
             voidAsset.fulfilled.type,
           ].includes(action.type),

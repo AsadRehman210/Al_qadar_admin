@@ -368,5 +368,16 @@
   "sale_vat_percent": "نسبة ضريبة القيمة المضافة على البيع",
   "sale_vat": "ضريبة المخرجات",
   "void_purchase_prompt": "لماذا يتم إلغاء هذه المشتريات؟ (سيُعكس قيدها وتُحذف الأصول التي أنشأتها.)",
-  "purchase_voided": "تم إلغاء شراء الأصول"
+  "purchase_voided": "تم إلغاء شراء الأصول",
+  "sold_on_credit": "بيع بالآجل (يدفع المشتري لاحقاً)",
+  "credit_customer": "العميل",
+  "credit_customer_required": "اختر العميل الذي اشترى الأصل بالآجل.",
+  "credit_sale": "بيع آجل",
+  "receivable_total": "المستحق على العميل",
+  "received": "المستلم",
+  "receipt_date": "تاريخ الاستلام",
+  "receipt_amount": "المبلغ المستلم",
+  "record_receipt": "تسجيل الدفعة",
+  "receipt_amount_required": "أدخل المبلغ المستلم.",
+  "receipt_saved": "تم تسجيل الدفعة"
 }

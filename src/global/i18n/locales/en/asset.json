@@ -369,5 +369,16 @@
   "sale_vat_percent": "VAT % on sale",
   "sale_vat": "Output VAT",
   "void_purchase_prompt": "Why is this purchase being voided? (Its journal is reversed and the assets it created are removed.)",
-  "purchase_voided": "Asset purchase voided"
+  "purchase_voided": "Asset purchase voided",
+  "sold_on_credit": "Sold on credit (the buyer pays later)",
+  "credit_customer": "Customer",
+  "credit_customer_required": "Choose the customer who bought the asset on credit.",
+  "credit_sale": "Sale on credit",
+  "receivable_total": "Owed by customer",
+  "received": "Received",
+  "receipt_date": "Received on",
+  "receipt_amount": "Amount received",
+  "record_receipt": "Record receipt",
+  "receipt_amount_required": "Enter the amount received.",
+  "receipt_saved": "Receipt recorded"
 }
