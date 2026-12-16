@@ -335,5 +335,21 @@
   "gross_profit": "Gross profit",
   "cf_opening_recorded": "Opening balances recorded in this period (not cash received)",
   "export_statements": "Export to Excel",
-  "print": "Print"
+  "print": "Print",
+  "ye_title": "Year-end close",
+  "ye_desc": "Moves the year's revenue and expenses into Retained Earnings with one closing entry. The Profit & Loss report still shows the year's activity; the Balance Sheet shows the result in equity.",
+  "ye_from": "First day of the year",
+  "ye_to": "Last day of the year",
+  "ye_lock_books": "Lock the books through this date",
+  "ye_revenue": "Revenue",
+  "ye_expenses": "Expenses",
+  "ye_net_profit": "Net profit",
+  "ye_close_button": "Close the year",
+  "ye_confirm": "Close {{from}} → {{to}} and move net profit {{amount}} to Retained Earnings?",
+  "ye_closed_ok": "Year closed",
+  "ye_reopen": "Reopen",
+  "ye_reopen_prompt": "Why is this year being reopened?",
+  "ye_reopened_ok": "Year reopened",
+  "ye_entry": "Closing entry",
+  "ye_none": "No year has been closed yet"
 }
