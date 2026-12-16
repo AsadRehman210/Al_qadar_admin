@@ -253,5 +253,7 @@
   "top_products_by_profit": "Top products by profit",
   "sort_qty": "Quantity",
   "sort_revenue": "Revenue",
-  "sort_profit": "Profit"
+  "sort_profit": "Profit",
+  "as_of_date": "As of",
+  "as_of_today": "Today"
 }

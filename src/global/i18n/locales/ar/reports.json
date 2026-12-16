@@ -253,5 +253,7 @@
   "top_products_by_profit": "أفضل المنتجات حسب الربح",
   "sort_qty": "الكمية",
   "sort_revenue": "الإيرادات",
-  "sort_profit": "الربح"
+  "sort_profit": "الربح",
+  "as_of_date": "حتى تاريخ",
+  "as_of_today": "اليوم"
 }
