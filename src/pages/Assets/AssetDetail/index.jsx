@@ -37,6 +37,7 @@ import {
   addAssetDocument,
   removeAssetDocument,
   disposeAsset,
+  addAssetDisposalReceipt,
   postAssetDepreciation,
   postAssetAppreciation,
   addAssetPayment,
@@ -47,7 +48,8 @@ import {
   clearCurrentAsset,
 } from "store/slices/assetSlice";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
-import { loadEmployees } from "global/dropdownLoaders";
+import { loadEmployees, makeLoader } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import {
   fetchJournalEntryById,
   showCurrentJournalEntry,
@@ -242,6 +244,15 @@ const AssetDetail = () => {
   const [payBank, setPayBank] = useState(null);
   const [maintBank, setMaintBank] = useState(null);
   const [dispBank, setDispBank] = useState(null);
+  // Sold on credit: the buyer is a customer and pays later (receipts below).
+  const [dispCustomer, setDispCustomer] = useState(null);
+  const customerLoader = useMemo(
+    () => makeLoader(erpUrls.customers, (c) => ({ value: c.id, label: c.name || c.id, id: c.id })),
+    [],
+  );
+  const [receipt, setReceipt] = useState({ date: localTodayIso(), amount: "", reference: "" });
+  const [receiptBank, setReceiptBank] = useState(null);
+  const [savingReceipt, setSavingReceipt] = useState(false);
 
   useEffect(() => {
     if (!payMethod && payMethodOpts.length) setPayMethod(payMethodOpts[0]);
@@ -497,6 +508,10 @@ const AssetDetail = () => {
       toast.error(t("asset:sale_price_required", { defaultValue: "Sale price is required when method is Sold" }));
       return;
     }
+    if (disp.onCredit && !dispCustomer?.id) {
+      toast.error(t("asset:credit_customer_required"));
+      return;
+    }
     try {
       const salePrice = parseFloat(disp.salePrice) || 0;
       await dispatch(disposeAsset({
@@ -505,12 +520,32 @@ const AssetDetail = () => {
           ...disp,
           salePrice,
           taxPercent: salePrice > 0 ? parseFloat(disp.taxPercent) || 0 : 0,
-          bankAccountId: salePrice > 0 ? dispBank?.id || undefined : undefined,
+          onCredit: Boolean(disp.onCredit) && salePrice > 0,
+          customerId: disp.onCredit ? dispCustomer?.id : undefined,
+          bankAccountId: salePrice > 0 && !disp.onCredit ? dispBank?.id || undefined : undefined,
         },
       })).unwrap();
       toast.success(t("asset:asset_disposed"));
       setShowDisposalForm(false);
     } catch (message) { toast.error(message || t("asset:action_failed")); }
+  };
+
+  const handleDisposalReceipt = async () => {
+    const amount = parseFloat(receipt.amount) || 0;
+    if (!(amount > 0)) {
+      toast.error(t("asset:receipt_amount_required"));
+      return;
+    }
+    setSavingReceipt(true);
+    try {
+      await dispatch(addAssetDisposalReceipt({
+        id,
+        data: { date: receipt.date, amount, reference: receipt.reference || undefined, bankAccountId: receiptBank?.id || undefined },
+      })).unwrap();
+      toast.success(t("asset:receipt_saved"));
+      setReceipt({ date: localTodayIso(), amount: "", reference: "" });
+    } catch (message) { toast.error(message || t("asset:action_failed")); }
+    finally { setSavingReceipt(false); }
   };
 
   const handleReversePayment = async (p) => {
@@ -1570,6 +1605,23 @@ const AssetDetail = () => {
                         classes="!h-9 !rounded-lg"
                       />
                       {(parseFloat(disp.salePrice) || 0) > 0 && (
+                        <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-white sm:col-span-2 lg:col-span-3">
+                          <input type="checkbox" checked={Boolean(disp.onCredit)}
+                            onChange={(e) => setDisp((p) => ({ ...p, onCredit: e.target.checked }))} />
+                          {t("asset:sold_on_credit")}
+                        </label>
+                      )}
+                      {(parseFloat(disp.salePrice) || 0) > 0 && disp.onCredit && (
+                        <ApiSelectDropdown
+                          label={t("asset:credit_customer")}
+                          labelClass="!text-xs"
+                          loadOptions={customerLoader}
+                          selected={dispCustomer || {}}
+                          setSelected={setDispCustomer}
+                          classes="!h-9 !rounded-lg"
+                        />
+                      )}
+                      {(parseFloat(disp.salePrice) || 0) > 0 && !disp.onCredit && (
                         <BankAccountSelect value={dispBank} onChange={setDispBank} />
                       )}
                       <FormTextarea
@@ -1613,6 +1665,37 @@ const AssetDetail = () => {
                       <p className="text-xs text-slate-500 mb-1">{t("asset:disposal_reason")}</p>
                       <p className="text-sm text-slate-700 dark:text-white">{asset.disposal.reason}</p>
                     </div>
+                    {(asset.disposal.receivable || 0) > 0 && (
+                      <div className="p-5 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/5 space-y-4">
+                        <h4 className="font-semibold text-slate-700 dark:text-white">{t("asset:credit_sale")}</h4>
+                        <div className="grid grid-cols-3 gap-3 text-sm">
+                          <div><p className="text-xs text-slate-500">{t("asset:receivable_total")}</p><p className="font-semibold">{fmt(asset.disposal.receivable, asset.currency)}</p></div>
+                          <div><p className="text-xs text-slate-500">{t("asset:received")}</p><p className="font-semibold">{fmt(asset.disposal.receivedAmount, asset.currency)}</p></div>
+                          <div><p className="text-xs text-slate-500">{t("asset:balance_due")}</p><p className="font-semibold text-amber-700">{fmt(asset.disposal.balanceDue, asset.currency)}</p></div>
+                        </div>
+                        {(asset.disposal.receipts || []).length > 0 && (
+                          <ul className="text-sm divide-y divide-amber-100 dark:divide-white/10">
+                            {asset.disposal.receipts.map((r) => (
+                              <li key={r.id} className="py-1.5 flex justify-between">
+                                <span>{fmtDate(r.date)}{r.reference ? ` · ${r.reference}` : ""}</span>
+                                <span className="font-semibold">{fmt(r.amount, asset.currency)}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {(asset.disposal.balanceDue || 0) > 0 && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                            <FormInput label={t("asset:receipt_date")} labelClass="!text-xs" type="date" max={todayStr}
+                              value={receipt.date} onValueChange={(v) => setReceipt((p) => ({ ...p, date: v }))} inputClass="!h-9 !rounded-lg" />
+                            <FormInput label={t("asset:receipt_amount")} labelClass="!text-xs" type="number" decimal min={0} decimalPlaces={3} maxLength={10}
+                              value={receipt.amount} onValueChange={(v) => setReceipt((p) => ({ ...p, amount: v }))} inputClass="!h-9 !rounded-lg" />
+                            <BankAccountSelect value={receiptBank} onChange={setReceiptBank} />
+                            <Button type="button" title={t("asset:record_receipt")} onClick={handleDisposalReceipt} disabled={savingReceipt}
+                              className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-teal-500" />
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {/* Real posted Journal Entry — see asset-service.ts::dispose */}
                     {asset.disposal.journalEntryId && (
                       <div>

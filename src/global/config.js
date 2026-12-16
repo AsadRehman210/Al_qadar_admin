@@ -71,6 +71,7 @@ export const erpUrls = {
   bankAccounts: "/finance/bank-account",
   incomeEntries: "/finance/income-entry",
   vatSettlements: "/finance/vat-settlement",
+  yearEndClose: "/finance/year-end-close",
   businessExpenses: "/finance/business-expense",
   bankStatementLines: "/finance/bank-statement-line",
   reconciliationSessions: "/finance/reconciliation-session",

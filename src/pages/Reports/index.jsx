@@ -226,18 +226,21 @@ const AgingReport = () => {
   const payables = useSelector(showPayables);
   const payablesLoading = useSelector(showPayablesLoading);
   const [typeFilter, setTypeFilter] = useState(agingReportTypeOptions[0].id);
+  // Blank = today. A past day shows what was owed (and how old it was) then.
+  const [asOf, setAsOf] = useState("");
 
   useEffect(() => {
     // Every open row — a fixed page size silently left the rest out.
-    dispatch(fetchReceivables({ limit: "all" }));
-    dispatch(fetchPayables({ limit: "all" }));
-  }, [dispatch]);
+    const params = { limit: "all", asOf: asOf || undefined };
+    dispatch(fetchReceivables(params));
+    dispatch(fetchPayables(params));
+  }, [dispatch, asOf]);
 
   const rows = typeFilter === "AR" ? receivables : payables;
   const loading = typeFilter === "AR" ? receivablesLoading : payablesLoading;
 
   const ageRows = useMemo(() => {
-    const now = new Date();
+    const now = asOf ? new Date(`${asOf}T23:59:59`) : new Date();
     return rows
       .filter((r) => (r.balanceDue || 0) > 0)
       .map((r) => {
@@ -246,7 +249,7 @@ const AgingReport = () => {
         const days = Math.max(0, Math.floor((now - new Date(since)) / 86400000));
         return { ...r, since, days, bucket: agingBucketOf(days) };
       });
-  }, [rows]);
+  }, [rows, asOf]);
 
   const bucketTotals = agingBucketLabels.map((b) => ({
     label: b,
@@ -263,6 +266,15 @@ const AgingReport = () => {
     <div className="space-y-6">
       <div className="flex items-center gap-4 mb-2">
         <h4 className="font-semibold text-slate-900 dark:text-white">{t("reports:aging_report")}</h4>
+        <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-white/60">
+          {t("reports:as_of_date")}
+          <DateField value={asOf} max={localTodayIso()} onChange={(e) => setAsOf(e.target.value)} className={inputCls} />
+          {asOf && (
+            <button type="button" onClick={() => setAsOf("")} className="text-xs text-teal-600 hover:underline">
+              {t("reports:as_of_today")}
+            </button>
+          )}
+        </label>
         <div className="flex rounded-xl border border-slate-200 dark:border-white/20 overflow-hidden">
           {agingReportTypeOptions.map((opt) => (
             <button key={opt.id} onClick={() => setTypeFilter(opt.id)} className={`px-4 py-1.5 text-sm font-medium transition-colors ${typeFilter === opt.id ? "bg-[var(--color-teal-500)] text-white" : "bg-white dark:bg-white/10 text-slate-600 dark:text-white/60 hover:bg-slate-50"}`}>

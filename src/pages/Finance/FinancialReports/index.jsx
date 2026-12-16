@@ -1,5 +1,5 @@
 import { localTodayIso } from "global/today";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
@@ -31,6 +31,7 @@ import {
 import FinancePage from "../FinancePage";
 import { SkeletonDetail } from "components/Skeleton";
 import TableState from "components/TableState";
+import YearEndClosePanel from "./YearEndClosePanel";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
@@ -105,12 +106,16 @@ const FinancialReports = () => {
   const budgetYearOpts = [currentYear + 1, currentYear, currentYear - 1, currentYear - 2].map((y) => ({ id: String(y), title: fiscalYearLabel(y, fyStartMonth) }));
   const fiscalMonthLabels = rotateMonths(monthShortLabels, fyStartMonth);
 
-  useEffect(() => {
+  const loadReports = useCallback(() => {
     dispatch(fetchTrialBalance({ fromDate, toDate }));
     dispatch(fetchProfitAndLoss({ fromDate, toDate }));
     dispatch(fetchBalanceSheet({ asOfDate: toDate }));
     dispatch(fetchCashFlow({ fromDate, toDate }));
   }, [dispatch, fromDate, toDate]);
+
+  useEffect(() => {
+    loadReports();
+  }, [loadReports]);
 
   useEffect(() => {
     dispatch(fetchBudgetVsActual({ year: budgetYear }));
@@ -497,6 +502,7 @@ const FinancialReports = () => {
               </TabPanel>
             </TabPanels>
           </TabGroup>
+          <YearEndClosePanel firstOfYear={firstOfYear} onChanged={loadReports} />
         </>
       )}
     </FinancePage>
