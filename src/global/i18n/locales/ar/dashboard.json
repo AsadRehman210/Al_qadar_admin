@@ -5,7 +5,7 @@
   "absent_today": "الغائبون اليوم",
   "on_leave_today": "في إجازة اليوم",
   "not_marked_today": "لم يُسجَّل اليوم",
-  "attendance_not_marked_hint": "لم يتم تسجيل الحضور بعد",
+  "attendance_not_marked_hint": "مطلوب حضورهم اليوم ولم يُسجَّل حضورهم بعد (باستثناء أيام الراحة والعطلات)",
   "total_products": "إجمالي المنتجات",
   "total_variants": "إجمالي المتغيرات",
   "low_out_of_stock": "منخفض / نافد المخزون",
@@ -172,5 +172,7 @@
   "finance_section": "المالية",
   "people_section": "الموظفون",
   "inventory_section": "المخزون والمبيعات",
-  "other_label": "أخرى"
+  "other_label": "أخرى",
+  "half_day": "نصف يوم",
+  "incl_half_day": "منها {{count}} نصف يوم"
 }

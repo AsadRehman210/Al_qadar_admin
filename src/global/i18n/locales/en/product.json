@@ -224,5 +224,7 @@
   "stock_on_hand": "On hand",
   "stock_reserved": "Reserved",
   "stock_available": "Available",
-  "stock_min": "Min qty"
+  "stock_min": "Min qty",
+  "count_add_item": "Add an item not listed",
+  "count_add_item_hint": "Search a product or SKU — it starts from 0 in this warehouse"
 }

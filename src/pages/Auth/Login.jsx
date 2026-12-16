@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet";
 import Button from "components/Button";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   showStatus,
@@ -10,27 +10,17 @@ import {
   setStatus,
   showBranding,
 } from "store/slices/authSlice";
-import {
-  addPassword,
-  addEmail,
-  showPassword,
-  showEmail,
-  clearUserData,
-} from "store/slices/uniqueSlice";
+import { clearUserData } from "store/slices/uniqueSlice";
 import { toast } from "react-toastify";
 import { useForm } from "react-hook-form";
 import FormInput from "components/FormInput";
-import Checkboxes from "components/Checkboxes";
 import { LogoFull } from "assets";
 import ImageWithFallback from "components/ImageWithFallback";
 import "./Login.css";
 
 const Login = () => {
   const { t } = useTranslation();
-  const [enabled, setEnabled] = useState(false);
   const [loginError, setLoginError] = useState("");
-  const email = useSelector(showEmail);
-  const password = useSelector(showPassword);
   const status = useSelector(showStatus);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -40,35 +30,16 @@ const Login = () => {
     register,
     handleSubmit,
     getValues,
-    setValue,
-    trigger,
     formState: { errors, isValid },
   } = useForm({
     mode: "onChange",
   });
-  useEffect(() => {
-    if (email) {
-      setEnabled(true);
-      setValue("email", email);
-      setValue("password", password);
-      trigger("email");
-      trigger("password");
-    }
-  }, []);
-
   const handleLogin = async (field) => {
     setLoginError("");
     const password = field.password?.trim?.() ?? "";
     dispatch(clearUserData());
     try {
       await dispatch(loginErp({ email: field.email, password })).unwrap();
-      if (enabled) {
-        dispatch(addPassword(password));
-        dispatch(addEmail(field.email));
-      } else {
-        dispatch(addPassword(""));
-        dispatch(addEmail(""));
-      }
       toast.success("Login successful.");
       navigate("/dashboard");
       dispatch(setStatus(false));
@@ -142,16 +113,7 @@ const Login = () => {
                 inputClass="!bg-white/10 !border-white/20 !text-white placeholder:!text-white/50 focus:!border-teal-400"
               />
               <div className="login-options">
-                <div className="flex flex-row flex-wrap items-center justify-between gap-3 w-full">
-                  <div className="shrink-0">
-                    <Checkboxes
-                      label={t("Keep me logged in") || "Remember me"}
-                      enabled={enabled}
-                      onChange={setEnabled}
-                      checkClass="bg-[var(--color-teal-500)]"
-                      labelClass="!text-white/90"
-                    />
-                  </div>
+                <div className="flex flex-row flex-wrap items-center justify-end gap-3 w-full">
                   <Link
                     to="/forget-password"
                     className="login-forgot-link shrink-0"

@@ -333,5 +333,7 @@
   "bs_not_balanced": "Assets don't equal Liabilities + Equity — please report this.",
   "cost_of_sales": "Cost of sales",
   "gross_profit": "Gross profit",
-  "cf_opening_recorded": "Opening balances recorded in this period (not cash received)"
+  "cf_opening_recorded": "Opening balances recorded in this period (not cash received)",
+  "export_statements": "Export to Excel",
+  "print": "Print"
 }

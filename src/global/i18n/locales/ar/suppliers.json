@@ -103,5 +103,7 @@
   "record_opening_payment": "دفع الرصيد الافتتاحي",
   "opening_payment_remaining_hint": "الرصيد الافتتاحي المتبقي: {{amount}} ر.س",
   "opening_payment_amount_required": "أدخل مبلغ دفع أكبر من صفر.",
-  "opening_payment_recorded": "تم تسجيل دفع الرصيد الافتتاحي."
+  "opening_payment_recorded": "تم تسجيل دفع الرصيد الافتتاحي.",
+  "opening_balance_date": "تاريخ الرصيد الافتتاحي",
+  "opening_balance_date_hint": "اليوم الذي استحق فيه هذا الرصيد. يحتسب تقادم الذمم من هذا التاريخ؛ اتركه فارغاً للاحتساب من تاريخ إنشاء السجل."
 }

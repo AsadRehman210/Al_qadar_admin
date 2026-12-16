@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 import Button from "components/Button";
+import ExportButton from "components/ExportButton";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { IoAdd } from "react-icons/io5";
 import { LuCalendarPlus } from "react-icons/lu";
 import { useNavigate } from "react-router";
@@ -77,6 +80,34 @@ const LeaveManagement = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
+            {checkRoleAuth(view_leave) && (
+              <ExportButton
+                filename="leaves.xlsx"
+                className="!w-auto !rounded-lg !h-11"
+                fetchData={() =>
+                  erpGet(`${erpUrls.leaves}?${buildQuery({
+                    page: 1,
+                    limit: 0,
+                    search: filters.search || undefined,
+                    status: filters.filterStatus || undefined,
+                    leaveTypeId: filters.filterType || undefined,
+                    departmentId: filters.filterDept || undefined,
+                  })}`).then((res) => (res?.success ? res.result || [] : []))
+                }
+                columns={[
+                  { label: t("reports:hr_leave_no"), value: (l) => l.leaveNumber || "" },
+                  { label: t("reports:hr_emp_code"), value: (l) => l.employeeCode || "" },
+                  { label: t("reports:hr_employee"), value: (l) => l.employeeName || "" },
+                  { label: t("reports:hr_department"), value: (l) => (typeof l.department === "string" ? l.department : l.department?.name) || "" },
+                  { label: t("reports:hr_leave_type"), value: (l) => l.leaveTypeName || "" },
+                  { label: t("reports:from"), value: (l) => (l.fromDate ? String(l.fromDate).slice(0, 10) : "") },
+                  { label: t("reports:to"), value: (l) => (l.toDate ? String(l.toDate).slice(0, 10) : "") },
+                  { label: t("reports:hr_leave_days"), value: (l) => l.days ?? "" },
+                  { label: t("reports:status"), value: (l) => l.status || "" },
+                  { label: t("reports:hr_reason"), value: (l) => l.reason || "" },
+                ]}
+              />
+            )}
             {checkRoleAuth(view_leave_type) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white hover:!bg-slate-50"

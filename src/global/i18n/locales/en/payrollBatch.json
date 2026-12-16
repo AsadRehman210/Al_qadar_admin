@@ -276,5 +276,7 @@
   "report_by_employee_hint": "Each employee's totals for the period — pick January to this month for year-to-date earnings, tax and PF withheld.",
   "report_months": "Months",
   "no_department": "No department",
-  "view_reports": "Payroll reports"
+  "view_reports": "Payroll reports",
+  "hra_col": "HRA",
+  "pf_col": "PF"
 }

@@ -213,6 +213,15 @@ const SupplierForm = ({ existing }) => {
               ? t("suppliers:opening_balance_locked_hint")
               : t("suppliers:opening_balance_hint")}
           </p>
+          <FormInput
+            label={t("suppliers:opening_balance_date")}
+            labelClass="text-sm text-linkText font-medium"
+            type="date"
+            name="openingBalanceDate"
+            register={register}
+            errors={errors}
+          />
+          <p className="text-xs text-slate-500 dark:text-white/50 mt-1.5">{t("suppliers:opening_balance_date_hint")}</p>
         </div>
 
         {supplierType === "Company" && (

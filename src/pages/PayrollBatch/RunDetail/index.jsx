@@ -409,7 +409,7 @@ const RunDetail = () => {
                 <table className="w-full text-sm min-w-[1200px] whitespace-nowrap">
                   <thead>
                     <tr className="bg-[var(--color-teal-500)]">
-                      {[t("payroll:employee"), t("payroll:basic"), "HRA", t("payroll:allowances"), t("payroll:ot_hours_col"), t("payroll:ot_rate_col"), t("payroll:ot_amount_col"), t("payroll:bonus_col", { currency }), t("payroll:gross"), "PF", t("payroll:loan_ded"), t("payroll:tax"), t("payroll:absence_late_col", "Absence / Late"), t("payroll:net_pay"), t("payroll:payment_status"), ""].map((h) => (
+                      {[t("payroll:employee"), t("payroll:basic"), t("payroll:hra_col"), t("payroll:allowances"), t("payroll:ot_hours_col"), t("payroll:ot_rate_col"), t("payroll:ot_amount_col"), t("payroll:bonus_col", { currency }), t("payroll:gross"), t("payroll:pf_col"), t("payroll:loan_ded"), t("payroll:tax"), t("payroll:absence_late_col", "Absence / Late"), t("payroll:net_pay"), t("payroll:payment_status"), ""].map((h) => (
                         <th key={h} className="px-3 py-3 text-start font-semibold text-white/90 text-xs whitespace-nowrap first:pl-5">{h}</th>
                       ))}
                     </tr>
@@ -599,7 +599,7 @@ const RunDetail = () => {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 {[
                   { label: t("payroll:basic"), value: lines.reduce((s, e) => s + (e.basic || 0), 0), cls: "text-teal-600" },
-                  { label: "HRA", value: lines.reduce((s, e) => s + (e.hra || 0), 0), cls: "text-teal-500" },
+                  { label: t("payroll:slip_hra"), value: lines.reduce((s, e) => s + (e.hra || 0), 0), cls: "text-teal-500" },
                   { label: t("payroll:medical"), value: lines.reduce((s, e) => s + (e.medical || 0), 0), cls: "text-teal-400" },
                   { label: t("payroll:transport"), value: lines.reduce((s, e) => s + (e.transport || 0), 0), cls: "text-teal-400" },
                   { label: t("payroll:food"), value: lines.reduce((s, e) => s + (e.food || 0), 0), cls: "text-teal-400" },
