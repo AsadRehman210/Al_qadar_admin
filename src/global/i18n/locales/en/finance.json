@@ -21,7 +21,7 @@
   "reference": "Reference",
   "source": "Source",
   "journal_title": "Journal entries",
-  "journal_desc": "Manual journal vouchers and adjustments.",
+  "journal_desc": "Automatically posted journal entries and their reversals.",
   "journal_no": "Journal no.",
   "memo": "Memo",
   "posted": "Posted",
