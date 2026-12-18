@@ -67,7 +67,7 @@ const YearEndClosePanel = ({ firstOfYear, onChanged }) => {
 
   const submit = async () => {
     if (!preview) return;
-    if (!window.confirm(t("finance:ye_confirm", { from: fromDate, to: toDate, amount: formatAmount(preview.netProfit) }))) return;
+    if (!window.confirm(t("finance:ye_confirm", { from: fromDate, to: toDate, amount: formatAmount(preview.retainedChange ?? preview.netProfit) }))) return;
     setSaving(true);
     const res = await erpPost(erpUrls.yearEndClose, { fromDate, toDate, lockBooks });
     setSaving(false);
@@ -112,10 +112,11 @@ const YearEndClosePanel = ({ firstOfYear, onChanged }) => {
           {previewError ? (
             <p className="text-sm text-amber-700 dark:text-amber-300">{previewError}</p>
           ) : preview ? (
-            <dl className="grid sm:grid-cols-3 gap-3 text-sm">
+            <dl className={`grid gap-3 text-sm ${preview.drawings ? "sm:grid-cols-4" : "sm:grid-cols-3"}`}>
               <div><dt className="text-slate-500">{t("finance:ye_revenue")}</dt><dd className="font-semibold tabular-nums">{formatAmount(preview.totalRevenue)}</dd></div>
               <div><dt className="text-slate-500">{t("finance:ye_expenses")}</dt><dd className="font-semibold tabular-nums">{formatAmount(preview.totalExpenses)}</dd></div>
               <div><dt className="text-slate-500">{t("finance:ye_net_profit")}</dt><dd className="font-bold tabular-nums text-emerald-600">{formatAmount(preview.netProfit)}</dd></div>
+              {preview.drawings ? <div><dt className="text-slate-500">{t("finance:ye_drawings")}</dt><dd className="font-semibold tabular-nums">{formatAmount(preview.drawings)}</dd></div> : null}
             </dl>
           ) : null}
 

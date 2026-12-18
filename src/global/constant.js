@@ -2679,10 +2679,14 @@ export const bankAccountTypeOptions = [
 ];
 
 export const bankTxTypeOptions = [
-  { id: "deposit", title: "finance:tx_deposit" },
-  { id: "withdrawal", title: "finance:tx_withdrawal" },
-  { id: "bank_charge", title: "finance:tx_bank_charge" },
   { id: "transfer", title: "finance:tx_transfer" },
+  { id: "bank_charge", title: "finance:tx_bank_charge" },
+  { id: "interest_received", title: "finance:tx_interest_received" },
+  { id: "capital_in", title: "finance:tx_capital_in" },
+  { id: "owner_drawings", title: "finance:tx_owner_drawings" },
+  { id: "loan_received", title: "finance:tx_loan_received" },
+  { id: "loan_repaid", title: "finance:tx_loan_repaid" },
+  { id: "loan_interest", title: "finance:tx_loan_interest" },
 ];
 
 export const financeJournalStatusBadge = {

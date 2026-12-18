@@ -10,7 +10,7 @@ import Button from "components/Button";
 import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
-import { loadCoaAccounts, loadBankAccounts, bankAccountById } from "global/dropdownLoaders";
+import { loadBankAccounts, bankAccountById } from "global/dropdownLoaders";
 import { formatAmount } from "global/helper";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
@@ -20,10 +20,12 @@ import { postBankEntry } from "store/slices/financeSlice";
 
 const { add_finance_bank } = alqadar_role_ids;
 
-// A bank entry is a manual journal entry between the bank/cash account and a
-// contra account the user picks — it always posts through the same
-// createJournalEntry engine, so once posted it's part of the permanent
-// ledger, not an editable record of its own.
+// A bank entry is NOT a free-form journal: the user never picks a ledger
+// account. Every type has a fixed other side set by the server (transfer goes
+// to another bank/cash account; the rest to a fixed account, shown as a hint).
+// Revenue/expense with documents go through Income and Business Expense.
+// Posted through the same createJournalEntry engine, so once posted it's part
+// of the permanent ledger, not an editable record of its own.
 const AddBankEntry = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -45,13 +47,6 @@ const AddBankEntry = () => {
 
   const [selType, setSelType] = useState(bankTxTypeOptions[0]);
 
-  // Contra account: any CoA account except this bank's own ledger account.
-  const ownChartId = account?.chartAccountId || null;
-  const contraLoader = useMemo(
-    () => loadCoaAccounts(ownChartId ? { excludeId: ownChartId } : {}),
-    [ownChartId],
-  );
-  const [selContra, setSelContra] = useState(null);
   const isTransfer = selType?.id === "transfer";
   // Transfer target: any other active bank/cash account of this tenant.
   const targetLoader = useMemo(() => {
@@ -81,7 +76,7 @@ const AddBankEntry = () => {
   }, [navigate, t, accountId]);
 
   const onSubmit = async (data) => {
-    if (isTransfer ? !selTarget?.id : !selContra?.id) {
+    if (isTransfer && !selTarget?.id) {
       toast.error(t("finance:err_select_contra"));
       return;
     }
@@ -94,7 +89,7 @@ const AddBankEntry = () => {
             date: data.date,
             type: selType?.id,
             amount: Number(data.amount),
-            ...(isTransfer ? { targetBankAccountId: selTarget.id } : { contraAccountId: selContra.id }),
+            ...(isTransfer ? { targetBankAccountId: selTarget.id } : {}),
             description: data.description,
             reference: data.reference,
           },
@@ -176,17 +171,7 @@ const AddBankEntry = () => {
                 classes="!h-[46px] !rounded-lg"
               />
             ) : (
-              <ApiSelectDropdown
-                key="contra"
-                label={t("finance:contra_account")}
-                loadOptions={contraLoader}
-                reloadKey={ownChartId}
-                selected={selContra || {}}
-                setSelected={(v) => setSelContra(v?.id ? v : null)}
-                hideClear
-                placeholder={t("finance:select_contra_account")}
-                classes="!h-[46px] !rounded-lg"
-              />
+              <p className="self-end pb-3 text-sm text-mutedForeground">{t(`finance:txhint_${selType?.id}`)}</p>
             )}
             <div className="md:col-span-2">
               <FormInput label={t("description")} name="description" maxLength={500} register={register} errors={errors} required={!isTransfer} />
