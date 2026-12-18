@@ -1177,7 +1177,11 @@ export const onboardingProgressOf = (o) => {
   return {
     done,
     total: tasks.length,
-    pct: tasks.length ? Math.round((done / tasks.length) * 100) : 0,
+    // An onboarding is complete when every REQUIRED task is done, so the bar
+    // follows the required tasks (optional ones only count when there are none).
+    pct: required.length
+      ? Math.round((required.filter((t) => t.done).length / required.length) * 100)
+      : tasks.length ? Math.round((done / tasks.length) * 100) : 0,
     requiredDone: required.filter((t) => t.done).length,
     requiredTotal: required.length,
     optionalDone: optional.filter((t) => t.done).length,

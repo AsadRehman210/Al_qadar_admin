@@ -44,8 +44,14 @@ const TaskTemplateForm = ({ existing, onDone }) => {
       return;
     }
     const payload = { label: data.label, category: selCategory.id, required: data.required === true || data.required === "on" };
-    if (existing) await dispatch(updateOnboardingTemplate({ id: existing.id, data: payload }));
-    else await dispatch(createOnboardingTemplate(payload));
+    try {
+      if (existing) await dispatch(updateOnboardingTemplate({ id: existing.id, data: payload })).unwrap();
+      else await dispatch(createOnboardingTemplate(payload)).unwrap();
+    } catch (err) {
+      // Keep the form open so nothing typed is lost.
+      toast.error(typeof err === "string" && err ? err : t("hrhub:task_save_failed", { defaultValue: "Could not save the task." }));
+      return;
+    }
     onDone?.();
   };
 
@@ -195,13 +201,13 @@ const TaskTemplates = () => {
                         {checkRoleAuth(edit_onboarding_template) ? (
                           <button
                             type="button"
-                            onClick={() => dispatch(updateOnboardingTemplate({ id: tpl.id, data: { active: !tpl.active } }))}
-                            className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${tpl.active ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50"}`}
+                            onClick={() => dispatch(updateOnboardingTemplate({ id: tpl.id, data: { active: !tpl.active } })).unwrap().catch((err) => toast.error(typeof err === "string" && err ? err : t("hrhub:task_save_failed", { defaultValue: "Could not save the task." })))}
+                            className={`px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${tpl.active ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50"}`}
                           >
                             {tpl.active ? t("active") : t("inactive")}
                           </button>
                         ) : (
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${tpl.active ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50"}`}>
+                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${tpl.active ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50"}`}>
                             {tpl.active ? t("active") : t("inactive")}
                           </span>
                         )}

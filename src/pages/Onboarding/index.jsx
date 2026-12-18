@@ -48,6 +48,7 @@ const FILTERS = [
 ];
 
 const joiningBadge = (t, joiningDate) => {
+  if (!joiningDate) return "—"; // no joining date recorded: nothing to count from
   const diff = dayjs(joiningDate).startOf("day").diff(dayjs().startOf("day"), "day");
   if (diff === 0) return t("hrhub:joins_today");
   if (diff > 0) return t("hrhub:joins_in_days", { count: diff });
