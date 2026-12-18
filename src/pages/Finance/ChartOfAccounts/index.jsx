@@ -30,6 +30,8 @@ const SUB_TYPE_LABELS = {
   ...Object.fromEntries(coaAccountSubTypeOptions.map((o) => [o.id, o.title])),
   // System accounts use this spelling; same meaning as "cogs".
   cost_of_goods_sold: "Cost of Goods Sold",
+  owner_capital: "Owner's Capital",
+  owner_drawings: "Owner's Drawings",
 };
 
 const ChartOfAccounts = () => {
