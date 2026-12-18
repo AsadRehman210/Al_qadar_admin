@@ -72,7 +72,7 @@ import {
 } from "store/slices/analyticsSlice";
 import { SkeletonCards, SkeletonChart, SkeletonList } from "components/Skeleton";
 
-const { view_dashboard } = alqadar_role_ids;
+const { view_dashboard, view_analytics_hr, view_analytics_inventory, view_analytics_sales } = alqadar_role_ids;
 
 const COLORS = ["#14b8a6", "#3b82f6", "#f59e0b", "#8b5cf6", "#ec4899", "#22c55e", "#06b6d4", "#ef4444"];
 const GRID = "rgba(148, 163, 184, 0.25)";
@@ -227,6 +227,11 @@ const Dashboard = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const isViewDashboard = checkRoleAuth(view_dashboard);
+  // The numbers come from three analytics areas, each with its own permission.
+  // A section the role cannot read is hidden — never shown as misleading zeros.
+  const canHr = checkRoleAuth(view_analytics_hr);
+  const canInventory = checkRoleAuth(view_analytics_inventory);
+  const canSales = checkRoleAuth(view_analytics_sales);
   const userStatus = useSelector(showUserStatus);
   const userData = useSelector(showUserData);
   usePageReset();
@@ -266,15 +271,21 @@ const Dashboard = () => {
     if (!isViewDashboard || userStatus) return;
     // The Reports page shares these slices with its own date range / limit,
     // so the Dashboard always refetches its own (all-time) view on mount.
-    dispatch(fetchHrOverview());
-    dispatch(fetchAttendanceTrend({ days: 14 }));
-    dispatch(fetchInventoryOverview());
-    dispatch(fetchExpiryBuckets());
-    dispatch(fetchSalesOverview());
-    dispatch(fetchProfitTrend({ months: 12 }));
-    dispatch(fetchTopProducts({ limit: 5 }));
-    dispatch(fetchBusinessSummary({ months: 12 }));
-  }, [dispatch, isViewDashboard, userStatus]);
+    if (canHr) {
+      dispatch(fetchHrOverview());
+      dispatch(fetchAttendanceTrend({ days: 14 }));
+    }
+    if (canInventory) {
+      dispatch(fetchInventoryOverview());
+      dispatch(fetchExpiryBuckets());
+    }
+    if (canSales) {
+      dispatch(fetchSalesOverview());
+      dispatch(fetchProfitTrend({ months: 12 }));
+      dispatch(fetchTopProducts({ limit: 5 }));
+      dispatch(fetchBusinessSummary({ months: 12 }));
+    }
+  }, [dispatch, isViewDashboard, userStatus, canHr, canInventory, canSales]);
 
   if (userStatus) {
     return null;
@@ -332,6 +343,13 @@ const Dashboard = () => {
         </div>
 
         {/* Finance — cash position, AR/AP, this month vs last month */}
+        {!canHr && !canInventory && !canSales && (
+          <p className="text-sm text-slate-500 dark:text-white/60 py-10 text-center">
+            {t("dashboard:no_analytics_access", { defaultValue: "Your role can open the dashboard but has no analytics permission (HR, Inventory or Sales), so there is nothing to show here yet." })}
+          </p>
+        )}
+        {canSales && (
+        <>
         <SectionTitle>{t("dashboard:finance_section")}</SectionTitle>
         {businessPending && salesPending ? (
           <SkeletonCards count={5} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
@@ -443,7 +461,12 @@ const Dashboard = () => {
           )}
         </div>
 
+        </>
+        )}
+
         {/* People */}
+        {canHr && (
+        <>
         <SectionTitle>{t("dashboard:people_section")}</SectionTitle>
         {hrPending ? (
           <SkeletonCards count={5} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
@@ -520,12 +543,19 @@ const Dashboard = () => {
           )}
         </div>
 
+        </>
+        )}
+
         {/* Inventory & sales */}
+        {(canInventory || canSales) && (
+        <>
         <SectionTitle>{t("dashboard:inventory_section")}</SectionTitle>
         {inventoryPending && salesPending ? (
           <SkeletonCards count={5} columns="grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" />
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            {canInventory && (
+            <>
             <KpiCard
               icon={FiPackage}
               label={t("dashboard:total_products")}
@@ -546,6 +576,10 @@ const Dashboard = () => {
               color={(inventory?.outOfStockCount || 0) > 0 ? "red" : "amber"}
               onClick={() => navigate("/reports?tab=inventory")}
             />
+            </>
+            )}
+            {canSales && (
+            <>
             <KpiCard
               icon={FiDollarSign}
               label={t("dashboard:sales_revenue")}
@@ -560,10 +594,13 @@ const Dashboard = () => {
               sub={(sales?.totalRevenue || 0) > 0 ? `${((sales.totalProfit / sales.totalRevenue) * 100).toFixed(1)}%` : null}
               color={(sales?.totalProfit || 0) < 0 ? "red" : "emerald"}
             />
+            </>
+            )}
           </div>
         )}
 
         {/* Expiry buckets — clickable, each opens a paginated drilldown popup */}
+        {canInventory && (
         <Panel title={t("dashboard:expiry_overview")}>
           {expiryLoading && !expiry ? (
             <SkeletonCards count={4} />
@@ -590,10 +627,11 @@ const Dashboard = () => {
             </div>
           )}
         </Panel>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Inventory by category — top 8 as horizontal bars (readable names) */}
-          {inventoryPending ? (
+          {!canInventory ? null : inventoryPending ? (
             <SkeletonChart height={260} />
           ) : (
             <Panel title={t("dashboard:inventory_by_category")}>
@@ -632,6 +670,7 @@ const Dashboard = () => {
           )}
 
           {/* Top selling products */}
+          {canSales && (
           <Panel
             title={t("dashboard:top_selling_products")}
             action={
@@ -679,9 +718,11 @@ const Dashboard = () => {
               </div>
             )}
           </Panel>
+          )}
         </div>
 
         {/* Top customers by sales */}
+        {canSales && (
         <Panel title={t("dashboard:top_customers")}>
           {businessPending ? (
             <SkeletonList rows={5} />
@@ -707,6 +748,9 @@ const Dashboard = () => {
             </div>
           )}
         </Panel>
+        )}
+        </>
+        )}
       </div>
 
       <AnalyticsDrilldownModal config={drilldown} onClose={() => setDrilldown(null)} />
