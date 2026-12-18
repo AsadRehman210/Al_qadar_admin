@@ -20,7 +20,7 @@ import { refreshSession } from "store/slices/authSlice";
 import { fiscalYearRange } from "global/fiscalYear";
 import { localTodayIso } from "global/today";
 
-const { view_settings, edit_settings } = alqadar_role_ids;
+const { view_settings, edit_settings, view_finance_vat, edit_finance_vat } = alqadar_role_ids;
 
 const inputCls = "w-full h-[46px] px-3 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900 dark:text-white";
 const formInputCls = "!h-[46px] !rounded-xl";
@@ -193,7 +193,7 @@ const FinancialTab = ({ canEdit }) => {
           <FormInput label={t("set_fy_ends", "Fiscal Year Ends In")} disabled value={t(`set_month_${fyEndIndex(month)}`, MONTHS[fyEndIndex(month) - 1])} inputClass={formInputCls} labelClass={labelCls} />
         </div>
         <p className="text-sm text-slate-500 dark:text-white/50 mt-4">
-          {t("set_current_fy", "Current fiscal year:")} <span className="font-medium text-slate-700 dark:text-white/80">{fy.label}</span> ({fy.from} → {fy.to}).
+          {t("set_current_fy", "Current fiscal year:")} <span className="font-medium text-slate-700 dark:text-white/80">{fy.label}</span> ({fy.from} → {fy.to}).{" "}
           {t("set_fy_hint", "Financial Reports open on this period and Budget vs Actual uses these 12 months.")}
         </p>
         <p className="text-xs text-slate-500 dark:text-white/50 mt-2">{t("set_journal_hint", "Journal entries are always created automatically and amounts use 2 decimal places.")}</p>
@@ -426,6 +426,9 @@ const NotificationsTab = ({ canEdit }) => {
 const Settings = () => {
   const { t } = useTranslation();
   const canEdit = checkRoleAuth(edit_settings);
+  // The VAT config API is guarded by the finance-vat permissions, not settings.*
+  const canViewVat = checkRoleAuth(view_finance_vat);
+  const canEditVat = checkRoleAuth(edit_finance_vat);
 
   const tabCls = ({ selected }) =>
     `flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-xl transition-all outline-none ${
@@ -445,13 +448,13 @@ const Settings = () => {
         <TabList className="flex flex-wrap gap-1 p-1.5 bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
           <Tab className={tabCls}><FiSettings size={14} />{t("set_tab_company", "Company")}</Tab>
           <Tab className={tabCls}><FiDollarSign size={14} />{t("set_tab_financial", "Financial")}</Tab>
-          <Tab className={tabCls}><FiPercent size={14} />{t("set_tab_tax", "Tax (VAT)")}</Tab>
+          {canViewVat && <Tab className={tabCls}><FiPercent size={14} />{t("set_tab_tax", "Tax (VAT)")}</Tab>}
           <Tab className={tabCls}><FiBell size={14} />{t("set_tab_notifications", "Notifications")}</Tab>
         </TabList>
         <TabPanels className="mt-6">
           <TabPanel><CompanyTab canEdit={canEdit} /></TabPanel>
           <TabPanel><FinancialTab canEdit={canEdit} /></TabPanel>
-          <TabPanel><TaxTab canEdit={canEdit} /></TabPanel>
+          {canViewVat && <TabPanel><TaxTab canEdit={canEditVat} /></TabPanel>}
           <TabPanel><NotificationsTab canEdit={canEdit} /></TabPanel>
         </TabPanels>
       </TabGroup>
