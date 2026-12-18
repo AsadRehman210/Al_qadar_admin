@@ -170,7 +170,7 @@ const ForgetPassword = () => {
                   timeLeft={timeLeft}
                   sendOtp={resendOtp}
                   titleClass="!hidden"
-                  description={t("otp_sent_to", { defaultValue: `We've sent a code to ${email}. It expires in 1 minute.` })}
+                  description={t("otp_sent_to", { email, defaultValue: `We've sent a code to ${email}. It expires in 1 minute.` })}
                   descClass="!text-white/70"
                   onSubmit={handleOtpComplete}
                   status={status}

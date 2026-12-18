@@ -42,9 +42,13 @@ export const setupErpInterceptors = (navigate) => {
     // request always sees the latest one.
     if (body?.token) store.dispatch(addToken(body.token));
 
+    // A 401 only means "session expired" when the request carried a token.
+    // Public calls (wrong password, wrong/expired reset OTP) also answer
+    // 401 and must stay on their page to show the error, not log out.
+    const sentToken = Boolean(response.config?.headers?.Authorization);
     const sessionDead =
       body?.success === false &&
-      (body.error_code === 401 || body.message === DEACTIVATED_MESSAGE);
+      ((body.error_code === 401 && sentToken) || body.message === DEACTIVATED_MESSAGE);
 
     if (sessionDead) {
       logOut(navigate);
