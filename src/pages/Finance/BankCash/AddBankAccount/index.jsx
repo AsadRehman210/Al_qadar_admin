@@ -10,6 +10,7 @@ import FormInput from "components/FormInput";
 import SelectDropdown from "components/SelectDropdown";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
+import { tenantCurrency } from "global/currency";
 import { bankAccountTypeOptions } from "global/constant";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import {
@@ -49,7 +50,7 @@ const AddBankAccount = () => {
       bankName: "",
       accountNumber: "",
       openingBalance: "",
-      currency: "SAR",
+      currency: tenantCurrency(),
     },
   });
 
@@ -96,7 +97,7 @@ const AddBankAccount = () => {
             bankName: data.bankName || undefined,
             accountNumber: data.accountNumber || undefined,
             type: selType?.id,
-            currency: data.currency || "SAR",
+            currency: tenantCurrency(),
             openingBalance: data.openingBalance ? Number(data.openingBalance) : 0,
           }),
         );
@@ -158,7 +159,7 @@ const AddBankAccount = () => {
             <FormInput label={t("finance:bank_name")} name="bankName" pattern={/[a-zA-Z0-9\s.'&,-]/} minLength={2} maxLength={100} register={register} errors={errors} />
             <FormInput label={t("finance:iban")} name="accountNumber" pattern={/[A-Za-z0-9]/} minLength={8} maxLength={24} register={register} errors={errors} />
             <FormInput label={t("finance:opening_balance")} name="openingBalance" type="number" min={0} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} disabled={!!id} />
-            <FormInput label={t("finance:currency")} name="currency" pattern={/[A-Za-z]/} minLength={3} maxLength={3} register={register} errors={errors} required disabled={!!id} />
+            <FormInput label={t("finance:currency")} name="currency" pattern={/[A-Za-z]/} minLength={3} maxLength={3} register={register} errors={errors} required disabled />
           </div>
           <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-200 dark:border-white/20">
             <Button type="button" title={t("cancel")} onClick={() => navigate("/finance/bank-cash")} />
