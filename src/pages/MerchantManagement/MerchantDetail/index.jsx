@@ -1,6 +1,8 @@
 ﻿import { formatDateTime } from "global/helper";
 import { localTodayIso } from "global/today";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { loadBankAccounts } from "global/dropdownLoaders";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -126,6 +128,9 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
   const [expiryTouched, setExpiryTouched] = useState(false);
   const [amount, setAmount] = useState(merchant.planAmount || 0);
   const [selMethod, setSelMethod] = useState(PAYMENT_METHOD_OPTS[0]);
+  // Your Bank/Cash account that receives the money (empty = chosen from the method).
+  const [selDeposit, setSelDeposit] = useState(null);
+  const depositLoader = useMemo(() => loadBankAccounts({ status: "Active" }), []);
   const [ref, setRef]       = useState("");
   const [notes, setNotes]   = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -170,7 +175,7 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
     try {
       await dispatch(recordMerchantPayment({
         id: merchant.id,
-        data: { amount: Number(amount), method: selMethod?.id, reference: ref, notes, date, expiryDate },
+        data: { amount: Number(amount), method: selMethod?.id, depositAccountId: selDeposit?.id || undefined, reference: ref, notes, date, expiryDate },
       })).unwrap();
       dispatch(fetchMerchantPaymentHistory(merchant.id));
       dispatch(fetchMerchantById(merchant.id));
@@ -240,6 +245,15 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
           selected={selMethod}
           setSelected={setSelMethod}
           hideClear
+          classes="!h-[40px] !rounded-lg"
+        />
+        <ApiSelectDropdown
+          label={t("deposit_to", { defaultValue: "Deposit to (optional)" })}
+          labelClass="!text-xs font-medium text-slate-600 dark:text-white/60"
+          loadOptions={depositLoader}
+          selected={selDeposit || {}}
+          setSelected={(v) => setSelDeposit(v?.id ? v : null)}
+          placeholder={t("deposit_auto", { defaultValue: "Auto — Cash for cash, otherwise Bank" })}
           classes="!h-[40px] !rounded-lg"
         />
         <FormInput
