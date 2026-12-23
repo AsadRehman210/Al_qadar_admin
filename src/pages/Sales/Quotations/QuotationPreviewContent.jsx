@@ -76,7 +76,7 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
           <table className="w-full text-[10px] border-collapse">
             <thead>
               <tr className="bg-violet-100/70 border-b border-violet-200">
-                <th className="text-left py-2 px-2 font-semibold text-violet-900">
+                <th className="text-start py-2 px-2 font-semibold text-violet-900">
                   {t("sales:product")}
                 </th>
                 <th className="text-right py-2 px-2 font-semibold text-violet-900 w-12">

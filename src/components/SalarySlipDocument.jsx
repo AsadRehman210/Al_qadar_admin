@@ -1,11 +1,14 @@
 import { forwardRef } from "react";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import dayjs from "dayjs";
 import { formatDisplayDate, formatAmount, tenantDisplayName } from "global/helper";
 import { showUserData } from "store/slices/uniqueSlice";
 import { tenantCurrency } from "global/currency";
 import { slipEarnings, slipDeductions, amountInWords } from "global/payslip";
+
+// "December 2026" in the portal's language, with Latin digits like the rest of the slip.
+export const formatMonth = (month, language) =>
+  new Date(`${month}-01T00:00:00`).toLocaleDateString(["ar", "ur"].includes(language) ? `${language}-u-nu-latn` : "en-US", { month: "long", year: "numeric" });
 
 /**
  * The printable salary slip for one payroll line — shared by the Salary
@@ -16,14 +19,14 @@ import { slipEarnings, slipDeductions, amountInWords } from "global/payslip";
  * yet is marked as not final.
  */
 const SalarySlipDocument = forwardRef(({ line, month, runNumber, runStatus, employee }, ref) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const userData = useSelector(showUserData);
   const tenant = userData?.tenant || {};
   const currency = tenantCurrency();
   const companyName = tenantDisplayName(userData);
   const address = [tenant.address, tenant.city, tenant.country].filter(Boolean).join(", ");
   const contact = [tenant.phone, tenant.email].filter(Boolean).join(" • ");
-  const monthLabel = month ? dayjs(`${month}-01`).format("MMMM YYYY") : "-";
+  const monthLabel = month ? formatMonth(month, i18n.language) : "-";
   const earnings = slipEarnings(line || {});
   const deductions = slipDeductions(line || {});
   const rows = Math.max(earnings.length, deductions.length, 1);
@@ -51,7 +54,7 @@ const SalarySlipDocument = forwardRef(({ line, month, runNumber, runStatus, empl
             {tenant.logoUrl && <img src={tenant.logoUrl} alt="" crossOrigin="anonymous" className="h-9 w-9 rounded object-contain" />}
             <div>
               <p className="text-sm font-semibold text-slate-900">{companyName || "—"}</p>
-              {address && <p className="text-[10px] text-slate-500 leading-relaxed">{address}</p>}
+              {address && <p className="text-[10px] text-slate-500 leading-relaxed"><bdi>{address}</bdi></p>}
               {contact && <p className="text-[10px] text-slate-500 mt-0.5"><bdi dir="ltr">{contact}</bdi></p>}
             </div>
           </div>

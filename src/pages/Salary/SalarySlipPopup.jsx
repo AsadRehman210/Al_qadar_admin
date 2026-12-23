@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import dayjs from "dayjs";
 import {
   Dialog,
   DialogPanel,
@@ -9,16 +8,16 @@ import {
 } from "@headlessui/react";
 import { HiOutlineArrowDownTray } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
-import SalarySlipDocument from "components/SalarySlipDocument";
+import SalarySlipDocument, { formatMonth } from "components/SalarySlipDocument";
 
 // `row` = { line, month, runNumber, runStatus, employee: { name, code,
 // designation, department, joiningDate } } — one real payroll line.
 const SalarySlipPopup = ({ isOpen, onClose, row }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const slipRef = useRef(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const monthLabel = row?.month ? dayjs(`${row.month}-01`).format("MMMM YYYY") : "-";
+  const monthLabel = row?.month ? formatMonth(row.month, i18n.language) : "-";
 
   const handleDownload = async () => {
     if (!slipRef.current || !row) return;

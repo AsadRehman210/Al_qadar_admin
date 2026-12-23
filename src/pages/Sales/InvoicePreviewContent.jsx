@@ -88,7 +88,7 @@ const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
           <table className="w-full text-[10px] border-collapse">
             <thead>
               <tr className="bg-slate-100 border-b border-slate-200">
-                <th className="text-left py-2 px-2 font-semibold text-slate-800">
+                <th className="text-start py-2 px-2 font-semibold text-slate-800">
                   {t("sales:product")}
                 </th>
                 <th className="text-right py-2 px-2 font-semibold text-slate-800 w-12">

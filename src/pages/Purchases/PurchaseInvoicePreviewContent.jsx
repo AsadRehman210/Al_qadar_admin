@@ -172,7 +172,7 @@ const PurchaseInvoicePreviewContent = forwardRef(
             <table className="w-full text-[10px] border-collapse overflow-hidden rounded-lg">
               <thead>
                 <tr className="bg-gradient-to-r from-teal-600 to-teal-500 text-white">
-                  <th className="text-left py-2.5 px-3 font-semibold rounded-tl-lg">
+                  <th className="text-start py-2.5 px-3 font-semibold rounded-tl-lg">
                     {t("purchase:product")}
                   </th>
                   <th className="text-right py-2.5 px-2 font-semibold w-12">
