@@ -148,7 +148,7 @@ const ChartOfAccounts = () => {
                         <td className="px-4 py-4 align-middle">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${coaAccountTypeBadge[row.type] || ""}`}>{tv(row.type)}</span>
                         </td>
-                        <td className="px-4 py-4 align-middle text-xs text-slate-500 dark:text-white/60">{SUB_TYPE_LABELS[row.subType] || row.subType || "—"}</td>
+                        <td className="px-4 py-4 align-middle text-xs text-slate-500 dark:text-white/60">{SUB_TYPE_LABELS[row.subType] ? t(SUB_TYPE_LABELS[row.subType], { defaultValue: tv(SUB_TYPE_LABELS[row.subType]) }) : row.subType || "—"}</td>
                         <td className="px-4 py-4 align-middle text-xs text-slate-500 dark:text-white/60">{parentAcc ? `${parentAcc.code} — ${parentAcc.name}` : "—"}</td>
                         <td className="px-4 py-4 align-middle">
                           <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${row.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{tv(row.status)}</span>
