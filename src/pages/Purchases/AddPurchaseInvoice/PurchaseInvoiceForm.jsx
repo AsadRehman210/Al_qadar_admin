@@ -20,7 +20,7 @@ import { defaultPurchaseLine, lineTotal, effectiveLineTaxPercent } from "global/
 import { HiOutlinePlusCircle, HiOutlineTrash } from "react-icons/hi2";
 import { tenantCurrency } from "global/currency";
 
-const variantTitle = (v) => `${v.productName || ""} — ${v.variantName} (${v.sku})`;
+const variantTitle = (v) => `${v.productName || ""}${v.variantName ? ` — ${v.variantName}` : ""} (${v.sku})`;
 
 const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStatus = null }) => {
   const { t } = useTranslation();
@@ -54,7 +54,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
 
   // Supplier / warehouse / catalog pickers: paginated (50 per page) and
   // searched on the server via the shared ApiSelectDropdown.
-  const supplierLoader = useMemo(() => recordLoader(erpUrls.suppliers, (s) => s.name), []);
+  const supplierLoader = useMemo(() => recordLoader(erpUrls.suppliers, (s) => s.name, { status: "Active" }), []);
   const warehouseLoader = useMemo(
     () => recordLoader(erpUrls.warehouses, (w) => `${w.code} — ${w.name}`, { status: "Active" }),
     [],

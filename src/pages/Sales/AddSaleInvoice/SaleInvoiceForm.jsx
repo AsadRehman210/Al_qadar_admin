@@ -69,7 +69,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
   }, [customerId, customerNameVal]);
 
   const loadCustomerOptions = useCallback(async ({ page, size, search }) => {
-    const query = buildQuery({ page, limit: size, search });
+    const query = buildQuery({ page, limit: size, search, status: "Active" });
     const res = await erpGet(`${erpUrls.customers}?${query}`);
     if (!res?.success) return { options: [], hasNextPage: false };
     return {
@@ -127,7 +127,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
       if (!res?.success) return { options: [], hasNextPage: false };
       return {
         options: (res.result || []).map((v) => {
-          const comboTitle = `${v.productName || ""} — ${v.variantName} (${v.sku})`;
+          const comboTitle = `${v.productName || ""}${v.variantName ? ` — ${v.variantName}` : ""} (${v.sku})`;
           return {
             value: v.id,
             label: `${comboTitle} · Qty: ${v.availableQty ?? 0}`,

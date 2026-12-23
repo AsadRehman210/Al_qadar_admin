@@ -84,7 +84,7 @@ const AddQuotation = () => {
   const warehouseId = watch("warehouseId");
 
   // Customer / warehouse / catalog pickers: paginated (50/page), server-searched.
-  const customerLoader = useMemo(() => recordLoader(erpUrls.customers, (c) => c.name), []);
+  const customerLoader = useMemo(() => recordLoader(erpUrls.customers, (c) => c.name, { status: "Active" }), []);
   const warehouseLoader = useMemo(
     () => recordLoader(erpUrls.warehouses, (w) => `${w.code} — ${w.name}`, { status: "Active" }),
     [],
@@ -101,7 +101,7 @@ const AddQuotation = () => {
     () => makeLoader(
       erpUrls.variants,
       (v) => {
-        const comboTitle = `${v.productName || ""} — ${v.variantName} (${v.sku})`;
+        const comboTitle = `${v.productName || ""}${v.variantName ? ` — ${v.variantName}` : ""} (${v.sku})`;
         const opt = { ...v, value: v.id, label: `${comboTitle} · Qty: ${v.availableQty ?? 0}`, comboTitle, unit: "pcs" };
         itemDetailsRef.current[v.id] = opt;
         return opt;
