@@ -12,6 +12,7 @@ import { fetchStock, showStock, showStockLoading } from "store/slices/stockSlice
 import { SkeletonDetail } from "components/Skeleton";
 import TableState from "components/TableState";
 import AuditMeta from "components/AuditMeta";
+import Can from "components/Can";
 
 const formatTs = (iso) => {
   if (!iso) return "—";
@@ -65,7 +66,7 @@ const ProductDetail = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const panelClass =
     "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60";
 
@@ -98,14 +99,16 @@ const ProductDetail = () => {
               {t("product:detail_title")} · {product.categoryName || "—"}
             </p>
           </div>
-          <Button
-            title={t("edit")}
-            icon={FaRegEdit}
-            className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-slate-50 dark:hover:!bg-white/20"
-            iconClass="!text-lg"
-            onClick={() => navigate(`/inventory/products/edit/${product.id}`)}
-            btn="primary"
-          />
+          <Can perm="edit_inventory_product">
+            <Button
+              title={t("edit")}
+              icon={FaRegEdit}
+              className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-slate-50 dark:hover:!bg-white/20"
+              iconClass="!text-lg"
+              onClick={() => navigate(`/inventory/products/edit/${product.id}`)}
+              btn="primary"
+            />
+          </Can>
         </div>
 
         <div className={`${panelClass} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6`}>

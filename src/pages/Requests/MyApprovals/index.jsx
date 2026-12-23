@@ -16,6 +16,8 @@ import { erpGet, buildQuery } from "api/erpClient";
 import { erpUrls } from "global/config";
 import { showLastUpdated as requestUpdated } from "store/slices/requestSlice";
 import { showLastUpdated as payrollUpdated } from "store/slices/payrollBatchSlice";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const { view_employee_request, approve_employee_request } = alqadar_role_ids;
 
@@ -66,7 +68,7 @@ const ApprovalCard = ({ item, onOpen }) => {
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-[10px] uppercase font-bold tracking-wide text-slate-400">{meta.label}</span>
-          <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${APPROVAL_STATUS_BADGE[item.status] || "bg-slate-100 text-slate-600"}`}>{item.status}</span>
+          <span className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${APPROVAL_STATUS_BADGE[item.status] || "bg-slate-100 text-slate-600"}`}>{tv(item.status)}</span>
         </div>
         <p className="font-semibold text-slate-800 dark:text-white">{item.title}</p>
         <p className="text-xs text-slate-500 dark:text-white/60">{item.employeeName} · {item.sub}</p>
@@ -153,7 +155,7 @@ const MyApprovals = () => {
         <div className="dark:text-white">
           <h1 className="text-3xl font-bold tracking-tight">{t("sidebar_my_approvals")}</h1>
           <p className="text-mutedForeground mt-1">
-            {t("requests:manager_approvals_desc")} — Leave · Loans · Expenses · Requests
+            {t("requests:manager_approvals_desc")} {i18nT("ui_leave_loans_expenses_requests")}
           </p>
         </div>
 

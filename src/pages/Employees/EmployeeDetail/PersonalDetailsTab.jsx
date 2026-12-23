@@ -14,6 +14,7 @@ import {
   FiAlertTriangle,
   FiShield,
 } from "react-icons/fi";
+import { t as i18nT } from "i18next";
 
 const PersonalDetailsTab = ({ data }) => {
   const { t } = useTranslation();
@@ -212,7 +213,7 @@ const PersonalDetailsTab = ({ data }) => {
             </span>
             {t("employees:work_authorization")}
             <span className={`ltr:ml-auto rtl:mr-auto whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${!isSaudiNational ? "bg-purple-100 text-purple-700" : "bg-emerald-100 text-emerald-700"}`}>
-              {isSaudiNational ? "Saudi" : "Expatriate"}
+              {isSaudiNational ? i18nT("ui_saudi") : i18nT("ui_expatriate")}
             </span>
           </h3>
           {workPermitFields.length === 0 ? (

@@ -26,6 +26,8 @@ import {
 } from "store/slices/salesCustomerSlice";
 import { DateRangePicker } from "components/DateRangePicker";
 import TableState from "components/TableState";
+import Can from "components/Can";
+import { tenantCurrency } from "global/currency";
 
 const toIsoDate = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10) : undefined);
 
@@ -46,7 +48,7 @@ const PaymentHistoryTab = ({ customer }) => {
   const [showForm, setShowForm] = useState(false);
   const [payDate, setPayDate] = useState(() => localTodayIso());
   const [payAmount, setPayAmount] = useState("");
-  const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
+  const [selMethod, setSelMethod] = useState(null);
   const [reference, setReference] = useState("");
   const [selBank, setSelBank] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -92,6 +94,10 @@ const PaymentHistoryTab = ({ customer }) => {
   };
 
   const handleSaveOpeningPayment = async () => {
+    if (!selMethod?.id) {
+      toast.error(t("select_payment_method", "Please select a payment method."));
+      return;
+    }
     if (!payAmount || Number(payAmount) <= 0) {
       toast.error(t("customers:opening_payment_amount_required"));
       return;
@@ -114,6 +120,7 @@ const PaymentHistoryTab = ({ customer }) => {
       setPayAmount("");
       setReference("");
       setSelBank(null);
+      setSelMethod(null);
       setShowForm(false);
       dispatch(fetchSalesCustomerById(customer.id));
       reload();
@@ -136,13 +143,15 @@ const PaymentHistoryTab = ({ customer }) => {
           {t("customers:payment_history")}
         </h4>
         {remainingOpening > 0 && (
-          <Button
-            type="button"
-            title={t("customers:record_opening_receipt")}
-            icon={FiPlus}
-            onClick={() => setShowForm((s) => !s)}
-            className="!w-auto !rounded-lg !h-9 !px-3 !border border-teal-400/40 !text-teal-700 dark:!text-teal-300 !bg-teal-50 dark:!bg-teal-500/10"
-          />
+          <Can perm="add_sales_customer">
+            <Button
+              type="button"
+              title={t("customers:record_opening_receipt")}
+              icon={FiPlus}
+              onClick={() => setShowForm((s) => !s)}
+              className="!w-auto !rounded-lg !h-9 !px-3 !border border-teal-400/40 !text-teal-700 dark:!text-teal-300 !bg-teal-50 dark:!bg-teal-500/10"
+            />
+          </Can>
         )}
       </div>
 
@@ -173,7 +182,7 @@ const PaymentHistoryTab = ({ customer }) => {
                 type="number"
                 min={0}
                 decimal
-                decimalPlaces={3}
+                decimalPlaces={2}
                 value={payAmount}
                 onValueChange={setPayAmount}
                 inputClass="!h-9 !rounded-lg"
@@ -184,14 +193,14 @@ const PaymentHistoryTab = ({ customer }) => {
                 label={t("customers:payment_method")}
                 labelClass="!text-xs"
                 data={methodOptions}
-                selected={selMethod}
-                setSelected={(o) => setSelMethod(o || salesPaymentMethodOptions[1])}
+                selected={selMethod || {}}
+                setSelected={(o) => setSelMethod(o?.id ? o : null)}
                 valueKey="id"
                 hideClear
                 classes="!h-9 !rounded-lg"
               />
             </div>
-            {selMethod.id !== "Cash" && (
+            {selMethod && selMethod.id !== "Cash" && (
               <div className="w-52">
                 <BankAccountSelect value={selBank} onChange={setSelBank} classes="!h-9 !rounded-lg" />
               </div>
@@ -286,7 +295,7 @@ const PaymentHistoryTab = ({ customer }) => {
                     {formatDisplayDate(pay.date, "-")}
                   </td>
                   <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
-                    {formatAmount(pay.amount)} {customer.currency || "SAR"}
+                    {formatAmount(pay.amount)} {customer.currency || tenantCurrency()}
                   </td>
                   <td className="px-4 py-3 text-slate-600 dark:text-white/90">
                     {pay.method || "-"}

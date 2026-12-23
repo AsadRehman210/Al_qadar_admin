@@ -6,6 +6,7 @@ import i18n from "i18next";
 import { BASE_URL, GOOGLE_API_KEY } from "global/config";
 import { toast } from "react-toastify";
 import moment from "moment-timezone";
+import { t as i18nT } from "i18next";
 
 // Helper function to get nested object value
 // Example: getNestedValue({make_id: {title: "Honda"}}, "make_id.title") returns "Honda"
@@ -128,6 +129,21 @@ const HREF_VIEW_PERMISSION = {
 
 export const hrefViewPermission = (href) => HREF_VIEW_PERMISSION[href] || null;
 
+// Can the signed-in user open this page? Used to make dashboard cards and rows
+// clickable only when they lead somewhere the role allows. Sub-paths and query
+// strings count as their page ("/inventory/stock/detail/1" → "/inventory/stock").
+export const canOpen = (path) => {
+  const { userData, userRoles } = store.getState().unique;
+  if (userData?.is_default_user) return true;
+  const parts = String(path).split("?")[0].split("/");
+  while (parts.length > 1) {
+    const perm = HREF_VIEW_PERMISSION[parts.join("/")];
+    if (perm) return Boolean(userRoles?.includes(perm));
+    parts.pop();
+  }
+  return true;
+};
+
 // Function to check for user roles
 export const checkRoleAuth = (role) => {
   const state = store.getState();
@@ -235,7 +251,7 @@ export const debounce = (func, wait) => {
 };
 
 export const logOut = (navigate, isExpire = true) => {
-  if (localStorage.getItem("lng") === "ar") {
+  if (["ar", "ur"].includes(localStorage.getItem("lng"))) {
     localStorage.setItem("lng", "en");
     i18n.changeLanguage("en");
     document.body.dir = "ltr";
@@ -438,7 +454,7 @@ export const getDistance = async (origin, destination) => {
         return { distance, distanceValue };
       } else {
         toast.error(
-          "Please ensure that the pickup and drop-off locations are in the same country.",
+          i18nT("ui_please_ensure_that_the_pickup_and_drop_off_locations_are_in_"),
         );
         return;
       }

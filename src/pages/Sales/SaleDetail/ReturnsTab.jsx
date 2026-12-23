@@ -12,13 +12,15 @@ import FormInput from "components/FormInput";
 import BankAccountSelect from "components/BankAccountSelect";
 import { noteStatusBadge as CN_STATUS_BADGE, salesPaymentMethodOptions } from "global/constant";
 import { formatAmount } from "global/helper";
+import Can from "components/Can";
+import { tenantCurrency } from "global/currency";
 
 const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
   const { t } = useTranslation();
   const [showForm, setShowForm] = useState(false);
   const [date, setDate] = useState(() => localTodayIso());
   const [amount, setAmount] = useState("");
-  const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
+  const [selMethod, setSelMethod] = useState(null);
   const [reference, setReference] = useState("");
   const [selBank, setSelBank] = useState(null);
   const refundDue = Number(invoice.refundDue) || 0;
@@ -36,6 +38,10 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
   );
 
   const handleSave = async () => {
+    if (!selMethod?.id) {
+      toast.error(t("select_payment_method", "Please select a payment method."));
+      return;
+    }
     if (!amount || Number(amount) <= 0) {
       toast.error(t("sales:payment_amount_required"));
       return;
@@ -53,6 +59,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
       setAmount("");
       setReference("");
       setSelBank(null);
+      setSelMethod(null);
       setShowForm(false);
       onRefresh?.();
     } catch (err) {
@@ -130,7 +137,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                       {t("sales:subtotal")}
                     </p>
                     <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">
-                      {formatAmount(returnTotals.subtotal)} {invoice.currency || "SAR"}
+                      {formatAmount(returnTotals.subtotal)} {invoice.currency || tenantCurrency()}
                     </p>
                   </div>
                   <div className="px-4 py-3 text-center">
@@ -138,7 +145,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                       {t("sales:tax_amount")}
                     </p>
                     <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">
-                      {formatAmount(returnTotals.taxAmount)} {invoice.currency || "SAR"}
+                      {formatAmount(returnTotals.taxAmount)} {invoice.currency || tenantCurrency()}
                     </p>
                   </div>
                   <div className="px-4 py-3 text-center bg-rose-50/70 dark:bg-rose-500/10 rounded-lg">
@@ -146,7 +153,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                       {t("sales:total")}
                     </p>
                     <p className="text-lg font-bold tabular-nums text-rose-600 dark:text-rose-400">
-                      {formatAmount(returnTotals.total)} {invoice.currency || "SAR"}
+                      {formatAmount(returnTotals.total)} {invoice.currency || tenantCurrency()}
                     </p>
                   </div>
                 </div>
@@ -170,7 +177,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
           ].map((c) => (
             <div key={c.label} className={`p-4 rounded-2xl border ${c.color}`}>
               <p className="text-xs text-slate-500">{c.label}</p>
-              <p className="font-bold text-lg text-slate-900 dark:text-white mt-0.5">{formatAmount(c.value)} {invoice.currency || "SAR"}</p>
+              <p className="font-bold text-lg text-slate-900 dark:text-white mt-0.5">{formatAmount(c.value)} {invoice.currency || tenantCurrency()}</p>
             </div>
           ))}
         </div>
@@ -180,13 +187,15 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
             {t("sales:refund_history", { defaultValue: "Refund history" })}
           </h3>
           {refundDue > 0 && (
-            <Button
-              type="button"
-              title={t("sales:record_refund", { defaultValue: "Record refund" })}
-              icon={FiPlus}
-              onClick={() => setShowForm((s) => !s)}
-              className="!w-auto !rounded-md !h-9 !px-3 !border border-rose-400/40 !text-rose-700 dark:!text-rose-300 !bg-rose-50 dark:!bg-rose-500/10"
-            />
+            <Can perm="add_sales_invoice">
+              <Button
+                type="button"
+                title={t("sales:record_refund", { defaultValue: "Record refund" })}
+                icon={FiPlus}
+                onClick={() => setShowForm((s) => !s)}
+                className="!w-auto !rounded-md !h-9 !px-3 !border border-rose-400/40 !text-rose-700 dark:!text-rose-300 !bg-rose-50 dark:!bg-rose-500/10"
+              />
+            </Can>
           )}
         </div>
 
@@ -212,13 +221,13 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                 min={0}
                 max={refundDue}
                 decimal
-                decimalPlaces={3}
+                decimalPlaces={2}
                 value={amount}
                 onValueChange={setAmount}
                 inputClass="!h-9 !rounded-md"
               />
               <p className="absolute left-0 top-full mt-0.5 text-[11px] text-slate-400 whitespace-nowrap">
-                {t("sales:max_refund_hint", { defaultValue: "Max" })}: {formatAmount(refundDue)} {invoice.currency || "SAR"}
+                {t("sales:max_refund_hint", { defaultValue: "Max" })}: {formatAmount(refundDue)} {invoice.currency || tenantCurrency()}
               </p>
             </div>
             <div className="w-44">
@@ -226,14 +235,14 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                 label={t("sales:payment_method")}
                 labelClass="!text-xs"
                 data={salesPaymentMethodOptions}
-                selected={selMethod}
-                setSelected={(o) => setSelMethod(o || salesPaymentMethodOptions[1])}
+                selected={selMethod || {}}
+                setSelected={(o) => setSelMethod(o?.id ? o : null)}
                 valueKey="id"
                 hideClear
                 classes="!h-9 !rounded-md"
               />
             </div>
-            {selMethod.id !== "Cash" && (
+            {selMethod && selMethod.id !== "Cash" && (
               <div className="w-52">
                 <BankAccountSelect value={selBank} onChange={setSelBank} />
               </div>
@@ -271,7 +280,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
               {(invoice.refundHistory || []).map((p, idx) => (
                 <tr key={p.id || `${p.reference || "refund"}-${idx}`} className="border-t border-slate-100 dark:border-white/10">
                   <td className="p-3">{formatDisplayDate(p.date, "-")}</td>
-                  <td className="p-3 font-medium">{p.amount != null ? `${formatAmount(p.amount)} ${invoice.currency || "SAR"}` : "-"}</td>
+                  <td className="p-3 font-medium">{p.amount != null ? `${formatAmount(p.amount)} ${invoice.currency || tenantCurrency()}` : "-"}</td>
                   <td className="p-3">{p.method || "-"}</td>
                   <td className="p-3 font-mono text-xs">{p.reference || "-"}</td>
                 </tr>

@@ -25,7 +25,7 @@ const AttendancePolicyOverview = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const current = useSelector(showCurrentAttendancePolicy);
   const currentLoading = useSelector(showCurrentAttendancePolicyLoading);
@@ -139,7 +139,11 @@ const AttendancePolicyOverview = () => {
               </div>
             </div>
           </div>
-        ) : null}
+        ) : (
+          <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 rounded-2xl p-5 text-sm">
+            {t("attendance:no_active_policy", "No active attendance policy yet. Create one so late/early rules and the salary-calculation days apply.")}
+          </div>
+        )}
 
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-6">
           <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">

@@ -24,6 +24,7 @@ import {
 import { SkeletonList } from "components/Skeleton";
 import { AuditLine } from "components/AuditMeta";
 import { showUserData } from "store/slices/uniqueSlice";
+import { t as i18nT } from "i18next";
 
 const { view_special_payment_type, add_special_payment_type, edit_special_payment_type, delete_special_payment_type } = alqadar_role_ids;
 
@@ -49,7 +50,7 @@ const modeLabel = (mode, value) => {
 };
 
 const TypeForm = ({ initial, onSave, onCancel, t }) => {
-  const currency = useSelector(showUserData)?.currency || "SAR";
+  const currency = useSelector(showUserData)?.currency || tenantCurrency();
   const isEdit = !!initial;
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm({
     defaultValues: {
@@ -93,7 +94,7 @@ const TypeForm = ({ initial, onSave, onCancel, t }) => {
         <div className="flex-1 min-w-0">
           <FormInput label={t("payroll:sp_type_name")} name="name" register={register} errors={errors} required
             pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={100}
-            placeholder="e.g. Eid ul-Fitr Bonus" />
+            placeholder={i18nT("ui_e_g_eid_ul_fitr_bonus")} />
         </div>
       </div>
 
@@ -188,7 +189,7 @@ const PaymentTypes = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const [showAdd, setShowAdd] = useState(false);
   const [editId, setEditId] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);

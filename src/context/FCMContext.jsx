@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { getToken, onMessage } from "firebase/messaging";
-import { messaging } from "../../firebaseConfig";
+import { getAppMessaging } from "../../firebaseConfig";
 import { FIREBASE_VAPID_KEY } from "../global/config";
 import { toast } from "react-toastify";
+import { t as i18nT } from "i18next";
 
 // Create context
 const FCMContext = createContext();
@@ -17,7 +18,7 @@ export function FCMProvider({ children }) {
   const [fcmToken, setFcmToken] = useState(null);
 
   useEffect(() => {
-    const requestFcmToken = async () => {
+    const requestFcmToken = async (messaging) => {
       try {
         // Request notification permission
         const permission = await Notification.requestPermission();
@@ -31,7 +32,6 @@ export function FCMProvider({ children }) {
         });
 
         if (token) {
-          console.log("FCM Token:", token);
           setFcmToken(token);
         } else {
           console.warn("No FCM token retrieved");
@@ -42,16 +42,17 @@ export function FCMProvider({ children }) {
       }
     };
 
-    requestFcmToken();
+    let unsubscribe;
+    let active = true;
 
     // Set up foreground message handler
-    const unsubscribe = onMessage(messaging, (payload) => {
+    const handleMessage = (payload) => {
       console.log("Received foreground message:", payload);
 
       // Show toast notification
       toast.info(
         <div>
-          <h4>{payload.notification?.title || "New Notification"}</h4>
+          <h4>{payload.notification?.title || i18nT("ui_new_notification")}</h4>
           <p>{payload.notification?.body || ""}</p>
         </div>,
         {
@@ -63,10 +64,19 @@ export function FCMProvider({ children }) {
           draggable: true,
         }
       );
+    };
+
+    getAppMessaging().then((messaging) => {
+      if (!messaging || !active) return;
+      requestFcmToken(messaging);
+      unsubscribe = onMessage(messaging, handleMessage);
     });
 
     // Clean up subscription
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   return (

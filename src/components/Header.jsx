@@ -32,7 +32,7 @@ const Header = () => {
   };
   return (
     <>
-      <header className="sticky top-0 z-[60] min-h-[60px] bg-white dark:bg-gray-900 border-b border-[#e2e8f0] dark:border-gray-700">
+      <header className="print:hidden sticky top-0 z-[60] min-h-[60px] bg-white dark:bg-gray-900 border-b border-[#e2e8f0] dark:border-gray-700">
         <div className="px-6 py-4 flex gap-4 flex-wrap items-center">
           <div className="md:block hidden">
             <h1 className="text-lg font-semibold text-[#374151] dark:text-white capitalize">

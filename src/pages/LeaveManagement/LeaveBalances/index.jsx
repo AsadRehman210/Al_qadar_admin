@@ -22,7 +22,7 @@ const LeaveBalances = () => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const balance = useSelector(showLeaveBalance);
   const balanceLoading = useSelector(showLeaveBalanceLoading);

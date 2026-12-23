@@ -1,6 +1,6 @@
 // Import Firebase
 import { initializeApp } from "firebase/app";
-import { getMessaging } from "firebase/messaging"; // ✅ Import FCM
+import { getMessaging, isSupported } from "firebase/messaging"; // ✅ Import FCM
 
 const FIREBASE_CONFIG = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -13,7 +13,9 @@ const FIREBASE_CONFIG = {
 };
 // Initialize Firebase with config from environment variables
 const app = initializeApp(FIREBASE_CONFIG);
-const messaging = getMessaging(app);
+// Safari outside an installed web app (and some private windows) has no push
+// support; getMessaging() there throws an unhandled error on every page.
+const getAppMessaging = async () => ((await isSupported()) ? getMessaging(app) : null);
 
 // Export Firebase instances
-export { messaging }; // ✅ Export messaging
+export { getAppMessaging }; // ✅ Export messaging

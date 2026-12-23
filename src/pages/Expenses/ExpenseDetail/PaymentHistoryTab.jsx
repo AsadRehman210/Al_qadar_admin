@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { formatAmount, getStatusClass, PANEL_CLASS } from "./expenseDetailUtils";
 import { formatDateTime } from "global/helper";
+import { tv } from "global/translateValue";
 
 const PaymentHistoryTab = ({ expense }) => {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ const PaymentHistoryTab = ({ expense }) => {
                 <td className="px-4 py-3">{formatAmount(row.amount)}</td>
                 <td className="px-4 py-3">{row.method || "-"}</td>
                 <td className="px-4 py-3">
-                  <span className={getStatusClass(row.status)}>{row.status}</span>
+                  <span className={getStatusClass(row.status)}>{tv(row.status)}</span>
                 </td>
               </tr>
             ))}

@@ -13,6 +13,7 @@ import {
   showSalesCustomerTabLoading,
 } from "store/slices/salesCustomerSlice";
 import TableState from "components/TableState";
+import { tenantCurrency } from "global/currency";
 
 const LIMIT = 10;
 
@@ -94,7 +95,7 @@ const LedgerTab = ({ customer }) => {
                       {t("customers:ledger_opening_balance")}
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
-                      {formatAmount(openingBalance)} {customer.currency || "SAR"}
+                      {formatAmount(openingBalance)} {customer.currency || tenantCurrency()}
                     </td>
                   </tr>
                 )}
@@ -116,13 +117,13 @@ const LedgerTab = ({ customer }) => {
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-white/90">{e.reference || "-"}</td>
                       <td className="px-4 py-3 text-rose-600 dark:text-rose-400">
-                        {e.debit ? `${formatAmount(e.debit)} ${customer.currency || "SAR"}` : "-"}
+                        {e.debit ? `${formatAmount(e.debit)} ${customer.currency || tenantCurrency()}` : "-"}
                       </td>
                       <td className="px-4 py-3 text-emerald-600 dark:text-emerald-400">
-                        {e.credit ? `${formatAmount(e.credit)} ${customer.currency || "SAR"}` : "-"}
+                        {e.credit ? `${formatAmount(e.credit)} ${customer.currency || tenantCurrency()}` : "-"}
                       </td>
                       <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
-                        {formatAmount(e.runningBalance)} {customer.currency || "SAR"}
+                        {formatAmount(e.runningBalance)} {customer.currency || tenantCurrency()}
                       </td>
                     </tr>
                   ))

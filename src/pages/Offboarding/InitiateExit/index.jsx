@@ -28,7 +28,7 @@ const InitiateExit = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
   const confirmRef = useRef();
   const pendingFormRef = useRef(null);
 

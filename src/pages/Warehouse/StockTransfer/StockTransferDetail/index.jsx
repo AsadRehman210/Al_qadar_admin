@@ -18,6 +18,8 @@ import {
   showCurrentStockTransfer,
   showCurrentStockTransferLoading,
 } from "store/slices/stockTransferSlice";
+import Can from "components/Can";
+import { tv } from "global/translateValue";
 
 const statusBadge = (s) => {
   if (s === "Completed") return "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300";
@@ -38,7 +40,7 @@ const StockTransferDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const transfer = useSelector(showCurrentStockTransfer);
   const loading = useSelector(showCurrentStockTransferLoading);
@@ -102,7 +104,7 @@ const StockTransferDetail = () => {
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight">{transfer.transferNo || t("transfer_details")}</h1>
             <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusBadge(transfer.status)}`}>
-              {transfer.status}
+              {tv(transfer.status)}
             </span>
           </div>
           <p className="text-slate-500 dark:text-white/50 text-sm mt-1">
@@ -111,19 +113,23 @@ const StockTransferDetail = () => {
         </div>
         {transfer.status === "Pending" && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              title={t("edit")}
-              icon={FiEdit2}
-              onClick={() => navigate(`/warehouse_transfers/edit/${id}`)}
-              className="!rounded-md !bg-white dark:!bg-white/10 !border !border-slate-200 dark:!border-white/20 !text-slate-700 dark:!text-white"
-            />
-            <Button
-              type="button"
-              title={t("delete", { ns: "translation", defaultValue: "Delete" })}
-              onClick={() => popupRef.current?.openModal?.(transfer)}
-              className="!rounded-md !bg-red-50 dark:!bg-red-500/10 !border !border-red-200 dark:!border-red-500/30 !text-red-600 dark:!text-red-300"
-            />
+            <Can perm="edit_warehouse_transfer">
+              <Button
+                type="button"
+                title={t("edit")}
+                icon={FiEdit2}
+                onClick={() => navigate(`/warehouse_transfers/edit/${id}`)}
+                className="!rounded-md !bg-white dark:!bg-white/10 !border !border-slate-200 dark:!border-white/20 !text-slate-700 dark:!text-white"
+              />
+            </Can>
+            <Can perm="delete_warehouse_transfer">
+              <Button
+                type="button"
+                title={t("delete", { ns: "translation", defaultValue: "Delete" })}
+                onClick={() => popupRef.current?.openModal?.(transfer)}
+                className="!rounded-md !bg-red-50 dark:!bg-red-500/10 !border !border-red-200 dark:!border-red-500/30 !text-red-600 dark:!text-red-300"
+              />
+            </Can>
             {checkRoleAuth(alqadar_role_ids.approve_warehouse_transfer) && (
               <Button
                 type="button"
@@ -143,7 +149,7 @@ const StockTransferDetail = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <Field label={t("transfer_no")} value={transfer.transferNo} />
           <Field label={t("transfer_date")} value={transfer.date ? String(transfer.date).slice(0, 10) : null} />
-          <Field label={t("status")} value={transfer.status} />
+          <Field label={t("status")} value={tv(transfer.status)} />
           <Field label={t("from_warehouse")} value={transfer.fromWarehouseName} />
           <Field label={t("to_warehouse")} value={transfer.toWarehouseName} />
           <Field label={t("approved_by")} value={transfer.approvedByName || "—"} />

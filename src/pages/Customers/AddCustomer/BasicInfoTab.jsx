@@ -213,7 +213,7 @@ const BasicInfoTab = ({ existing }) => {
             errors={errors}
             min={0}
             decimal
-            decimalPlaces={3}
+            decimalPlaces={2}
             maxLength={10}
             disabled={Boolean(existing?.openingBalanceLocked)}
             inputClass={

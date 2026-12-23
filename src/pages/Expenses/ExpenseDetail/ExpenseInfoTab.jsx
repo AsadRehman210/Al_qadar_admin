@@ -3,6 +3,7 @@ import Badge from "components/Badge";
 import { formatAmount, getStatusBadgeVariant, PANEL_CLASS } from "./expenseDetailUtils";
 import AuditMeta from "components/AuditMeta";
 import { formatCalendarDate, formatDateTime } from "global/helper";
+import { tv } from "global/translateValue";
 
 const ExpenseInfoTab = ({ expense }) => {
   const { t } = useTranslation();
@@ -96,7 +97,7 @@ const ExpenseInfoTab = ({ expense }) => {
               variant={getStatusBadgeVariant(expense.paymentStatus)}
               className="!size-fit px-3 py-1"
             >
-              {expense.paymentStatus}
+              {tv(expense.paymentStatus)}
             </Badge>
           </div>
         </div>

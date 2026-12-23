@@ -39,7 +39,7 @@ const AddEmployees = () => {
   const [visitedTabs, setVisitedTabs] = useState({ 0: true });
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const existing = useSelector(showCurrentEmployee);
   const loading = useSelector(showCurrentEmployeeLoading);

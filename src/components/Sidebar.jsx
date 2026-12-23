@@ -259,7 +259,7 @@ export default function Sidebar() {
 
       <div
         ref={railRef}
-        className={`${
+        className={`print:!hidden ${
           sidebar ? "start-0" : "start-[-100%]"
         } h-screen fixed flex w-[72px] transition-all ${
           instantClose ? "duration-200" : "duration-500"

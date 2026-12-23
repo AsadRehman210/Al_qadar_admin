@@ -251,7 +251,7 @@ const AddStockTransfer = () => {
   const [searchParams] = useSearchParams();
   const { id } = useParams();
   const isEdit = Boolean(id);
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   useEffect(() => {
     return () => {

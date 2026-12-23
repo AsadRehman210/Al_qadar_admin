@@ -20,6 +20,7 @@ import { DEFAULT_BATCH_TABLE_FILTERS } from "../../batchTableHelpers";
 import TableState from "components/TableState";
 import { SkeletonDetail } from "components/Skeleton";
 import StockMovementHistory from "components/StockMovementHistory";
+import { tv } from "global/translateValue";
 
 const formatTs = (iso) => {
   if (!iso) return "—";
@@ -139,7 +140,7 @@ const StockDetail = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const panelClass =
     "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60";
 
@@ -346,7 +347,7 @@ const StockDetail = () => {
                           {formatDateOnly(b.expiryDate)}
                         </td>
                         <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap pr-6">
-                          {b.sourceType}
+                          {tv(b.sourceType)}
                           {b.sourceRef ? ` — ${b.sourceRef}` : ""}
                         </td>
                       </tr>

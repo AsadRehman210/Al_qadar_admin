@@ -131,13 +131,14 @@ const PayrollReport = () => {
       </div>
 
       {error && <p className="text-sm text-rose-600">{error}</p>}
+      {fromMonth && toMonth && fromMonth > toMonth && <p className="text-sm text-rose-600">{t("reports:inv_bad_range")}</p>}
 
       {loading && !data ? (
         <>
           <SkeletonCards count={4} columns="grid-cols-2 md:grid-cols-4" />
           <SkeletonTable rows={6} columns={8} />
         </>
-      ) : !data || !data.total?.lines ? (
+      ) : !data || !data.total?.lines || fromMonth > toMonth ? (
         <EmptyState title={t("payroll:report_empty")} />
       ) : (
         <>

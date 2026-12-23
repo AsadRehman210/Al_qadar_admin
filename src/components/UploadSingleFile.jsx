@@ -5,6 +5,7 @@ import { MdAddAPhoto } from "react-icons/md";
 import Error from "images/icons/error.png";
 import { formatImageUrl } from "../global/helper";
 import { toast } from "react-toastify";
+import { t as i18nT } from "i18next";
 
 const UploadFilePreview = ({
   onChange,
@@ -177,7 +178,7 @@ const UploadFilePreview = ({
         ) : (
           <img
             src={previewUrl}
-            alt="Preview"
+            alt={i18nT("ui_preview")}
             className="object-cover object-center relative w-[130px] h-[130px] rounded-full border-[6px] border-white outline-dashed outline-1 outline-[#F4F6F8] bg-[#F4F6F8]"
           />
         )}

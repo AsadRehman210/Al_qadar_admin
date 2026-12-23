@@ -157,6 +157,7 @@
   "purchases_this_month": "Purchases this month",
   "vs_last_month": "vs last month",
   "invoices_count": "{{count}} invoices",
+  "invoices_count_one": "{{count}} invoice",
   "gross_profit": "Gross Profit",
   "sales_revenue": "Sales Revenue",
   "from_invoices": "All-time, from sale invoices",
@@ -175,5 +176,19 @@
   "inventory_section": "Inventory & Sales",
   "other_label": "Other",
   "half_day": "Half day",
-  "incl_half_day": "incl. {{count}} half day(s)"
+  "incl_half_day": "incl. {{count}} half day(s)",
+  "col_employee": "Employee",
+  "col_code": "Code",
+  "col_department": "Department",
+  "col_status": "Status",
+  "col_product": "Product",
+  "col_category": "Category",
+  "col_type": "Type",
+  "col_sku": "SKU",
+  "col_warehouse": "Warehouse",
+  "col_expiry": "Expiry",
+  "col_qty": "Qty",
+  "col_qty_sold": "Qty Sold",
+  "col_revenue": "Revenue",
+  "col_profit": "Profit"
 }

@@ -15,6 +15,7 @@ import { fetchCreditNotes, showCreditNotes, showCreditNotesTotal, showCreditNote
 import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_sales_credit_note, add_sales_credit_note } = alqadar_role_ids;
 
@@ -92,7 +93,7 @@ const CreditNotes = () => {
                     <td className="px-4 py-3 text-xs text-slate-500">{r.warehouseName || "—"}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{r.currency} {fmt(r.total)}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[r.status] || ""}`}>{r.status}</span>
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[r.status] || ""}`}>{tv(r.status)}</span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "created") || ""}>
                       {labelOf(r, "created") || "—"}

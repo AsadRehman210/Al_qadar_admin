@@ -26,6 +26,8 @@ import {
   salaryDeductionKeys as DEDUCTION_KEYS,
 } from "global/constant";
 
+const fmt2 = (n) => (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 const Salary = ({ setSelectedIndex, id }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -379,7 +381,7 @@ const Salary = ({ setSelectedIndex, id }) => {
               </h3>
             </div>
             <div className="px-4 py-2 rounded-xl bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-semibold">
-              {t("employees:total")}: {totalAllowances.toLocaleString()}
+              {t("employees:total")}: {fmt2(totalAllowances)}
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -482,7 +484,7 @@ const Salary = ({ setSelectedIndex, id }) => {
               </h3>
             </div>
             <div className="px-4 py-2 rounded-xl bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-semibold">
-              {t("employees:total")}: {totalDeductions.toLocaleString()}
+              {t("employees:total")}: {fmt2(totalDeductions)}
             </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -501,7 +503,7 @@ const Salary = ({ setSelectedIndex, id }) => {
                 decimalPlaces={2}
               />
               <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
-                {t("employees:tax_amount_computed", { amount: computedTax.toLocaleString() })}
+                {t("employees:tax_amount_computed", { amount: fmt2(computedTax) })}
               </p>
             </div>
             <input type="hidden" {...register("tax")} />
@@ -537,7 +539,7 @@ const Salary = ({ setSelectedIndex, id }) => {
                 </label>
               )}
               <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
-                {t("employees:pf_amount_computed", { amount: computedPf.toLocaleString() })}
+                {t("employees:pf_amount_computed", { amount: fmt2(computedPf) })}
               </p>
             </div>
             <input type="hidden" {...register("provident_fund")} />
@@ -602,7 +604,7 @@ const Salary = ({ setSelectedIndex, id }) => {
                 {t("employees:gross_salary")}
               </p>
               <p className="text-xl font-bold text-slate-900 dark:text-white mt-1">
-                {grossSalary.toLocaleString()}
+                {fmt2(grossSalary)}
               </p>
             </div>
             <div>
@@ -610,7 +612,7 @@ const Salary = ({ setSelectedIndex, id }) => {
                 {t("employees:total_deductions")}
               </p>
               <p className="text-xl font-bold text-rose-600 dark:text-rose-400 mt-1">
-                -{totalDeductions.toLocaleString()}
+                {totalDeductions > 0 ? "-" : ""}{fmt2(totalDeductions)}
               </p>
             </div>
             <div className="md:col-span-2">
@@ -618,7 +620,7 @@ const Salary = ({ setSelectedIndex, id }) => {
                 {t("employees:net_salary")}
               </p>
               <p className="text-2xl font-bold text-teal-600 dark:text-teal-400 mt-1">
-                {netSalary.toLocaleString()}
+                {fmt2(netSalary)}
               </p>
             </div>
           </div>

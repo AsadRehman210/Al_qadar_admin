@@ -538,6 +538,8 @@ const financeSlice = createSlice({
       })
       .addCase(fetchTrialBalance.rejected, (state) => {
         state.trialBalanceLoading = false;
+        // A refused period must not keep showing the previous one's figures.
+        state.trialBalance = initialState.trialBalance;
       })
 
       .addCase(fetchProfitAndLoss.pending, (state) => {
@@ -549,6 +551,7 @@ const financeSlice = createSlice({
       })
       .addCase(fetchProfitAndLoss.rejected, (state) => {
         state.profitAndLossLoading = false;
+        state.profitAndLoss = initialState.profitAndLoss;
       })
 
       .addCase(fetchBalanceSheet.pending, (state) => {
@@ -560,6 +563,7 @@ const financeSlice = createSlice({
       })
       .addCase(fetchBalanceSheet.rejected, (state) => {
         state.balanceSheetLoading = false;
+        state.balanceSheet = initialState.balanceSheet;
       })
 
       .addCase(fetchCashFlow.pending, (state) => {
@@ -571,6 +575,7 @@ const financeSlice = createSlice({
       })
       .addCase(fetchCashFlow.rejected, (state) => {
         state.cashFlowLoading = false;
+        state.cashFlow = initialState.cashFlow;
       })
 
       .addCase(fetchBudgets.pending, (state) => {

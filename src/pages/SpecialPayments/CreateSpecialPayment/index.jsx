@@ -16,6 +16,7 @@ import { loadEmployees, loadDepartments, makeLoader, fetchFirstOption, countEmpl
 import { erpUrls } from "global/config";
 import { createSpecialPayment } from "store/slices/payrollBatchSlice";
 import { specialPaymentTargetOptions, specialPaymentModeOptions } from "global/constant";
+import { t as i18nT } from "i18next";
 
 const { add_special_payment } = alqadar_role_ids;
 
@@ -29,7 +30,7 @@ const CreateSpecialPayment = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   // Paginated + server-searched pickers. Probation employees already draw
   // salary and are eligible too — only genuinely inactive statuses are out.
@@ -49,16 +50,14 @@ const CreateSpecialPayment = () => {
   const [customEmps, setCustomEmps] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
-  // Defaults: first type, first department. No type at all → setup hint.
+  // Nothing is pre-selected. No type at all → setup hint.
   const [hasTypes, setHasTypes] = useState(null);
   useEffect(() => {
     let alive = true;
     fetchFirstOption(typeLoader).then((o) => {
       if (!alive) return;
       setHasTypes(Boolean(o));
-      if (o) setSelType((cur) => cur || o);
     });
-    fetchFirstOption(deptLoader).then((o) => alive && o && setSelDeptOpt((cur) => cur || o));
     return () => {
       alive = false;
     };
@@ -86,7 +85,10 @@ const CreateSpecialPayment = () => {
   }, [target.id, selDept, selEmp?.id, customEmps.length]);
 
   const onSubmit = async (data) => {
-    if (!selType) return;
+    if (!selType) {
+      toast.error(i18nT("ui_please_select_a_payment_type"));
+      return;
+    }
     if (targetCount === 0) {
       toast.error(t("payroll:sp_select_target", "Select at least one employee or department"));
       return;
@@ -154,7 +156,7 @@ const CreateSpecialPayment = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <FormInput label={t("payroll:sp_title")} name="title" register={register} errors={errors} required
                 pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={100}
-                placeholder="e.g. Eid ul-Fitr 2025 Bonus" className="md:col-span-2" />
+                placeholder={i18nT("ui_e_g_eid_ul_fitr_2025_bonus")} className="md:col-span-2" />
 
               {/* Payment Type dropdown */}
               {hasTypes === false ? (

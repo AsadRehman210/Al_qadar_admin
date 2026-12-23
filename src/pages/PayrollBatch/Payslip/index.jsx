@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "global/helper";
+import i18nLng from "i18next";
 import { useEffect, useMemo } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -19,6 +20,7 @@ import { checkRoleAuth, formatAmount, tenantDisplayName } from "global/helper";
 import { showUserData } from "store/slices/uniqueSlice";
 import { tenantCurrency } from "global/currency";
 import { alqadar_role_ids } from "global/alqadarRoles";
+import { t as i18nT } from "i18next";
 
 const { view_payroll_run } = alqadar_role_ids;
 
@@ -42,7 +44,7 @@ const Payslip = () => {
   const { runId, empId } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const run = useSelector(showCurrentRun);
   const userData = useSelector(showUserData);
@@ -88,7 +90,7 @@ const Payslip = () => {
     </div>
   );
 
-  const monthLabel = run.month ? new Date(`${run.month}-01`).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "—";
+  const monthLabel = run.month ? new Date(`${run.month}-01`).toLocaleDateString((["ar", "ur"].includes(i18nLng.language) ? `${i18nLng.language}-u-nu-latn` : undefined), { month: "long", year: "numeric" }) : "—";
 
   return (
     <div className="relative min-h-[60vh]">
@@ -218,7 +220,7 @@ const Payslip = () => {
             </div>
             <div className="text-right text-sm opacity-80">
               <p>{t("payroll:employer_contribution")}</p>
-              <p className="font-semibold">PF: {currency} {formatAmount(emp.pfEmployer)}</p>
+              <p className="font-semibold">{i18nT("ui_pf")} {currency} {formatAmount(emp.pfEmployer)}</p>
               <p className="font-semibold">{t("payroll:total_cost")}: {currency} {formatAmount(emp.employerCost)}</p>
             </div>
           </div>

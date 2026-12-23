@@ -32,7 +32,7 @@ const AddAsset = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const [submitting, setSubmitting] = useState(false);
 
   const existing = useSelector(showCurrentAsset);
@@ -66,23 +66,15 @@ const AddAsset = () => {
   );
 
   const [selCategory, setSelCategory] = useState(null);
-  const [selDeprMethod, setSelDeprMethod] = useState(assetDepreciationMethodOptions[0]);
+  const [selDeprMethod, setSelDeprMethod] = useState(null);
   const [selPayStatus, setSelPayStatus] = useState(null);
   const [selPayMethod, setSelPayMethod] = useState(null);
-
-  useEffect(() => {
-    if (!selPayMethod && payMethodOpts.length) setSelPayMethod(payMethodOpts[0]);
-  }, [selPayMethod, payMethodOpts]);
 
   useEffect(() => {
     if (!selPayMethod?.id) return;
     const match = payMethodOpts.find((o) => o.id === selPayMethod.id);
     if (match && match.title !== selPayMethod.title) setSelPayMethod(match);
   }, [payMethodOpts, selPayMethod]);
-
-  useEffect(() => {
-    if (!id && !selPayStatus && paymentStatusOpts.length) setSelPayStatus(paymentStatusOpts[0]);
-  }, [id, paymentStatusOpts, selPayStatus]);
 
   const isOpeningCreate = !id;
   const isOpeningEdit = Boolean(id && existing?.acquisitionType === "opening");
@@ -165,6 +157,8 @@ const AddAsset = () => {
     if (!selCategory?.id) { toast.error(t("asset:category_required")); return; }
     if (!selDeprMethod?.id) { toast.error(t("asset:depr_method_required", { defaultValue: "Depreciation method is required" })); return; }
     if (!String(data.name || "").trim()) { toast.error(t("asset:name_required")); return; }
+    if (isOpeningCreate && !selPayStatus?.id) { toast.error(t("asset:select_payment_status")); return; }
+    if (isOpeningCreate && needsPaidFields && !selPayMethod?.id) { toast.error(t("purchase:payment_method_required")); return; }
     if (isOpeningCreate && (data.currentValue === "" || Number(data.currentValue) <= 0)) {
       toast.error(t("asset:opening_book_value"));
       return;
@@ -205,7 +199,7 @@ const AddAsset = () => {
     };
 
     if (isOpeningCreate) {
-      payload.paymentStatus = selPayStatus?.id || "Pending";
+      payload.paymentStatus = selPayStatus.id;
       if (needsPaidFields) {
         payload.paidAmount = parseFloat(data.paidAmount);
         payload.paymentMethod = selPayMethod?.id;
@@ -327,7 +321,7 @@ const AddAsset = () => {
                   placeholder="0"
                   min={0.01}
                   decimal
-                  decimalPlaces={3}
+                  decimalPlaces={2}
                   maxLength={10}
                   required={isOpeningCreate}
                   disabled={!isOpeningCreate}
@@ -343,7 +337,7 @@ const AddAsset = () => {
                   placeholder="0"
                   min={0}
                   decimal
-                  decimalPlaces={3}
+                  decimalPlaces={2}
                   maxLength={10}
                   disabled={costLocked || (id && isOpeningEdit)}
                 />
@@ -365,7 +359,7 @@ const AddAsset = () => {
               <FormInput label={t("asset:useful_life")} name="usefulLifeYears" type="number" register={register} errors={errors}
                 placeholder="5" min={1} max={50} required />
               <FormInput label={t("asset:salvage_value")} name="salvageValue" type="number" register={register} errors={errors}
-                placeholder="0" min={0} decimal decimalPlaces={3} maxLength={10}
+                placeholder="0" min={0} decimal decimalPlaces={2} maxLength={10}
                 validate={(v) => {
                   if (v === "" || v == null) return true;
                   const cost = Number(getValues("purchaseCost") || getValues("currentValue"));
@@ -404,7 +398,7 @@ const AddAsset = () => {
                       required
                       min={0.01}
                       decimal
-                      decimalPlaces={3}
+                      decimalPlaces={2}
                       maxLength={10}
                       disabled={selPayStatus?.id === "Cleared"}
                     />

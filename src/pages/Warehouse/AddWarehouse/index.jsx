@@ -23,6 +23,7 @@ import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { loadEmployees, employeeName } from "global/dropdownLoaders";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
+import { t as i18nT } from "i18next";
 
 const { add_warehouse, edit_warehouse } = alqadar_role_ids;
 
@@ -123,7 +124,7 @@ const AddWarehouse = () => {
             <input type="hidden" {...register("manager")} />
           </div>
           <FormInput label={t("capacity")} name="capacity" register={register} errors={errors} placeholder="5000" type="number" min={0} decimal decimalPlaces={2} maxLength={10} />
-          <FormInput label={t("unit")}     name="unit"     register={register} errors={errors} placeholder="sqm / pallets" pattern={/[a-zA-Z0-9\s./-]/} maxLength={20} />
+          <FormInput label={t("unit")}     name="unit"     register={register} errors={errors} placeholder={i18nT("ui_sqm_pallets")} pattern={/[a-zA-Z0-9\s./-]/} maxLength={20} />
           <SelectDropdown label={t("status")} data={WAREHOUSE_STATUS_OPTS} selected={selStatus} setSelected={setSelStatus} hideClear classes="!h-[46px] !rounded-lg" />
           <FormInput label={t("location")} name="location" register={register} errors={errors} required={t("location_required")} placeholder={t("location_placeholder")}
             pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={100} />

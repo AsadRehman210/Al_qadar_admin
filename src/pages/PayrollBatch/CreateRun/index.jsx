@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import { createPayrollRun } from "store/slices/payrollBatchSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
+import { tv } from "global/translateValue";
 
 const { add_payroll_run } = alqadar_role_ids;
 
@@ -19,7 +20,7 @@ const CreateRun = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
@@ -245,7 +246,7 @@ const CreateRun = () => {
                       <p className="text-xs text-slate-500 dark:text-white/60">{emp.employeeCode}</p>
                     </div>
                     <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">
-                      {emp.status}
+                      {tv(emp.status)}
                     </span>
                   </label>
                 );

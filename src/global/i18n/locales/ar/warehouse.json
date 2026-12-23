@@ -125,5 +125,12 @@
   "stock_value": "قيمة المخزون",
   "stock_status_in": "متوفر",
   "stock_status_low": "مخزون منخفض",
-  "stock_status_out": "نفد المخزون"
+  "stock_status_out": "نفد المخزون",
+  "loading": "جارٍ التحميل...",
+  "select_issue_type": "يرجى اختيار نوع الصرف.",
+  "error": "حدث خطأ ما",
+  "actions": "الإجراءات",
+  "view": "عرض",
+  "yes": "نعم",
+  "delete": "حذف"
 }

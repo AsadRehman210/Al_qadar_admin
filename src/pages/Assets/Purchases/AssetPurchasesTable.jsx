@@ -14,6 +14,8 @@ import { paymentStatusBadge, tableRows } from "global/constant";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
+import { tenantCurrency } from "global/currency";
+import { formatMoneyWithCurrency } from "global/helper";
 
 const { edit_asset_purchase, delete_asset_purchase } = alqadar_role_ids;
 
@@ -52,7 +54,7 @@ const AssetPurchasesTable = ({
   const [rowToDelete, setRowToDelete] = useState(null);
   const popupRef = useRef();
   const list = data || [];
-  const fmt = (val) => (parseFloat(val) || 0).toLocaleString();
+  const fmt = (val) => formatMoneyWithCurrency(val, tenantCurrency());
 
   const handlePageClick = (event) => setPage?.(event.selected + 1);
 
@@ -94,8 +96,8 @@ const AssetPurchasesTable = ({
                       </td>
                       <td className="px-4 py-4 align-middle">{row.supplierName || "—"}</td>
                       <td className="px-4 py-4 align-middle">{formatDisplayDate(row.date, "—")}</td>
-                      <td className="px-4 py-4 tabular-nums align-middle">{fmt(row.total)} {row.currency || "SAR"}</td>
-                      <td className="px-4 py-4 tabular-nums align-middle">{fmt(row.balanceDue)} {row.currency || "SAR"}</td>
+                      <td className="px-4 py-4 tabular-nums align-middle">{fmt(row.total)}</td>
+                      <td className="px-4 py-4 tabular-nums align-middle">{fmt(row.balanceDue)}</td>
                       <td className="px-4 py-4 align-middle">
                         {payKey ? (
                           <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${payCls}`}>{t(payKey)}</span>

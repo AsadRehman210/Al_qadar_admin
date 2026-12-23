@@ -9,6 +9,7 @@ import { tableRows, loanStatusBadge } from"global/constant";
 import { checkRoleAuth, formatAmount } from"global/helper";
 import { alqadar_role_ids } from"global/alqadarRoles";
 import { labelOf } from"components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_loan } = alqadar_role_ids;
 
@@ -101,7 +102,7 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                     </div>
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
-                    {row.loanType}
+                    {tv(row.loanType)}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                     {row.loanPurpose}
@@ -125,7 +126,7 @@ const LoansTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                     <span
                       className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
                     >
-                      {row.status}
+                      {tv(row.status)}
                     </span>
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>

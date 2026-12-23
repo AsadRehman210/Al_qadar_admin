@@ -1,4 +1,5 @@
 {
+  "select_payment_method": "يرجى اختيار طريقة الدفع.",
   "merchants": "التجار",
   "module_desc": "إدارة حسابات التجار وربطهم بالمسؤولين",
   "add_merchant": "إضافة تاجر",
@@ -107,7 +108,13 @@
   "expiry_after_payment": "يجب أن يكون تاريخ الانتهاء في تاريخ الدفع أو بعده.",
   "account_unlocked": "تم فتح الحساب بنجاح.",
   "locked": "مقفل",
-  "locked_hint": "تم قفل هذا الحساب بعد 3 محاولات تسجيل دخول فاشلة.",
+  "locked_hint": "تم قفل هذا الحساب بعد 5 محاولات تسجيل دخول فاشلة (لمدة 15 دقيقة).",
   "unlock_account": "فتح الحساب",
-  "select_country_first": "اختر الدولة أولاً"
+  "select_country_first": "اختر الدولة أولاً",
+  "country_required": "الدولة مطلوبة",
+  "city_required": "المدينة مطلوبة",
+  "currency_required": "العملة مطلوبة",
+  "deposit_to": "الإيداع في (اختياري)",
+  "deposit_auto": "تلقائي — النقد للصندوق وإلا البنك",
+  "action_failed": "فشل الإجراء."
 }

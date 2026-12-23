@@ -51,7 +51,7 @@ const Group = ({ icon: Icon, title, rows, emptyLabel, dueLabel, t }) => {
               className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-amber-100/60 dark:hover:bg-amber-500/10 transition-colors"
             >
               <div className="min-w-0">
-                <p className="font-medium text-slate-800 dark:text-white break-all">{asset.name}</p>
+                <p className="font-medium text-slate-800 dark:text-white break-words">{asset.name}</p>
                 <p className="text-xs text-slate-500 dark:text-white/50 font-mono">{asset.assetTag}</p>
               </div>
               <div className="text-end shrink-0">

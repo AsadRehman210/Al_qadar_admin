@@ -29,7 +29,7 @@ const QuarantineDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const lot = useSelector(showCurrentQuarantineLot);
   const loading = useSelector(showCurrentQuarantineLotLoading);
@@ -60,7 +60,7 @@ const QuarantineDetail = () => {
   const canDispose = canRenew && checkRoleAuth(alqadar_role_ids.delete_inventory_quarantine);
 
   const handleDispose = async () => {
-    const reason = askReason(t, t("product:quarantine_dispose_prompt"));
+    const reason = await askReason(t, t("product:quarantine_dispose_prompt"));
     if (!reason) return;
     try {
       await dispatch(disposeQuarantineLot({ id: lot.id, reason })).unwrap();

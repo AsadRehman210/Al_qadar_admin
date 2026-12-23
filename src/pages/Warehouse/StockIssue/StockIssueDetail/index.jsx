@@ -17,6 +17,8 @@ import {
   showCurrentStockIssue,
   showCurrentStockIssueLoading,
 } from "store/slices/stockIssueSlice";
+import Can from "components/Can";
+import { tv } from "global/translateValue";
 
 const typeBadge = (t) => {
   if (t === "Damage" || t === "Expired") return "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300";
@@ -42,7 +44,7 @@ const StockIssueDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const issue = useSelector(showCurrentStockIssue);
   const loading = useSelector(showCurrentStockIssueLoading);
@@ -56,7 +58,7 @@ const StockIssueDetail = () => {
 
   const handleReverse = async () => {
     // The journal is reversed too — a reason is required and saved with it.
-    const reason = askReason(t, t("finance:reverse_entry_reason_prompt"));
+    const reason = await askReason(t, t("finance:reverse_entry_reason_prompt"));
     if (!reason) return;
     setReversing(true);
     try {
@@ -107,9 +109,9 @@ const StockIssueDetail = () => {
             <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${statusBadge(status)}`}>
               {status === "Reversed" ? t("status_reversed") : t("status_issued")}
             </span>
-            {issue.issueType && (
+            {tv(issue.issueType) && (
               <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${typeBadge(issue.issueType)}`}>
-                {issue.issueType}
+                {tv(issue.issueType)}
               </span>
             )}
           </div>
@@ -118,15 +120,17 @@ const StockIssueDetail = () => {
           </p>
         </div>
         {canReverse && (
-          <button
-            type="button"
-            onClick={() => reversePopupRef.current?.openModal?.(issue)}
-            disabled={reversing}
-            className="px-4 py-2 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-sm font-semibold hover:bg-amber-200 transition-colors disabled:opacity-50 flex items-center gap-1.5"
-          >
-            <FiRotateCcw className="h-4 w-4" />
-            {t("reverse_issue")}
-          </button>
+          <Can perm="delete_warehouse_issue">
+            <button
+              type="button"
+              onClick={() => reversePopupRef.current?.openModal?.(issue)}
+              disabled={reversing}
+              className="px-4 py-2 rounded-xl bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-sm font-semibold hover:bg-amber-200 transition-colors disabled:opacity-50 flex items-center gap-1.5"
+            >
+              <FiRotateCcw className="h-4 w-4" />
+              {t("reverse_issue")}
+            </button>
+          </Can>
         )}
       </div>
 
@@ -139,7 +143,7 @@ const StockIssueDetail = () => {
           <Field label={t("date")} value={issue.date ? String(issue.date).slice(0, 10) : null} />
           <Field label={t("status", { ns: "translation", defaultValue: "Status" })} value={status === "Reversed" ? t("status_reversed") : t("status_issued")} />
           <Field label={t("warehouse")} value={issue.warehouseName} />
-          <Field label={t("issue_type")} value={issue.issueType} />
+          <Field label={t("issue_type")} value={tv(issue.issueType)} />
           <Field label={t("issued_to")} value={issue.issuedTo} />
           <Field label={t("issued_by")} value={issue.issuedByName || "—"} />
           <Field label={t("reference")} value={issue.reference || "—"} />

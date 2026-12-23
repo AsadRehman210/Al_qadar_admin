@@ -13,6 +13,7 @@ import { tableRows } from "global/constant";
 import { deleteAssetCategory } from "store/slices/assetSlice";
 import TableState from "components/TableState";
 import { labelOf } from "components/AuditMeta";
+import Can from "components/Can";
 
 const getStatusClass = (status) =>
   status === "Active"
@@ -116,21 +117,25 @@ const CategoriesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                       >
                         <FiEye className="h-4 w-4" />
                       </Link>
-                      <Link
-                        to={`/assets-categories/edit/${row.id}`}
-                        className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                        title={t("edit")}
-                      >
-                        <AiOutlineEdit className="h-4 w-4" />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => onDelete(row)}
-                        className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
-                        title={t("delete")}
-                      >
-                        <AiOutlineDelete className="h-4 w-4" />
-                      </button>
+                      <Can perm="edit_asset_category">
+                        <Link
+                          to={`/assets-categories/edit/${row.id}`}
+                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                          title={t("edit")}
+                        >
+                          <AiOutlineEdit className="h-4 w-4" />
+                        </Link>
+                      </Can>
+                      <Can perm="delete_asset_category">
+                        <button
+                          type="button"
+                          onClick={() => onDelete(row)}
+                          className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
+                          title={t("delete")}
+                        >
+                          <AiOutlineDelete className="h-4 w-4" />
+                        </button>
+                      </Can>
                     </div>
                   </td>
                 </tr>

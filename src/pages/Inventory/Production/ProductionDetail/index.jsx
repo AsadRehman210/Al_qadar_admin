@@ -40,7 +40,7 @@ const ProductionDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const order = useSelector(showCurrentProductionOrder);
   const orderLoading = useSelector(showCurrentProductionOrderLoading);
@@ -90,7 +90,7 @@ const ProductionDetail = () => {
 
   const handleReverse = async () => {
     // The journal is reversed too — a reason is required and saved with it.
-    const reason = askReason(t, t("finance:reverse_entry_reason_prompt"));
+    const reason = await askReason(t, t("finance:reverse_entry_reason_prompt"));
     if (!reason) return;
     setReversing(true);
     try {

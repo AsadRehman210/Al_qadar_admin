@@ -33,6 +33,7 @@ import {
   showLastUpdated,
 } from "store/slices/payrollBatchSlice";
 import ResetFiltersButton from "components/ResetFiltersButton";
+import { tv } from "global/translateValue";
 
 const { view_special_payment, add_special_payment, view_special_payment_type } = alqadar_role_ids;
 
@@ -221,7 +222,7 @@ const SpecialPayments = () => {
                     <td className="px-4 py-4 text-sm text-slate-600 dark:text-white/70">{tenantCurrency()} {formatAmount(p.amountPerEmployee)}</td>
                     <td className="px-4 py-4 text-xs text-slate-500 dark:text-white/50">{p.createdAtLabel}</td>
                     <td className="px-4 py-4">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${SP_STATUS_BADGE[p.status] || ""}`}>{p.status}</span>
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${SP_STATUS_BADGE[p.status] || ""}`}>{tv(p.status)}</span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(p, "created") || ""}>
                       {labelOf(p, "created") || "—"}

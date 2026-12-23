@@ -128,6 +128,8 @@ const ProfitLossReport = () => {
         )}
       </div>
 
+      {fromDate && toDate && fromDate > toDate && <p className="text-sm text-rose-600">{t("reports:inv_bad_range")}</p>}
+
       {salesLoading && !sales ? (
         <SkeletonCards count={4} columns="grid-cols-2 md:grid-cols-4" />
       ) : (
@@ -140,7 +142,19 @@ const ProfitLossReport = () => {
       )}
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
-        <h4 className={sectionTitle}>{t("reports:monthly_pnl")}</h4>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h4 className={`${sectionTitle} !mb-0`}>{t("reports:monthly_pnl")}</h4>
+          <ExportButton
+            data={trend}
+            filename={`monthly-profit-loss-${localTodayIso()}.xlsx`}
+            columns={[
+              { label: t("reports:month"), value: (m) => m.month },
+              { label: `${t("reports:revenue")} (${tenantCurrency()})`, value: (m) => m.revenue },
+              { label: `${t("reports:expenses")} (${tenantCurrency()})`, value: (m) => m.expenses },
+              { label: `${t("reports:profit")} (${tenantCurrency()})`, value: (m) => m.profit },
+            ]}
+          />
+        </div>
         {trend.some((m) => m.revenue || m.expenses || m.profit) && (
           <div className="mb-6">
             <ResponsiveContainer width="100%" height={280}>
@@ -180,6 +194,7 @@ const ProfitLossReport = () => {
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <h4 className={`${sectionTitle} !mb-0`}>{t(`reports:top_products_by_${sortBy}`)}</h4>
+          <div className="flex flex-wrap items-center gap-3">
           <div className="flex rounded-xl border border-slate-200 dark:border-white/20 overflow-hidden">
             {["qty", "revenue", "profit"].map((k) => (
               <button key={k} type="button" onClick={() => setSortBy(k)}
@@ -187,6 +202,18 @@ const ProfitLossReport = () => {
                 {t(`reports:sort_${k}`)}
               </button>
             ))}
+          </div>
+          <ExportButton
+            data={topProducts}
+            filename={`top-products-by-${sortBy}-${fromDate || "all"}-${toDate || localTodayIso()}.xlsx`}
+            columns={[
+              { label: t("reports:product"), value: (p) => p.productName },
+              { label: t("reports:sku"), value: (p) => p.sku || "" },
+              { label: t("reports:sort_qty"), value: (p) => p.qtySold },
+              { label: `${t("reports:sort_revenue")} (${tenantCurrency()})`, value: (p) => p.revenue },
+              { label: `${t("reports:sort_profit")} (${tenantCurrency()})`, value: (p) => p.profit },
+            ]}
+          />
           </div>
         </div>
         {topProductsLoading && !topProducts.length ? (
@@ -198,7 +225,7 @@ const ProfitLossReport = () => {
             {topProducts.map((p) => (
               <button key={p.variantId} type="button" onClick={() => navigate(`/inventory/stock/detail/${p.variantId}`)}
                 className="w-full flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl p-2 -m-2 text-start">
-                <span className="text-sm text-slate-600 dark:text-white/70 w-40 shrink-0">{p.productName}</span>
+                <span className="text-sm text-slate-600 dark:text-white/70 w-28 sm:w-40 shrink-0">{p.productName}</span>
                 <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                   <div className="h-full bg-teal-400 rounded-full" style={{ width: `${Math.max(0, Math.round((rankValue(p) / maxRank) * 100))}%` }} />
                 </div>
@@ -297,7 +324,21 @@ const AgingReport = () => {
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
         <div className="px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
           <h4 className="font-semibold text-slate-900 dark:text-white text-sm">{typeFilter === "AR" ? t("reports:outstanding_receivables") : t("reports:outstanding_payables")}</h4>
+          <div className="flex items-center gap-3">
           <span className="text-sm font-bold text-teal-600">{t("reports:total_amount", { amount: money(grandTotal) })}</span>
+          <ExportButton
+            data={ageRows}
+            filename={`${typeFilter === "AR" ? "receivables" : "payables"}-aging-${asOf || localTodayIso()}.xlsx`}
+            columns={[
+              { label: t("reports:invoice"), value: (r) => r.invoiceNumber },
+              { label: typeFilter === "AR" ? t("reports:customer") : t("reports:supplier"), value: (r) => (typeFilter === "AR" ? r.customerName : r.supplierName) },
+              { label: `${t("reports:amount_due")} (${tenantCurrency()})`, value: (r) => r.balanceDue },
+              { label: t("reports:invoice_date"), value: (r) => formatReportDate(r.since) },
+              { label: t("reports:days_outstanding"), value: (r) => r.days },
+              { label: t("reports:aging_bucket"), value: (r) => agingLabel(t, r.bucket) },
+            ]}
+          />
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -387,6 +428,8 @@ const PurchaseReport = () => {
         </div>
       </div>
 
+      {fromDate && toDate && fromDate > toDate && <p className="text-sm text-rose-600">{t("reports:inv_bad_range")}</p>}
+
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <SummaryCard label={t("reports:purchases_received")} value={money(totals.purchased)} color="blue" />
         <SummaryCard label={t("reports:purchase_returns")} value={money(totals.returned)} color="amber" />
@@ -394,6 +437,27 @@ const PurchaseReport = () => {
       </div>
 
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20">
+        <div className="flex justify-end px-6 py-4 border-b border-slate-100 dark:border-white/10">
+          <ExportButton
+            filename={`purchases-by-${groupBy}-${fromDate || "all"}-${toDate || localTodayIso()}.xlsx`}
+            fetchData={() =>
+              erpGet(`${erpUrls.salesAnalytics}/purchase-report?${buildQuery({ fromDate: fromDate || undefined, toDate: toDate || undefined, groupBy, page: 1, limit: 100000 })}`)
+                .then((res) => (res?.success ? res.result?.result || [] : []))
+            }
+            columns={[
+              { label: byProduct ? t("reports:product") : t("reports:supplier"), value: (r) => r.name },
+              ...(byProduct
+                ? [
+                    { label: t("reports:sku"), value: (r) => r.sku || "" },
+                    { label: t("reports:qty_received"), value: (r) => r.qty || 0 },
+                  ]
+                : [{ label: t("reports:invoices"), value: (r) => r.invoices || 0 }]),
+              { label: `${t("reports:purchases_received")} (${tenantCurrency()})`, value: (r) => r.purchased },
+              { label: `${t("reports:purchase_returns")} (${tenantCurrency()})`, value: (r) => r.returned },
+              { label: `${t("reports:net_purchases")} (${tenantCurrency()})`, value: (r) => r.net },
+            ]}
+          />
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

@@ -22,6 +22,7 @@ import {
   managerApproveLeave,
   managerRejectLeave,
 } from "store/slices/leaveSlice";
+import { tv } from "global/translateValue";
 
 const { approve_leave } = alqadar_role_ids;
 
@@ -101,7 +102,7 @@ const ManagerApprovals = () => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const pending = useSelector(showLeaves);
   const totalRecords = useSelector(showLeavesTotal);
@@ -166,7 +167,7 @@ const ManagerApprovals = () => {
                     </div>
                     <div className="text-right">
                       <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${leaveStatusBadge[leave.status]}`}>
-                        {leave.status}
+                        {tv(leave.status)}
                       </span>
                       <p className="text-xs text-slate-400 dark:text-white/40 mt-0.5">{leave.leaveNumber}</p>
                     </div>

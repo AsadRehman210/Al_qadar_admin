@@ -1,0 +1,21 @@
+{
+  "invoice": "انوائس",
+  "invoice_number": "انوائس نمبر",
+  "account_number": "اکاؤنٹ نمبر",
+  "issued": "جاری شدہ",
+  "payment_status_label": "ادائیگی کی حالت",
+  "approved_by": "منظور کنندہ",
+  "travel_document_ar": "وثيقة السفر",
+  "passenger_information_ar": "معلومات الركاب",
+  "passenger_name_ar": "اسم الراكب",
+  "nationality_ar": "الجنسية",
+  "id_passport_no_ar": "رقم الهوية/جواز السفر",
+  "travel_details_ar": "تفاصيل الرحلة",
+  "date_label": "تاریخ",
+  "date_ar": "التاريخ",
+  "legal_footer_ar": "تم إصدار هذه الوثيقة من قبل خدمات النقل رفيقي. يمنع منعا باتا النسخ غير المصرح به.",
+  "add_document": "دستاویز شامل کریں",
+  "edit_document": "دستاویز میں ترمیم",
+  "delete_document": "دستاویز حذف کریں",
+  "expiry_after_issue_date": "میعاد ختم ہونے کی تاریخ اجراء کی تاریخ کے بعد ہونی چاہیے"
+}

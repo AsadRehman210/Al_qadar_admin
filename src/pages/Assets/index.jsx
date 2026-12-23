@@ -27,12 +27,14 @@ import SelectDropdown from "components/SelectDropdown";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { loadAssetCategories, loadAssetLocations, assetCategoryById } from "global/dropdownLoaders";
 import ExportButton from "components/ExportButton";
+import { tenantCurrency } from "global/currency";
 import { SkeletonCards } from "components/Skeleton";
 import { useListFilters } from "hooks/useListFilters";
+import { formatMoneyWithCurrency } from "global/helper";
 
 const { view_asset, add_asset } = alqadar_role_ids;
 
-const fmtMoney = (n) => `${(parseFloat(n) || 0).toLocaleString()} SAR`;
+const fmtMoney = (n) => formatMoneyWithCurrency(n, tenantCurrency());
 
 const AssetRegister = () => {
   const { t } = useTranslation();
@@ -99,7 +101,8 @@ const AssetRegister = () => {
       { label: t("asset:category"), value: (r) => categoryNameById(r.categoryId) },
       { label: t("asset:serial_number"), key: "serialNumber" },
       { label: t("asset:location"), key: "location" },
-      { label: t("asset:current_value"), value: (r) => fmtMoney(r.currentValue) },
+      // A plain number so Excel can total it; the currency is in the heading.
+              { label: `${t("asset:current_value")} (${tenantCurrency()})`, value: (r) => Math.round((parseFloat(r.currentValue) || 0) * 100) / 100 },
       { label: t("asset:status"), key: "status" },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps

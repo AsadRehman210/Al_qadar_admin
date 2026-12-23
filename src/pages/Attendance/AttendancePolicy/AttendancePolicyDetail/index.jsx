@@ -21,7 +21,7 @@ const { view_attendance_policy, edit_attendance_policy } = alqadar_role_ids;
 const InfoRow = ({ label, value }) => (
   <div className="flex items-start justify-between gap-3 py-3 border-b border-slate-100 dark:border-white/10 last:border-b-0 min-w-0">
     <span className="text-sm text-slate-500 dark:text-white/60 shrink-0">{label}</span>
-    <span className="text-sm font-medium text-slate-900 dark:text-white min-w-0 text-end break-all">{value ?? "—"}</span>
+    <span className="text-sm font-medium text-slate-900 dark:text-white min-w-0 text-end break-words">{value ?? "—"}</span>
   </div>
 );
 
@@ -30,7 +30,7 @@ const AttendancePolicyDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const policy = useSelector(showCurrentAttendancePolicy);
   const policyLoading = useSelector(showCurrentAttendancePolicyLoading);

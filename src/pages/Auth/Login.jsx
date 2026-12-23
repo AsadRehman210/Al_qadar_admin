@@ -36,15 +36,16 @@ const Login = () => {
   });
   const handleLogin = async (field) => {
     setLoginError("");
-    const password = field.password?.trim?.() ?? "";
+    // Sent exactly as typed: a password may start or end with a space.
+    const password = field.password ?? "";
     dispatch(clearUserData());
     try {
       await dispatch(loginErp({ email: field.email, password })).unwrap();
-      toast.success("Login successful.");
+      toast.success(t("auth_login_success", { defaultValue: "Login successful." }));
       navigate("/dashboard");
       dispatch(setStatus(false));
     } catch (err) {
-      const msg = typeof err === "string" ? err : err?.message || "Login failed";
+      const msg = typeof err === "string" ? err : err?.message || t("auth_login_failed", { defaultValue: "Login failed" });
       setLoginError(msg);
       toast.error(msg);
       dispatch(setStatus(false));
@@ -78,35 +79,35 @@ const Login = () => {
                   />
                 ) : (
                   <>
-                    <span className="login-logo-icon">R</span>
+                    <span className="login-logo-icon">AQ</span>
                     <span className="login-logo-text">Al-Qadar</span>
                   </>
                 )}
               </div>
-              <p className="login-subtitle">Sign in to your account</p>
+              <p className="login-subtitle">{t("auth_sign_in_subtitle", { defaultValue: "Sign in to your account" })}</p>
             </div>
 
             <form onSubmit={handleSubmit(handleLogin)} className="login-form">
               {loginError && <div className="login-error">{loginError}</div>}
               <FormInput
-                label="Email"
-                placeholder={t("email") || "name@company.com"}
+                label={t("auth_email", { defaultValue: "Email" })}
+                placeholder="name@company.com"
                 type="email"
                 name="email"
                 errors={errors}
                 register={register}
-                required="Enter your email"
+                required={t("auth_enter_email", { defaultValue: "Enter your email" })}
                 labelClass="!text-white"
                 inputClass="!bg-white/10 !border-white/20 !text-white placeholder:!text-white/50 focus:!border-teal-400"
               />
               <FormInput
-                label="Password"
-                placeholder="Enter your password"
+                label={t("auth_password", { defaultValue: "Password" })}
+                placeholder={t("auth_enter_password", { defaultValue: "Enter your password" })}
                 type="password"
                 name="password"
                 errors={errors}
                 register={register}
-                required={t("enter_password") || "Enter your password"}
+                required={t("auth_enter_password", { defaultValue: "Enter your password" })}
                 skipPasswordStrength
                 getValues={getValues}
                 labelClass="!text-white"
@@ -118,13 +119,13 @@ const Login = () => {
                     to="/forget-password"
                     className="login-forgot-link shrink-0"
                   >
-                    {t("forgot_password?") || "Forgot password?"}
+                    {t("forgot_password?", { defaultValue: "Forgot password?" })}
                   </Link>
                 </div>
               </div>
               <Button
                 type="submit"
-                title="Sign In"
+                title={t("auth_sign_in", { defaultValue: "Sign In" })}
                 btn="primary"
                 loading={status}
                 disabled={status || !isValid}
@@ -133,20 +134,19 @@ const Login = () => {
             </form>
 
             <p className="login-footer">
-              Don&apos;t have an account? Please contact your administrator.
+              {t("auth_no_account", { defaultValue: "Don't have an account? Please contact your administrator." })}
             </p>
           </div>
 
           <div className="login-welcome">
-            <h1>Welcome back</h1>
+            <h1>{t("auth_welcome", { defaultValue: "Welcome back" })}</h1>
             <p>
-              Manage your workforce, attendance, payroll and more from one
-              place.
+              {t("auth_welcome_text", { defaultValue: "Manage your workforce, attendance, payroll and more from one place." })}
             </p>
             <ul className="login-features">
-              <li>Employee management</li>
-              <li>Leave & attendance</li>
-              <li>Payroll & reports</li>
+              <li>{t("auth_feature_employees", { defaultValue: "Employee management" })}</li>
+              <li>{t("auth_feature_leave", { defaultValue: "Leave & attendance" })}</li>
+              <li>{t("auth_feature_payroll", { defaultValue: "Payroll & reports" })}</li>
             </ul>
           </div>
         </div>

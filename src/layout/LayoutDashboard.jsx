@@ -21,7 +21,7 @@ const LayoutDashboard = () => {
   return (
     <div className="bg-slate-50 dark:bg-gray-900 w-full">
       <Sidebar />
-      <div className="min-h-screen w-full transition-all duration-300 lg:ps-[72px]">
+      <div className="min-h-screen w-full transition-all duration-300 lg:ps-[72px] print:!ps-0">
         <Header />
         <div className="p-6 w-full">
           <Outlet />

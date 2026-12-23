@@ -14,6 +14,7 @@ import { fetchCustomerInvoices, showCustomerInvoices, showCustomerInvoicesTotal,
 import InvoicePreviewModal from "../../Sales/InvoicePreviewModal";
 import { DateRangePicker } from "components/DateRangePicker";
 import TableState from "components/TableState";
+import { tenantCurrency } from "global/currency";
 
 const toIsoDate = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10) : undefined);
 
@@ -183,13 +184,13 @@ const OrdersInvoicesTab = ({ customer }) => {
                       {formatDisplayDate(inv.date, "-")}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                      {formatAmount(inv.total)} {customer.currency || "SAR"}
+                      {formatAmount(inv.total)} {customer.currency || tenantCurrency()}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                      {returned ? `${formatAmount(returned)} ${customer.currency || "SAR"}` : "—"}
+                      {returned ? `${formatAmount(returned)} ${customer.currency || tenantCurrency()}` : "—"}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                      {formatAmount(net)} {customer.currency || "SAR"}
+                      {formatAmount(net)} {customer.currency || tenantCurrency()}
                     </td>
                     <td className="px-4 py-3">
                       <span

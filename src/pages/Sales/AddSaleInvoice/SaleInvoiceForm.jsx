@@ -30,6 +30,7 @@ import {
   canCancelDelivery,
 } from "global/helper";
 import { HiOutlinePlusCircle, HiOutlineTrash } from "react-icons/hi2";
+import { tenantCurrency } from "global/currency";
 
 const defaultLine = () => ({ ...defaultSaleLine(), batchId: "", taxPercent: null });
 
@@ -439,7 +440,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
             page. Overridden to overflow-visible here (losing this table's own
             horizontal scroll, an acceptable trade on this desktop-first form)
             so the dropdown can escape and render normally. */}
-        <Table className="!overflow-visible">
+        <Table className="lg:!overflow-visible max-lg:min-h-[380px]">
           <table className="w-full text-sm min-w-[780px]">
             <thead>
               <tr className="bg-slate-100 dark:bg-white/10 text-left">
@@ -504,7 +505,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
                     {t("sales:subtotal")}
                   </p>
                   <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">
-                    {fmtMoney(subtotal)} SAR
+                    {fmtMoney(subtotal)} {tenantCurrency()}
                   </p>
                 </div>
                 <div className="px-4 py-3 text-center">
@@ -512,7 +513,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
                     {t("sales:tax_amount")}
                   </p>
                   <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">
-                    {fmtMoney(taxAmount)} SAR
+                    {fmtMoney(taxAmount)} {tenantCurrency()}
                   </p>
                 </div>
                 <div className="px-4 py-3 text-center bg-teal-50/60 dark:bg-teal-500/10 rounded-lg">
@@ -520,7 +521,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
                     {t("sales:total")}
                   </p>
                   <p className="text-lg font-bold tabular-nums text-teal-600 dark:text-teal-400">
-                    {fmtMoney(total)} SAR
+                    {fmtMoney(total)} {tenantCurrency()}
                   </p>
                 </div>
               </div>
@@ -530,7 +531,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
                   {t("sales:profit")}
                 </span>
                 <span className={`text-lg font-bold tabular-nums ${profit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
-                  {fmtMoney(profit)} SAR
+                  {fmtMoney(profit)} {tenantCurrency()}
                 </span>
               </div>
             </div>
@@ -887,7 +888,7 @@ function LineRow({ index, sr, register, setValue, loadVariantOptions, warehouseS
           type="number"
           min={0}
           decimal
-          decimalPlaces={3}
+          decimalPlaces={2}
           maxLength={10}
           disabled={fieldsLocked}
           register={register}

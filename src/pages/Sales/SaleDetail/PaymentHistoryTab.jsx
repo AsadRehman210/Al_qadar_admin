@@ -11,17 +11,23 @@ import FormInput from "components/FormInput";
 import BankAccountSelect from "components/BankAccountSelect";
 import { salesPaymentMethodOptions } from "global/constant";
 import { formatAmount } from "global/helper";
+import Can from "components/Can";
+import { tenantCurrency } from "global/currency";
 
 const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => {
   const { t } = useTranslation();
   const [showForm, setShowForm] = useState(false);
   const [date, setDate] = useState(() => localTodayIso());
   const [amount, setAmount] = useState("");
-  const [selMethod, setSelMethod] = useState(salesPaymentMethodOptions[1]);
+  const [selMethod, setSelMethod] = useState(null);
   const [reference, setReference] = useState("");
   const [selBank, setSelBank] = useState(null);
 
   const handleSave = async () => {
+    if (!selMethod?.id) {
+      toast.error(t("select_payment_method", "Please select a payment method."));
+      return;
+    }
     if (!amount || Number(amount) <= 0) {
       toast.error(t("sales:payment_amount_required"));
       return;
@@ -41,6 +47,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
       setAmount("");
       setReference("");
       setSelBank(null);
+      setSelMethod(null);
       setShowForm(false);
       onRefresh?.();
     } catch (err) {
@@ -54,13 +61,15 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
         <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
           {t("sales:payment_history")}
         </h3>
-        <Button
-          type="button"
-          title={t("sales:record_payment")}
-          icon={FiPlus}
-          onClick={() => setShowForm((s) => !s)}
-          className="!w-auto !rounded-md !h-9 !px-3 !border border-teal-400/40 !text-teal-700 dark:!text-teal-300 !bg-teal-50 dark:!bg-teal-500/10"
-        />
+        <Can perm="add_sales_invoice">
+          <Button
+            type="button"
+            title={t("sales:record_payment")}
+            icon={FiPlus}
+            onClick={() => setShowForm((s) => !s)}
+            className="!w-auto !rounded-md !h-9 !px-3 !border border-teal-400/40 !text-teal-700 dark:!text-teal-300 !bg-teal-50 dark:!bg-teal-500/10"
+          />
+        </Can>
       </div>
 
       {showForm && (
@@ -84,7 +93,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
               type="number"
               min={0}
               decimal
-              decimalPlaces={3}
+              decimalPlaces={2}
               value={amount}
               onValueChange={setAmount}
               inputClass="!h-9 !rounded-md"
@@ -95,14 +104,14 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
               label={t("sales:payment_method")}
               labelClass="!text-xs"
               data={salesPaymentMethodOptions}
-              selected={selMethod}
-              setSelected={(o) => setSelMethod(o || salesPaymentMethodOptions[1])}
+              selected={selMethod || {}}
+              setSelected={(o) => setSelMethod(o?.id ? o : null)}
               valueKey="id"
               hideClear
               classes="!h-9 !rounded-md"
             />
           </div>
-          {selMethod.id !== "Cash" && (
+          {selMethod && selMethod.id !== "Cash" && (
             <div className="w-52">
               <BankAccountSelect value={selBank} onChange={setSelBank} />
             </div>
@@ -144,7 +153,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
               >
                 <td className="p-3">{formatDisplayDate(p.date, "-")}</td>
                 <td className="p-3 font-medium">
-                  {p.amount != null ? `${formatAmount(p.amount)} ${invoice.currency || "SAR"}` : "-"}
+                  {p.amount != null ? `${formatAmount(p.amount)} ${invoice.currency || tenantCurrency()}` : "-"}
                 </td>
                 <td className="p-3">{p.method || "-"}</td>
                 <td className="p-3 font-mono text-xs">{p.reference || "-"}</td>

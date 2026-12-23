@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { lineTotal } from "global/helper";
 import { paymentStatusBadge, purchaseStatusBadge } from "global/constant";
 import DetailField from "./DetailField";
+import { t as i18nT } from "i18next";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const InvoiceDetailsTab = ({
   invoice,
@@ -59,11 +62,11 @@ const InvoiceDetailsTab = ({
         />
         <DetailField
           label={t("purchase:subtotal")}
-          value={`${formatAmount(sub)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(sub)} ${invoice.currency || tenantCurrency()}`}
         />
         <DetailField
           label={t("purchase:tax_amount")}
-          value={`${formatAmount(taxAmt)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(taxAmt)} ${invoice.currency || tenantCurrency()}`}
         />
         <div>
           <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wide mb-1">
@@ -83,20 +86,20 @@ const InvoiceDetailsTab = ({
         </div>
         <DetailField
           label={t("purchase:total")}
-          value={`${formatAmount(invoice.total)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(invoice.total)} ${invoice.currency || tenantCurrency()}`}
         />
         <DetailField
           label={t("purchase:amount_paid")}
-          value={`${formatAmount(invoice.paidAmount)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(invoice.paidAmount)} ${invoice.currency || tenantCurrency()}`}
         />
         <DetailField
           label={t("purchase:balance_due")}
-          value={`${formatAmount(invoice.balanceDue)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(invoice.balanceDue)} ${invoice.currency || tenantCurrency()}`}
         />
         {(Number(invoice.debitedAmount) || 0) > 0 && (
           <DetailField
             label={t("purchase:debited_amount", { defaultValue: "Returned Amount" })}
-            value={`${formatAmount(invoice.debitedAmount)} ${invoice.currency || "SAR"}`}
+            value={`${formatAmount(invoice.debitedAmount)} ${invoice.currency || tenantCurrency()}`}
           />
         )}
         {(Number(invoice.refundDue) || 0) > 0 && (
@@ -105,7 +108,7 @@ const InvoiceDetailsTab = ({
               {t("purchase:refund_due", { defaultValue: "Refund due" })}
             </p>
             <p className="font-bold text-amber-700 dark:text-amber-300">
-              {formatAmount(invoice.refundDue)} {invoice.currency || "SAR"}
+              {formatAmount(invoice.refundDue)} {invoice.currency || tenantCurrency()}
             </p>
           </div>
         )}
@@ -116,7 +119,7 @@ const InvoiceDetailsTab = ({
           <span
             className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${purchaseStatusBadge[invoice.status] || purchaseStatusBadge.Draft}`}
           >
-            {invoice.status || "—"}
+            {tv(invoice.status) || "—"}
           </span>
         </div>
         <div>
@@ -126,7 +129,7 @@ const InvoiceDetailsTab = ({
           <span
             className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${paymentStatusBadge[invoice.paymentStatus] || paymentStatusBadge.Pending}`}
           >
-            {invoice.paymentStatus === "Cleared" ? "Paid" : invoice.paymentStatus || "Pending"}
+            {invoice.paymentStatus === "Cleared" ? i18nT("ui_paid") : invoice.paymentStatus || "Pending"}
           </span>
         </div>
         <DetailField
@@ -198,7 +201,7 @@ const InvoiceDetailsTab = ({
                   <td className="p-3">{formatAmount(lineTaxAmount)}</td>
                   <td className="p-3">{formatAmount(line.unitCost)}</td>
                   <td className="p-3 font-semibold">
-                    {formatAmount(base + lineTaxAmount)} {invoice.currency || "SAR"}
+                    {formatAmount(base + lineTaxAmount)} {invoice.currency || tenantCurrency()}
                   </td>
                 </tr>
               );

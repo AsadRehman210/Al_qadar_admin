@@ -26,6 +26,7 @@ import { fetchDepartments, showDepartments } from "store/slices/departmentSlice"
 import { leaveStatusBadge } from "global/constant";
 import { SkeletonDetail } from "components/Skeleton";
 import AuditMeta from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_leave, approve_leave } = alqadar_role_ids;
 
@@ -172,7 +173,7 @@ const LeaveDetail = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const panelCls = "bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]";
 
   const doCancel = async () => {
@@ -223,7 +224,7 @@ const LeaveDetail = () => {
             <div className="flex items-center gap-3 flex-wrap">
               <h1 className="text-3xl font-bold tracking-tight">{item.leaveNumber}</h1>
               <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold ${leaveStatusBadge[item.status] || ""}`}>
-                {item.status}
+                {tv(item.status)}
               </span>
             </div>
             <p className="text-mutedForeground mt-0.5">{item.employeeName} · {item.leaveTypeName} · {item.days} {t("leave:days")}</p>
@@ -341,7 +342,7 @@ const LeaveDetail = () => {
           <Field label={t("leave:applied_via")} value={item.appliedVia === "employee" ? t("leave:self_applied") : t("leave:hr_applied")} />
           <Field label={t("leave:handover_to")} value={employeesById[item.handoverToEmployeeId] ? `${employeesById[item.handoverToEmployeeId].first_name || ""} ${employeesById[item.handoverToEmployeeId].last_name || ""}`.trim() : ""} />
           <Field label={t("leave:emergency_contact")} value={item.emergencyContact} />
-          <Field label={t("leave:status")} value={item.status} />
+          <Field label={t("leave:status")} value={tv(item.status)} />
           <AuditMeta record={item} />
           <div className="lg:col-span-3">
             <Field label={t("leave:reason")} value={item.reason} />

@@ -52,7 +52,7 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
 
   const [selDept, setSelDept] = useState(null);
   const [selStatus, setSelStatus] = useState(
-    () => employeeStatusOptions.find((s) => s.id === existing?.status) || employeeStatusOptions[0],
+    () => employeeStatusOptions.find((s) => s.id === existing?.status) || null,
   );
   const [selEmpType, setSelEmpType] = useState(
     () => employmentTypeOptions.find((s) => s.id === existing?.employment_type) ?? null,
@@ -147,9 +147,9 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
   // Department: the employee's own (edit) or the first one (create).
   useEffect(() => {
     let alive = true;
-    const pick = existing?.departmentId
-      ? departmentById(existing.departmentId).then(toSelected)
-      : fetchFirstOption(deptLoader);
+    // Edit mode shows the employee's own department; when adding, nothing is
+    // pre-selected (the user picks it).
+    const pick = existing?.departmentId ? departmentById(existing.departmentId).then(toSelected) : Promise.resolve(null);
     pick.then((opt) => alive && opt && setSelDept((cur) => cur || opt)).catch(() => {});
     return () => {
       alive = false;
@@ -187,7 +187,7 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
         ? designationById(existing.designationId).then(toSelected)
         : Promise.resolve(null);
     own
-      .then((opt) => opt || fetchFirstOption(designationLoader))
+      
       .then((opt) => alive && applyRole(opt))
       .catch(() => alive && applyRole(null));
     return () => {

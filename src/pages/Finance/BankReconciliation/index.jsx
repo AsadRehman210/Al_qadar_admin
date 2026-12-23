@@ -34,6 +34,7 @@ import {
 import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import { useListFilters } from "hooks/useListFilters";
+import { tv } from "global/translateValue";
 
 const { view_finance_reconciliation, add_finance_reconciliation } = alqadar_role_ids;
 
@@ -429,7 +430,7 @@ const BankReconciliation = () => {
                         {s.difference !== 0 ? formatAmount(s.difference) : "✓ 0.00"}
                       </td>
                       <td className="px-4 py-4 align-middle">
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${financeReconciliationStatusBadge[s.status] || ""}`}>{s.status}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${financeReconciliationStatusBadge[s.status] || ""}`}>{tv(s.status)}</span>
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(s, "created") || ""}>
                         {labelOf(s, "created") || "—"}

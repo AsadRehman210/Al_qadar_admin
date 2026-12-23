@@ -28,6 +28,7 @@ import { labelOf } from "components/AuditMeta";
 import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { useListFilters } from "hooks/useListFilters";
+import { tv } from "global/translateValue";
 
 const { view_leave_type, add_leave_type, edit_leave_type, delete_leave_type } = alqadar_role_ids;
 
@@ -178,7 +179,7 @@ const LeaveTypes = () => {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const list = useSelector(showLeaveTypes);
   const loading = useSelector(showLeaveTypesLoading);
   const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-leave-types", {
@@ -283,7 +284,7 @@ const LeaveTypes = () => {
                     <td className="px-4 py-4 text-center">{type.carryForward}</td>
                     <td className="px-4 py-4 text-center">{type.minNoticeDays}d</td>
                     <td className="px-4 py-4 text-center">{type.maxDaysAtOnce}d</td>
-                    <td className="px-4 py-4 text-center capitalize">{type.applicableGender}</td>
+                    <td className="px-4 py-4 text-center capitalize">{tv(type.applicableGender)}</td>
                     <td className="px-4 py-4 text-center">
                       <span className={`inline-flex whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-semibold ${type.paid ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}`}>
                         {type.paid ? t("yes") : t("no")}
@@ -296,7 +297,7 @@ const LeaveTypes = () => {
                     </td>
                     <td className="px-4 py-4">
                       <span className={`inline-flex whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold ${type.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                        {type.status}
+                        {tv(type.status)}
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(type, "created") || ""}>

@@ -12,6 +12,8 @@ import { alqadar_role_ids } from "global/alqadarRoles";
 import { isMerchantExpired } from "./merchantHelpers";
 import Table from "components/Table";
 import { labelOf } from "components/AuditMeta";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const { view_merchant_management, edit_merchant_management } = alqadar_role_ids;
 
@@ -61,13 +63,13 @@ const MerchantsTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                   {row.adminId ? (
                     <span className="text-teal-600 dark:text-teal-400 font-medium">{row.adminName || row.adminId}</span>
                   ) : (
-                    <span className="text-slate-400 italic">Superadmin</span>
+                    <span className="text-slate-400 italic">{i18nT("ui_superadmin")}</span>
                   )}
                 </td>
                 <td className="px-4 py-4 align-middle">
                   <div className="flex items-center gap-1.5">
                     <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${row.status === "active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                      {row.status}
+                      {tv(row.status)}
                     </span>
                     {isMerchantExpired(row) && (
                       <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-red-100 text-red-600" title={t("merchant:expired")}>

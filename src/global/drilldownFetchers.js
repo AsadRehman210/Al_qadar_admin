@@ -1,5 +1,6 @@
 import { erpGet, buildQuery, isEmptyListResponse } from "api/erpClient";
 import { erpUrls } from "global/config";
+import { tenantCurrency } from "global/currency";
 
 // Shared by every AnalyticsDrilldownModal `fetcher` — normalizes this app's
 // pagination() envelope (and its "empty list = success:false,404" quirk,
@@ -14,14 +15,14 @@ const fetchPaginated = async (url, params) => {
 };
 
 const fmtDate = (v) => (v ? String(v).slice(0, 10) : "—");
-const fmtMoney = (n) => `${(parseFloat(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} SAR`;
+const fmtMoney = (n) => `${(parseFloat(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${tenantCurrency()}`;
 
 // ─── Employees ──────────────────────────────────────────────────────────
 export const employeeColumns = [
-  { label: "Employee", render: (r) => `${r.first_name || ""} ${r.last_name || ""}`.trim() },
-  { label: "Code", render: (r) => r.employeeCode || "—" },
-  { label: "Department", render: (r) => r.departmentName || "—" },
-  { label: "Status", render: (r) => r.status || "—" },
+  { label: "Employee", labelKey: "dashboard:col_employee", render: (r) => `${r.first_name || ""} ${r.last_name || ""}`.trim() },
+  { label: "Code", labelKey: "dashboard:col_code", render: (r) => r.employeeCode || "—" },
+  { label: "Department", labelKey: "dashboard:col_department", render: (r) => r.departmentName || "—" },
+  { label: "Status", labelKey: "dashboard:col_status", render: (r) => r.status || "—" },
 ];
 export const fetchEmployeesByDepartment = (departmentId) => ({ page, limit }) =>
   fetchPaginated(erpUrls.employees, { page, limit, departmentId });
@@ -31,8 +32,8 @@ export const employeeRowLink = (row, navigate) => navigate(`/employees/details/$
 
 // ─── Attendance (present / absent / on leave / half-day, today) ───────────
 export const attendanceColumns = [
-  { label: "Employee", render: (r) => r.employeeName || "—" },
-  { label: "Status", render: (r) => r.status || "—" },
+  { label: "Employee", labelKey: "dashboard:col_employee", render: (r) => r.employeeName || "—" },
+  { label: "Status", labelKey: "dashboard:col_status", render: (r) => r.status || "—" },
   { label: "Check In", render: (r) => r.checkIn || "—" },
   { label: "Check Out", render: (r) => r.checkOut || "—" },
 ];
@@ -45,10 +46,10 @@ export const attendanceRowLink = (row, navigate) => navigate(`/employees/details
 
 // ─── Inventory ──────────────────────────────────────────────────────────
 export const productColumns = [
-  { label: "Product", render: (r) => r.productName || "—" },
-  { label: "Category", render: (r) => r.categoryName || "—" },
-  { label: "Type", render: (r) => r.productType || "—" },
-  { label: "Status", render: (r) => r.status || "—" },
+  { label: "Product", labelKey: "dashboard:col_product", render: (r) => r.productName || "—" },
+  { label: "Category", labelKey: "dashboard:col_category", render: (r) => r.categoryName || "—" },
+  { label: "Type", labelKey: "dashboard:col_type", render: (r) => r.productType || "—" },
+  { label: "Status", labelKey: "dashboard:col_status", render: (r) => r.status || "—" },
 ];
 export const fetchAllProducts = () => ({ page, limit }) =>
   fetchPaginated(erpUrls.products, { page, limit });
@@ -57,7 +58,7 @@ export const fetchProductsByCategory = (categoryId) => ({ page, limit }) =>
 export const productRowLink = (row, navigate) => navigate(`/inventory/products/detail/${row.id}`);
 
 export const variantColumns = [
-  { label: "SKU", render: (r) => r.sku || "—" },
+  { label: "SKU", labelKey: "dashboard:col_sku", render: (r) => r.sku || "—" },
   { label: "Variant", render: (r) => r.variantName || "—" },
   { label: "Cost Price", render: (r) => fmtMoney(r.costPrice) },
   { label: "Sale Price", render: (r) => fmtMoney(r.salePrice) },
@@ -67,21 +68,21 @@ export const fetchAllVariants = () => ({ page, limit }) =>
 export const variantRowLink = (row, navigate) => navigate(`/inventory/stock/detail/${row.id}`);
 
 export const stockColumns = [
-  { label: "SKU", render: (r) => r.sku || "—" },
-  { label: "Product", render: (r) => r.productName || "—" },
-  { label: "Qty", render: (r) => r.totalQty ?? 0 },
-  { label: "Status", render: (r) => (r.status === "out_of_stock" ? "Out" : r.status === "low_stock" ? "Low" : "OK") },
+  { label: "SKU", labelKey: "dashboard:col_sku", render: (r) => r.sku || "—" },
+  { label: "Product", labelKey: "dashboard:col_product", render: (r) => r.productName || "—" },
+  { label: "Qty", labelKey: "dashboard:col_qty", render: (r) => r.totalQty ?? 0 },
+  { label: "Status", labelKey: "dashboard:col_status", render: (r) => (r.status === "out_of_stock" ? "Out" : r.status === "low_stock" ? "Low" : "OK") },
 ];
 export const fetchStockByStatus = (status) => ({ page, limit }) =>
   fetchPaginated(erpUrls.stock, { page, limit, status });
 export const stockRowLink = (row, navigate) => navigate(`/inventory/stock/detail/${row.variantId}`);
 
 export const expiryColumns = [
-  { label: "SKU", render: (r) => r.sku || "—" },
-  { label: "Product", render: (r) => r.productName || "—" },
-  { label: "Warehouse", render: (r) => r.warehouseName || "—" },
-  { label: "Expiry", render: (r) => r.expiryDate || "—" },
-  { label: "Qty", render: (r) => r.remainingQty ?? 0 },
+  { label: "SKU", labelKey: "dashboard:col_sku", render: (r) => r.sku || "—" },
+  { label: "Product", labelKey: "dashboard:col_product", render: (r) => r.productName || "—" },
+  { label: "Warehouse", labelKey: "dashboard:col_warehouse", render: (r) => r.warehouseName || "—" },
+  { label: "Expiry", labelKey: "dashboard:col_expiry", render: (r) => r.expiryDate || "—" },
+  { label: "Qty", labelKey: "dashboard:col_qty", render: (r) => r.remainingQty ?? 0 },
 ];
 export const fetchExpiryBucketDetail = (bucketKey) => ({ page, limit }) =>
   fetchPaginated(`${erpUrls.inventoryAnalytics}/expiry/${bucketKey}`, { page, limit });
@@ -89,10 +90,10 @@ export const expiryRowLink = (row, navigate) => navigate(`/inventory/stock/detai
 
 // ─── Sales ──────────────────────────────────────────────────────────────
 export const topProductColumns = [
-  { label: "Product", render: (r) => r.productName || "—" },
-  { label: "Qty Sold", render: (r) => r.qtySold ?? 0 },
-  { label: "Revenue", render: (r) => fmtMoney(r.revenue) },
-  { label: "Profit", render: (r) => fmtMoney(r.profit) },
+  { label: "Product", labelKey: "dashboard:col_product", render: (r) => r.productName || "—" },
+  { label: "Qty Sold", labelKey: "dashboard:col_qty_sold", render: (r) => r.qtySold ?? 0 },
+  { label: "Revenue", labelKey: "dashboard:col_revenue", render: (r) => fmtMoney(r.revenue) },
+  { label: "Profit", labelKey: "dashboard:col_profit", render: (r) => fmtMoney(r.profit) },
 ];
 export const fetchTopProductsPaginated = () => ({ page, limit }) =>
   fetchPaginated(`${erpUrls.salesAnalytics}/top-products-paginated`, { page, limit });
@@ -102,7 +103,7 @@ export const saleInvoiceColumns = [
   { label: "Customer", render: (r) => r.customerName || "—" },
   { label: "Date", render: (r) => fmtDate(r.date) },
   { label: "Total", render: (r) => fmtMoney(r.total) },
-  { label: "Status", render: (r) => r.paymentStatus || "—" },
+  { label: "Status", labelKey: "dashboard:col_status", render: (r) => r.paymentStatus || "—" },
 ];
 export const fetchAllSaleInvoices = () => ({ page, limit }) =>
   fetchPaginated(erpUrls.saleInvoices, { page, limit });

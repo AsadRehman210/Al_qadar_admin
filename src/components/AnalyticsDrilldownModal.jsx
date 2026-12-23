@@ -92,7 +92,7 @@ const AnalyticsDrilldownModal = ({ config, onClose }) => {
                 <tr className="bg-slate-100 dark:bg-white/10">
                   {config.columns.map((col) => (
                     <th key={col.label} className="px-4 py-3 text-start text-xs font-semibold text-slate-600 dark:text-white/70 whitespace-nowrap">
-                      {col.label}
+                      {col.labelKey ? t(col.labelKey, col.label) : col.label}
                     </th>
                   ))}
                 </tr>

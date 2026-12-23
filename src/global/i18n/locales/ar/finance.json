@@ -77,6 +77,8 @@
   "total_debit": "إجمالي المدين",
   "total_credit": "إجمالي الدائن",
   "revenue": "الإيرادات",
+  "expense_account": "حساب المصروف",
+  "revenue_account": "حساب الإيراد",
   "cogs": "تكلفة البضاعة المباعة",
   "expenses": "المصروفات",
   "net_income": "صافي الدخل",
@@ -141,6 +143,8 @@
   "cf_net_change": "صافي التغير في النقد",
   "budget_annual": "الموازنة السنوية",
   "budget_month": "الشهر",
+  "budget_col_budget": "الموازنة",
+  "budget_col_actual": "الفعلي",
   "budget_year": "السنة",
   "budget_legend": "الفعلي مقابل الموازنة لكل شهر؛ ▲/▼ يشير إلى انحراف إيجابي/سلبي.",
   "all_accounts": "كل الحسابات",
@@ -359,5 +363,8 @@
   "txhint_loan_repaid": "يخفّض 2300 قرض بنكي مستحق (لا يتجاوز المتبقي من القرض).",
   "tx_loan_interest": "فوائد قرض مدفوعة",
   "txhint_loan_interest": "يُسجَّل في 5360 مصروف فوائد القروض.",
-  "ye_drawings": "مسحوبات المالك"
+  "ye_drawings": "مسحوبات المالك",
+  "reason_placeholder": "اكتب السبب هنا",
+  "err_select_account_type": "يرجى اختيار نوع الحساب.",
+  "err_select_entry_type": "يرجى اختيار نوع القيد."
 }

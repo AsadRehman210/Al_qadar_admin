@@ -24,6 +24,7 @@ import {
   hrRejectRequest,
   cancelRequest,
 } from "store/slices/requestSlice";
+import { tv } from "global/translateValue";
 
 const { view_employee_request, approve_employee_request } = alqadar_role_ids;
 const DETAIL_LABELS = Object.fromEntries(
@@ -89,7 +90,7 @@ const RequestDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const req = useSelector(showCurrentRequest);
   const reqLoading = useSelector(showCurrentRequestLoading);
@@ -174,7 +175,7 @@ const RequestDetail = () => {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{typeName}</h1>
             <p className="text-mutedForeground">{req.requestNumber} · {employeeName}</p>
           </div>
-          <span className={`inline-flex px-3 py-1.5 rounded-full text-sm font-semibold ${APPROVAL_STATUS_BADGE[req.status]}`}>{req.status}</span>
+          <span className={`inline-flex px-3 py-1.5 rounded-full text-sm font-semibold ${APPROVAL_STATUS_BADGE[req.status]}`}>{tv(req.status)}</span>
         </div>
 
         {/* Progress chain */}
@@ -260,7 +261,7 @@ const RequestDetail = () => {
                   }`}>
                       <span className="w-2 h-2 rounded-full bg-white" />
                     </span>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-white">{h.stage} · {h.status}</p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white">{h.stage} · {tv(h.status)}</p>
                     <p className="text-xs text-slate-500 dark:text-white/60">{h.by} · {h.on ? formatDisplayDate(h.on) : ""}</p>
                     {h.comments && <p className="text-xs text-slate-600 dark:text-white/70 italic mt-0.5">&quot;{h.comments}&quot;</p>}
                   </li>

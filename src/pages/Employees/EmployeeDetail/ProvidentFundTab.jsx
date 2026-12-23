@@ -21,6 +21,8 @@ import {
 } from "store/slices/providentFundSlice";
 import { formatAmount } from "global/helper";
 import { SkeletonCards, SkeletonTable } from "components/Skeleton";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const WD_BADGE = {
   Pending: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
@@ -92,7 +94,7 @@ const ProvidentFundTab = ({ data }) => {
             </div>
             <p className="text-xs text-slate-500 dark:text-white/60">
               {t("pf:pf_account")}: <span className="font-mono font-semibold">{account.pfAccountNo}</span>
-              {policy && <>&nbsp;·&nbsp;Employee {policy.employeeRate}% | Employer {policy.employerRate}%</>}
+              {policy && <>{i18nT("ui_employee")} {policy.employeeRate}{i18nT("ui_employer")} {policy.employerRate}%</>}
             </p>
           </div>
           <Button type="button" title={t("pf:full_pf_details")} icon={FiExternalLink} iconClass="h-4 w-4"
@@ -150,7 +152,7 @@ const ProvidentFundTab = ({ data }) => {
                     <td className="px-4 py-3 font-bold text-emerald-600 dark:text-emerald-400">{tenantCurrency()} {formatAmount(m.balanceAfter)}</td>
                     <td className="px-4 py-3">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${m.status === "Manual" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"}`}>
-                        {m.status}
+                        {tv(m.status)}
                       </span>
                     </td>
                   </tr>
@@ -188,10 +190,10 @@ const ProvidentFundTab = ({ data }) => {
                       <tr key={wd.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/5 transition-colors">
                         <td className="px-4 py-3 pl-5 text-slate-600 dark:text-white/70">{wd.createdAt ? formatDisplayDate(wd.createdAt) : "-"}</td>
                         <td className="px-4 py-3 font-bold text-slate-900 dark:text-white">{tenantCurrency()} {formatAmount(wd.amount)}</td>
-                        <td className="px-4 py-3 text-slate-600 dark:text-white/70">{wd.type}</td>
+                        <td className="px-4 py-3 text-slate-600 dark:text-white/70">{tv(wd.type)}</td>
                         <td className="px-4 py-3 text-slate-700 dark:text-white/80">{wd.reason}</td>
                         <td className="px-4 py-3">
-                          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status] || "bg-slate-100 text-slate-600"}`}>{wd.status}</span>
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status] || "bg-slate-100 text-slate-600"}`}>{tv(wd.status)}</span>
                         </td>
                         <td className="px-4 py-3 text-xs text-slate-500 dark:text-white/60">{wd.paidOn ? formatDisplayDate(wd.paidOn) : "-"}</td>
                       </tr>

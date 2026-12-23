@@ -14,6 +14,9 @@ import Table from "components/Table";
 import { tableRows } from "global/constant";
 import { deleteSupplier } from "store/slices/supplierSlice";
 import { labelOf } from "components/AuditMeta";
+import Can from "components/Can";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const SuppliersTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, totalPages, onDeleted }) => {
   const { t } = useTranslation();
@@ -97,12 +100,12 @@ const SuppliersTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.phone || "-"}</td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.supplierType || "-"}</td>
                     <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400 font-medium">
-                      {formatAmount(row.currentBalance)} SAR
+                      {formatAmount(row.currentBalance)} {tenantCurrency()}
                     </td>
                     <td className="px-4 py-4 align-middle">
                       {row.status ? (
                         <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}>
-                          {row.status}
+                          {tv(row.status)}
                         </span>
                       ) : (
                         "-"
@@ -123,21 +126,25 @@ const SuppliersTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                         >
                           <FiEye className="h-4 w-4" />
                         </Link>
-                        <Link
-                          to={`/suppliers/edit/${row.id}`}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                          title={t("suppliers:edit")}
-                        >
-                          <AiOutlineEdit className="h-4 w-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => onDelete(row)}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
-                          title={t("suppliers:delete")}
-                        >
-                          <AiOutlineDelete className="h-4 w-4" />
-                        </button>
+                        <Can perm="edit_purchase_supplier">
+                          <Link
+                            to={`/suppliers/edit/${row.id}`}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                            title={t("suppliers:edit")}
+                          >
+                            <AiOutlineEdit className="h-4 w-4" />
+                          </Link>
+                        </Can>
+                        <Can perm="delete_purchase_supplier">
+                          <button
+                            type="button"
+                            onClick={() => onDelete(row)}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
+                            title={t("suppliers:delete")}
+                          >
+                            <AiOutlineDelete className="h-4 w-4" />
+                          </button>
+                        </Can>
                       </div>
                     </td>
                   </tr>

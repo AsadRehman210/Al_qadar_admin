@@ -101,5 +101,10 @@
   "exit_interest_none": "None — leavers before December get no interest for this year",
   "exit_interest_prorata": "Pro-rata — pay this year's months up to the last working month",
   "exit_interest_hint": "Only used with yearly crediting. Paid in the final settlement with the PF balance (Dr PF Expense / Cr PF Payable) and recorded as this year's credit, so it is never paid twice.",
-  "settlement_exit_interest": "PF interest on exit"
+  "settlement_exit_interest": "PF interest on exit",
+  "withdrawal_type_required": "Withdrawal type is required",
+  "interest_frequency": "Interest Credit Frequency",
+  "frequency_yearly": "Yearly (full annual rate, with the December payroll)",
+  "frequency_monthly": "Monthly (rate / 12, with every payroll)",
+  "interest_frequency_hint": "Credited when a payroll run is marked Paid — only to employees paid in that run, on their PF balance. A period is never credited twice; reversing the run takes it back."
 }

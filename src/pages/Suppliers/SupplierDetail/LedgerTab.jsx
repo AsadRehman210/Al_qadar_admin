@@ -13,6 +13,7 @@ import {
   showSupplierTabLoading,
 } from "store/slices/supplierSlice";
 import TableState from "components/TableState";
+import { tenantCurrency } from "global/currency";
 
 const LIMIT = 10;
 
@@ -96,7 +97,7 @@ const LedgerTab = ({ supplier }) => {
                       {t("suppliers:ledger_opening_balance")}
                     </td>
                     <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
-                      {formatAmount(openingBalance)} {supplier.currency || "SAR"}
+                      {formatAmount(openingBalance)} {supplier.currency || tenantCurrency()}
                     </td>
                   </tr>
                 )}
@@ -115,13 +116,13 @@ const LedgerTab = ({ supplier }) => {
                       </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-white/90">{e.reference || "-"}</td>
                       <td className="px-4 py-3 text-rose-600 dark:text-rose-400">
-                        {e.debit ? `${formatAmount(e.debit)} ${supplier.currency || "SAR"}` : "-"}
+                        {e.debit ? `${formatAmount(e.debit)} ${supplier.currency || tenantCurrency()}` : "-"}
                       </td>
                       <td className="px-4 py-3 text-emerald-600 dark:text-emerald-400">
-                        {e.credit ? `${formatAmount(e.credit)} ${supplier.currency || "SAR"}` : "-"}
+                        {e.credit ? `${formatAmount(e.credit)} ${supplier.currency || tenantCurrency()}` : "-"}
                       </td>
                       <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
-                        {formatAmount(e.runningBalance)} {supplier.currency || "SAR"}
+                        {formatAmount(e.runningBalance)} {supplier.currency || tenantCurrency()}
                       </td>
                     </tr>
                     );

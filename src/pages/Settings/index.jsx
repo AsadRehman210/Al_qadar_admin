@@ -19,6 +19,7 @@ import { showUserData } from "store/slices/uniqueSlice";
 import { refreshSession } from "store/slices/authSlice";
 import { fiscalYearRange } from "global/fiscalYear";
 import { localTodayIso } from "global/today";
+import { t as i18nT } from "i18next";
 
 const { view_settings, edit_settings, view_finance_vat, edit_finance_vat } = alqadar_role_ids;
 
@@ -27,12 +28,11 @@ const formInputCls = "!h-[46px] !rounded-xl";
 const labelCls = "text-sm font-medium text-slate-700 dark:text-white/70 mb-1.5 block";
 const sectionHead = "text-base font-semibold text-slate-900 dark:text-white mb-4 pb-2 border-b border-slate-100 dark:border-white/10";
 const NAME_AMP = /[a-zA-Z0-9\s.'&,-]/;
-const NAME = /[a-zA-Z0-9\s.'-]/;
 
-const Toggle = ({ checked, onChange, label }) => (
-  <label className="flex items-center justify-between gap-4 py-3 border-b border-slate-50 dark:border-white/5 last:border-0 cursor-pointer">
+const Toggle = ({ checked, onChange, label, disabled }) => (
+  <label className={`flex items-center justify-between gap-4 py-3 border-b border-slate-50 dark:border-white/5 last:border-0 ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
     <span className="text-sm text-slate-700 dark:text-white/80">{label}</span>
-    <button type="button" onClick={() => onChange(!checked)} className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${checked ? "bg-teal-500" : "bg-slate-200 dark:bg-white/20"}`}>
+    <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)} className={`disabled:opacity-50 disabled:cursor-not-allowed relative w-11 h-6 rounded-full transition-colors shrink-0 ${checked ? "bg-teal-500" : "bg-slate-200 dark:bg-white/20"}`}>
       <span className={`absolute top-1 w-4 h-4 rounded-full bg-white shadow transition-transform start-0 ${checked ? "translate-x-6 rtl:-translate-x-6" : "translate-x-1 rtl:-translate-x-1"}`} />
     </button>
   </label>
@@ -89,8 +89,8 @@ const CompanyTab = ({ canEdit }) => {
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
         <h3 className={sectionHead}>{t("set_company_information", "Company Information")}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <FormInput label={t("set_company_name", "Company Name")} required disabled={ro} value={form.companyName || ""} onValueChange={(v) => set("companyName", v)} placeholder="Rafeeqi Enterprise" pattern={NAME_AMP} minLength={2} maxLength={100} inputClass={formInputCls} labelClass={labelCls} />
-          <FormInput label={t("set_legal_name", "Legal Name")} disabled={ro} value={form.legalName || ""} onValueChange={(v) => set("legalName", v)} placeholder="Rafeeqi Enterprise Co. Ltd." pattern={NAME_AMP} maxLength={100} inputClass={formInputCls} labelClass={labelCls} />
+          <FormInput label={t("set_company_name", "Company Name")} required disabled={ro} value={form.companyName || ""} onValueChange={(v) => set("companyName", v)} placeholder={i18nT("ui_rafeeqi_enterprise")} pattern={NAME_AMP} minLength={2} maxLength={100} inputClass={formInputCls} labelClass={labelCls} />
+          <FormInput label={t("set_legal_name", "Legal Name")} disabled={ro} value={form.legalName || ""} onValueChange={(v) => set("legalName", v)} placeholder={i18nT("ui_rafeeqi_enterprise_co_ltd")} pattern={NAME_AMP} maxLength={100} inputClass={formInputCls} labelClass={labelCls} />
           <FormInput label={t("set_login_email", "Login Email")} disabled value={form.email || ""} inputClass={formInputCls} labelClass={labelCls} />
           <PhoneNumberInput label={t("set_phone", "Phone")} name="phone" labelClass="text-slate-700! dark:text-white/70!" inputClass="h-[46px]! rounded-xl!" disabled={ro} value={form.phone || ""} onChange={(v) => set("phone", v)} />
           <FormInput label={t("set_website", "Website")} disabled={ro} value={form.website || ""} onValueChange={(v) => set("website", v)} placeholder="https://example.com" pattern={/[a-zA-Z0-9:/.\-_?=&%]/} maxLength={200} inputClass={formInputCls} labelClass={labelCls} />
@@ -290,7 +290,7 @@ const TaxTab = ({ canEdit }) => {
     <div className="space-y-6">
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
         <h3 className={sectionHead}>{t("set_vat", "VAT")}</h3>
-        <Toggle checked={form.vatRegistered} onChange={(v) => canEdit && set("vatRegistered", v)} label={t("set_vat_registered", "This business is VAT registered")} />
+        <Toggle disabled={!canEdit} checked={form.vatRegistered} onChange={(v) => set("vatRegistered", v)} label={t("set_vat_registered", "This business is VAT registered")} />
         {form.vatRegistered ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-4">
             <FormInput label={t("set_vat_rate", "VAT Rate (%)")} required disabled={!canEdit} type="number" min={0} max={100} decimal decimalPlaces={2} value={form.rate} onValueChange={(v) => set("rate", v)} placeholder="15" inputClass={formInputCls} labelClass={labelCls} />
@@ -384,7 +384,7 @@ const NotificationsTab = ({ canEdit }) => {
     <div className="space-y-5">
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
         <h3 className={sectionHead}>{t("set_email", "Email")}</h3>
-        <Toggle checked={form.emailAlerts} onChange={(v) => canEdit && set("emailAlerts", v)} label={t("set_daily_email", "Send a daily email with new alerts")} />
+        <Toggle disabled={!canEdit} checked={form.emailAlerts} onChange={(v) => set("emailAlerts", v)} label={t("set_daily_email", "Send a daily email with new alerts")} />
         <FormInput
           type="email"
           label={t("set_alert_email", "Alert Email")}
@@ -403,7 +403,7 @@ const NotificationsTab = ({ canEdit }) => {
         <h3 className={sectionHead}>{t("set_alerts", "Alerts")}</h3>
         <p className="text-xs text-slate-500 dark:text-white/50 mb-2">{t("set_alerts_hint", "Checked every day at 06:00 (Riyadh). Each alert shows in the bell at the top of the portal.")}</p>
         {ALERT_TOGGLES.map(([key, label, labelKey]) => (
-          <Toggle key={key} checked={form[key]} onChange={(v) => canEdit && set(key, v)} label={t(labelKey, label)} />
+          <Toggle key={key} disabled={!canEdit} checked={form[key]} onChange={(v) => set(key, v)} label={t(labelKey, label)} />
         ))}
       </div>
       {canEdit && (

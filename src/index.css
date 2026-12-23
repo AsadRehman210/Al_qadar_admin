@@ -183,3 +183,36 @@ button:disabled {
     transform: translateY(0);
   }
 }
+
+/* Table cells must not break words letter by letter on narrow screens; wide
+   tables scroll sideways instead. */
+#root table {
+  overflow-wrap: break-word;
+}
+
+/* Urdu in the plain system font, not the Nastaliq fallback. */
+html[lang="ur"] body,
+html[lang="ur"] body :not(.font-mono),
+html[lang="ur"] body ::placeholder {
+  font-family: Inter, "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* Letter spacing breaks the joining of Arabic script, badly in PDF downloads. */
+html[lang="ar"] *,
+html[lang="ur"] * {
+  letter-spacing: normal !important;
+}
+
+/* The app scrolls inside #root; printing must not stop at one screenful. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    height: auto !important;
+    overflow: visible !important;
+  }
+}

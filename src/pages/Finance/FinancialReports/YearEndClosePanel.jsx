@@ -80,7 +80,7 @@ const YearEndClosePanel = ({ firstOfYear, onChanged }) => {
   };
 
   const reopen = async (row) => {
-    const reason = askReason(t, t("finance:ye_reopen_prompt"));
+    const reason = await askReason(t, t("finance:ye_reopen_prompt"));
     if (!reason) return;
     const res = await erpPost(`${erpUrls.yearEndClose}/${row.id}/reverse`, { reason });
     if (res?.success) {

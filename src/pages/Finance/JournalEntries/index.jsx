@@ -37,7 +37,7 @@ const JournalEntries = () => {
   // them. Only older manual entries (made before manual entry was closed)
   // can still be reversed here — with a reason.
   const handleReverse = async (j) => {
-    const reason = askReason(t, t("finance:reverse_reason_prompt"));
+    const reason = await askReason(t, t("finance:reverse_reason_prompt"));
     if (!reason) return;
     setReversingId(j.id);
     const res = await dispatch(reverseJournalEntry({ id: j.id, reason }));

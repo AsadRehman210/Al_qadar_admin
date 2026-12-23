@@ -40,7 +40,7 @@ const Datepicker = ({
   const dateRef = useRef();
   const wrapperRef = useRef(); // Ref for click outside + input query
   const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const [hasValidationError, setHasValidationError] = useState(false);
   const [localError, setLocalError] = useState(null);
   const applyError = (msg) => {
@@ -93,9 +93,17 @@ const Datepicker = ({
       }
     };
 
+    // Select the whole text when the field is entered, so whatever is typed
+    // REPLACES the existing/auto-filled date instead of being appended to it.
+    const selectAll = () => setTimeout(() => inputEl.select?.(), 0);
+
     inputEl.addEventListener("keydown", handleKeyDown);
+    inputEl.addEventListener("focus", selectAll);
+    inputEl.addEventListener("click", selectAll);
     return () => {
       inputEl.removeEventListener("keydown", handleKeyDown);
+      inputEl.removeEventListener("focus", selectAll);
+      inputEl.removeEventListener("click", selectAll);
     };
   }, [isTime]);
 
@@ -191,6 +199,11 @@ const Datepicker = ({
       : pickedDate.format("DD-MM-YYYY");
 
     setSelected(formattedDate);
+    // A fully typed date closes the calendar (picking a day does that already).
+    if (!isTime) {
+      const typed = wrapperRef.current?.querySelector(".custom-date-input")?.value || "";
+      if (/^\d{2}[-/]\d{2}[-/]\d{4}$/.test(typed.trim())) setTimeout(() => dateRef.current?.closeCalendar(), 0);
+    }
     return formattedDate;
   };
 

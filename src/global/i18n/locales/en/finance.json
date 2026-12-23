@@ -77,6 +77,8 @@
   "total_debit": "Total debit",
   "total_credit": "Total credit",
   "revenue": "Revenue",
+  "expense_account": "Expense account",
+  "revenue_account": "Revenue account",
   "cogs": "Cost of goods sold",
   "expenses": "Expenses",
   "net_income": "Net income",
@@ -141,6 +143,8 @@
   "cf_net_change": "Net Change in Cash",
   "budget_annual": "Annual Budget",
   "budget_month": "Month",
+  "budget_col_budget": "Budget",
+  "budget_col_actual": "Actual",
   "budget_year": "Year",
   "budget_legend": "Actual vs. budget shown per month; ▲/▼ indicates favorable/unfavorable variance.",
   "all_accounts": "All accounts",
@@ -361,5 +365,8 @@
   "txhint_loan_repaid": "Reduces 2300 Bank Loan Payable (can't exceed the loan outstanding).",
   "tx_loan_interest": "Loan interest paid",
   "txhint_loan_interest": "Posts to 5360 Loan Interest Expense.",
-  "ye_drawings": "Owner drawings"
+  "ye_drawings": "Owner drawings",
+  "reason_placeholder": "Type the reason here",
+  "err_select_account_type": "Please select an account type.",
+  "err_select_entry_type": "Please select an entry type."
 }

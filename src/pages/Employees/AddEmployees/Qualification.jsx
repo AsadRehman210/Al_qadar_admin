@@ -11,6 +11,7 @@ import Checkboxes from "components/Checkboxes";
 import Calender from "images/icons/calender.png";
 import { IoAdd, IoTrashOutline, IoPencilOutline, IoCloseOutline } from "react-icons/io5";
 import { skillProficiencyOptions, skillTypeOptions } from "global/constant";
+import { t as i18nT } from "i18next";
 
 const DEFAULT_EDUCATION = {
   degree_name: "",
@@ -270,7 +271,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 register={register}
                 errors={errors}
                 required
-                placeholder="e.g. BSc, MBA"
+                placeholder={i18nT("ui_e_g_bsc_mba")}
                 pattern={/[a-zA-Z0-9\s.'-]/}
                 minLength={2}
                 maxLength={100}
@@ -280,7 +281,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 name="_draftEducation.field_major"
                 register={register}
                 errors={errors}
-                placeholder="e.g. Computer Science"
+                placeholder={i18nT("ui_e_g_computer_science")}
                 pattern={/[a-zA-Z0-9\s.'-]/}
                 minLength={2}
                 maxLength={100}
@@ -290,7 +291,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 name="_draftEducation.board_university"
                 register={register}
                 errors={errors}
-                placeholder="e.g. HEC, CBSE"
+                placeholder={i18nT("ui_e_g_hec_cbse")}
                 pattern={/[a-zA-Z0-9\s.'-]/}
                 minLength={2}
                 maxLength={100}
@@ -300,7 +301,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 name="_draftEducation.country_city"
                 register={register}
                 errors={errors}
-                placeholder="e.g. Riyadh, Saudi Arabia"
+                placeholder={i18nT("ui_e_g_riyadh_saudi_arabia")}
                 pattern={/[a-zA-Z0-9\s.'-]/}
                 minLength={2}
                 maxLength={100}
@@ -327,7 +328,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 register={register}
                 errors={errors}
                 type="number"
-                placeholder="e.g. 3.5 or 85"
+                placeholder={i18nT("ui_e_g_3_5_or_85")}
                 min={0}
                 max={100}
                 decimal
@@ -399,7 +400,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 register={register}
                 errors={errors}
                 required
-                placeholder="e.g. AWS Certified Developer"
+                placeholder={i18nT("ui_e_g_aws_certified_developer")}
                 pattern={/[a-zA-Z0-9\s.'-]/}
                 minLength={2}
                 maxLength={100}
@@ -409,7 +410,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 name="_draftCertificate.issuing_organization"
                 register={register}
                 errors={errors}
-                placeholder="e.g. Microsoft, Google"
+                placeholder={i18nT("ui_e_g_microsoft_google")}
                 pattern={/[a-zA-Z0-9\s.'-]/}
                 minLength={2}
                 maxLength={100}
@@ -435,7 +436,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 name="_draftCertificate.certificate_id"
                 register={register}
                 errors={errors}
-                placeholder="License / Certificate ID"
+                placeholder={i18nT("ui_license_certificate_id")}
                 pattern={/[A-Za-z0-9\-_]/}
                 minLength={2}
                 maxLength={100}
@@ -537,7 +538,7 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
                 register={register}
                 errors={errors}
                 required
-                placeholder="e.g. React.js, Communication, Excel"
+                placeholder={i18nT("ui_e_g_react_js_communication_excel")}
                 pattern={/[a-zA-Z0-9\s.'-]/}
                 minLength={2}
                 maxLength={100}

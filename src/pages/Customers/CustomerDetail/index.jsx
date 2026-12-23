@@ -13,6 +13,9 @@ import PaymentHistoryTab from "./PaymentHistoryTab";
 import DebitCreditBalanceTab from "./DebitCreditBalanceTab";
 import LedgerTab from "./LedgerTab";
 import { FaRegEdit } from "react-icons/fa";
+import Can from "components/Can";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const STATUS_BADGE = {
   Active: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/30",
@@ -63,7 +66,7 @@ const CustomerDetail = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const panelClass =
     "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60";
 
@@ -90,12 +93,12 @@ const CustomerDetail = () => {
                   "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300 ring-1 ring-inset ring-slate-200 dark:ring-slate-500/30"
                 }`}
               >
-                {customer.status}
+                {tv(customer.status)}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {customer.customerType && (
-                <span className="text-mutedForeground text-sm">{customer.customerType}</span>
+              {tv(customer.customerType) && (
+                <span className="text-mutedForeground text-sm">{tv(customer.customerType)}</span>
               )}
               {(() => {
                 const bal = Number(customer.currentBalance) || 0;
@@ -108,20 +111,22 @@ const CustomerDetail = () => {
                         : "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300 ring-1 ring-inset ring-rose-200 dark:ring-rose-500/25"
                     }`}
                   >
-                    {isRefund ? t("customers:refund_due") : t("customers:balance_due")}: {formatAmount(Math.abs(bal))} SAR
+                    {isRefund ? t("customers:refund_due") : t("customers:balance_due")}: {formatAmount(Math.abs(bal))} {tenantCurrency()}
                   </span>
                 );
               })()}
             </div>
           </div>
-          <Button
-            title={t("edit")}
-            icon={FaRegEdit}
-            className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-slate-50 dark:hover:!bg-white/20"
-            iconClass="!text-lg"
-            onClick={() => navigate(`/customers/edit/${customer.id}`)}
-            btn="primary"
-          />
+          <Can perm="edit_sales_customer">
+            <Button
+              title={t("edit")}
+              icon={FaRegEdit}
+              className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-slate-50 dark:hover:!bg-white/20"
+              iconClass="!text-lg"
+              onClick={() => navigate(`/customers/edit/${customer.id}`)}
+              btn="primary"
+            />
+          </Can>
         </div>
 
         <TabGroup>

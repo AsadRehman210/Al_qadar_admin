@@ -18,6 +18,7 @@ import {
 } from "global/constant";
 import { defaultPurchaseLine, lineTotal, effectiveLineTaxPercent } from "global/helper";
 import { HiOutlinePlusCircle, HiOutlineTrash } from "react-icons/hi2";
+import { tenantCurrency } from "global/currency";
 
 const variantTitle = (v) => `${v.productName || ""} — ${v.variantName} (${v.sku})`;
 
@@ -387,7 +388,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
                   {t("purchase:subtotal")} <span className="lowercase">{t("purchase:without_tax")}</span>
                 </p>
                 <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">
-                  {fmtMoney(subtotal)} SAR
+                  {fmtMoney(subtotal)} {tenantCurrency()}
                 </p>
               </div>
               <div className="px-4 py-4 text-center">
@@ -395,7 +396,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
                   {t("purchase:tax_amount")}
                 </p>
                 <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">
-                  {fmtMoney(taxAmount)} SAR
+                  {fmtMoney(taxAmount)} {tenantCurrency()}
                 </p>
               </div>
               <div className="px-4 py-4 text-center bg-teal-50/60 dark:bg-teal-500/10">
@@ -403,7 +404,7 @@ const PurchaseInvoiceForm = ({ isEdit = false, paymentStatus = null, currentStat
                   {t("purchase:total")} <span className="lowercase">{t("purchase:with_tax")}</span>
                 </p>
                 <p className="text-lg font-bold tabular-nums text-teal-600 dark:text-teal-400">
-                  {fmtMoney(total)} SAR
+                  {fmtMoney(total)} {tenantCurrency()}
                 </p>
               </div>
             </div>
@@ -533,7 +534,7 @@ function LineRow({ index, sr, register, setValue, variantLoader, remove, canRemo
           type="number"
           min={0}
           decimal
-          decimalPlaces={3}
+          decimalPlaces={2}
           maxLength={10}
           placeholder="0.00"
           disabled={locked}

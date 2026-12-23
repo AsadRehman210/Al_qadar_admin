@@ -18,6 +18,10 @@ import Table from "components/Table";
 import { tableRows, salePaymentStatusBadge, saleDeliveryStatusBadge } from "global/constant";
 import { deleteSaleInvoice } from "store/slices/saleInvoiceSlice";
 import { labelOf } from "components/AuditMeta";
+import Can from "components/Can";
+import { t as i18nT } from "i18next";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const SalesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, totalPages, onDeleted }) => {
   const { t } = useTranslation();
@@ -36,7 +40,7 @@ const SalesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
     // Deleting an invoice that isn't cancelled reverses its journal — ask why.
     let reason = null;
     if (row.deliveryStatus !== "Cancelled") {
-      reason = askReason(t, t("sales:delete_reason_prompt"));
+      reason = await askReason(t, t("sales:delete_reason_prompt"));
       if (!reason) return;
     }
     try {
@@ -114,11 +118,11 @@ const SalesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.warehouseName}</td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 font-medium">
-                      {formatAmount(row.total)} {row.currency || "SAR"}
+                      {formatAmount(row.total)} {row.currency || tenantCurrency()}
                     </td>
                     <td className="px-4 py-4 align-middle font-medium">
                       <span className={(Number(row.balanceDue) || 0) > 0 ? "text-rose-600 dark:text-rose-400" : "text-slate-600 dark:text-white/90"}>
-                        {formatAmount(row.balanceDue)} {row.currency || "SAR"}
+                        {formatAmount(row.balanceDue)} {row.currency || tenantCurrency()}
                       </span>
                       {(Number(row.creditedAmount) || 0) > 0 && (
                         <p className="text-[11px] text-teal-600 dark:text-teal-400 font-normal mt-0.5">
@@ -133,12 +137,12 @@ const SalesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                     </td>
                     <td className="px-4 py-4 align-middle">
                       <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${salePaymentStatusBadge[row.paymentStatus] || salePaymentStatusBadge.Pending}`}>
-                        {row.paymentStatus}
+                        {tv(row.paymentStatus)}
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle">
                       <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${saleDeliveryStatusBadge[row.deliveryStatus] || saleDeliveryStatusBadge.Pending}`}>
-                        {row.deliveryStatus || "Pending"}
+                        {tv(row.deliveryStatus) || i18nT("ui_pending")}
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
@@ -164,21 +168,25 @@ const SalesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, tot
                         >
                           <HiOutlineDocumentText className="h-4 w-4" />
                         </button>
-                        <Link
-                          to={`/sales/edit/${row.id}`}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                          title={t("customers:edit")}
-                        >
-                          <AiOutlineEdit className="h-4 w-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => onDelete(row)}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
-                          title={t("customers:delete")}
-                        >
-                          <AiOutlineDelete className="h-4 w-4" />
-                        </button>
+                        <Can perm="edit_sales_invoice">
+                          <Link
+                            to={`/sales/edit/${row.id}`}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                            title={t("customers:edit")}
+                          >
+                            <AiOutlineEdit className="h-4 w-4" />
+                          </Link>
+                        </Can>
+                        <Can perm="delete_sales_invoice">
+                          <button
+                            type="button"
+                            onClick={() => onDelete(row)}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
+                            title={t("customers:delete")}
+                          >
+                            <AiOutlineDelete className="h-4 w-4" />
+                          </button>
+                        </Can>
                       </div>
                     </td>
                   </tr>

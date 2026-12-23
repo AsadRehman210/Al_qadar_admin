@@ -11,6 +11,7 @@ import Error from "images/icons/error.png";
 import { useEffect } from "react";
 import { IoCloseOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
+import { t as i18nT } from "i18next";
 
 export default function SelectDropdown({
   label,
@@ -166,7 +167,7 @@ export default function SelectDropdown({
       {/* Show error message */}
       {errorMessage && (
         <p className="text-red text-xs flex items-center gap-2 mt-1 font-medium">
-          <img src={Error} alt="Error" />
+          <img src={Error} alt={i18nT("ui_error")} />
           {errorMessage}
         </p>
       )}

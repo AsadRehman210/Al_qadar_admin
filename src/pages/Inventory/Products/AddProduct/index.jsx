@@ -56,7 +56,7 @@ const AddProduct = () => {
 
 
   const [selCategory, setSelCategory] = useState({});
-  const [selProductType, setSelProductType] = useState(productTypeOptions[0]);
+  const [selProductType, setSelProductType] = useState(null);
 
   const {
     register,
@@ -70,7 +70,7 @@ const AddProduct = () => {
     defaultValues: {
       productName: "",
       categoryId: "",
-      productType: "Finished Product",
+      productType: "",
     },
   });
 
@@ -109,6 +109,10 @@ const AddProduct = () => {
   }, [id, existing, reset]);
 
   const onSubmit = async (data) => {
+    if (!selProductType?.id) {
+      toast.error(t("product:select_product_type", "Please select a product type."));
+      return;
+    }
     const payload = {
       productName: data.productName,
       categoryId: selCategory?.id || data.categoryId,
@@ -146,7 +150,7 @@ const AddProduct = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -200,7 +204,7 @@ const AddProduct = () => {
             <SelectDropdown
               label="product:product_type"
               data={productTypeOptions}
-              selected={selProductType}
+              selected={selProductType || {}}
               setSelected={(v) => {
                 setSelProductType(v);
                 setValue("productType", v?.id);

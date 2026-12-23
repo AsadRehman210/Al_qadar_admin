@@ -15,6 +15,9 @@ import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth, lineTotal, lineProfit, computeInvoiceProfit, isQuotationExpired } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { quotationStatusBadge as STATUS_BADGE, quotationStatusOptions } from "global/constant";
+import Can from "components/Can";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 
 const { status_sales_quotation } = alqadar_role_ids;
@@ -26,7 +29,7 @@ const QuotationDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   useEffect(() => {
     return () => {
@@ -106,9 +109,9 @@ const QuotationDetail = () => {
           <div className="flex-1 min-w-[200px]">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{quote.quoteNumber}</h1>
-              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[quote.status] || ""}`}>{quote.status}</span>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[quote.status] || ""}`}>{tv(quote.status)}</span>
               {isExpired && quote.status !== "Converted" && (
-                <span className="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-600">Expired</span>
+                <span className="px-2 py-0.5 rounded-full text-xs bg-rose-100 text-rose-600">{i18nT("ui_expired")}</span>
               )}
             </div>
             <p className="text-mutedForeground text-sm mt-1">{quote.customerName} · {formatDisplayDate(quote.createdAt, "—")}</p>
@@ -135,10 +138,12 @@ const QuotationDetail = () => {
                 {t("sales:update_status")}
               </button>
             )}
-            <Button title={t("edit")} icon={FaRegEdit} type="button"
-              onClick={() => navigate(`/quotation/edit/${quote.id}`)}
-              className="!w-auto !rounded-md !h-11 !px-4 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-teal-600 dark:hover:!bg-white/20"
-              btn="primary" />
+            <Can perm="edit_sales_quotation">
+              <Button title={t("edit")} icon={FaRegEdit} type="button"
+                onClick={() => navigate(`/quotation/edit/${quote.id}`)}
+                className="!w-auto !rounded-md !h-11 !px-4 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-teal-600 dark:hover:!bg-white/20"
+                btn="primary" />
+            </Can>
           </div>
         </div>
 

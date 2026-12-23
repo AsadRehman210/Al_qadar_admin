@@ -57,7 +57,7 @@ const CategoryDetail = () => {
 
   const row = categories.find((x) => x.id === id);
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   if (!row) {
     return (
@@ -87,7 +87,7 @@ const CategoryDetail = () => {
             iconClass="!text-lg"
           />
           <div className="flex flex-col space-y-2 min-w-[200px] flex-1">
-            <h1 className="text-3xl font-bold tracking-tight break-all">{row.name}</h1>
+            <h1 className="text-3xl font-bold tracking-tight break-words">{row.name}</h1>
             <p className="text-mutedForeground text-sm flex items-center gap-2 flex-wrap">
               <span>{row.code}</span>
               <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${categoryStatusClass(row.status)}`}>
@@ -113,7 +113,7 @@ const CategoryDetail = () => {
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
               <dt className="text-mutedForeground">{t("asset:code")}</dt>
-              <dd className="font-medium text-slate-800 dark:text-white/90 mt-1 break-all">
+              <dd className="font-medium text-slate-800 dark:text-white/90 mt-1 break-words">
                 {row.code}
               </dd>
             </div>

@@ -4,6 +4,9 @@ import { lineTotal, lineProfit, computeInvoiceProfit } from "global/helper";
 import { salePaymentStatusBadge, saleDeliveryStatusBadge } from "global/constant";
 import DetailField from "./DetailField";
 import Table from "components/Table";
+import { t as i18nT } from "i18next";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const InvoiceDetailsTab = ({
   invoice,
@@ -49,7 +52,7 @@ const InvoiceDetailsTab = ({
         <DetailField label={t("sales:receiver_name")} value={invoice.receiverName || "—"} />
         <DetailField
           label={t("sales:subtotal")}
-          value={`${formatAmount(sub)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(sub)} ${invoice.currency || tenantCurrency()}`}
         />
         <DetailField
           label={t("sales:tax_percent")}
@@ -57,7 +60,7 @@ const InvoiceDetailsTab = ({
         />
         <DetailField
           label={t("sales:tax_amount")}
-          value={`${formatAmount(taxAmt)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(taxAmt)} ${invoice.currency || tenantCurrency()}`}
         />
         <div>
           <p className="text-xs font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wide mb-1">
@@ -77,20 +80,20 @@ const InvoiceDetailsTab = ({
         </div>
         <DetailField
           label={t("sales:total")}
-          value={`${formatAmount(invoice.total)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(invoice.total)} ${invoice.currency || tenantCurrency()}`}
         />
         <DetailField
           label={t("sales:amount_paid")}
-          value={`${formatAmount(invoice.paidAmount)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(invoice.paidAmount)} ${invoice.currency || tenantCurrency()}`}
         />
         <DetailField
           label={t("sales:balance_due")}
-          value={`${formatAmount(invoice.balanceDue)} ${invoice.currency || "SAR"}`}
+          value={`${formatAmount(invoice.balanceDue)} ${invoice.currency || tenantCurrency()}`}
         />
         {(Number(invoice.creditedAmount) || 0) > 0 && (
           <DetailField
             label={t("sales:credited_amount", { defaultValue: "Returned Amount" })}
-            value={`${formatAmount(invoice.creditedAmount)} ${invoice.currency || "SAR"}`}
+            value={`${formatAmount(invoice.creditedAmount)} ${invoice.currency || tenantCurrency()}`}
           />
         )}
         {(Number(invoice.refundDue) || 0) > 0 && (
@@ -99,7 +102,7 @@ const InvoiceDetailsTab = ({
               {t("sales:refund_due", { defaultValue: "Refund due" })}
             </p>
             <p className="font-bold text-amber-700 dark:text-amber-300">
-              {formatAmount(invoice.refundDue)} {invoice.currency || "SAR"}
+              {formatAmount(invoice.refundDue)} {invoice.currency || tenantCurrency()}
             </p>
           </div>
         )}
@@ -108,11 +111,11 @@ const InvoiceDetailsTab = ({
             {t("sales:profit")}
           </p>
           <p className={`font-semibold ${netProfit >= 0 ? "text-slate-900 dark:text-white/95" : "text-rose-600 dark:text-rose-400"}`}>
-            {formatAmount(netProfit)} {invoice.currency || "SAR"}
+            {formatAmount(netProfit)} {invoice.currency || tenantCurrency()}
           </p>
           {returnedProfitImpact !== 0 && (
             <p className="text-xs text-slate-400 dark:text-white/40 mt-0.5">
-              {t("sales:profit_before_returns", { defaultValue: "Before returns" })}: {formatAmount(grossProfit)} {invoice.currency || "SAR"}
+              {t("sales:profit_before_returns", { defaultValue: "Before returns" })}: {formatAmount(grossProfit)} {invoice.currency || tenantCurrency()}
             </p>
           )}
         </div>
@@ -138,7 +141,7 @@ const InvoiceDetailsTab = ({
                 salePaymentStatusBadge[invoice.paymentStatus] || salePaymentStatusBadge.Pending
               }`}
             >
-              {invoice.paymentStatus}
+              {tv(invoice.paymentStatus)}
             </span>
           ) : (
             <p className="text-slate-900 dark:text-white/95">—</p>
@@ -161,7 +164,7 @@ const InvoiceDetailsTab = ({
               saleDeliveryStatusBadge[invoice.deliveryStatus] || saleDeliveryStatusBadge.Pending
             }`}
           >
-            {invoice.deliveryStatus || "Pending"}
+            {tv(invoice.deliveryStatus) || i18nT("ui_pending")}
           </span>
         </div>
         <DetailField
@@ -240,7 +243,7 @@ const InvoiceDetailsTab = ({
                   )}
                   <td className="p-3">{formatAmount(lineTaxAmount)}</td>
                   <td className="p-3 font-semibold">
-                    {formatAmount(base + lineTaxAmount)} {invoice.currency || "SAR"}
+                    {formatAmount(base + lineTaxAmount)} {invoice.currency || tenantCurrency()}
                   </td>
                   <td className={`p-3 font-semibold ${profit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
                     {formatAmount(profit)}

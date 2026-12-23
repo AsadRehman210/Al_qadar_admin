@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { tv } from "global/translateValue";
 
 const Field = ({ label, value }) => (
   <div>
@@ -80,7 +81,7 @@ const GeneralInfoTab = ({ supplier }) => {
                   "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300 ring-1 ring-inset ring-slate-200 dark:ring-slate-500/30"
                 }`}
               >
-                {supplier.status}
+                {tv(supplier.status)}
               </span>
             ) : (
               <p className="font-semibold text-slate-900 dark:text-white mt-1">-</p>

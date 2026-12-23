@@ -29,6 +29,7 @@ import {
   showLedgerAccountLoading,
 } from "store/slices/financeSlice";
 import FinancePage from "../FinancePage";
+import { tv } from "global/translateValue";
 
 const { view_finance_ledger } = alqadar_role_ids;
 
@@ -115,7 +116,7 @@ const Ledger = () => {
               </div>
               <div className="rounded-xl border border-slate-200 dark:border-white/10 p-4">
                 <dt className="text-sm text-mutedForeground">{account.code} — {account.name}</dt>
-                <dd className="text-xs text-slate-500 dark:text-white/60 mt-1">{account.type}</dd>
+                <dd className="text-xs text-slate-500 dark:text-white/60 mt-1">{tv(account.type)}</dd>
               </div>
               <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 p-4">
                 <dt className="text-sm text-mutedForeground">{t("finance:closing_balance")}</dt>

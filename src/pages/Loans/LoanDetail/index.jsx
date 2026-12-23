@@ -34,10 +34,12 @@ const TAB_CLASS =
   "min-w-[140px] whitespace-nowrap cursor-pointer py-3 px-5 rounded-lg h-11 flex justify-center items-center font-medium text-sm text-slate-500 dark:text-white/70 transition-all outline-none data-[selected]:bg-[var(--color-teal-500)] data-[selected]:text-white data-[selected]:font-semibold hover:text-teal-700 hover:bg-teal-500/10 dark:hover:text-white dark:hover:bg-teal-500/20";
 
 import { loanStatusBadge as STATUS_BADGE } from "global/constant";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const StatusFlow = ({ status, appliedVia }) => {
   if (status === "Rejected") {
-    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-rose-100 text-rose-700 flex items-center gap-1"><FiX /> Rejected</span>;
+    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-rose-100 text-rose-700 flex items-center gap-1"><FiX /> {i18nT("ui_rejected")}</span>;
   }
   const FLOW_STEPS = appliedVia === "employee"
     ? ["Pending Manager", "Pending HR", "Approved", "Ongoing", "Completed"]
@@ -67,7 +69,7 @@ const LoanDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const loan = useSelector(showCurrentLoan);
   const loanLoading = useSelector(showCurrentLoanLoading);
@@ -173,9 +175,9 @@ const LoanDetail = () => {
           <div className="flex-1 min-w-[200px]">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{loan.loanNumber} — {employeeName}</h1>
-              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[loan.status] || ""}`}>{loan.status}</span>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[loan.status] || ""}`}>{tv(loan.status)}</span>
             </div>
-            <p className="text-mutedForeground text-sm mt-1">{loan.loanType} · {loan.loanPurpose} · {loan.numberOfInstallments} months</p>
+            <p className="text-mutedForeground text-sm mt-1">{tv(loan.loanType)} · {loan.loanPurpose} · {loan.numberOfInstallments} {i18nT("ui_w_months")}</p>
           </div>
         </div>
 
@@ -409,7 +411,7 @@ const LoanDetail = () => {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-semibold text-slate-800 dark:text-white text-sm">{doc.name}</p>
-                          <p className="text-xs text-slate-400">{doc.type}</p>
+                          <p className="text-xs text-slate-400">{tv(doc.type)}</p>
                         </div>
                       </div>
                     ))}

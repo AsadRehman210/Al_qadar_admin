@@ -11,10 +11,14 @@ import EmptyState from "components/EmptyState";
 import { fetchAssets, showAssets, showAssetsLoading } from "store/slices/assetSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
+import { tenantCurrency } from "global/currency";
 
 const { view_asset } = alqadar_role_ids;
 
 const fmt = (n) => `${(parseFloat(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+// Exports carry real numbers so Excel can total them.
+const amount = (n) => Math.round((parseFloat(n) || 0) * 100) / 100;
 
 const sectionCls = "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-7 border-l-4 !border-l-[var(--color-teal-500)]";
 
@@ -34,7 +38,7 @@ const AssetReports = () => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const assets = useSelector(showAssets);
   const loading = useSelector(showAssetsLoading);
@@ -130,9 +134,9 @@ const AssetReports = () => {
                   { label: t("asset:asset_tag"), key: "assetTag" },
                   { label: t("asset:asset_name"), key: "name" },
                   { label: t("asset:category"), key: "categoryName" },
-                  { label: t("asset:purchase_cost"), value: (r) => fmt(r.cost) },
-                  { label: t("asset:accumulated_dep"), value: (r) => fmt(r.accDep) },
-                  { label: t("asset:book_value"), value: (r) => fmt(r.bookValue) },
+                  { label: t("asset:purchase_cost"), value: (r) => amount(r.cost) },
+                  { label: t("asset:accumulated_dep"), value: (r) => amount(r.accDep) },
+                  { label: t("asset:book_value"), value: (r) => amount(r.bookValue) },
                 ]}
               />
               </div>
@@ -187,9 +191,9 @@ const AssetReports = () => {
                   { label: t("asset:asset_name"), key: "name" },
                   { label: t("asset:disposal_date"), value: (r) => (formatDisplayDate(r.disposal.date, "—")) },
                   { label: t("asset:disposal_method"), value: (r) => r.disposal.method },
-                  { label: t("asset:book_value"), value: (r) => fmt(r.bookValueAtDisposal) },
-                  { label: t("asset:sale_price"), value: (r) => fmt(r.salePrice) },
-                  { label: t("asset:gain_loss"), value: (r) => fmt(r.gain) },
+                  { label: t("asset:book_value"), value: (r) => amount(r.bookValueAtDisposal) },
+                  { label: t("asset:sale_price", { currency: tenantCurrency() }), value: (r) => amount(r.salePrice) },
+                  { label: t("asset:gain_loss"), value: (r) => amount(r.gain) },
                 ]}
               />
             </div>
@@ -200,7 +204,7 @@ const AssetReports = () => {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-rose-500">
-                      {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:disposal_date"), t("asset:disposal_method"), t("asset:book_value"), t("asset:sale_price"), t("asset:gain_loss")].map((h) => (
+                      {[t("asset:asset_tag"), t("asset:asset_name"), t("asset:disposal_date"), t("asset:disposal_method"), t("asset:book_value"), t("asset:sale_price", { currency: tenantCurrency() }), t("asset:gain_loss")].map((h) => (
                         <th key={h} className="px-4 py-3 text-start font-semibold text-white/90 text-xs">{h}</th>
                       ))}
                     </tr>
@@ -236,7 +240,7 @@ const AssetReports = () => {
                   { label: t("asset:asset_name"), key: "name" },
                   { label: t("asset:insurer"), value: (r) => r.insurance.provider },
                   { label: t("asset:policy_expiry"), value: (r) => (formatDisplayDate(r.insurance.expiryDate, "—")) },
-                  { label: t("asset:coverage_amount"), value: (r) => fmt(r.insurance.coverageAmount) },
+                  { label: t("asset:coverage_amount"), value: (r) => amount(r.insurance.coverageAmount) },
                   { label: t("asset:status"), key: "insStatus" },
                 ]}
               />

@@ -36,7 +36,7 @@ const AddAppraisal = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const isEdit = Boolean(id);
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const existing = useSelector(showCurrentAppraisal);
   const loading = useSelector(showCurrentAppraisalLoading);

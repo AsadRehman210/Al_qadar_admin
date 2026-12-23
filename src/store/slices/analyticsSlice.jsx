@@ -207,6 +207,8 @@ const analyticsSlice = createSlice({
       })
       .addCase(fetchSalesOverview.rejected, (state) => {
         state.salesOverviewLoading = false;
+        // Never leave the previous range's figures under a new one.
+        state.salesOverview = null;
       })
 
       .addCase(fetchProfitTrend.pending, (state) => {
@@ -229,6 +231,8 @@ const analyticsSlice = createSlice({
       })
       .addCase(fetchTopProducts.rejected, (state) => {
         state.topProductsLoading = false;
+        // Never leave the previous range's figures under a new one.
+        state.topProducts = [];
       });
   },
 });

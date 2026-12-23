@@ -15,7 +15,7 @@ const Popup = forwardRef(function Popup(props, ref) {
   }));
   let [isOpen, setIsOpen] = useState(false);
   const { i18n } = useTranslation();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const { children, className, outer, title, description, onClose } = props;
 
   const openModal = () => {
@@ -63,14 +63,14 @@ const Popup = forwardRef(function Popup(props, ref) {
                   dir={isRTL ? "rtl" : "ltr"}
                   className={`${
                     className || ""
-                  } relative w-full max-w-3xl rounded-[30px] bg-white backdrop-blur-2xl`}
+                  } relative w-full max-w-3xl rounded-[30px] bg-white dark:bg-[#1b2236] dark:text-white backdrop-blur-2xl`}
                 >
-                  <div className="flex items-center justify-between px-10 py-[31px] bg-[#F1F4F9] rounded-t-[30px]">
+                  <div className="flex items-center justify-between px-10 py-[31px] bg-[#F1F4F9] dark:bg-white/5 rounded-t-[30px]">
                     <div className="text-start min-w-0 flex-1 pe-14 rtl:pe-0 rtl:ps-0">
                       <h2
                         className={`${
                           !description
-                            ? "text-xl text-black"
+                            ? "text-xl text-black dark:text-white"
                             : "text-sm text-lighterBlue"
                         } font-semibold`}
                       >
@@ -84,7 +84,7 @@ const Popup = forwardRef(function Popup(props, ref) {
                     </div>
                     <div
                       onClick={closeModal}
-                      className="size-14 rounded-full flex items-center text-black justify-center bg-white absolute top-[18px] ltr:right-[18px] ltr:left-auto rtl:left-[18px] rtl:right-auto cursor-pointer"
+                      className="size-14 rounded-full flex items-center text-black dark:text-white justify-center bg-white dark:bg-white/10 absolute top-[18px] ltr:right-[18px] ltr:left-auto rtl:left-[18px] rtl:right-auto cursor-pointer"
                     >
                       <IoClose className="text-2xl" />
                     </div>

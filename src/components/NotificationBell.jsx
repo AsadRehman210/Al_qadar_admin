@@ -5,6 +5,7 @@ import { FiBell, FiCheck, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import moment from "moment";
 import { erpGet, erpPut } from "api/erpClient";
 import { erpUrls } from "global/config";
+import { t as i18nT } from "i18next";
 
 // Header bell for the daily tenant alerts (Settings → Notifications). Polls
 // every 5 minutes; Settings' "Check alerts now" fires `erp-notifications-refresh`.
@@ -54,7 +55,7 @@ const NotificationBell = () => {
           <PopoverButton
             onClick={() => load()}
             className="size-9 rounded-full bg-white dark:bg-white/10 flex items-center justify-center relative hover:bg-slate-100 dark:hover:bg-white/20 focus:outline-none"
-            aria-label="Notifications"
+            aria-label={i18nT("ui_notifications")}
           >
             <FiBell className="text-lg text-slate-600 dark:text-white/80" />
             {data.unread > 0 && (
@@ -66,11 +67,11 @@ const NotificationBell = () => {
 
           <PopoverPanel className="absolute right-0 rtl:left-0 rtl:right-auto mt-2 w-[360px] max-w-[90vw] bg-white dark:bg-[#111827] rounded-lg border border-slate-200 dark:border-white/10 shadow-lg z-50">
             <div className="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex justify-between items-center">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Notifications</h3>
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{i18nT("ui_notifications")}</h3>
               {data.unread > 0 && (
                 <button onClick={markAll} className="flex items-center gap-1 text-xs text-teal-600 dark:text-teal-300 hover:underline">
                   <FiCheck size={12} />
-                  Mark all read
+                  {i18nT("ui_mark_all_read")}
                 </button>
               )}
             </div>
@@ -82,7 +83,7 @@ const NotificationBell = () => {
                   ))}
                 </div>
               ) : !data.rows.length ? (
-                <p className="px-4 py-8 text-center text-sm text-slate-500 dark:text-white/50">No notifications yet.</p>
+                <p className="px-4 py-8 text-center text-sm text-slate-500 dark:text-white/50">{i18nT("ui_no_notifications_yet")}</p>
               ) : (
                 data.rows.map((n) => (
                   <div key={n.id} className={`px-4 py-3 ${n.isRead ? "" : "bg-teal-50/60 dark:bg-teal-500/10"}`}>
@@ -114,14 +115,14 @@ const NotificationBell = () => {
                           className="mt-1 flex items-center gap-1 text-[11px] text-teal-600 dark:text-teal-300"
                         >
                           {expanded === n.id ? <FiChevronUp size={12} /> : <FiChevronDown size={12} />}
-                          {expanded === n.id ? "Hide details" : "Details"}
+                          {expanded === n.id ? i18nT("ui_hide_details") : i18nT("ui_details")}
                         </button>
                         {expanded === n.id && (
                           <ul className="mt-1 ms-4 list-disc text-[11px] text-slate-600 dark:text-white/60 space-y-0.5">
                             {n.lines.map((l, i) => (
                               <li key={i}>{l}</li>
                             ))}
-                            {n.count > n.lines.length && <li>…and {n.count - n.lines.length} more</li>}
+                            {n.count > n.lines.length && <li>{i18nT("ui_and")} {n.count - n.lines.length} {i18nT("ui_w_more")}</li>}
                           </ul>
                         )}
                       </>

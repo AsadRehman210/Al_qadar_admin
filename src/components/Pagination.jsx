@@ -21,7 +21,7 @@ const PageJumpDropdown = ({
   disabled = false,
 }) => {
   const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const [query, setQuery] = useState("");
   const [mounted, setMounted] = useState(false);
   const menuRef = useRef(null);

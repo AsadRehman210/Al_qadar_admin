@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { logoutErp, showStatus } from "store/slices/authSlice";
 import { toast } from "react-toastify";
 import { useSocket } from "../context/SocketContext";
+import { t as i18nT } from "i18next";
 export default function UserNav() {
   const userData = useSelector(showUserData);
   const navigate = useNavigate();
@@ -34,7 +35,7 @@ export default function UserNav() {
     }
     disconnect();
     logOut(navigate, false);
-    toast.success("Logged out successfully.");
+    toast.success(i18nT("ui_logged_out_successfully"));
   };
   // Owner accounts carry `name`; sub-users carry first/last name.
   const displayName =

@@ -7,9 +7,12 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import SelectDropdown from "components/SelectDropdown";
 import ExportButton from "components/ExportButton";
+import { tenantCurrency } from "global/currency";
 import TableState from "components/TableState";
 import { tableRows, assetStatusBadge, paymentStatusBadge } from "global/constant";
 import { labelOf } from "components/AuditMeta";
+import { formatMoneyWithCurrency } from "global/helper";
+import Can from "components/Can";
 
 // `data` is already the server's one page — pagination itself (page/limit)
 // is owned by the parent (AssetRegister), same contract CustomersTable
@@ -57,8 +60,7 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
 
   const handlePageClick = (event) => setPage?.(event.selected + 1);
 
-  const fmtMoney = (n, cur) =>
-    `${(parseFloat(n) || 0).toLocaleString()} ${cur || "SAR"}`;
+  const fmtMoney = (n) => formatMoneyWithCurrency(n, tenantCurrency());
 
   const allOnPageSelected = paginatedList.length > 0 && paginatedList.every((r) => selectedIds.has(r.id));
   const toggleRow = (id) => {
@@ -98,7 +100,8 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
               { label: t("asset:category"), value: (r) => categoryNameById(r.categoryId) },
               { label: t("asset:serial_number"), key: "serialNumber" },
               { label: t("asset:location"), key: "location" },
-              { label: t("asset:current_value"), value: (r) => fmtMoney(r.currentValue, r.currency) },
+              // A plain number so Excel can total it; the currency is in the heading.
+              { label: `${t("asset:current_value")} (${tenantCurrency()})`, value: (r) => Math.round((parseFloat(r.currentValue) || 0) * 100) / 100 },
               { label: t("asset:status"), key: "status" },
               { label: t("asset:payment_status"), key: "paymentStatus" },
             ]}
@@ -181,7 +184,7 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                     {row.location || "—"}
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 tabular-nums whitespace-nowrap">
-                    {fmtMoney(row.currentValue, row.currency)}
+                    {fmtMoney(row.currentValue)}
                   </td>
                   <td className="px-4 py-4 align-middle">
                     <span
@@ -215,13 +218,15 @@ const AssetsTable = ({ data, loading, categories = [], page = 1, setPage, selRow
                         <FiEye className="h-4 w-4" />
                       </Link>
                       {row.status !== "Disposed" && (
-                        <Link
-                          to={`/assets/edit/${row.id}`}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                          title={t("edit")}
-                        >
-                          <AiOutlineEdit className="h-4 w-4" />
-                        </Link>
+                        <Can perm="edit_asset">
+                          <Link
+                            to={`/assets/edit/${row.id}`}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                            title={t("edit")}
+                          >
+                            <AiOutlineEdit className="h-4 w-4" />
+                          </Link>
+                        </Can>
                       )}
                     </div>
                   </td>

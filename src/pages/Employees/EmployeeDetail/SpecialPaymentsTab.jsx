@@ -7,6 +7,8 @@ import { SP_STATUS_BADGE } from "global/constant";
 import { fetchSpecialPayments, showSpecialPayments, showSpecialPaymentsLoading } from "store/slices/payrollBatchSlice";
 import { SkeletonTable } from "components/Skeleton";
 import { formatAmount } from "global/helper";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const SpecialPaymentsTab = ({ data }) => {
   const { t } = useTranslation();
@@ -83,7 +85,7 @@ const SpecialPaymentsTab = ({ data }) => {
                   >
                     <td className="py-2.5 px-4 text-slate-800 dark:text-white/90">{p.title}</td>
                     <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-white">
-                      SAR {formatAmount(p.myEntry?.amount)}
+                      {tenantCurrency()} {formatAmount(p.myEntry?.amount)}
                     </td>
                     <td className="py-2.5 px-4">
                       <span
@@ -91,11 +93,11 @@ const SpecialPaymentsTab = ({ data }) => {
                           SP_STATUS_BADGE[p.status] || "bg-slate-100 text-slate-700"
                       }`}
                       >
-                        {p.status}
+                        {tv(p.status)}
                       </span>
                     </td>
                     <td className="py-2.5 px-4 text-slate-600 dark:text-white/70">
-                      {p.myEntry?.paymentStatus}
+                      {tv(p.myEntry?.paymentStatus)}
                     </td>
                     <td className="py-2.5 px-4">
                       <Link

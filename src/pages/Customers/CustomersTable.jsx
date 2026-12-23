@@ -14,6 +14,9 @@ import Table from "components/Table";
 import { tableRows } from "global/constant";
 import { deleteSalesCustomer } from "store/slices/salesCustomerSlice";
 import { labelOf } from "components/AuditMeta";
+import Can from "components/Can";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const CustomersTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, totalPages, onDeleted }) => {
   const { t } = useTranslation();
@@ -95,13 +98,13 @@ const CustomersTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.email || "-"}</td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.phone || "-"}</td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{row.customerType || "-"}</td>
+                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">{tv(row.customerType) || "-"}</td>
                     <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400 font-medium">
-                      {formatAmount(row.currentBalance)} SAR
+                      {formatAmount(row.currentBalance)} {tenantCurrency()}
                     </td>
                     <td className="px-4 py-4 align-middle">
                       <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}>
-                        {row.status}
+                        {tv(row.status)}
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
@@ -119,21 +122,25 @@ const CustomersTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                         >
                           <FiEye className="h-4 w-4" />
                         </Link>
-                        <Link
-                          to={`/customers/edit/${row.id}`}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                          title={t("customers:edit")}
-                        >
-                          <AiOutlineEdit className="h-4 w-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => onDelete(row)}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
-                          title={t("customers:delete")}
-                        >
-                          <AiOutlineDelete className="h-4 w-4" />
-                        </button>
+                        <Can perm="edit_sales_customer">
+                          <Link
+                            to={`/customers/edit/${row.id}`}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                            title={t("customers:edit")}
+                          >
+                            <AiOutlineEdit className="h-4 w-4" />
+                          </Link>
+                        </Can>
+                        <Can perm="delete_sales_customer">
+                          <button
+                            type="button"
+                            onClick={() => onDelete(row)}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
+                            title={t("customers:delete")}
+                          >
+                            <AiOutlineDelete className="h-4 w-4" />
+                          </button>
+                        </Can>
                       </div>
                     </td>
                   </tr>

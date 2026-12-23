@@ -1,4 +1,5 @@
 {
+  "select_payment_method": "Please select a payment method.",
   "merchants": "Merchants",
   "module_desc": "Manage merchant accounts and their admin linkage",
   "add_merchant": "Add Merchant",
@@ -97,5 +98,23 @@
   "password_label": "Password",
   "password_hidden_hint": "Hidden for security. Set a new one from Edit Merchant.",
   "all_statuses": "All Statuses",
-  "select_country_first": "Select a country first"
+  "select_country_first": "Select a country first",
+  "select_country": "Select country",
+  "select_city": "Select city",
+  "invalid_theme_color": "Enter a valid hex color (e.g. #3643AB).",
+  "country_required": "Country is required",
+  "city_required": "City is required",
+  "currency_required": "Currency is required",
+  "portal_expiry_locked_hint": "Only changes via Record Payment (Payments tab).",
+  "theme_color": "Theme color",
+  "use_default": "Use default",
+  "theme_color_hint": "Leave unset to inherit your own portal color (or the platform default, {{color}}).",
+  "expiry_after_payment": "Expiry date must be on or after the payment date.",
+  "deposit_to": "Deposit to (optional)",
+  "deposit_auto": "Auto — Cash for cash, otherwise Bank",
+  "account_unlocked": "Account unlocked successfully.",
+  "action_failed": "Action failed.",
+  "locked": "Locked",
+  "locked_hint": "This account is locked after 5 failed login attempts (15 minutes).",
+  "unlock_account": "Unlock Account"
 }

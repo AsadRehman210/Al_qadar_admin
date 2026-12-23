@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { lineTotal, tenantLetterhead } from "global/helper";
 import { showUserData } from "store/slices/uniqueSlice";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const PurchaseInvoicePreviewContent = forwardRef(
   function PurchaseInvoicePreviewContent({ invoice }, ref) {
@@ -18,7 +20,7 @@ const PurchaseInvoicePreviewContent = forwardRef(
     if (!invoice) return null;
 
     const lines = invoice.products || [];
-    const currency = invoice.currency || "SAR";
+    const currency = invoice.currency || tenantCurrency();
 
     const productTypeLabel = (type) => {
       if (type === "final_product") return t("purchase:final_product");
@@ -27,8 +29,8 @@ const PurchaseInvoicePreviewContent = forwardRef(
 
     const paymentLabel =
       invoice.paymentStatus === "Cleared"
-        ? "Paid"
-        : invoice.paymentStatus || "Pending";
+        ? tv("Paid")
+        : tv(invoice.paymentStatus || "Pending");
 
     const sub = invoice.subtotal ?? lines.reduce((s, l) => s + lineTotal(l), 0);
     const taxAmt = invoice.taxAmount ?? 0;
@@ -61,8 +63,8 @@ const PurchaseInvoicePreviewContent = forwardRef(
                   </div>
                 </div>
                 <div className="text-[10px] text-white/85 leading-relaxed space-y-0.5">
-                  {letter.address ? <p>{letter.address}</p> : null}
-                  {letter.contact ? <p>{letter.contact}</p> : null}
+                  {letter.address ? <p><bdi>{letter.address}</bdi></p> : null}
+                  {letter.contact ? <p><bdi dir="ltr">{letter.contact}</bdi></p> : null}
                   {letter.taxNumber ? <p>{letter.taxNumber}</p> : null}
                 </div>
               </div>
@@ -109,7 +111,7 @@ const PurchaseInvoicePreviewContent = forwardRef(
                   <span className="font-medium text-slate-700">
                     {t("purchase:status")}:{" "}
                   </span>
-                  {invoice.status || "—"}
+                  {tv(invoice.status) || "—"}
                 </p>
                 <p>
                   <span className="font-medium text-slate-700">
@@ -206,7 +208,7 @@ const PurchaseInvoicePreviewContent = forwardRef(
                       }`}
                     >
                       <td className="py-2.5 px-3 text-slate-800 font-medium">
-                        {line.productName || "—"}
+                        <bdi>{line.productName || "—"}</bdi>
                       </td>
                       <td className="py-2.5 px-2 text-right text-slate-700">
                         {line.qty}

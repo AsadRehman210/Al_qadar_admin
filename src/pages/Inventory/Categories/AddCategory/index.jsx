@@ -83,7 +83,7 @@ const AddCategory = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">

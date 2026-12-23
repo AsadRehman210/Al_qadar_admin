@@ -138,7 +138,7 @@ const AddDepartment = () => {
     );
   }
 
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
   const maxEstablished = moment().format("DD-MM-YYYY");
 
   return (

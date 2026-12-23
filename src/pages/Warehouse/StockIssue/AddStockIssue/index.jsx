@@ -247,7 +247,7 @@ const AddStockIssue = () => {
 
   const defaultWhId = searchParams.get("wh") || "";
   const [selWh, setSelWh] = useState(null);
-  const [selType, setSelType] = useState(stockIssueTypeOptions[0]);
+  const [selType, setSelType] = useState(null);
   const [date, setDate] = useState(localTodayIso());
   const [issuedTo, setIssuedTo] = useState("");
   const [reference, setReference] = useState("");
@@ -357,6 +357,11 @@ const AddStockIssue = () => {
       }
     }
 
+    if (!selType?.id) {
+      toast.error(t("select_issue_type", "Please select an issue type."));
+      return;
+    }
+
     const resolvedItems = linesWithProduct.map((it) => ({
       variantId: it.variant.id,
       batchId: it.batch.id,
@@ -437,7 +442,7 @@ const AddStockIssue = () => {
             label={t("issue_type")}
             labelClass="text-xs font-medium text-slate-600 dark:text-white/60"
             data={stockIssueTypeOptions}
-            selected={selType}
+            selected={selType || {}}
             setSelected={setSelType}
             hideClear
             classes="!h-[46px] !rounded-lg"

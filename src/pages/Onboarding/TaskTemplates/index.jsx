@@ -89,7 +89,7 @@ const TaskTemplates = () => {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
 
   const list = useSelector(showOnboardingTemplates);
   const loading = useSelector(showOnboardingTemplatesLoading);

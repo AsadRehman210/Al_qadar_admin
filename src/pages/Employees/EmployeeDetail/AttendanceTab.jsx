@@ -108,7 +108,7 @@ const AttendanceTab = ({ data }) => {
     return null;
   };
 
-  const locale = i18n.language === "ar" ? "ar" : "en";
+  const locale = ["ar", "ur"].includes(i18n.language) ? i18n.language : "en";
 
   return (
     <div className="space-y-6">

@@ -27,6 +27,7 @@ import {
   hrApproveRequest,
   hrRejectRequest,
 } from "store/slices/requestSlice";
+import { tv } from "global/translateValue";
 
 const { approve_employee_request } = alqadar_role_ids;
 
@@ -107,7 +108,7 @@ const Approvals = ({ stage = "manager" }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const requests = useSelector(showRequests);
   const totalRecords = useSelector(showRequestsTotal);
@@ -189,7 +190,7 @@ const Approvals = ({ stage = "manager" }) => {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[req.status]}`}>{req.status}</span>
+                    <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[req.status]}`}>{tv(req.status)}</span>
                     <p className="text-xs text-slate-400 mt-0.5">{req.requestNumber}</p>
                   </div>
                 </div>

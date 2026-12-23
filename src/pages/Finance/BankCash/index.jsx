@@ -19,6 +19,7 @@ import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import { useListFilters } from "hooks/useListFilters";
 import { labelOf } from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_finance_bank, add_finance_bank, edit_finance_bank } = alqadar_role_ids;
 
@@ -141,7 +142,7 @@ const BankCash = () => {
                       <td className="px-4 py-4 align-middle font-mono text-xs">
                         {row.accountNumber || "—"}
                       </td>
-                      <td className="px-4 py-4 align-middle">{row.type}</td>
+                      <td className="px-4 py-4 align-middle">{tv(row.type)}</td>
                       <td
                         className={`px-4 py-4 align-middle text-end tabular-nums font-semibold ${Number(row.currentBalance) < 0 ? "text-red-600 dark:text-red-400" : ""}`}
                         title={Number(row.currentBalance) < 0 ? t("finance:negative_balance_hint") : undefined}

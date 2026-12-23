@@ -43,7 +43,7 @@ const Income = () => {
 
   // Posts the opposite journal; the entry stays listed as Voided.
   const handleVoid = async (row) => {
-    const reason = askReason(t, t("finance:void_reason_prompt"));
+    const reason = await askReason(t, t("finance:void_reason_prompt"));
     if (!reason) return;
     setVoidingId(row.id);
     const res = await dispatch(voidIncomeEntry({ id: row.id, reason }));

@@ -12,6 +12,8 @@ import { erpUrls } from "global/config";
 import { formatAmount, logOut } from "global/helper";
 import { showUserData } from "store/slices/uniqueSlice";
 import { refreshSession } from "store/slices/authSlice";
+import { localTodayIso } from "global/today";
+import { t as i18nT } from "i18next";
 
 // First-login setup. Until it is submitted the portal shows only this page
 // (Router RequireAuth) and the backend refuses business APIs (setup_required).
@@ -22,7 +24,6 @@ const labelCls = "text-sm font-medium text-slate-700 dark:text-white/70 mb-1.5 b
 const errCls = "text-xs text-red-500 mt-1";
 const hintCls = "text-xs text-slate-500 dark:text-white/50 mt-1";
 
-const today = () => new Date().toISOString().slice(0, 10);
 const yearStart = () => `${new Date().getFullYear()}-01-01`;
 const AMOUNT_RE = /^\d{0,13}(\.\d{0,2})?$/;
 
@@ -149,7 +150,7 @@ const Setup = () => {
     if (!form.companyName.trim() || form.companyName.trim().length < 2) e.companyName = t("finance:setup_err_company");
     if (form.phone && !parsePhoneNumberFromString(form.phone)?.isValid()) e.phone = t("finance:setup_err_phone");
     if (!form.openingDate) e.openingDate = t("finance:setup_err_date");
-    else if (form.openingDate > today()) e.openingDate = t("finance:setup_err_future");
+    else if (form.openingDate > localTodayIso()) e.openingDate = t("finance:setup_err_future");
     if (form.cashOpeningBalance === "") e.cashOpeningBalance = t("finance:setup_err_amount");
     else if (Number(form.cashOpeningBalance) < minCash) e.cashOpeningBalance = t("finance:setup_err_min", { amount: money(minCash) });
     if (form.bankOpeningBalance === "") e.bankOpeningBalance = t("finance:setup_err_amount");
@@ -262,7 +263,7 @@ const Setup = () => {
       <Section icon={FiDollarSign} step={1} title={t("finance:setup_opening_title")} desc={t("finance:setup_opening_desc", { currency })}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <Field label={t("finance:opening_balance_date")} required error={errors.openingDate} hint={t("finance:setup_date_hint")}>
-            <input type="date" className={inputCls} value={form.openingDate} max={today()} onChange={(e) => set("openingDate", e.target.value)} />
+            <input type="date" className={inputCls} value={form.openingDate} max={localTodayIso()} onChange={(e) => set("openingDate", e.target.value)} />
           </Field>
           <Field
             label={`${info?.cash?.name || "Cash on Hand"} (${currency})`}
@@ -286,10 +287,10 @@ const Setup = () => {
       <Section icon={FiCreditCard} step={2} title={t("finance:setup_bank_title")} desc={t("finance:setup_bank_desc")}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <Field label={t("finance:setup_bank_label")} required error={errors.bankAccountName}>
-            <input className={inputCls} maxLength={100} value={form.bankAccountName} onChange={(e) => set("bankAccountName", e.target.value)} placeholder="Bank - Main" />
+            <input className={inputCls} maxLength={100} value={form.bankAccountName} onChange={(e) => set("bankAccountName", e.target.value)} placeholder={i18nT("ui_bank_main")} />
           </Field>
           <Field label={t("finance:setup_bank_name")}>
-            <input className={inputCls} maxLength={100} value={form.bankName} onChange={(e) => set("bankName", e.target.value)} placeholder="e.g. Al Rajhi Bank" />
+            <input className={inputCls} maxLength={100} value={form.bankName} onChange={(e) => set("bankName", e.target.value)} placeholder={i18nT("ui_e_g_al_rajhi_bank")} />
           </Field>
           <Field label={t("finance:setup_bank_iban")}>
             <input className={inputCls} maxLength={50} value={form.bankAccountNumber} onChange={(e) => set("bankAccountNumber", e.target.value.toUpperCase())} placeholder="SA00 0000 0000 0000 0000 0000" />

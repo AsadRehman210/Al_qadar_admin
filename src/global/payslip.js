@@ -1,3 +1,5 @@
+import i18n from "i18next";
+import { numberToWords } from "global/helper";
 import { numberWordsOnes as ONES, numberWordsTens as TENS, numberWordsTeens as TEENS } from "global/constant";
 
 // Every component of a payroll line, in slip order. The slip lists each
@@ -37,6 +39,23 @@ export const slipEarnings = (line) => {
 };
 export const slipDeductions = (line) => nonZero(SLIP_DEDUCTIONS, line);
 
+// Urdu has its own word for every number up to 99.
+const UR_WORDS =
+  "صفر ایک دو تین چار پانچ چھ سات آٹھ نو دس گیارہ بارہ تیرہ چودہ پندرہ سولہ سترہ اٹھارہ انیس بیس اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس پچاس اکیاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ تریسٹھ چونسٹھ پینسٹھ چھیاسٹھ سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچہتر چھہتر ستتر اٹھتر اناسی اسی اکیاسی بیاسی تراسی چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے اٹھانوے ننانوے".split(
+    " ",
+  );
+
+const urduWords = (n) => {
+  if (n < 100) return UR_WORDS[n];
+  for (const [size, name] of [[10000000, "کروڑ"], [100000, "لاکھ"], [1000, "ہزار"], [100, "سو"]]) {
+    if (n >= size) {
+      const rest = n % size;
+      return `${urduWords(Math.floor(n / size))} ${name}${rest ? ` ${urduWords(rest)}` : ""}`;
+    }
+  }
+  return "";
+};
+
 const wordsOf = (n) => {
   if (n === 0) return "Zero";
   if (n >= 1000000) return `${wordsOf(Math.floor(n / 1000000))} Million ${n % 1000000 ? wordsOf(n % 1000000) : ""}`.trim();
@@ -53,5 +72,10 @@ export const amountInWords = (amount, currency) => {
   const value = Math.abs(Number(amount) || 0);
   const whole = Math.floor(value);
   const cents = Math.round((value - whole) * 100);
+  if (i18n.language === "ar") return numberToWords(value, currency, true);
+  if (i18n.language === "ur") {
+    const fraction = cents ? ` اور ${String(cents).padStart(2, "0")}/100` : "";
+    return `${urduWords(whole)} ${currency}${fraction} صرف`;
+  }
   return `${wordsOf(whole)} ${currency}${cents ? ` and ${String(cents).padStart(2, "0")}/100` : ""} only`;
 };

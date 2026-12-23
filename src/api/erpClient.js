@@ -3,6 +3,7 @@ import { store } from "store";
 import { addToken } from "store/slices/uniqueSlice";
 import { logOut } from "global/helper";
 import { ERP_BASE_URL } from "global/config";
+import i18n from "global/i18n";
 
 // Dedicated client for the real ERP backend (D:/start/backend). The
 // pre-existing `apiClient` in ./index.js talks to an unrelated legacy
@@ -29,6 +30,8 @@ export const setupErpInterceptors = (navigate) => {
   erpClient.interceptors.request.use((config) => {
     const token = store.getState().unique.token;
     if (token) config.headers.Authorization = `Bearer ${token}`;
+    // The server answers in this language.
+    config.headers["X-Lang"] = i18n.language;
     if (config.data instanceof FormData) {
       delete config.headers["Content-Type"];
     }
@@ -48,7 +51,7 @@ export const setupErpInterceptors = (navigate) => {
     const sentToken = Boolean(response.config?.headers?.Authorization);
     const sessionDead =
       body?.success === false &&
-      ((body.error_code === 401 && sentToken) || body.message === DEACTIVATED_MESSAGE);
+      ((body.error_code === 401 && sentToken) || (body.message_en || body.message) === DEACTIVATED_MESSAGE);
 
     if (sessionDead) {
       logOut(navigate);

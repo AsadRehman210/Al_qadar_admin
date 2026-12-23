@@ -198,8 +198,8 @@ const AttendanceDetail = () => {
     setActiveDate(new Date(v?.id ?? filterYear, filterMonth, 1));
   };
 
-  const locale = i18n.language === "ar" ? "ar" : "en";
-  const isRTL = i18n.language === "ar";
+  const locale = ["ar", "ur"].includes(i18n.language) ? i18n.language : "en";
+  const isRTL = i18n.dir() === "rtl";
   const pageLoading = (employeeResolving && !filterEmployee) || (attendanceLoading && !attendanceList.length);
 
   if (!checkRoleAuth(view_attendance)) return null;

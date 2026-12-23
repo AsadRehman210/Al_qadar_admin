@@ -41,7 +41,7 @@ const AddBankAccount = () => {
 
   const existing = useMemo(() => accounts.find((a) => a.id === id), [id, accounts]);
 
-  const [selType, setSelType] = useState(bankAccountTypeOptions[0]);
+  const [selType, setSelType] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
@@ -79,6 +79,10 @@ const AddBankAccount = () => {
   }, [id, navigate, t]);
 
   const onSubmit = async (data) => {
+    if (!id && !selType?.id) {
+      toast.error(t("finance:err_select_account_type", "Please select an account type."));
+      return;
+    }
     setSubmitting(true);
     try {
       if (id) {
@@ -123,7 +127,7 @@ const AddBankAccount = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -150,7 +154,7 @@ const AddBankAccount = () => {
             <SelectDropdown
               label={t("finance:acct_type")}
               data={bankAccountTypeOptions}
-              selected={selType}
+              selected={selType || {}}
               setSelected={setSelType}
               hideClear
               disabled={!!id}

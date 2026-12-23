@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
@@ -12,7 +12,7 @@ import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { applyLeave } from "store/slices/leaveSlice";
+import { applyLeave, fetchLeaveBalance, showLeaveBalance } from "store/slices/leaveSlice";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { loadEmployees, loadLeaveTypes, fetchFirstOption } from "global/dropdownLoaders";
 import { leaveHalfDayOptions } from "global/constant";
@@ -45,12 +45,10 @@ const AddLeave = () => {
   const [defaultType, setDefaultType] = useState(null);
   useEffect(() => {
     let alive = true;
-    fetchFirstOption(leaveTypeLoader).then((first) => {
-      if (!alive || !first) return;
-      setDefaultType(first);
-      const fits = (x) => !empGender || !x?.applicableGender || x.applicableGender === "all" || x.applicableGender === empGender;
-      setSelType((cur) => (cur && fits(cur) ? cur : first));
-    });
+    // No leave type is pre-selected: the user must choose one. Only drop an
+    // existing choice that does not suit the (newly picked) employee's gender.
+    const fits = (x) => !empGender || !x?.applicableGender || x.applicableGender === "all" || x.applicableGender === empGender;
+    setSelType((cur) => (cur && fits(cur) ? cur : null));
     return () => {
       alive = false;
     };
@@ -85,10 +83,22 @@ const AddLeave = () => {
     return base;
   }, [fromDate, toDate, selHalfDay]);
   // Working days only (weekly offs / holidays aren't charged as leave).
+  // The employee's own (pro-rated) balance for the chosen leave type.
+  const balances = useSelector(showLeaveBalance);
+  useEffect(() => {
+    if (selEmployee?.id) dispatch(fetchLeaveBalance(selEmployee.id));
+  }, [dispatch, selEmployee?.id]);
+  const typeBalance = selEmployee?.id && selType?.id
+    ? (balances || []).find((b) => b.leaveTypeId === selType.id)
+    : null;
   const workingDays = useLeaveWorkingDays(selEmployee?.id, fromDate, toDate, selHalfDay?.id);
   const totalDays = workingDays ?? calendarDays;
 
   const onSubmit = async (data) => {
+    if (!selEmployee?.id || !selType?.id) {
+      toast.error(!selEmployee?.id ? "Please select an employee." : "Please select a leave type.");
+      return;
+    }
     if (calendarDays <= 0 || data.toDate < data.fromDate) {
       toast.error(t("leave:err_invalid_dates"));
       return;
@@ -116,7 +126,7 @@ const AddLeave = () => {
 
   if (!checkRoleAuth(add_leave)) return null;
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -168,7 +178,7 @@ const AddLeave = () => {
               loadOptions={leaveTypeLoader}
               reloadKey={empGender}
               selected={selType || {}}
-              setSelected={(v) => setSelType(v?.id ? v : defaultType)}
+              setSelected={(v) => setSelType(v?.id ? v : null)}
               name="leaveTypeId"
               register={register}
               setValue={setValue}
@@ -214,6 +224,11 @@ const AddLeave = () => {
                 )}
               </div>
             </div>
+            {typeBalance && (
+              <p className={`md:col-span-2 text-sm -mt-2 ${typeBalance.remaining > 0 ? "text-emerald-700" : "text-rose-600"}`}>
+                {t("leave:entitled")}: {typeBalance.entitled} · {t("leave:taken")}: {typeBalance.taken} · {t("leave:remaining")}: {typeBalance.remaining} {t("leave:days")}
+              </p>
+            )}
             <FormInput label={t("leave:handover_to")} name="handoverTo" register={register} errors={errors}
               pattern={/[a-zA-Z\s.'-]/} minLength={2} maxLength={100} />
             <FormInput

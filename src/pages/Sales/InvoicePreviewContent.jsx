@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { lineTotal, tenantLetterhead } from "global/helper";
 import { showUserData } from "store/slices/uniqueSlice";
+import { tenantCurrency } from "global/currency";
 
 const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
   { invoice },
@@ -39,8 +40,8 @@ const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
               <span className="text-lg font-semibold tracking-tight">{letter.companyName}</span>
             </div>
             <div className="text-[10px] text-white/90 leading-relaxed space-y-0.5">
-              {letter.address ? <p>{letter.address}</p> : null}
-              {letter.contact ? <p>{letter.contact}</p> : null}
+              {letter.address ? <p><bdi>{letter.address}</bdi></p> : null}
+              {letter.contact ? <p><bdi dir="ltr">{letter.contact}</bdi></p> : null}
               {letter.taxNumber ? <p>{letter.taxNumber}</p> : null}
             </div>
           </div>
@@ -107,12 +108,12 @@ const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
             <tbody>
               {lines.map((line, idx) => (
                 <tr key={line.id || idx} className="border-b border-slate-100">
-                  <td className="py-2 px-2 text-slate-800">{line.productName || "—"}</td>
+                  <td className="py-2 px-2 text-slate-800"><bdi>{line.productName || "—"}</bdi></td>
                   <td className="py-2 px-2 text-right">{line.qty}</td>
                   <td className="py-2 px-2 text-right">{formatAmount(line.price)}</td>
                   <td className="py-2 px-2 text-center">{line.unit}</td>
                   <td className="py-2 px-2 text-right font-medium">
-                    {formatAmount(lineTotal(line))} {invoice.currency || "SAR"}
+                    {formatAmount(lineTotal(line))} {invoice.currency || tenantCurrency()}
                   </td>
                 </tr>
               ))}
@@ -124,7 +125,7 @@ const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
               <div className="flex justify-between text-slate-600">
                 <span>{t("sales:subtotal")}</span>
                 <span className="font-medium text-slate-900">
-                  {formatAmount(sub)} {invoice.currency || "SAR"}
+                  {formatAmount(sub)} {invoice.currency || tenantCurrency()}
                 </span>
               </div>
               <div className="flex justify-between text-slate-600">
@@ -133,13 +134,13 @@ const InvoicePreviewContent = forwardRef(function InvoicePreviewContent(
                 </span>
                 <span>
                   {formatAmount(sub * ((Number(invoice.taxPercent) || 0) / 100))}{" "}
-                  {invoice.currency || "SAR"}
+                  {invoice.currency || tenantCurrency()}
                 </span>
               </div>
               <div className="flex justify-between items-center pt-2 border-t border-teal-200 bg-teal-50/80 -mx-2 px-2 py-2 rounded-lg">
                 <span className="font-bold text-teal-900">{t("sales:total")}</span>
                 <span className="font-bold text-base text-teal-800">
-                  {formatAmount(total)} {invoice.currency || "SAR"}
+                  {formatAmount(total)} {invoice.currency || tenantCurrency()}
                 </span>
               </div>
             </div>

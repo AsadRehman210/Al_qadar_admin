@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { lineTotal, effectiveLineTaxPercent, formatAmount, tenantLetterhead } from "global/helper";
 import { showUserData } from "store/slices/uniqueSlice";
+import { tenantCurrency } from "global/currency";
 
 const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
   { quote },
@@ -36,8 +37,8 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
               <span className="text-lg font-semibold tracking-tight">{letter.companyName}</span>
             </div>
             <div className="text-[10px] text-white/90 leading-relaxed space-y-0.5">
-              {letter.address ? <p>{letter.address}</p> : null}
-              {letter.contact ? <p>{letter.contact}</p> : null}
+              {letter.address ? <p><bdi>{letter.address}</bdi></p> : null}
+              {letter.contact ? <p><bdi dir="ltr">{letter.contact}</bdi></p> : null}
               {letter.taxNumber ? <p>{letter.taxNumber}</p> : null}
             </div>
           </div>
@@ -101,14 +102,14 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
             <tbody>
               {lines.map((line, idx) => (
                 <tr key={line.id || idx} className="border-b border-violet-50">
-                  <td className="py-2 px-2 text-slate-800">{line.productName || "—"}</td>
+                  <td className="py-2 px-2 text-slate-800"><bdi>{line.productName || "—"}</bdi></td>
                   <td className="py-2 px-2 text-right">{line.qty}</td>
                   <td className="py-2 px-2 text-right">{formatAmount(line.price)}</td>
                   <td className="py-2 px-2 text-center">{line.unit}</td>
                   <td className="py-2 px-2 text-right">{effectiveLineTaxPercent(line, quote.taxPercent)}%</td>
                   <td className="py-2 px-2 text-right">{formatAmount(line.taxAmount)}</td>
                   <td className="py-2 px-2 text-right font-medium">
-                    {formatAmount(lineTotal(line))} {quote.currency || "SAR"}
+                    {formatAmount(lineTotal(line))} {quote.currency || tenantCurrency()}
                   </td>
                 </tr>
               ))}
@@ -120,7 +121,7 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
               <div className="flex justify-between text-slate-600">
                 <span>{t("sales:subtotal")}</span>
                 <span className="font-medium text-slate-900">
-                  {formatAmount(sub)} {quote.currency || "SAR"}
+                  {formatAmount(sub)} {quote.currency || tenantCurrency()}
                 </span>
               </div>
               <div className="flex justify-between text-slate-600">
@@ -128,13 +129,13 @@ const QuotationPreviewContent = forwardRef(function QuotationPreviewContent(
                   {t("sales:tax_percent")} ({quote.taxPercent ?? 0}%)
                 </span>
                 <span>
-                  {formatAmount(taxAmt)} {quote.currency || "SAR"}
+                  {formatAmount(taxAmt)} {quote.currency || tenantCurrency()}
                 </span>
               </div>
               <div className="flex justify-between items-center pt-2 border-t-2 border-dashed border-violet-300 bg-violet-100/70 -mx-2 px-2 py-2 rounded-lg">
                 <span className="font-bold text-violet-900">{t("sales:total")}</span>
                 <span className="font-bold text-base text-violet-800">
-                  {formatAmount(total)} {quote.currency || "SAR"}
+                  {formatAmount(total)} {quote.currency || tenantCurrency()}
                 </span>
               </div>
             </div>

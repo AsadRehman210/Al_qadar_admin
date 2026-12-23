@@ -96,7 +96,7 @@ const VatSettlementPanel = ({ onChanged }) => {
   };
 
   const reverse = async (row) => {
-    const reason = askReason(t, t("finance:vat_settle_reverse_prompt"));
+    const reason = await askReason(t, t("finance:vat_settle_reverse_prompt"));
     if (!reason) return;
     const res = await erpPost(`${erpUrls.vatSettlements}/${row._id}/reverse`, { reason });
     if (res?.success) {

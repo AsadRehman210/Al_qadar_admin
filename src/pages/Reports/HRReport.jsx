@@ -76,7 +76,7 @@ const Bars = ({ title, list, labelOf, total, color = "bg-teal-400", exportName }
         <div className="space-y-3">
           {list.map((d, i) => (
             <div key={i} className="flex items-center gap-3">
-              <span className="text-sm text-slate-600 dark:text-white/70 w-40 shrink-0 truncate">{labelOf(d)}</span>
+              <span className="text-sm text-slate-600 dark:text-white/70 w-28 sm:w-40 shrink-0 truncate">{labelOf(d)}</span>
               <div className="flex-1 h-2 bg-slate-100 dark:bg-white/10 rounded-full overflow-hidden">
                 <div className={`h-full ${color} rounded-full`} style={{ width: `${Math.round((d.count / max) * 100)}%` }} />
               </div>

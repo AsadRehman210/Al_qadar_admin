@@ -153,7 +153,7 @@ const AddPurchaseInvoice = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   // Every field is disabled once Received (see PurchaseInvoiceForm) — nothing
   // is left to submit, so the Update action itself goes away too.
   const locked = Boolean(id) && current?.status === "Received";

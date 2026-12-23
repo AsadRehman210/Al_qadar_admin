@@ -37,6 +37,7 @@ import {
 } from "global/helper";
 import { salesTaxModeOptions, salesTaxRecoverableOptions } from "global/constant";
 import { alqadar_role_ids } from "global/alqadarRoles";
+import { tenantCurrency } from "global/currency";
 
 const { add_sales_quotation, edit_sales_quotation } = alqadar_role_ids;
 
@@ -53,7 +54,7 @@ const AddQuotation = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const isEdit = !!id;
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   useEffect(() => {
     return () => {
@@ -408,22 +409,22 @@ const AddQuotation = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-white/10 -mx-1">
                     <div className="px-4 py-3 text-center">
                       <p className="mb-1 text-xs font-medium text-slate-500 dark:text-white/55">{t("sales:subtotal")}</p>
-                      <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">{fmtMoney(subtotal)} SAR</p>
+                      <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">{fmtMoney(subtotal)} {tenantCurrency()}</p>
                     </div>
                     <div className="px-4 py-3 text-center">
                       <p className="mb-1 text-xs font-medium text-slate-500 dark:text-white/55">{t("sales:tax_amount")}</p>
-                      <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">{fmtMoney(taxAmount)} SAR</p>
+                      <p className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">{fmtMoney(taxAmount)} {tenantCurrency()}</p>
                     </div>
                     <div className="px-4 py-3 text-center bg-teal-50/60 dark:bg-teal-500/10 rounded-lg">
                       <p className="mb-1 text-xs font-semibold text-teal-700 dark:text-teal-300">{t("sales:total")}</p>
-                      <p className="text-lg font-bold tabular-nums text-teal-600 dark:text-teal-400">{fmtMoney(total)} SAR</p>
+                      <p className="text-lg font-bold tabular-nums text-teal-600 dark:text-teal-400">{fmtMoney(total)} {tenantCurrency()}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between gap-4 rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-4 py-3 dark:border-emerald-500/30 dark:bg-emerald-950/20 mt-2">
                     <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">{t("sales:profit")}</span>
                     <span className={`text-lg font-bold tabular-nums ${totalProfit >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
-                      {fmtMoney(totalProfit)} SAR
+                      {fmtMoney(totalProfit)} {tenantCurrency()}
                     </span>
                   </div>
                 </div>
@@ -621,7 +622,7 @@ function LineRow({ index, sr, register, setValue, itemLoader, itemDetails, wareh
         <input
           type="number"
           step="any"
-          onInput={(e) => { if (e.target.value.length > 10) e.target.value = e.target.value.slice(0, 10); }}
+          onInput={(e) => { if (e.target.value.length > 10) e.target.value = e.target.value.slice(0, 10); const m = e.target.value.match(/^(\d*\.\d{2})\d+$/); if (m) e.target.value = m[1]; }}
           {...register(`lines.${index}.price`, {
             valueAsNumber: true,
             min: { value: 0, message: "Minimum value is 0" },

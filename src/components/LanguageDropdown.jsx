@@ -28,7 +28,7 @@ export default function LanguageDropdown({ className, listClass }) {
     setSelected(item);
     i18n.changeLanguage(item.id);
     localStorage.setItem("lng", item.id);
-    if (item.id == "ar") {
+    if (item.id === "ar" || item.id === "ur") {
       document.body.dir = "rtl";
     } else {
       document.body.dir = "ltr";
@@ -52,7 +52,7 @@ export default function LanguageDropdown({ className, listClass }) {
         leaveTo="opacity-0"
       >
         <ListboxOptions
-          anchor={i18n.language === "ar" ? "bottom start" : "bottom end"}
+          anchor={i18n.dir() === "rtl" ? "bottom start" : "bottom end"}
           className={`${listClass} w-32 !max-h-[250px] z-[999] rounded-lg border shadow-lg bg-white  p-1 [--anchor-gap:var(--spacing-1)] empty:hidden`}
         >
           {language?.map((lang, idx) => (

@@ -15,6 +15,8 @@ import {
   clearCurrentDesignation,
 } from "store/slices/designationSlice";
 import { SkeletonDetail } from "components/Skeleton";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const { edit_designation, view_designation } = alqadar_role_ids;
 
@@ -29,8 +31,8 @@ const LEVEL_COLORS = {
 
 const InfoRow = ({ label, value }) => (
   <div className="py-3 border-b border-slate-100 dark:border-white/5 last:border-0 flex gap-3 min-w-0">
-    <span className="w-48 shrink-0 text-sm text-slate-500 dark:text-white/50">{label}</span>
-    <span className="text-sm font-medium text-slate-800 dark:text-white min-w-0 flex-1 break-all">{value || "—"}</span>
+    <span className="w-28 sm:w-48 shrink-0 text-sm text-slate-500 dark:text-white/50">{label}</span>
+    <span className="text-sm font-medium text-slate-800 dark:text-white min-w-0 flex-1 break-words">{value || "—"}</span>
   </div>
 );
 
@@ -39,7 +41,7 @@ const DesignationDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
 
   const des = useSelector(showCurrentDesignation);
   const desLoading = useSelector(showCurrentDesignationLoading);
@@ -135,7 +137,7 @@ const DesignationDetail = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-slate-500">{t("designation:status")}</span>
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${des.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-600"}`}>
-                    {des.status}
+                    {tv(des.status)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
@@ -156,7 +158,7 @@ const DesignationDetail = () => {
                 <p className="text-xs text-slate-400 mb-1">{t("designation:overtime_rate")}</p>
                 <p className="text-lg font-bold tabular-nums text-slate-800 dark:text-white">
                   {formatAmount(des.overtimeRate)}
-                  <span className="text-sm font-normal text-slate-400 ml-1">{des.currency}/hr</span>
+                  <span className="text-sm font-normal text-slate-400 ml-1">{des.currency}{i18nT("ui_hr")}</span>
                 </p>
               </div>
             </div>

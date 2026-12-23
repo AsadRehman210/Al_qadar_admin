@@ -23,6 +23,7 @@ import {
   buildSummary,
 } from "../requestsCatalog";
 import { applyRequest, triggerRefresh } from "store/slices/requestSlice";
+import { t as i18nT } from "i18next";
 
 const { add_employee_request, approve_employee_request } = alqadar_role_ids;
 
@@ -51,7 +52,7 @@ const ApplyRequest = ({ hrMode = false }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   // Active employees, paginated + server-searched.
   const employeeLoader = useMemo(() => loadEmployees({ status: "active" }), []);
@@ -259,7 +260,7 @@ const ApplyRequest = ({ hrMode = false }) => {
               />
               {selEmp && (
                 <p className="text-xs text-slate-500 dark:text-white/60 mt-1.5">
-                  {t("requests:routed_to")}: <span className="font-semibold">{manager ? `${manager.first_name || ""} ${manager.last_name || ""}`.trim() : "HR"}</span>
+                  {t("requests:routed_to")}: <span className="font-semibold">{manager ? `${manager.first_name || ""} ${manager.last_name || ""}`.trim() : i18nT("ui_hr_2")}</span>
                 </p>
               )}
             </div>

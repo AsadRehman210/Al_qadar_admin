@@ -1,3 +1,4 @@
+import { askReason } from "global/askReason";
 import { formatDisplayDate } from "global/helper";
 import { tenantCurrency } from "global/currency";
 import { downloadCsv } from "global/csv";
@@ -30,6 +31,8 @@ import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { SkeletonDetail } from "components/Skeleton";
 import AuditMeta from "components/AuditMeta";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const { view_special_payment, edit_special_payment, approve_special_payment, process_special_payment } = alqadar_role_ids;
 
@@ -43,10 +46,10 @@ const FLOW_STEPS = [
 const StatusFlow = ({ status }) => {
   const activeIdx = FLOW_STEPS.findIndex((s) => s.key === status);
   if (status === SP_STATUS.CANCELLED) {
-    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-rose-100 text-rose-700">Cancelled</span>;
+    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-rose-100 text-rose-700">{i18nT("ui_cancelled")}</span>;
   }
   if (status === SP_STATUS.REVERSED) {
-    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-100 text-orange-700">Reversed</span>;
+    return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-100 text-orange-700">{i18nT("ui_reversed")}</span>;
   }
   return (
     <div className="flex items-center gap-0">
@@ -71,7 +74,7 @@ const SPDetail = () => {
   const dispatch = useDispatch();
   const [rejectReason, setRejectReason] = useState("");
   const [showReject, setShowReject] = useState(false);
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const sp = useSelector(showCurrentSpecialPayment);
   const loading = useSelector(showCurrentSpecialPaymentLoading);
@@ -151,9 +154,9 @@ const SPDetail = () => {
           <div className="flex-1 min-w-[200px]">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{sp.title}</h1>
-              <span className={`px-3 py-1.5 rounded-full text-sm font-semibold ${SP_STATUS_BADGE[sp.status] || ""}`}>{sp.status}</span>
+              <span className={`px-3 py-1.5 rounded-full text-sm font-semibold ${SP_STATUS_BADGE[sp.status] || ""}`}>{tv(sp.status)}</span>
             </div>
-            <p className="text-mutedForeground mt-1">{type?.name || "—"} · {lines.length} employees · {tenantCurrency()} {formatAmount(sp.totalAmount)}</p>
+            <p className="text-mutedForeground mt-1">{type?.name || "—"} · {lines.length} {i18nT("ui_employees")} {tenantCurrency()} {formatAmount(sp.totalAmount)}</p>
           </div>
           <Button type="button" title={t("payroll:export_csv")} icon={FiDownload} iconClass="h-4 w-4"
             onClick={exportCSV}
@@ -173,13 +176,9 @@ const SPDetail = () => {
               type="button"
               title={t("payroll:sp_reverse", "Reverse Payment")}
               onClick={async () => {
-                const reason = window.prompt(t("payroll:sp_reverse_reason", "Reason for reversing this payment?"));
-                if (reason === null) return;
-                if (!reason.trim()) {
-                  toast.error(t("payroll:reverse_reason_required", "Enter the reason for this reversal"));
-                  return;
-                }
-                const res = await dispatch(reverseSpecialPayment({ id, data: { reason: reason.trim() } }));
+                const reason = await askReason(t, t("payroll:sp_reverse_reason", "Reason for reversing this payment?"));
+                if (!reason) return;
+                const res = await dispatch(reverseSpecialPayment({ id, data: { reason } }));
                 if (res.error) toast.error(res.payload || t("payroll:action_failed", "Action failed"));
                 refresh();
               }}
@@ -295,7 +294,7 @@ const SPDetail = () => {
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-lg text-slate-800 dark:text-white">{t("payroll:sp_employee_list")}</h3>
-            <span className="text-sm text-slate-500 dark:text-white/60">{lines.length} employees</span>
+            <span className="text-sm text-slate-500 dark:text-white/60">{lines.length} {i18nT("ui_w_employees")}</span>
           </div>
           {lines.some((e) => !(Number(e.amount) > 0)) && (
             <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
@@ -329,7 +328,7 @@ const SPDetail = () => {
                     </td>
                     <td className="px-4 py-3">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}`}>
-                        {e.paymentStatus}
+                        {tv(e.paymentStatus)}
                       </span>
                     </td>
                   </tr>
@@ -340,7 +339,7 @@ const SPDetail = () => {
                   <td colSpan={2} className="px-4 py-3 pl-5 text-slate-700 dark:text-white">{t("payroll:total")}</td>
                   <td className="px-4 py-3 text-teal-600 font-bold">{tenantCurrency()} {formatAmount(sp.totalAmount)}</td>
                   <td className="px-4 py-3 text-xs text-slate-400">
-                    {lines.filter((e) => e.paymentStatus === "Paid").length}/{lines.length} paid
+                    {lines.filter((e) => e.paymentStatus === "Paid").length}/{lines.length} {i18nT("ui_w_paid")}
                   </td>
                 </tr>
               </tfoot>

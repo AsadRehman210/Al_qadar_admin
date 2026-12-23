@@ -25,6 +25,7 @@ import FinancePage from "../../FinancePage";
 import { SkeletonCards, SkeletonDetail, SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import AuditMeta from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_finance_bank, add_finance_bank, edit_finance_bank } = alqadar_role_ids;
 
@@ -150,7 +151,7 @@ const BankAccountDetail = () => {
                 <p className="text-xs text-red-600 dark:text-red-400 mt-1 max-w-sm">{t("finance:negative_balance_hint")}</p>
               )}
               <p className="text-sm text-mutedForeground mt-1">
-                {account.type} · {t("finance:bank_ledger_hint")}
+                {tv(account.type)} · {t("finance:bank_ledger_hint")}
                 {account.isSystem && (
                   <span className="ms-2 inline-flex items-center rounded-md bg-teal-100 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300" title={t("finance:default_account_hint")}>
                     {t("finance:default_account")}

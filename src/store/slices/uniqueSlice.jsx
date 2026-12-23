@@ -18,7 +18,7 @@ const initialState = {
 export const clearLoginData = createAsyncThunk(
   "unique/clearLoginData",
   async ({ navigate, isExpire }, { dispatch }) => {
-    if (isExpire && localStorage.getItem("lng") === "ar") {
+    if (isExpire && ["ar", "ur"].includes(localStorage.getItem("lng"))) {
       localStorage.setItem("lng", "en");
       i18n.changeLanguage("en");
       document.body.dir = "ltr";

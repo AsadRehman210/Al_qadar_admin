@@ -18,6 +18,7 @@ const fmt = (n) => (parseFloat(n) || 0).toLocaleString("en-US", { minimumFractio
 
 import { noteStatusBadge as STATUS_BADGE, noteNextStatusMap } from "global/constant";
 import AuditMeta from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 // Mirrors the backend's VALID_NEXT_STATUS guard in debit-note-service.ts —
 // Applied/Voided are terminal (stock/journal effects already fired), so
@@ -33,7 +34,7 @@ const DebitNoteDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   useEffect(() => {
     return () => {
@@ -93,7 +94,7 @@ const DebitNoteDetail = () => {
           <div className="flex-1 min-w-[200px]">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{dn.dnNumber}</h1>
-              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[dn.status] || ""}`}>{dn.status}</span>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[dn.status] || ""}`}>{tv(dn.status)}</span>
             </div>
             <p className="text-mutedForeground text-sm mt-1">{dn.supplierName} · {formatDisplayDate(dn.date, "—")}</p>
           </div>

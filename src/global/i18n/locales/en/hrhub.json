@@ -86,5 +86,6 @@
   "joins_in_days": "Joins in {{count}} days",
   "started_days_ago": "Started {{count}} days ago",
   "all_categories": "All Categories",
-  "all_types": "All Types"
+  "all_types": "All Types",
+  "task_save_failed": "Could not save the task."
 }

@@ -28,7 +28,7 @@ const AddLoan = ({ selfService = false }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [selLoanType, setSelLoanType] = useState(loanTypeOptions[0]);

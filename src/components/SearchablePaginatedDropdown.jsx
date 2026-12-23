@@ -12,6 +12,7 @@ import Error from "images/icons/error.png";
 import { IoCloseOutline } from "react-icons/io5";
 import { useTranslation } from "react-i18next";
 import { debounce } from "global/helper";
+import { t as i18nT } from "i18next";
 
 export default function SearchablePaginatedDropdown({
   label,
@@ -642,7 +643,7 @@ export default function SearchablePaginatedDropdown({
       {/* Show error message */}
       {errorMessage && (
         <p className="text-red text-xs flex items-center gap-2 mt-1 font-medium">
-          <img src={Error} alt="Error" />
+          <img src={Error} alt={i18nT("ui_error")} />
           {errorMessage}
         </p>
       )}

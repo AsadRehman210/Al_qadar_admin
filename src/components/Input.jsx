@@ -2,6 +2,7 @@ import { useState, createElement } from "react";
 import Error from "images/icons/error.png";
 import EyeOf from "images/icons/eye-off.png";
 import { IoEyeOutline } from "react-icons/io5";
+import { t as i18nT } from "i18next";
 
 const Input = ({
   placeholder,
@@ -102,14 +103,14 @@ const Input = ({
             {inType === "text" ? (
               <IoEyeOutline size={24} />
             ) : (
-              <img src={EyeOf} alt="Hide password" />
+              <img src={EyeOf} alt={i18nT("ui_hide_password")} />
             )}
           </div>
         )}
       </div>
       {error && (
         <p className="text-red text-xs flex items-center gap-2 mt-3 font-medium">
-          <img src={Error} alt="Error" />
+          <img src={Error} alt={i18nT("ui_error")} />
           {error}
         </p>
       )}

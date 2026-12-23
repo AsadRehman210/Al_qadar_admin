@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import i18nLng from "i18next";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { Helmet } from "react-helmet";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, canOpen } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { tenantCurrency } from "global/currency";
 import { useSelector, useDispatch } from "react-redux";
@@ -78,7 +79,8 @@ const COLORS = ["#14b8a6", "#3b82f6", "#f59e0b", "#8b5cf6", "#ec4899", "#22c55e"
 const GRID = "rgba(148, 163, 184, 0.25)";
 const AXIS_TICK = { fontSize: 11, fill: "#94a3b8" };
 
-const fmtNum = (n) => (parseFloat(n) || 0).toLocaleString();
+// A missing figure (the request failed) shows "—", never a made-up 0.
+const fmtNum = (n) => (n === undefined || n === null ? "—" : (parseFloat(n) || 0).toLocaleString());
 // Axis ticks stay short ("1.2M", "-1.4B") so big ledger totals never get
 // clipped at the chart's left edge.
 const compact = (n) =>
@@ -86,7 +88,7 @@ const compact = (n) =>
 const monthLabel = (ym) => {
   if (!ym) return "";
   const [y, m] = String(ym).split("-").map(Number);
-  return new Date(Date.UTC(y, (m || 1) - 1, 1)).toLocaleDateString(undefined, { month: "short", year: "2-digit", timeZone: "UTC" });
+  return new Date(Date.UTC(y, (m || 1) - 1, 1)).toLocaleDateString((["ar", "ur"].includes(i18nLng.language) ? `${i18nLng.language}-u-nu-latn` : undefined), { month: "short", year: "2-digit", timeZone: "UTC" });
 };
 const pctChange = (now, before) => {
   const a = parseFloat(now) || 0;
@@ -257,7 +259,10 @@ const Dashboard = () => {
   const currency = tenantCurrency();
   const fmtMoney = (n) => `${(parseFloat(n) || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })} ${currency}`;
   // KPI cards: 1M+ shown compact ("-1.4B SAR") so it fits; full value on hover.
-  const fmtKpi = (n) => (Math.abs(parseFloat(n) || 0) >= 1e6 ? `${compact(n)} ${currency}` : fmtMoney(n));
+  const fmtKpi = (n) =>
+    n === undefined || n === null ? "—" : Math.abs(parseFloat(n) || 0) >= 1e6 ? `${compact(n)} ${currency}` : fmtMoney(n);
+  // Click-through only where the role may open the target page.
+  const goTo = (path) => (canOpen(path) ? () => navigate(path) : undefined);
 
   // Skeletons only stand in for the very first load — once a panel has data,
   // refetches keep the previous numbers on screen instead of flashing back
@@ -307,7 +312,7 @@ const Dashboard = () => {
       title: `${t("dashboard:expiry_overview")} — ${t(`reports:expiry_${bucketKey}`, { defaultValue: label })}`,
       columns: expiryColumns,
       fetcher: fetchExpiryBucketDetail(bucketKey),
-      onRowClick: expiryRowLink,
+      onRowClick: canOpen("/inventory/stock") ? expiryRowLink : undefined,
     });
 
   const orgName = userData?.companyName || userData?.organizationData?.name || userData?.name || "";
@@ -361,7 +366,7 @@ const Dashboard = () => {
               value={businessPending ? "…" : fmtKpi(business?.cash?.total)}
               sub={business ? `${t("dashboard:cash_label")} ${compact(business.cash.cash)} · ${t("dashboard:bank_label")} ${compact(business.cash.bank)}` : null}
               color={(business?.cash?.total || 0) < 0 ? "red" : "teal"}
-              onClick={() => navigate("/finance/bank-cash")}
+              onClick={goTo("/finance/bank-cash")}
             />
             <KpiCard
               icon={FiArrowDownLeft}
@@ -369,7 +374,7 @@ const Dashboard = () => {
               value={salesPending ? "…" : fmtKpi(sales?.totalReceivable)}
               sub={t("dashboard:receivable_hint")}
               color="blue"
-              onClick={() => navigate("/reports?tab=aging")}
+              onClick={goTo("/reports?tab=aging")}
             />
             <KpiCard
               icon={FiArrowUpRight}
@@ -377,7 +382,7 @@ const Dashboard = () => {
               value={salesPending ? "…" : fmtKpi(sales?.totalPayable)}
               sub={t("dashboard:payable_hint")}
               color="amber"
-              onClick={() => navigate("/reports?tab=aging")}
+              onClick={goTo("/reports?tab=aging")}
             />
             <KpiCard
               icon={FiShoppingCart}
@@ -478,7 +483,7 @@ const Dashboard = () => {
               value={fmtNum(hr?.totalEmployees)}
               sub={t("dashboard:working_employees", { working: workingCount, active: hr?.activeEmployees || 0, probation: hr?.onProbation || 0 })}
               color="teal"
-              onClick={() => navigate("/employees")}
+              onClick={goTo("/employees")}
             />
             <KpiCard icon={FiUserCheck} label={t("dashboard:present_today")} value={fmtNum(hr?.presentToday)} sub={hr?.halfDayToday ? t("dashboard:incl_half_day", { count: hr.halfDayToday }) : undefined} color="emerald" />
             <KpiCard icon={FiUserX} label={t("dashboard:absent_today")} value={fmtNum(hr?.absentToday)} color="red" />
@@ -529,13 +534,16 @@ const Dashboard = () => {
                   data={hr.byDepartment}
                   nameKey="departmentName"
                   valueKey="count"
-                  onSlice={(d) =>
-                    setDrilldown({
-                      title: d.departmentName,
-                      columns: employeeColumns,
-                      fetcher: fetchEmployeesByDepartment(d.departmentId),
-                      onRowClick: employeeRowLink,
-                    })
+                  onSlice={
+                    canOpen("/employees")
+                      ? (d) =>
+                          setDrilldown({
+                            title: d.departmentName,
+                            columns: employeeColumns,
+                            fetcher: fetchEmployeesByDepartment(d.departmentId),
+                            onRowClick: employeeRowLink,
+                          })
+                      : undefined
                   }
                 />
               )}
@@ -561,7 +569,7 @@ const Dashboard = () => {
               label={t("dashboard:total_products")}
               value={inventoryPending ? "…" : fmtNum(inventory?.totalProducts)}
               color="teal"
-              onClick={() => navigate("/inventory/products")}
+              onClick={goTo("/inventory/products")}
             />
             <KpiCard
               icon={FiLayers}
@@ -574,7 +582,7 @@ const Dashboard = () => {
               label={t("dashboard:low_out_of_stock")}
               value={inventoryPending ? "…" : `${fmtNum(inventory?.lowStockCount)} / ${fmtNum(inventory?.outOfStockCount)}`}
               color={(inventory?.outOfStockCount || 0) > 0 ? "red" : "amber"}
-              onClick={() => navigate("/reports?tab=inventory")}
+              onClick={goTo("/reports?tab=inventory")}
             />
             </>
             )}
@@ -649,8 +657,9 @@ const Dashboard = () => {
                       name={t("dashboard:total_products")}
                       radius={[0, 6, 6, 0]}
                       maxBarSize={20}
-                      className="cursor-pointer"
+                      className={canOpen("/inventory/products") ? "cursor-pointer" : ""}
                       onClick={(d) =>
+                        canOpen("/inventory/products") &&
                         setDrilldown({
                           title: d.categoryName,
                           columns: productColumns,
@@ -680,7 +689,7 @@ const Dashboard = () => {
                     title: t("dashboard:top_selling_products"),
                     columns: topProductColumns,
                     fetcher: fetchTopProductsPaginated(),
-                    onRowClick: (row, nav) => nav(`/inventory/stock/detail/${row.variantId}`),
+                    onRowClick: canOpen("/inventory/stock") ? (row, nav) => nav(`/inventory/stock/detail/${row.variantId}`) : undefined,
                   })
                 }
                 className="text-xs font-medium text-teal-600 dark:text-teal-300 hover:underline"
@@ -699,8 +708,9 @@ const Dashboard = () => {
                   <button
                     key={p.variantId}
                     type="button"
-                    onClick={() => navigate(`/inventory/stock/detail/${p.variantId}`)}
-                    className="w-full flex items-center gap-3 text-start hover:bg-slate-50 dark:hover:bg-white/5 rounded-xl p-2 -m-2 transition-colors"
+                    onClick={goTo(`/inventory/stock/detail/${p.variantId}`)}
+                    disabled={!canOpen("/inventory/stock")}
+                    className="w-full flex items-center gap-3 text-start enabled:hover:bg-slate-50 dark:enabled:hover:bg-white/5 rounded-xl p-2 -m-2 transition-colors"
                   >
                     <span className="h-6 w-6 shrink-0 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-semibold flex items-center justify-center text-slate-600 dark:text-white/70">{i + 1}</span>
                     <span className="min-w-0 flex-1">
@@ -734,8 +744,9 @@ const Dashboard = () => {
                 <button
                   key={c.customerId}
                   type="button"
-                  onClick={() => navigate(`/customers/detail/${c.customerId}`)}
-                  className="text-start rounded-2xl border border-slate-200 dark:border-white/10 p-4 hover:-translate-y-0.5 transition-transform"
+                  onClick={goTo(`/customers/detail/${c.customerId}`)}
+                  disabled={!canOpen("/customers")}
+                  className="text-start rounded-2xl border border-slate-200 dark:border-white/10 p-4 enabled:hover:-translate-y-0.5 transition-transform"
                 >
                   <div className="flex items-center gap-2 mb-2">
                     <span className="h-6 w-6 rounded-full text-xs font-semibold flex items-center justify-center text-white" style={{ background: COLORS[i % COLORS.length] }}>{i + 1}</span>

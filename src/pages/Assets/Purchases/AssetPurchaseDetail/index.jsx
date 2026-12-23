@@ -15,6 +15,8 @@ import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { paymentMethodOptions, paymentStatusBadge } from "global/constant";
+import { tenantCurrency } from "global/currency";
+import { formatMoneyWithCurrency } from "global/helper";
 import {
   fetchAssetPurchaseById,
   postAssetPurchase,
@@ -25,6 +27,7 @@ import {
   showCurrentAssetPurchaseLoading,
   clearCurrentAssetPurchase,
 } from "store/slices/assetPurchaseSlice";
+import { tv } from "global/translateValue";
 
 const { view_asset_purchase, edit_asset_purchase, delete_asset_purchase } = alqadar_role_ids;
 
@@ -64,7 +67,7 @@ const AssetPurchaseDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const current = useSelector(showCurrentAssetPurchase);
   const loading = useSelector(showCurrentAssetPurchaseLoading);
   const [posting, setPosting] = useState(false);
@@ -90,17 +93,13 @@ const AssetPurchaseDetail = () => {
     return () => dispatch(clearCurrentAssetPurchase());
   }, [dispatch, id]);
 
-  useEffect(() => {
-    if (!payMethod && payMethodOpts.length) setPayMethod(payMethodOpts[0]);
-  }, [payMethod, payMethodOpts]);
-
   if (!checkRoleAuth(view_asset_purchase)) return null;
   if (loading && current?.id !== id) {
     return <div className="space-y-6"><SkeletonDetail fields={8} /></div>;
   }
   if (!current) return null;
 
-  const fmt = (n) => `${(parseFloat(n) || 0).toLocaleString()} ${current.currency || "SAR"}`;
+  const fmt = (n) => formatMoneyWithCurrency(n, tenantCurrency());
 
   const handlePost = async () => {
     setPosting(true);
@@ -144,7 +143,7 @@ const AssetPurchaseDetail = () => {
       setPayAmount("");
       setPayRef("");
       setPayDate(localTodayIso());
-      setPayMethod(payMethodOpts[0] || null);
+      setPayMethod(null);
       setPayBank(null);
     } catch (err) {
       toast.error(err?.message || err || "");
@@ -154,7 +153,7 @@ const AssetPurchaseDetail = () => {
   };
 
   const handleReversePayment = async (p) => {
-    const reason = askReason(t, t("asset:reverse_payment_prompt"));
+    const reason = await askReason(t, t("asset:reverse_payment_prompt"));
     if (!reason) return;
     try {
       await dispatch(reverseAssetPurchasePayment({ id, paymentId: p.id, reason })).unwrap();
@@ -165,7 +164,7 @@ const AssetPurchaseDetail = () => {
   };
 
   const handleVoid = async () => {
-    const reason = askReason(t, t("asset:void_purchase_prompt"));
+    const reason = await askReason(t, t("asset:void_purchase_prompt"));
     if (!reason) return;
     try {
       await dispatch(voidAssetPurchase({ id, reason })).unwrap();
@@ -212,7 +211,7 @@ const AssetPurchaseDetail = () => {
                   {t(purchaseStatusKey(current.status))}
                 </span>
               ) : (
-                <span className="font-semibold">{current.status}</span>
+                <span className="font-semibold">{tv(current.status)}</span>
               )}
             </p>
           </div>
@@ -307,7 +306,7 @@ const AssetPurchaseDetail = () => {
               <p className="text-sm text-mutedForeground">{t("asset:record_payment_hint")}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <FormInput label={t("purchase:payment_date")} type="date" value={payDate} onValueChange={setPayDate} max={todayIso()} />
-                <FormInput label={t("purchase:amount_paid")} type="number" value={payAmount} onValueChange={setPayAmount} min={0.01} decimal decimalPlaces={3} />
+                <FormInput label={t("purchase:amount_paid")} type="number" value={payAmount} onValueChange={setPayAmount} min={0.01} decimal decimalPlaces={2} />
                 <SelectDropdown
                   label={t("purchase:payment_method")}
                   data={payMethodOpts}

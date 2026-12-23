@@ -1,4 +1,6 @@
 import { formatDisplayDate } from "global/helper";
+import i18nLng from "i18next";
+import { t as i18nT } from "i18next";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -31,6 +33,7 @@ import { alqadar_role_ids } from "global/alqadarRoles";
 import AuditMeta from "components/AuditMeta";
 import ExportButton from "components/ExportButton";
 import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const { view_payroll_run, edit_payroll_run, approve_payroll_run, process_payroll_run } = alqadar_role_ids;
 
@@ -105,8 +108,10 @@ const ActionBar = ({ run, onAction, canEdit, canApprove, canProcess }) => {
           <Button type="button" title={t("payroll:mark_paid")} btn="primary"
             onClick={() => askConfirm({
               title: t("payroll:mark_paid"),
-              description: t("payroll:confirm_mark_paid", "Mark this run as paid? This posts the salary journal to Finance."),
-              thunk: () => markPayrollRunPaid({ id: run.id }),
+              description: run.monthInProgress
+                ? t("payroll:confirm_mark_paid_early", "This month isn't over yet. Paying now (for example before a holiday) pays the amounts as calculated: absences are counted only up to the day the lines were calculated. Pay early and post the salary journal to Finance?")
+                : t("payroll:confirm_mark_paid", "Mark this run as paid? This posts the salary journal to Finance."),
+              thunk: () => markPayrollRunPaid({ id: run.id, data: run.monthInProgress ? { payEarly: true } : undefined }),
               confirmClass: "!bg-emerald-500 !border-emerald-500",
             })}
             className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-emerald-500 hover:!bg-emerald-600" />
@@ -187,7 +192,7 @@ const RunDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const [deptFilter, setDeptFilter] = useState("All");
   const [empSearch, setEmpSearch] = useState("");
   const [activeTab, setActiveTab] = useState("employees");
@@ -248,7 +253,7 @@ const RunDetail = () => {
   const canApprove = checkRoleAuth(approve_payroll_run);
   const canProcess = checkRoleAuth(process_payroll_run);
 
-  const monthLabel = run.month ? new Date(`${run.month}-01`).toLocaleDateString(undefined, { month: "long", year: "numeric" }) : "—";
+  const monthLabel = run.month ? new Date(`${run.month}-01`).toLocaleDateString((["ar", "ur"].includes(i18nLng.language) ? `${i18nLng.language}-u-nu-latn` : undefined), { month: "long", year: "numeric" }) : "—";
   const depts = ["All", ...new Set(lines.map((e) => e.department))];
   const filteredEmps = lines.filter(
     (e) =>
@@ -306,7 +311,7 @@ const RunDetail = () => {
 
         {run.monthInProgress && run.status !== RUN_STATUS.PAID && run.status !== RUN_STATUS.CANCELLED && (
           <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300 text-sm">
-            {t("payroll:month_in_progress", "This month isn't over yet: absences are counted only up to the day each line was calculated, and the rest of the month is assumed worked. Recalculate the lines (or wait for month end) before paying.")}
+            {t("payroll:month_in_progress", "This month isn't over yet: absences are counted only up to the day each line was calculated, and the rest of the month is assumed worked. You can still pay it early (e.g. before a holiday); recalculate the lines first so the amounts are current.")}
           </div>
         )}
         {/* Action bar */}
@@ -439,7 +444,7 @@ const RunDetail = () => {
                               </div>
                             ) : (
                               <span className="flex items-center gap-1 group">
-                                <span className="font-medium text-amber-700 dark:text-amber-300">{e.overtimeHours ?? 0} hrs</span>
+                                <span className="font-medium text-amber-700 dark:text-amber-300">{e.overtimeHours ?? 0} {i18nT("ui_w_hrs")}</span>
                                 {canEditLine && (
                                   <button type="button" onClick={() => { setEditingOtId(e.employeeId); setEditingOtVal(String(e.overtimeHours ?? 0)); }}
                                     className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-amber-500 transition-opacity">
@@ -495,7 +500,7 @@ const RunDetail = () => {
                           <td className="px-3 py-3 font-bold text-emerald-600 text-sm">{formatAmount(e.netPay)}</td>
                           <td className="px-3 py-3">
                             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : e.paymentStatus === "Reversed" ? "bg-orange-100 text-orange-700" : "bg-amber-100 text-amber-700"}`}>
-                              {e.paymentStatus}
+                              {tv(e.paymentStatus)}
                             </span>
                           </td>
                           <td className="px-3 py-3 pr-5">

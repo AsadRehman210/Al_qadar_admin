@@ -19,6 +19,8 @@ import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { purchaseTaxRecoverableOptions, paymentMethodOptions } from "global/constant";
 import { resetSupplierDropdown } from "store/slices/supplierSlice";
+import { tenantCurrency } from "global/currency";
+import { formatMoneyWithCurrency } from "global/helper";
 import {
   createAssetPurchase,
   updateAssetPurchase,
@@ -37,7 +39,7 @@ const AddAssetPurchase = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const current = useSelector(showCurrentAssetPurchase);
   const loading = useSelector(showCurrentAssetPurchaseLoading);
@@ -88,14 +90,6 @@ const AddAssetPurchase = () => {
   const [selPayMethod, setSelPayMethod] = useState(null);
 
   useEffect(() => {
-    if (!selPayStatus && paymentStatusOpts.length) setSelPayStatus(paymentStatusOpts[0]);
-  }, [paymentStatusOpts, selPayStatus]);
-
-  useEffect(() => {
-    if (!selPayMethod && payMethodOpts.length) setSelPayMethod(payMethodOpts[0]);
-  }, [selPayMethod, payMethodOpts]);
-
-  useEffect(() => {
     if (!selPayMethod?.id) return;
     const match = payMethodOpts.find((o) => o.id === selPayMethod.id);
     if (match && match.title !== selPayMethod.title) setSelPayMethod(match);
@@ -138,7 +132,7 @@ const AddAssetPurchase = () => {
       );
       if (current.initialPaymentMethod) {
         setSelPayMethod(
-          payMethodOpts.find((m) => m.id === current.initialPaymentMethod) || payMethodOpts[0] || null,
+          payMethodOpts.find((m) => m.id === current.initialPaymentMethod) || null,
         );
       }
     }
@@ -185,7 +179,7 @@ const AddAssetPurchase = () => {
     }
   }, [selPayStatus?.id, total, setValue]);
 
-  const fmt = (n) => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (n) => formatMoneyWithCurrency(n, tenantCurrency());
 
   useEffect(() => {
     if (id && !checkRoleAuth(edit_asset_purchase)) {
@@ -219,6 +213,9 @@ const AddAssetPurchase = () => {
       }
     }
 
+    if (!selPayStatus?.id) { toast.error(t("asset:select_payment_status")); return; }
+    if (needsInitialPayment && !selPayMethod?.id) { toast.error(t("purchase:payment_method_required")); return; }
+
     const payload = {
       supplierId: data.supplierId,
       date: data.date,
@@ -233,7 +230,7 @@ const AddAssetPurchase = () => {
         serialNumber: l.serialNumber || undefined,
         location: l.location || undefined,
       })),
-      paymentStatus: selPayStatus?.id || "Pending",
+      paymentStatus: selPayStatus.id,
       ...(needsInitialPayment
         ? {
             paidAmount: Number(data.paidAmount),
@@ -346,7 +343,7 @@ const AddAssetPurchase = () => {
                         <FormInput name={`lines.${index}.qty`} type="number" min={1} register={register} errors={errors} disabled={locked} inputClass="!h-9" />
                       </td>
                       <td className="p-2">
-                        <FormInput name={`lines.${index}.price`} type="number" min={0} decimal decimalPlaces={3} register={register} errors={errors} disabled={locked} inputClass="!h-9" />
+                        <FormInput name={`lines.${index}.price`} type="number" min={0} decimal decimalPlaces={2} register={register} errors={errors} disabled={locked} inputClass="!h-9" />
                       </td>
                       <td className="p-2">
                         <FormInput name={`lines.${index}.serialNumber`} register={register} errors={errors} disabled={locked} inputClass="!h-9" />
@@ -368,9 +365,9 @@ const AddAssetPurchase = () => {
             </div>
             <div className="mt-4 flex justify-end text-sm">
               <div className="w-72 space-y-1">
-                <div className="flex justify-between"><span>{t("purchase:subtotal")}</span><span>{fmt(subtotal)} SAR</span></div>
-                <div className="flex justify-between"><span>{t("purchase:tax_amount")}</span><span>{fmt(taxAmount)} SAR</span></div>
-                <div className="flex justify-between font-bold text-teal-600"><span>{t("purchase:total")}</span><span>{fmt(total)} SAR</span></div>
+                <div className="flex justify-between"><span>{t("purchase:subtotal")}</span><span>{fmt(subtotal)}</span></div>
+                <div className="flex justify-between"><span>{t("purchase:tax_amount")}</span><span>{fmt(taxAmount)}</span></div>
+                <div className="flex justify-between font-bold text-teal-600"><span>{t("purchase:total")}</span><span>{fmt(total)}</span></div>
               </div>
             </div>
           </div>
@@ -402,7 +399,7 @@ const AddAssetPurchase = () => {
                       required
                       min={0.01}
                       decimal
-                      decimalPlaces={3}
+                      decimalPlaces={2}
                       disabled={selPayStatus?.id === "Cleared"}
                     />
                     <FormInput

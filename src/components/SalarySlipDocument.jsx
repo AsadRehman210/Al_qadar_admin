@@ -52,7 +52,7 @@ const SalarySlipDocument = forwardRef(({ line, month, runNumber, runStatus, empl
             <div>
               <p className="text-sm font-semibold text-slate-900">{companyName || "—"}</p>
               {address && <p className="text-[10px] text-slate-500 leading-relaxed">{address}</p>}
-              {contact && <p className="text-[10px] text-slate-500 mt-0.5">{contact}</p>}
+              {contact && <p className="text-[10px] text-slate-500 mt-0.5"><bdi dir="ltr">{contact}</bdi></p>}
             </div>
           </div>
           <div className="text-right">

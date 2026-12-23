@@ -33,6 +33,7 @@ import {
 import dayjs from "dayjs";
 import { labelOf } from "components/AuditMeta";
 import MakerCheckerToggle from "./MakerCheckerToggle";
+import { tenantCurrency } from "global/currency";
 
 const { add_payroll_run, view_payroll_run } = alqadar_role_ids;
 
@@ -49,7 +50,7 @@ const PayrollBatch = () => {
   const totalRecords = useSelector(showRunsTotal);
   const loading = useSelector(showRunsLoading);
   const summary = useSelector(showRunsSummary);
-  const currency = useSelector(showUserData)?.currency || "SAR";
+  const currency = useSelector(showUserData)?.currency || tenantCurrency();
   const [filters, setFilters] = useListFilters("hr-payroll-batch", { limitId: tableRows[0].id });
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 

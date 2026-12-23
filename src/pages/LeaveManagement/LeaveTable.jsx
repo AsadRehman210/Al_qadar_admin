@@ -8,6 +8,7 @@ import TableState from"components/TableState";
 import { tableRows, leaveStatusBadge } from"global/constant";
 import { labelOf } from"components/AuditMeta";
 import { formatCalendarDate } from"global/helper";
+import { tv } from "global/translateValue";
 
 // No PUT/DELETE endpoint exists for leave requests on the backend — only
 // apply/approve/reject/cancel — so Edit/Delete row actions were removed
@@ -82,7 +83,7 @@ const LeaveTable = ({ data = [], loading, page = 1, setPage, selRows, setSelRows
                         leaveStatusBadge[row.status] || "bg-slate-100 text-slate-700"
                     }`}
                     >
-                      {row.status}
+                      {tv(row.status)}
                     </span>
                   </td>
                   <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>

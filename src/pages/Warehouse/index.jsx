@@ -1,4 +1,5 @@
 import { useRef, useEffect, useMemo } from "react";
+import { t as i18nT } from "i18next";
 import { useNavigate } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ import { SkeletonCards } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { AuditLine } from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_warehouse, add_warehouse, edit_warehouse, delete_warehouse, view_warehouse_transfer } = alqadar_role_ids;
 
@@ -165,7 +167,7 @@ const Warehouse = () => {
               <div className="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-500/10 border border-teal-200 dark:border-teal-500/20 flex items-center justify-center">
                 <FiArchive size={18} className="text-teal-600 dark:text-teal-400" />
               </div>
-              <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${statusBadge(wh.status)}`}>{wh.status}</span>
+              <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${statusBadge(wh.status)}`}>{tv(wh.status)}</span>
             </div>
             <p className="font-mono text-xs text-slate-400 mb-1">{wh.code}</p>
             <h3 className="text-base font-semibold text-slate-900 dark:text-white mb-1">{wh.name}</h3>
@@ -173,7 +175,7 @@ const Warehouse = () => {
             <p className="text-xs text-slate-400">{t("manager_label", "Manager")}: {wh.manager}</p>
             <AuditLine record={wh} className="mt-2" />
             <div className="mt-4 pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
-              <span className="text-xs text-slate-400">{wh.capacity?.toLocaleString()} {wh.unit} capacity</span>
+              <span className="text-xs text-slate-400">{wh.capacity?.toLocaleString()} {wh.unit} {i18nT("ui_w_capacity")}</span>
               <div className="flex items-center gap-2">
                 {checkRoleAuth(delete_warehouse) && (
                   <button onClick={() => handleDeleteClick(wh)} className="text-slate-400 hover:text-red-500 transition-colors"><FiTrash2 size={15} /></button>

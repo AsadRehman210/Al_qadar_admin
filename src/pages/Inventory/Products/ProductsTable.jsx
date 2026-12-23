@@ -15,6 +15,7 @@ import Table from "components/Table";
 import { tableRows } from "global/constant";
 import { deleteProduct } from "store/slices/productSlice";
 import { labelOf } from "components/AuditMeta";
+import Can from "components/Can";
 
 const formatTs = (iso) => {
   if (!iso) return "—";
@@ -139,22 +140,26 @@ const ProductsTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                         >
                           <FiEye className="h-4 w-4" />
                         </Link>
-                        <Link
-                          to={`/inventory/products/edit/${row.id}`}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                          title={t("edit")}
-                        >
-                          <AiOutlineEdit className="h-4 w-4" />
-                        </Link>
-                        {row.canDelete === true && (
-                          <button
-                            type="button"
-                            onClick={() => onDelete(row)}
-                            className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
-                            title={t("delete")}
+                        <Can perm="edit_inventory_product">
+                          <Link
+                            to={`/inventory/products/edit/${row.id}`}
+                            className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
+                            title={t("edit")}
                           >
-                            <AiOutlineDelete className="h-4 w-4" />
-                          </button>
+                            <AiOutlineEdit className="h-4 w-4" />
+                          </Link>
+                        </Can>
+                        {row.canDelete === true && (
+                          <Can perm="delete_inventory_product">
+                            <button
+                              type="button"
+                              onClick={() => onDelete(row)}
+                              className="text-slate-500 dark:text-white/80 transition-all hover:text-red-600 dark:hover:text-red-400"
+                              title={t("delete")}
+                            >
+                              <AiOutlineDelete className="h-4 w-4" />
+                            </button>
+                          </Can>
                         )}
                       </div>
                     </td>

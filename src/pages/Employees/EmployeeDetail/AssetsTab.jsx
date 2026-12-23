@@ -18,6 +18,7 @@ import {
   returnAsset,
 } from "store/slices/assetSlice";
 import { SkeletonCards, SkeletonList } from "components/Skeleton";
+import { tv } from "global/translateValue";
 
 const today = () => localTodayIso();
 
@@ -230,7 +231,7 @@ const AssetsTab = ({ data }) => {
                     <p className="text-xs text-slate-400 font-mono">{asset.assetTag}</p>
                   </div>
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${statusClass(asset.status)}`}>
-                    {asset.status}
+                    {tv(asset.status)}
                   </span>
                 </div>
                 <p className="text-sm text-slate-500 dark:text-white/60">

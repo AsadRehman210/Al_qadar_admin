@@ -257,5 +257,6 @@
   "implemented_not_future": "Implemented date cannot be in the future",
   "salary_days_range": "Salary calculation days must be between 1 and 31",
   "policy_name_error": "Policy name is required (at least 2 characters).",
-  "policy_name_placeholder": "e.g. Standard Office Policy"
+  "policy_name_placeholder": "e.g. Standard Office Policy",
+  "no_active_policy": "No active attendance policy yet. Create one so late/early rules and the salary-calculation days apply."
 }

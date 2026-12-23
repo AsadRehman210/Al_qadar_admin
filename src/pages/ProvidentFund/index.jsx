@@ -29,6 +29,8 @@ import {
   setFilterStatus,
   setSearch,
 } from "store/slices/providentFundSlice";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const { view_provident_fund, add_provident_fund } = alqadar_role_ids;
 
@@ -124,7 +126,7 @@ const ProvidentFund = () => {
               <h2 className="text-slate-900 dark:text-white font-bold text-xl">{t("pf:all_employees")}</h2>
               {policy && (
                 <p className="text-slate-500 dark:text-white/70 text-sm mt-0.5">
-                  {t("pf:policy_rates")}: Employee {policy.employeeRate}% | Employer {policy.employerRate}%
+                  {t("pf:policy_rates")}{i18nT("ui_employee_2")} {policy.employeeRate}{i18nT("ui_employer")} {policy.employerRate}%
                 </p>
               )}
             </div>
@@ -168,7 +170,7 @@ const ProvidentFund = () => {
                     <td className="px-3 py-4 text-sm font-bold text-emerald-600">{tenantCurrency()} {formatAmount(r.currentBalance)}</td>
                     <td className="px-3 py-4">
                       <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${r.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-                        {r.status}
+                        {tv(r.status)}
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "created") || ""}>

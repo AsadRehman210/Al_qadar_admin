@@ -37,7 +37,7 @@ const AddDebitNote = () => {
   const navigate        = useNavigate();
   const dispatch        = useDispatch();
   const [searchParams]  = useSearchParams();
-  const isRTL           = i18n.language === "ar";
+  const isRTL           = i18n.dir() === "rtl";
 
   useEffect(() => {
     return () => {

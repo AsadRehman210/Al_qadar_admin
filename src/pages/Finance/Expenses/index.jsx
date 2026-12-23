@@ -20,6 +20,7 @@ import { SkeletonTable } from "components/Skeleton";
 import EmptyState from "components/EmptyState";
 import { useListFilters } from "hooks/useListFilters";
 import { labelOf } from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_finance_expense, add_finance_expense, delete_finance_expense } = alqadar_role_ids;
 
@@ -44,7 +45,7 @@ const FinanceExpenses = () => {
 
   // Posts the opposite journal; the entry stays listed as Voided.
   const handleVoid = async (row) => {
-    const reason = askReason(t, t("finance:void_reason_prompt"));
+    const reason = await askReason(t, t("finance:void_reason_prompt"));
     if (!reason) return;
     setVoidingId(row.id);
     const res = await dispatch(voidBusinessExpense({ id: row.id, reason }));
@@ -126,7 +127,7 @@ const FinanceExpenses = () => {
                       className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
                     >
                       <td className="px-4 py-4 align-middle pl-6">{row.date ? formatDisplayDate(row.date) : ""}</td>
-                      <td className="px-4 py-4 align-middle">{row.category}</td>
+                      <td className="px-4 py-4 align-middle">{tv(row.category)}</td>
                       <td className="px-4 py-4 align-middle">{row.description}</td>
                       <td className="px-4 py-4 align-middle text-xs">{row.expenseAccountCode} — {row.expenseAccountName}</td>
                       <td className="px-4 py-4 align-middle text-xs">{row.bankAccountName}</td>

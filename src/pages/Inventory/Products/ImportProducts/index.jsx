@@ -11,6 +11,7 @@ import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { createProductsBulk } from "store/slices/productSlice";
 import { fetchCategories, showCategories, resetCategoryDropdown } from "store/slices/categorySlice";
+import { tv } from "global/translateValue";
 
 
 const { import_inventory_product } = alqadar_role_ids;
@@ -31,7 +32,7 @@ const ImportProducts = () => {
   }, [dispatch]);
 
   const navigate = useNavigate();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const [rows, setRows] = useState([]);
   const [fileName, setFileName] = useState("");
@@ -157,7 +158,7 @@ const ImportProducts = () => {
                       <tr key={idx} className={`border-t border-slate-100 dark:border-white/5 ${!r.valid ? "bg-rose-50 dark:bg-rose-500/5" : ""}`}>
                         <td className="px-4 py-2.5">{r.productName || "—"}</td>
                         <td className="px-4 py-2.5 text-xs">{r.categoryCode || "—"}</td>
-                        <td className="px-4 py-2.5 text-xs">{r.status}</td>
+                        <td className="px-4 py-2.5 text-xs">{tv(r.status)}</td>
                         <td className="px-4 py-2.5 text-xs">
                           {r.valid ? (
                             <span className="text-emerald-600 flex items-center gap-1"><FiCheckCircle className="h-3.5 w-3.5" /> OK</span>

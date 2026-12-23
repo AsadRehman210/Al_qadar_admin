@@ -125,7 +125,7 @@ const ForgetPassword = () => {
             <div className="login-card-glow" />
             <div className="login-header">
               <div className="login-logo">
-                <span className="login-logo-icon">R</span>
+                <span className="login-logo-icon">AQ</span>
                 <span className="login-logo-text">Al-Qadar</span>
               </div>
               <p className="login-subtitle">
@@ -175,6 +175,9 @@ const ForgetPassword = () => {
                   onSubmit={handleOtpComplete}
                   status={status}
                 />
+                <Link to="/" className="login-forgot-link login-back-link">
+                  {t("back_to_sign_in", { defaultValue: "Back to Sign In" })}
+                </Link>
               </div>
             )}
 
@@ -211,6 +214,9 @@ const ForgetPassword = () => {
                   disabled={status || !isValidPw}
                   className="!w-full !h-[52px] border-none"
                 />
+                <Link to="/" className="login-forgot-link login-back-link">
+                  {t("back_to_sign_in", { defaultValue: "Back to Sign In" })}
+                </Link>
               </form>
             )}
           </div>

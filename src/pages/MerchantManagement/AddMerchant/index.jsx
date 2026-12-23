@@ -35,7 +35,7 @@ const AddMerchant = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const isEdit = Boolean(id);
 
   const existing = useSelector(showMerchantById(id));
@@ -50,9 +50,10 @@ const AddMerchant = () => {
     return () => dispatch(clearCurrentMerchant());
   }, [dispatch, isEdit, id]);
 
-  const [selCategory,  setSelCategory]  = useState(businessCategoryOptions[0]);
+  const [selCategory, setSelCategory] = useState(null);
   const [showChangePw, setShowChangePw] = useState(false);
   const [submitting,   setSubmitting]   = useState(false);
+  const [showReq, setShowReq] = useState(false);
   // Left empty, this Merchant's portal falls back to its parent Admin's
   // color (or the platform default) ? only set via this form at creation,
   // never editable by the Merchant themselves.
@@ -264,7 +265,7 @@ const AddMerchant = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <form onSubmit={handleSubmit(onSubmit, () => setShowReq(true))} className="space-y-5">
           {/* Basic Info */}
           <div className="bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)]">
             <h3 className={sectionTitle}>{t("merchant:basic_info")}</h3>
@@ -310,6 +311,11 @@ const AddMerchant = () => {
               />
               <input type="hidden" {...register("country")} />
               <input type="hidden" {...register("city")} />
+              {showReq && (!countryVal || !cityVal) && (
+                <p className="col-span-full -mt-2 text-xs text-red-500">
+                  {!countryVal ? t("merchant:country_required", { defaultValue: "Country is required" }) : t("merchant:city_required", { defaultValue: "City is required" })}
+                </p>
+              )}
               <FormInput label={t("merchant:address")} name="address" register={register} errors={errors} placeholder={t("merchant:address")} pattern={/[a-zA-Z0-9\s.'-]/} minLength={5} maxLength={250} />
               <FormInput label={t("merchant:tax_number")} name="taxNumber" register={register} errors={errors} placeholder="TAX-XXXXXXX" pattern={/[A-Za-z0-9-]/} minLength={3} maxLength={50} />
               <FormInput label={t("merchant:website")} name="website" register={register} errors={errors} placeholder="https://example.com" pattern={/[a-zA-Z0-9:/.\-_?=&%]/} maxLength={200} />
@@ -332,6 +338,9 @@ const AddMerchant = () => {
                   disabled={isEdit}
                   placeholder={t("merchant:select_currency", { defaultValue: "Select currency" })}
                 />
+                {showReq && !isEdit && !currencyId && (
+                  <p className="text-xs text-red-500 mt-1">{t("merchant:currency_required", { defaultValue: "Currency is required" })}</p>
+                )}
                 {isEdit && (
                   <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{t("merchant:currency_locked_hint")}</p>
                 )}
@@ -347,6 +356,9 @@ const AddMerchant = () => {
                   disabled={isEdit}
                   inputClass="!h-[46px] !rounded-lg"
                 />
+                {showReq && !isEdit && !portalExpiry && (
+                  <p className="text-xs text-red-500 mt-1">{t("merchant:portal_expiry_required", { defaultValue: "Portal expiry date is required" })}</p>
+                )}
                 {isEdit && (
                   <p className="text-xs text-slate-400 dark:text-white/40 mt-1">
                     {t("merchant:portal_expiry_locked_hint", { defaultValue: "Only changes via Record Payment (Payments tab)." })}

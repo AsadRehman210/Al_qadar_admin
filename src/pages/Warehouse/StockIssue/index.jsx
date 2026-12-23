@@ -21,6 +21,7 @@ import {
 import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_warehouse_issue, add_warehouse_issue } = alqadar_role_ids;
 
@@ -173,7 +174,7 @@ const StockIssue = () => {
                     <td className="px-4 py-3 text-slate-700 dark:text-white/80">{i.warehouseName}</td>
                     <td className="px-4 py-3">
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeBadge(i.issueType)}`}>
-                        {i.issueType}
+                        {tv(i.issueType)}
                       </span>
                     </td>
                     <td className="px-4 py-3">

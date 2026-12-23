@@ -26,6 +26,7 @@ import {
 import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { view_warehouse_transfer, add_warehouse_transfer, edit_warehouse_transfer, delete_warehouse_transfer, approve_warehouse_transfer } = alqadar_role_ids;
 
@@ -199,7 +200,7 @@ const StockTransfer = () => {
                       <td className="px-4 py-3 text-slate-500">{tr.items?.length}</td>
                       <td className="px-4 py-3">
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusBadge(tr.status)}`}>
-                          {tr.status}
+                          {tv(tr.status)}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-slate-400">{tr.approvedByName || "—"}</td>

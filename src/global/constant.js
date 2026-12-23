@@ -75,6 +75,7 @@ import {
 export const language = [
   { id: "en", title: "english" },
   { id: "ar", title: "arabic" },
+  { id: "ur", title: "urdu" },
 ];
 
 export const public_routes = ["/", "/register", "/forget-password"];
@@ -2653,7 +2654,7 @@ export const coaAccountSubTypeOptions = [
   { id: "current_asset", title: "Current Asset", forTypes: ["Asset"] },
   { id: "fixed_asset", title: "Fixed Asset", forTypes: ["Asset"] },
   { id: "vat_receivable", title: "VAT Receivable", forTypes: ["Asset"] },
-  { id: "contra_asset", title: "Contra Asset (e.g. Accumulated Depreciation)", forTypes: ["Asset"] },
+  { id: "contra_asset", title: "ui_contra_asset", forTypes: ["Asset"] },
   { id: "current_liability", title: "Current Liability", forTypes: ["Liability"] },
   { id: "long_term_liability", title: "Long-Term Liability", forTypes: ["Liability"] },
   { id: "vat_payable", title: "VAT Payable", forTypes: ["Liability"] },
@@ -2757,6 +2758,7 @@ export const settingsTimezoneOptions = [
 export const settingsLanguageOptions = [
   { id: "en", title: "English" },
   { id: "ar", title: "Arabic" },
+  { id: "ur", title: "Urdu" },
 ];
 
 export const settingsTimeFormatOptions = [

@@ -23,6 +23,7 @@ import SelectDropdown from "components/SelectDropdown";
 import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { tableRows } from "global/constant";
+import { tv } from "global/translateValue";
 
 const { view_finance_coa, add_finance_coa } = alqadar_role_ids;
 
@@ -145,12 +146,12 @@ const ChartOfAccounts = () => {
                         </td>
                         <td className="px-4 py-4 align-middle font-medium">{row.name}</td>
                         <td className="px-4 py-4 align-middle">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${coaAccountTypeBadge[row.type] || ""}`}>{row.type}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${coaAccountTypeBadge[row.type] || ""}`}>{tv(row.type)}</span>
                         </td>
                         <td className="px-4 py-4 align-middle text-xs text-slate-500 dark:text-white/60">{SUB_TYPE_LABELS[row.subType] || row.subType || "—"}</td>
                         <td className="px-4 py-4 align-middle text-xs text-slate-500 dark:text-white/60">{parentAcc ? `${parentAcc.code} — ${parentAcc.name}` : "—"}</td>
                         <td className="px-4 py-4 align-middle">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${row.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{row.status}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${row.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{tv(row.status)}</span>
                         </td>
                         <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(row, "created") || ""}>
                           {labelOf(row, "created") || "—"}
@@ -159,7 +160,7 @@ const ChartOfAccounts = () => {
                           {labelOf(row, "updated") || "—"}
                         </td>
                         <td className="px-4 py-4 align-middle pr-6">
-                          {checkRoleAuth(add_finance_coa) && (
+                          {checkRoleAuth(alqadar_role_ids.edit_finance_coa) && (
                             <Link to={`/finance/coa/edit/${row.id}`} className="text-slate-500 hover:text-teal-600" title={t("edit")}>
                               <AiOutlineEdit className="h-4 w-4" />
                             </Link>

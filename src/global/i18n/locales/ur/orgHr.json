@@ -1,0 +1,21 @@
+{
+  "org_chart": "تنظیمی چارٹ",
+  "org_chart_desc": "کمپنی کا رپورٹنگ ڈھانچہ، ہر ملازم کے مقرر مینیجر سے بنایا گیا۔",
+  "expand_all": "سب کھولیں",
+  "collapse_all": "سب بند کریں",
+  "compliance": "تعمیلِ قوانین",
+  "compliance_desc": "وہ ملازمین جن کا قومی شناختی کارڈ یا ورک پرمٹ جلد ختم ہو رہا ہے۔",
+  "document_type": "دستاویز",
+  "expiry_date": "میعاد ختم ہونے کی تاریخ",
+  "days_left": "باقی دن",
+  "expired": "میعاد ختم",
+  "expiring_soon": "جلد ختم ہونے والے",
+  "ok": "ٹھیک",
+  "all_documents": "تمام دستاویزات",
+  "national_id": "قومی شناختی نمبر",
+  "work_permit": "ورک پرمٹ",
+  "within_days": "{{count}} دن کے اندر",
+  "days_ago": "{{count}} دن پہلے",
+  "days_remaining": "{{count}} دن",
+  "view_employee": "ملازم دیکھیں"
+}

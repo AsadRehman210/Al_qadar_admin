@@ -7,7 +7,7 @@ import { SkeletonCards } from "./Skeleton";
 // (Recruitment, Onboarding, Offboarding, HolidayCalendar, Announcements).
 const DataState = ({ loading, data, imgClass = "", text = "", skeletonColumns = "grid-cols-1 md:grid-cols-2 xl:grid-cols-3", children }) => {
   const { t, i18n } = useTranslation();
-  const isArabic = i18n.language === "ar";
+  const isArabic = i18n.dir() === "rtl";
 
   if (loading) {
     return <SkeletonCards count={6} columns={skeletonColumns} />;

@@ -36,6 +36,8 @@ import { fetchEmployees, showEmployees, showEmployeesLoading } from "store/slice
 import { fetchDepartments, showDepartments } from "store/slices/departmentSlice";
 import { pfWithdrawalTypeOptions } from "global/constant";
 import AuditMeta from "components/AuditMeta";
+import { t as i18nT } from "i18next";
+import { tv } from "global/translateValue";
 
 const { view_provident_fund, edit_provident_fund } = alqadar_role_ids;
 
@@ -58,7 +60,7 @@ const PFDetail = () => {
   const [submittingWd, setSubmittingWd] = useState(false);
   const rejectRef = useRef();
   const [rejectingId, setRejectingId] = useState(null);
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const policy = useSelector(showPfPolicy);
   const account = useSelector(showPfCurrentAccount);
@@ -222,7 +224,7 @@ const PFDetail = () => {
             <p className="text-mutedForeground text-sm">{account?.pfAccountNo || t("pf:no_account_yet")} · {employee.employeeCode} · {departmentName || "—"}</p>
           </div>
           <span className={`px-3 py-1.5 rounded-full text-sm font-semibold ${account?.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
-{account?.status || t("pf:no_account_yet")}
+{tv(account?.status) || t("pf:no_account_yet")}
           </span>
         </div>
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-4 grid sm:grid-cols-2 gap-4">
@@ -316,7 +318,7 @@ const PFDetail = () => {
                         <td className="px-4 py-3 font-semibold">{tenantCurrency()} {formatAmount(m.totalContribution)}</td>
                         <td className="px-4 py-3 font-bold text-emerald-600">{tenantCurrency()} {formatAmount(m.balanceAfter)}</td>
                         <td className="px-4 py-3">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${m.status === "Manual" ? "bg-amber-100 text-amber-700" : m.status === "Payroll" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>{m.status}</span>
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${m.status === "Manual" ? "bg-amber-100 text-amber-700" : m.status === "Payroll" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"}`}>{tv(m.status)}</span>
                         </td>
                       </tr>
                     ))}
@@ -368,12 +370,12 @@ const PFDetail = () => {
                     <div key={wd.id} className="rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/5 p-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <p className="font-bold text-slate-900 dark:text-white">{tenantCurrency()} {formatAmount(wd.amount)} — {wd.type}</p>
+                          <p className="font-bold text-slate-900 dark:text-white">{tenantCurrency()} {formatAmount(wd.amount)} — {tv(wd.type)}</p>
                           <p className="text-xs text-slate-500 dark:text-white/60 mt-0.5">{t("pf:requested")}: {wd.createdAt ? formatDisplayDate(wd.createdAt) : ""}</p>
                           <p className="text-sm text-slate-700 dark:text-white/80 mt-1">{wd.reason}</p>
                         </div>
                         <div className="text-right">
-                          <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status]}`}>{wd.status}</span>
+                          <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${WD_BADGE[wd.status]}`}>{tv(wd.status)}</span>
                           {wd.approvedOn && <p className="text-xs text-slate-400 mt-1">{formatDisplayDate(wd.approvedOn)}</p>}
                           {wd.paidOn && <p className="text-xs text-emerald-600 mt-0.5">{t("pf:mark_paid")}: {formatDisplayDate(wd.paidOn)}</p>}
                           {wd.remarks && <p className="text-xs italic text-slate-400 mt-0.5">&quot;{wd.remarks}&quot;</p>}
@@ -423,9 +425,9 @@ const PFDetail = () => {
               {policy && (
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/20 text-sm space-y-2">
                   <p className="font-semibold text-slate-800 dark:text-white">{t("pf:pf_rates")}</p>
-                  <p className="text-slate-600 dark:text-white/70">Employee Rate: <strong>{policy.employeeRate}%</strong> of Basic</p>
-                  <p className="text-slate-600 dark:text-white/70">Employer Rate: <strong>{policy.employerRate}%</strong> of Basic</p>
-                  <p className="text-slate-600 dark:text-white/70">PF Account: <strong>{account?.pfAccountNo || t("pf:no_account_yet")}</strong></p>
+                  <p className="text-slate-600 dark:text-white/70">{i18nT("ui_employee_rate")} <strong>{policy.employeeRate}%</strong> {i18nT("ui_of_basic")}</p>
+                  <p className="text-slate-600 dark:text-white/70">{i18nT("ui_employer_rate")} <strong>{policy.employerRate}%</strong> {i18nT("ui_of_basic")}</p>
+                  <p className="text-slate-600 dark:text-white/70">{i18nT("ui_pf_account")} <strong>{account?.pfAccountNo || t("pf:no_account_yet")}</strong></p>
                 </div>
               )}
             </div>

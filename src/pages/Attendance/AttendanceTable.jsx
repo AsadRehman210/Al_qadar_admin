@@ -16,6 +16,7 @@ import { deleteAttendance, updateAttendance } from"store/slices/attendanceSlice"
 import { checkRoleAuth } from"global/helper";
 import { alqadar_role_ids } from"global/alqadarRoles";
 import { labelOf } from"components/AuditMeta";
+import { tv } from "global/translateValue";
 
 const { edit_attendance, delete_attendance } = alqadar_role_ids;
 
@@ -137,7 +138,7 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                       <span
                         className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.status)}`}
                       >
-                        {row.status}
+                        {tv(row.status)}
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">

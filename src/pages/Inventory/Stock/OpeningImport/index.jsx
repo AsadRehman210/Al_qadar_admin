@@ -107,7 +107,7 @@ const OpeningImport = () => {
   }, [dispatch]);
 
   const navigate = useNavigate();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const imported = useSelector(showOpeningStockImported);
   const importedAt = useSelector(showOpeningStockImportedAt);

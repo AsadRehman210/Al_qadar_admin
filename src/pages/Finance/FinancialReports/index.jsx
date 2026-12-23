@@ -106,12 +106,15 @@ const FinancialReports = () => {
   const budgetYearOpts = [currentYear + 1, currentYear, currentYear - 1, currentYear - 2].map((y) => ({ id: String(y), title: fiscalYearLabel(y, fyStartMonth) }));
   const fiscalMonthLabels = rotateMonths(monthShortLabels, fyStartMonth);
 
+  const badRange = Boolean(fromDate && toDate && fromDate > toDate);
+
   const loadReports = useCallback(() => {
+    if (badRange) return;
     dispatch(fetchTrialBalance({ fromDate, toDate }));
     dispatch(fetchProfitAndLoss({ fromDate, toDate }));
     dispatch(fetchBalanceSheet({ asOfDate: toDate }));
     dispatch(fetchCashFlow({ fromDate, toDate }));
-  }, [dispatch, fromDate, toDate]);
+  }, [dispatch, fromDate, toDate, badRange]);
 
   useEffect(() => {
     loadReports();
@@ -126,7 +129,8 @@ const FinancialReports = () => {
   const exportStatements = () => {
     const book = XLSX.utils.book_new();
     const sheet = (name, rows) => XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), name.slice(0, 31));
-    const num = (v) => Number(v) || 0;
+    // Two decimals, as on screen (raw sums carry float noise).
+    const num = (v) => Math.round((Number(v) || 0) * 100) / 100;
     const lines = (title, list, total) => [
       [title, ""],
       ...(list || []).map((r) => [`${r.code || ""} ${r.name || ""}`.trim(), num(r.amount)]),
@@ -161,6 +165,22 @@ const FinancialReports = () => {
       ]),
       [t("finance:cf_net_change"), num(cashFlow.netChange)],
       [t("finance:closing_balance"), num(cashFlow.closingBalance)],
+    ]);
+    // Budget vs Actual follows its own fiscal-year picker, not the date range.
+    sheet(t("finance:tab_budget"), [
+      [`${t("finance:budget_year")}: ${fiscalYearLabel(Number(budgetYear), fyStartMonth)}`, cur],
+      [
+        t("finance:account_code"),
+        t("finance:account_name"),
+        t("finance:budget_annual"),
+        ...fiscalMonthLabels.flatMap((m) => [`${m} - ${t("finance:budget_col_budget")}`, `${m} - ${t("finance:budget_col_actual")}`]),
+      ],
+      ...(budgetVsActual.rows || []).map((r) => [
+        r.accountCode,
+        r.accountName,
+        num(r.budgetAnnual),
+        ...(r.months || []).flatMap((m) => [num(m.budget), num(m.actual)]),
+      ]),
     ]);
     XLSX.writeFile(book, `financial-reports-${fromDate}_${toDate}.xlsx`);
   };
@@ -226,7 +246,8 @@ const FinancialReports = () => {
               {t("finance:reset_filter")}
             </button>
             <button onClick={exportStatements}
-              className="h-10 px-4 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors">
+              disabled={badRange || tbLoading || plLoading || bsLoading || cfLoading || budgetLoading}
+              className="disabled:opacity-50 h-10 px-4 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors">
               {t("finance:export_statements")}
             </button>
             <button onClick={() => window.print()}
@@ -235,7 +256,10 @@ const FinancialReports = () => {
             </button>
           </div>
 
-          <TabGroup>
+          {badRange && <p className="text-sm text-rose-600 mb-4">{t("reports:inv_bad_range")}</p>}
+
+          {/* No statements at all for a reversed range — any on screen would belong to another period. */}
+          <TabGroup className={badRange ? "hidden" : ""}>
             <TabList className="flex flex-wrap gap-2 mb-6">
               <Tab className={TAB}>{t("finance:tab_trial")}</Tab>
               <Tab className={TAB}>{t("finance:tab_pl")}</Tab>

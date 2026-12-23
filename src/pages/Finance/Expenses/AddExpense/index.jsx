@@ -73,7 +73,7 @@ const AddExpense = () => {
   };
 
   if (!checkRoleAuth(add_finance_expense)) return null;
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -95,14 +95,14 @@ const AddExpense = () => {
         >
           <div className="grid md:grid-cols-2 gap-6">
             <FormInput label={t("finance:posted_date")} name="date" type="date" register={register} errors={errors} required max={localTodayIso()} />
-            <FormInput label={t("finance:category")} name="category" pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={200} register={register} errors={errors} required />
+            <FormInput label={t("finance:category")} name="category" pattern={/[a-zA-Z0-9\s.'-]/} minLength={2} maxLength={150} register={register} errors={errors} required />
             <div className="md:col-span-2">
               <FormInput label={t("description")} name="description" maxLength={500} register={register} errors={errors} />
             </div>
             <FormInput label={t("finance:amount")} name="amount" type="number" step="0.01" min={0.01} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} required />
             <FormInput label={t("finance:vat_included", "VAT included in amount (optional)")} name="taxAmount" type="number" step="0.01" min={0} decimal decimalPlaces={3} maxLength={10} register={register} errors={errors} />
             <ApiSelectDropdown label={t("finance:bank_title")} loadOptions={bankLoader} selected={selBank || {}} setSelected={(v) => setSelBank(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
-            <ApiSelectDropdown label={t("finance:category")} loadOptions={expenseLoader} selected={selExpense || {}} setSelected={(v) => setSelExpense(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
+            <ApiSelectDropdown label={t("finance:expense_account")} loadOptions={expenseLoader} selected={selExpense || {}} setSelected={(v) => setSelExpense(v?.id ? v : null)} hideClear classes="!h-[46px] !rounded-lg" />
           </div>
           <div className="flex justify-end gap-3 mt-8 pt-6 border-t border-slate-200 dark:border-white/20">
             <Button type="button" title={t("cancel")} onClick={() => navigate("/finance/expenses")} />

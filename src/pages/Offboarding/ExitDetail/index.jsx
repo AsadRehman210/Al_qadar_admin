@@ -339,7 +339,7 @@ const ExitDetail = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
   const confirmRef = useRef();
   const [pendingAction, setPendingAction] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);

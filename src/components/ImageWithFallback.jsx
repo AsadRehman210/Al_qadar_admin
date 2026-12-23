@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import FallBackAvatar from "assets/images/avatar.png";
 import { formatImageUrl } from "global/helper";
+import { t as i18nT } from "i18next";
 
 const ImageWithFallback = ({
   src,
@@ -53,7 +54,7 @@ const ImageWithFallback = ({
       {isPdf ? (
         <iframe
           src={`${imgSrc}#toolbar=0&navpanes=0&scrollbar=0&statusbar=0&view=FitH&docId=456`}
-          title="PDF Preview"
+          title={i18nT("ui_pdf_preview")}
           className={`${className} border rounded-md`}
           onLoad={handleLoad}
           onError={handleError}

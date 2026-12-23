@@ -8,6 +8,7 @@ import { FiCreditCard } from "react-icons/fi";
 import { fetchLoansByEmployee, showEmployeeLoans, showEmployeeLoansLoading, clearEmployeeLoans } from "store/slices/loanSlice";
 import { formatAmount } from "global/helper";
 import { SkeletonCards, SkeletonList } from "components/Skeleton";
+import { tv } from "global/translateValue";
 
 // Real loans have no `remainingAmount`/`paidAmount`/`startDate` fields —
 // derived from `emiSchedule` (empty until disbursed) and `createdAt` instead.
@@ -142,7 +143,7 @@ const LoansTab = ({ data }) => {
                         : "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                   }`}
                   >
-                    {loan.status}
+                    {tv(loan.status)}
                   </span>
                 </div>
               </div>

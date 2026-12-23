@@ -56,12 +56,14 @@ import {
   clearCurrentJournalEntry,
 } from "store/slices/financeSlice";
 import { SkeletonDetail, SkeletonTable } from "components/Skeleton";
+import { tenantCurrency } from "global/currency";
+import { formatMoneyWithCurrency } from "global/helper";
 
 const { edit_asset, delete_asset } = alqadar_role_ids;
 
 const TAB_CLASS = "whitespace-nowrap cursor-pointer py-3 px-5 rounded-lg h-11 flex items-center gap-1.5 font-medium text-sm text-slate-500 dark:text-white/70 transition-all outline-none data-[selected]:bg-[var(--color-teal-500)] data-[selected]:text-white hover:text-teal-700 hover:bg-teal-500/10 dark:hover:text-white dark:hover:bg-teal-500/20";
 
-const fmt = (n, currency = "SAR") => `${(parseFloat(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+const fmt = (n) => formatMoneyWithCurrency(n, tenantCurrency());
 const fmtN = (n) => (parseFloat(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtDate = (v) => (formatDisplayDate(v, "—"));
 
@@ -167,7 +169,7 @@ const AssetDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const asset = useSelector(showCurrentAsset);
   const assetLoading = useSelector(showCurrentAssetLoading);
@@ -254,10 +256,6 @@ const AssetDetail = () => {
   const [receiptBank, setReceiptBank] = useState(null);
   const [savingReceipt, setSavingReceipt] = useState(false);
 
-  useEffect(() => {
-    if (!payMethod && payMethodOpts.length) setPayMethod(payMethodOpts[0]);
-  }, [payMethod, payMethodOpts]);
-
   // Assignment form state
   const [showAssign, setShowAssign] = useState(false);
   const [assignEmp, setAssignEmp] = useState(null);
@@ -271,7 +269,7 @@ const AssetDetail = () => {
 
   // Maintenance form state
   const [showMaintForm, setShowMaintForm] = useState(false);
-  const [maint, setMaint] = useState({ date: localTodayIso(), type: "Scheduled", description: "", cost: "", vendor: "", status: "Planned", nextMaintenanceDate: "" });
+  const [maint, setMaint] = useState({ date: localTodayIso(), type: "", description: "", cost: "", vendor: "", status: "", nextMaintenanceDate: "" });
 
   // Insurance form state
   const [showInsuranceForm, setShowInsuranceForm] = useState(false);
@@ -279,7 +277,7 @@ const AssetDetail = () => {
 
   // Disposal form state
   const [showDisposalForm, setShowDisposalForm] = useState(false);
-  const [disp, setDisp] = useState({ date: localTodayIso(), method: "Sold", salePrice: "", taxPercent: "", reason: "" });
+  const [disp, setDisp] = useState({ date: localTodayIso(), method: "", salePrice: "", taxPercent: "", reason: "" });
 
   // Location transfer form state
   const [showTransferForm, setShowTransferForm] = useState(false);
@@ -287,7 +285,7 @@ const AssetDetail = () => {
 
   // Document form state (URL-based — no file-storage backend exists yet)
   const [showDocForm, setShowDocForm] = useState(false);
-  const [docType, setDocType] = useState(assetDocumentTypeOptions[0].id);
+  const [docType, setDocType] = useState("");
   const [docName, setDocName] = useState("");
   const [docUrl, setDocUrl] = useState("");
 
@@ -377,7 +375,7 @@ const AssetDetail = () => {
       setPayAmount("");
       setPayRef("");
       setPayDate(localTodayIso());
-      setPayMethod(payMethodOpts[0] || null);
+      setPayMethod(null);
       setPayBank(null);
     } catch (message) {
       toast.error(message || t("asset:action_failed"));
@@ -453,6 +451,8 @@ const AssetDetail = () => {
       toast.error(t("asset:description_min", { defaultValue: "Description must be at least 5 characters" }));
       return;
     }
+    if (!maint.type) { toast.error(t("asset:select_maint_type")); return; }
+    if (!maint.status) { toast.error(t("asset:select_maint_status")); return; }
     const maintCost = parseFloat(maint.cost) || 0;
     // A cost is booked as an expense and paid from a bank/cash account.
     if (maintCost > 0 && !maintBank?.id) {
@@ -463,7 +463,7 @@ const AssetDetail = () => {
       await dispatch(addAssetMaintenance({ id, data: { ...maint, cost: maintCost, bankAccountId: maintCost > 0 ? maintBank.id : undefined } })).unwrap();
       toast.success(t("asset:maintenance_added"));
       setShowMaintForm(false);
-      setMaint({ date: localTodayIso(), type: "Scheduled", description: "", cost: "", vendor: "", status: "Planned", nextMaintenanceDate: "" });
+      setMaint({ date: localTodayIso(), type: "", description: "", cost: "", vendor: "", status: "", nextMaintenanceDate: "" });
       setMaintBank(null);
     } catch (message) { toast.error(message || t("asset:action_failed")); }
   };
@@ -500,6 +500,7 @@ const AssetDetail = () => {
     } catch (message) { toast.error(message || t("asset:action_failed")); }
   };
   const handleDispose = async () => {
+    if (!disp.method) { toast.error(t("asset:select_disposal_method")); return; }
     if (String(disp.reason || "").trim().length < 5) {
       toast.error(t("asset:reason_min", { defaultValue: "Reason must be at least 5 characters" }));
       return;
@@ -549,7 +550,7 @@ const AssetDetail = () => {
   };
 
   const handleReversePayment = async (p) => {
-    const reason = askReason(t, t("asset:reverse_payment_prompt"));
+    const reason = await askReason(t, t("asset:reverse_payment_prompt"));
     if (!reason) return;
     try {
       await dispatch(reverseAssetPayment({ id, paymentId: p.id, reason })).unwrap();
@@ -558,7 +559,7 @@ const AssetDetail = () => {
   };
 
   const handleVoid = async () => {
-    const reason = askReason(t, t("asset:void_asset_prompt"));
+    const reason = await askReason(t, t("asset:void_asset_prompt"));
     if (!reason) return;
     try {
       await dispatch(voidAsset({ id, reason })).unwrap();
@@ -602,10 +603,11 @@ const AssetDetail = () => {
       toast.error(t("asset:document_url_invalid", { defaultValue: "URL must start with http:// or https://" }));
       return;
     }
+    if (!docType) { toast.error(t("asset:select_document_type")); return; }
     try {
       await dispatch(addAssetDocument({ id, data: { name, docType, url: url || undefined } })).unwrap();
       toast.success(t("asset:document_added"));
-      setShowDocForm(false); setDocName(""); setDocUrl(""); setDocType(assetDocumentTypeOptions[0].id);
+      setShowDocForm(false); setDocName(""); setDocUrl(""); setDocType("");
     } catch (message) { toast.error(message || t("asset:action_failed")); }
   };
   const handleRemoveDocument = async (docId) => {
@@ -627,12 +629,14 @@ const AssetDetail = () => {
   const handlePrintTag = () => {
     const win = window.open("", "_blank", "width=400,height=500");
     if (!win) return;
+    // document.write parses HTML, so names must be escaped here.
+    const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     win.document.write(`
-      <html><head><title>${asset.assetTag}</title></head>
+      <html><head><title>${esc(asset.assetTag)}</title></head>
       <body style="font-family:sans-serif;text-align:center;padding:24px;">
         <img src="${qrDataUrl}" style="width:200px;height:200px;" />
-        <h2 style="margin:12px 0 4px;">${asset.name}</h2>
-        <p style="font-family:monospace;margin:0;">${asset.assetTag}</p>
+        <h2 style="margin:12px 0 4px;">${esc(asset.name)}</h2>
+        <p style="font-family:monospace;margin:0;">${esc(asset.assetTag)}</p>
         <script>window.onload = () => { window.print(); }</script>
       </body></html>
     `);
@@ -700,9 +704,9 @@ const AssetDetail = () => {
         {/* Key metrics strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {[
-            { label: t("asset:purchase_cost"), value: fmt(purchaseCost, asset.currency), color: "border-slate-200 bg-white dark:bg-white/10 dark:border-white/20" },
-            { label: t("asset:accumulated_dep"), value: fmt(accDep, asset.currency), color: "border-rose-200 bg-rose-50 dark:bg-rose-500/10 dark:border-rose-500/30 text-rose-700 dark:text-rose-300" },
-            { label: t("asset:book_value"), value: fmt(bookValue, asset.currency), color: "border-teal-200 bg-teal-50 dark:bg-teal-500/10 dark:border-teal-500/30 text-teal-700 dark:text-teal-300" },
+            { label: t("asset:purchase_cost"), value: fmt(purchaseCost), color: "border-slate-200 bg-white dark:bg-white/10 dark:border-white/20" },
+            { label: t("asset:accumulated_dep"), value: fmt(accDep), color: "border-rose-200 bg-rose-50 dark:bg-rose-500/10 dark:border-rose-500/30 text-rose-700 dark:text-rose-300" },
+            { label: t("asset:book_value"), value: fmt(bookValue), color: "border-teal-200 bg-teal-50 dark:bg-teal-500/10 dark:border-teal-500/30 text-teal-700 dark:text-teal-300" },
             { label: t("asset:assigned_to"), value: asset.assignedToName || t("asset:unassigned"), color: "border-blue-200 bg-blue-50 dark:bg-blue-500/10 dark:border-blue-500/30 text-blue-700 dark:text-blue-300" },
           ].map((c) => (
             <div key={c.label} className={`p-5 rounded-2xl border ${c.color}`}>
@@ -739,14 +743,14 @@ const AssetDetail = () => {
                     { label: t("asset:serial_number"),   value: asset.serialNumber || "—" },
                     { label: t("asset:location"),        value: asset.location || "—" },
                     { label: t("asset:purchase_date"),   value: fmtDate(asset.purchaseDate) },
-                    { label: t("asset:purchase_cost"),   value: fmt(purchaseCost, asset.currency) },
-                    { label: t("asset:current_value"),   value: fmt(asset.currentValue, asset.currency) },
-                    { label: t("asset:book_value"),      value: fmt(bookValue, asset.currency) },
+                    { label: t("asset:purchase_cost"),   value: fmt(purchaseCost) },
+                    { label: t("asset:current_value"),   value: fmt(asset.currentValue) },
+                    { label: t("asset:book_value"),      value: fmt(bookValue) },
                     { label: t("asset:warranty_until"),  value: fmtDate(asset.warrantyUntil) },
                     { label: t("asset:depr_method"),     value: asset.depreciationMethod === "straight_line" ? t("asset:straight_line") : t("asset:declining_balance") },
                     { label: t("asset:useful_life"),     value: asset.usefulLifeYears ? `${asset.usefulLifeYears} ${t("asset:years")}` : "—" },
-                    { label: t("asset:salvage_value"),   value: fmt(asset.salvageValue, asset.currency) },
-                    { label: t("asset:currency"),        value: asset.currency || "SAR" },
+                    { label: t("asset:salvage_value"),   value: fmt(asset.salvageValue) },
+                    { label: t("asset:currency"),        value: tenantCurrency() },
                     ...(showAssetPayments
                       ? [
                           {
@@ -757,8 +761,8 @@ const AssetDetail = () => {
                               </span>
                             ),
                           },
-                          { label: t("asset:amount_paid"), value: fmt(asset.paidAmount, asset.currency) },
-                          { label: t("asset:balance_due"), value: fmt(balanceDue, asset.currency) },
+                          { label: t("asset:amount_paid"), value: fmt(asset.paidAmount) },
+                          { label: t("asset:balance_due"), value: fmt(balanceDue) },
                         ]
                       : []),
                     { label: t("created_by"),            value: asset.createdByName },
@@ -901,11 +905,11 @@ const AssetDetail = () => {
                     </div>
                     <div className="p-4 rounded-2xl border border-slate-200 dark:border-white/20 bg-slate-50 dark:bg-white/5">
                       <p className="text-xs uppercase text-slate-500 dark:text-white/60">{t("asset:amount_paid")}</p>
-                      <p className="mt-1 font-bold text-slate-800 dark:text-white">{fmt(asset.paidAmount, asset.currency)}</p>
+                      <p className="mt-1 font-bold text-slate-800 dark:text-white">{fmt(asset.paidAmount)}</p>
                     </div>
                     <div className="p-4 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/10">
                       <p className="text-xs uppercase text-amber-700 dark:text-amber-200">{t("asset:balance_due")}</p>
-                      <p className="mt-1 font-bold text-amber-800 dark:text-amber-100">{fmt(balanceDue, asset.currency)}</p>
+                      <p className="mt-1 font-bold text-amber-800 dark:text-amber-100">{fmt(balanceDue)}</p>
                     </div>
                   </div>
 
@@ -927,7 +931,7 @@ const AssetDetail = () => {
                           onValueChange={setPayAmount}
                           min={0.01}
                           decimal
-                          decimalPlaces={3}
+                          decimalPlaces={2}
                         />
                         <SelectDropdown
                           label={t("purchase:payment_method")}
@@ -978,7 +982,7 @@ const AssetDetail = () => {
                           {(asset.paymentHistory || []).map((p, i) => (
                             <tr key={p.id || i} className={`border-t border-slate-100 dark:border-white/10 ${p.reversedAt ? "opacity-60 line-through" : ""}`}>
                               <td className="p-3">{String(p.date || "").slice(0, 10) || "—"}</td>
-                              <td className="p-3 font-semibold">{fmt(p.amount, asset.currency)}</td>
+                              <td className="p-3 font-semibold">{fmt(p.amount)}</td>
                               <td className="p-3">{methodLabel(p.method)}</td>
                               <td className="p-3">{p.reference || "—"}</td>
                               <td className="p-3">
@@ -1009,15 +1013,15 @@ const AssetDetail = () => {
                     <p className="text-xs text-slate-500 dark:text-white/60 mb-4">{t("asset:post_depreciation_hint")}</p>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                       <FormInput label={t("asset:valuation_amount")} name="valAmount" type="number" value={valAmount}
-                        onChange={(e) => setValAmount(e.target.value)} min={0.01} decimal decimalPlaces={3} />
+                        onValueChange={setValAmount} min={0.01} decimal decimalPlaces={2} />
                       <FormInput label={t("asset:valuation_date")} name="valDate" type="date" value={valDate}
-                        onChange={(e) => setValDate(e.target.value)} max={todayStr} />
+                        onValueChange={setValDate} max={todayStr} />
                       <FormTextarea label={t("asset:notes")} name="valNotes" value={valNotes}
                         onValueChange={setValNotes} rows={2} maxLength={500} />
                     </div>
                     {monthlySuggestion > 0 && (
                       <p className="text-xs text-slate-500 mb-3">
-                        {t("asset:suggested_monthly_dep")}: {fmt(monthlySuggestion, asset.currency)}{" "}
+                        {t("asset:suggested_monthly_dep")}: {fmt(monthlySuggestion)}{" "}
                         <button type="button" className="text-teal-600 underline" onClick={() => setValAmount(String(monthlySuggestion))}>{t("asset:apply")}</button>
                       </p>
                     )}
@@ -1049,8 +1053,8 @@ const AssetDetail = () => {
                             <tr key={row.id} className="border-t border-slate-100 dark:border-white/5">
                               <td className="px-4 py-2">{fmtDate(row.date)}</td>
                               <td className="px-4 py-2">{row.type === "appreciation" ? t("asset:type_appreciation") : t("asset:type_depreciation")}</td>
-                              <td className="px-4 py-2">{fmt(row.amount, asset.currency)}</td>
-                              <td className="px-4 py-2">{fmt(row.bookValueAfter, asset.currency)}</td>
+                              <td className="px-4 py-2">{fmt(row.amount)}</td>
+                              <td className="px-4 py-2">{fmt(row.bookValueAfter)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -1066,7 +1070,7 @@ const AssetDetail = () => {
                     <p className="text-sm text-slate-500 dark:text-white/60 mt-0.5">
                       {asset.depreciationMethod === "straight_line" ? t("asset:straight_line") : t("asset:declining_balance")}
                       {" · "}{asset.usefulLifeYears} {t("asset:years")}{" · "}
-                      {t("asset:salvage_value")}: {fmt(asset.salvageValue, asset.currency)}
+                      {t("asset:salvage_value")}: {fmt(asset.salvageValue)}
                     </p>
                   </div>
                   <div className="flex gap-6 text-sm">
@@ -1281,7 +1285,7 @@ const AssetDetail = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {[
                         { label: t("asset:maint_date"), type: "date", field: "date", min: purchaseMin || undefined, max: todayStr },
-                        { label: t("asset:maint_cost"), type: "number", field: "cost", decimal: true, min: 0, decimalPlaces: 3, maxLength: 10 },
+                        { label: t("asset:maint_cost", { currency: tenantCurrency() }), type: "number", field: "cost", decimal: true, min: 0, decimalPlaces: 2, maxLength: 10 },
                         { label: t("asset:maint_vendor"), type: "text", field: "vendor", pattern: /[a-zA-Z0-9\s.'-]/, minLength: 2, maxLength: 150 },
                         { label: t("asset:next_maintenance"), type: "date", field: "nextMaintenanceDate", min: maint.date || undefined },
                       ].map(({ label, type, field, decimal, ...rest }) => (
@@ -1301,8 +1305,8 @@ const AssetDetail = () => {
                         label={t("asset:maint_type")}
                         labelClass="!text-xs"
                         data={maintTypeOpts}
-                        selected={maintTypeOpts.find((o) => o.id === maint.type) || maintTypeOpts[0]}
-                        setSelected={(opt) => setMaint((p) => ({ ...p, type: opt?.id ?? maintTypeOpts[0].id }))}
+                        selected={maintTypeOpts.find((o) => o.id === maint.type) || {}}
+                        setSelected={(opt) => setMaint((p) => ({ ...p, type: opt?.id ?? "" }))}
                         hideClear
                         classes="!h-9 !rounded-lg"
                       />
@@ -1310,8 +1314,8 @@ const AssetDetail = () => {
                         label={t("asset:maint_status")}
                         labelClass="!text-xs"
                         data={maintStatusOpts}
-                        selected={maintStatusOpts.find((o) => o.id === maint.status) || maintStatusOpts[0]}
-                        setSelected={(opt) => setMaint((p) => ({ ...p, status: opt?.id ?? maintStatusOpts[0].id }))}
+                        selected={maintStatusOpts.find((o) => o.id === maint.status) || {}}
+                        setSelected={(opt) => setMaint((p) => ({ ...p, status: opt?.id ?? "" }))}
                         hideClear
                         classes="!h-9 !rounded-lg"
                       />
@@ -1394,8 +1398,8 @@ const AssetDetail = () => {
                         { label: t("asset:insurer"),          field: "provider",       type: "text", pattern: /[a-zA-Z0-9\s.'-]/, minLength: 2, maxLength: 150 },
                         { label: t("asset:policy_start"),     field: "startDate",      type: "date" },
                         { label: t("asset:policy_expiry"),    field: "expiryDate",     type: "date", min: ins.startDate || undefined },
-                        { label: t("asset:premium_amount"),   field: "premiumAmount",  type: "number", decimal: true, min: 0, decimalPlaces: 3, maxLength: 10 },
-                        { label: t("asset:coverage_amount"),  field: "coverageAmount", type: "number", decimal: true, min: 0, decimalPlaces: 3, maxLength: 10 },
+                        { label: t("asset:premium_amount"),   field: "premiumAmount",  type: "number", decimal: true, min: 0, decimalPlaces: 2, maxLength: 10 },
+                        { label: t("asset:coverage_amount"),  field: "coverageAmount", type: "number", decimal: true, min: 0, decimalPlaces: 2, maxLength: 10 },
                       ].map(({ label, field, type, decimal, ...rest }) => (
                         <FormInput
                           key={field}
@@ -1484,8 +1488,8 @@ const AssetDetail = () => {
                         label={t("asset:document_type")}
                         labelClass="!text-xs"
                         data={docTypeOpts}
-                        selected={docTypeOpts.find((o) => o.id === docType) || docTypeOpts[0]}
-                        setSelected={(opt) => setDocType(opt?.id ?? docTypeOpts[0].id)}
+                        selected={docTypeOpts.find((o) => o.id === docType) || {}}
+                        setSelected={(opt) => setDocType(opt?.id ?? "")}
                         hideClear
                         classes="!h-9 !rounded-lg"
                       />
@@ -1580,7 +1584,7 @@ const AssetDetail = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {[
                         { label: t("asset:disposal_date"),   field: "date",        type: "date", min: purchaseMin || undefined, max: todayStr },
-                        { label: t("asset:sale_price"),       field: "salePrice",   type: "number", decimal: true, min: 0, decimalPlaces: 3, maxLength: 10 },
+                        { label: t("asset:sale_price", { currency: tenantCurrency() }),       field: "salePrice",   type: "number", decimal: true, min: 0, decimalPlaces: 2, maxLength: 10 },
                         { label: t("asset:sale_vat_percent"), field: "taxPercent",  type: "number", decimal: true, min: 0, max: 100, decimalPlaces: 2, maxLength: 6 },
                       ].map(({ label, field, type, decimal, ...rest }) => (
                         <FormInput
@@ -1599,8 +1603,8 @@ const AssetDetail = () => {
                         label={t("asset:disposal_method")}
                         labelClass="!text-xs"
                         data={disposalMethodOpts}
-                        selected={disposalMethodOpts.find((o) => o.id === disp.method) || disposalMethodOpts[0]}
-                        setSelected={(opt) => setDisp((p) => ({ ...p, method: opt?.id ?? disposalMethodOpts[0].id }))}
+                        selected={disposalMethodOpts.find((o) => o.id === disp.method) || {}}
+                        setSelected={(opt) => setDisp((p) => ({ ...p, method: opt?.id ?? "" }))}
                         hideClear
                         classes="!h-9 !rounded-lg"
                       />
@@ -1650,9 +1654,9 @@ const AssetDetail = () => {
                       {[
                         { label: t("asset:disposal_date"),   value: fmtDate(asset.disposal.date) },
                         { label: t("asset:disposal_method"), value: disposalMethodOpts.find((o) => o.id === asset.disposal.method)?.title || asset.disposal.method },
-                        { label: t("asset:sale_price"),       value: fmt(asset.disposal.salePrice, asset.currency) },
+                        { label: t("asset:sale_price", { currency: tenantCurrency() }),       value: fmt(asset.disposal.salePrice) },
                         ...((asset.disposal.taxAmount || 0) > 0
-                          ? [{ label: t("asset:sale_vat"), value: `${fmt(asset.disposal.taxAmount, asset.currency)} (${asset.disposal.taxPercent}%)` }]
+                          ? [{ label: t("asset:sale_vat"), value: `${fmt(asset.disposal.taxAmount)} (${asset.disposal.taxPercent}%)` }]
                           : []),
                       ].map((f) => (
                         <div key={f.label} className="p-4 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10">
@@ -1669,16 +1673,16 @@ const AssetDetail = () => {
                       <div className="p-5 rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/5 space-y-4">
                         <h4 className="font-semibold text-slate-700 dark:text-white">{t("asset:credit_sale")}</h4>
                         <div className="grid grid-cols-3 gap-3 text-sm">
-                          <div><p className="text-xs text-slate-500">{t("asset:receivable_total")}</p><p className="font-semibold">{fmt(asset.disposal.receivable, asset.currency)}</p></div>
-                          <div><p className="text-xs text-slate-500">{t("asset:received")}</p><p className="font-semibold">{fmt(asset.disposal.receivedAmount, asset.currency)}</p></div>
-                          <div><p className="text-xs text-slate-500">{t("asset:balance_due")}</p><p className="font-semibold text-amber-700">{fmt(asset.disposal.balanceDue, asset.currency)}</p></div>
+                          <div><p className="text-xs text-slate-500">{t("asset:receivable_total")}</p><p className="font-semibold">{fmt(asset.disposal.receivable)}</p></div>
+                          <div><p className="text-xs text-slate-500">{t("asset:received")}</p><p className="font-semibold">{fmt(asset.disposal.receivedAmount)}</p></div>
+                          <div><p className="text-xs text-slate-500">{t("asset:balance_due")}</p><p className="font-semibold text-amber-700">{fmt(asset.disposal.balanceDue)}</p></div>
                         </div>
                         {(asset.disposal.receipts || []).length > 0 && (
                           <ul className="text-sm divide-y divide-amber-100 dark:divide-white/10">
                             {asset.disposal.receipts.map((r) => (
                               <li key={r.id} className="py-1.5 flex justify-between">
                                 <span>{fmtDate(r.date)}{r.reference ? ` · ${r.reference}` : ""}</span>
-                                <span className="font-semibold">{fmt(r.amount, asset.currency)}</span>
+                                <span className="font-semibold">{fmt(r.amount)}</span>
                               </li>
                             ))}
                           </ul>
@@ -1687,7 +1691,7 @@ const AssetDetail = () => {
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                             <FormInput label={t("asset:receipt_date")} labelClass="!text-xs" type="date" max={todayStr}
                               value={receipt.date} onValueChange={(v) => setReceipt((p) => ({ ...p, date: v }))} inputClass="!h-9 !rounded-lg" />
-                            <FormInput label={t("asset:receipt_amount")} labelClass="!text-xs" type="number" decimal min={0} decimalPlaces={3} maxLength={10}
+                            <FormInput label={t("asset:receipt_amount")} labelClass="!text-xs" type="number" decimal min={0} decimalPlaces={2} maxLength={10}
                               value={receipt.amount} onValueChange={(v) => setReceipt((p) => ({ ...p, amount: v }))} inputClass="!h-9 !rounded-lg" />
                             <BankAccountSelect value={receiptBank} onChange={setReceiptBank} />
                             <Button type="button" title={t("asset:record_receipt")} onClick={handleDisposalReceipt} disabled={savingReceipt}
@@ -1708,7 +1712,7 @@ const AssetDetail = () => {
                               <table className="w-full text-sm">
                                 <thead>
                                   <tr className="bg-[var(--color-teal-500)]">
-                                    {[t("asset:account"), t("asset:debit"), t("asset:credit")].map((h) => (
+                                    {[t("asset:account"), t("asset:debit", { currency: tenantCurrency() }), t("asset:credit", { currency: tenantCurrency() })].map((h) => (
                                       <th key={h} className="px-4 py-3 text-start font-semibold text-white/90 text-xs">{h}</th>
                                     ))}
                                   </tr>

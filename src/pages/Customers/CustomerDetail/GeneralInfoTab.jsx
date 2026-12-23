@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { tv } from "global/translateValue";
 
 const STATUS_BADGE = {
   Active: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/30",
@@ -55,7 +56,7 @@ const GeneralInfoTab = ({ customer }) => {
               "bg-slate-100 text-slate-700 dark:bg-slate-500/20 dark:text-slate-300 ring-1 ring-inset ring-slate-200 dark:ring-slate-500/30"
             }`}
           >
-            {customer.status}
+            {tv(customer.status)}
           </span>
         ) : (
           <p className="font-semibold text-slate-900 dark:text-white mt-1">-</p>

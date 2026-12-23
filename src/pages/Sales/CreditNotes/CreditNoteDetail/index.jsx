@@ -18,6 +18,7 @@ const fmt = (n) => (parseFloat(n) || 0).toLocaleString("en-US", { minimumFractio
 
 import { noteStatusBadge as STATUS_BADGE, noteNextStatusMap } from "global/constant";
 import AuditMeta from "components/AuditMeta";
+import { tv } from "global/translateValue";
 
 // Mirrors the backend's VALID_NEXT_STATUS guard in credit-note-service.ts —
 // Applied/Voided are terminal (stock/journal effects already fired), so
@@ -34,7 +35,7 @@ const CreditNoteDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   useEffect(() => {
     return () => {
@@ -94,7 +95,7 @@ const CreditNoteDetail = () => {
           <div className="flex-1 min-w-[200px]">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold">{cn.cnNumber}</h1>
-              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[cn.status] || ""}`}>{cn.status}</span>
+              <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[cn.status] || ""}`}>{tv(cn.status)}</span>
             </div>
             <p className="text-mutedForeground text-sm mt-1">{cn.customerName} · {formatDisplayDate(cn.date, "—")}</p>
           </div>

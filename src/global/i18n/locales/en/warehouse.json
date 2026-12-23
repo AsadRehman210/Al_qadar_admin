@@ -119,5 +119,18 @@
   "stock_value": "Stock value",
   "stock_status_in": "In Stock",
   "stock_status_low": "Low Stock",
-  "stock_status_out": "Out of Stock"
+  "stock_status_out": "Out of Stock",
+  "save_error": "Something went wrong",
+  "loading": "Loading...",
+  "select_warehouses_required": "Select both warehouses",
+  "reference_min": "Reference must be at least 2 characters",
+  "date_required": "Date is required",
+  "date_not_future": "Date cannot be in the future",
+  "qty_required": "Each item quantity must be greater than 0",
+  "select_issue_type": "Please select an issue type.",
+  "error": "Something went wrong",
+  "actions": "Actions",
+  "view": "View",
+  "yes": "Yes",
+  "delete": "Delete"
 }

@@ -258,7 +258,7 @@ function Router() {
     // when reload setting pre selected theme and language
     const theme = localStorage.getItem("theme");
     const lng = localStorage.getItem("lng");
-    if (lng == "ar") {
+    if (lng === "ar" || lng === "ur") {
       document.body.dir = "rtl";
       i18n.changeLanguage(lng);
     }

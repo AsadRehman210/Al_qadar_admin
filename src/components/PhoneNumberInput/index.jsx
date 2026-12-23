@@ -7,6 +7,7 @@ import "react-phone-input-2/lib/style.css";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import "./index.css";
 import { t } from "i18next";
+import { t as i18nT } from "i18next";
 
 export default function PhoneNumberInput({
   country,
@@ -157,7 +158,7 @@ export default function PhoneNumberInput({
 
       {errorMessage && (
         <p className="text-red text-xs flex items-center gap-2 mt-1 font-medium">
-          <img src={Error} alt="Error" />
+          <img src={Error} alt={i18nT("ui_error")} />
           {errorMessage}
         </p>
       )}

@@ -9,7 +9,7 @@ const SKELETON_ROWS = 6;
 // found" requirement everywhere at once instead of touching each table.
 const TableState = ({ loading, data, colSpan, children }) => {
   const { t, i18n } = useTranslation();
-  const isArabic = i18n.language === "ar";
+  const isArabic = i18n.dir() === "rtl";
 
   if (loading) {
     return Array.from({ length: SKELETON_ROWS }).map((_, rowIdx) => (

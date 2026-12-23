@@ -19,6 +19,7 @@ import { applyExpense } from "store/slices/expenseSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { showUserData } from "store/slices/uniqueSlice";
+import { t as i18nT } from "i18next";
 
 const { add_expense, approve_expense } = alqadar_role_ids;
 
@@ -44,7 +45,7 @@ const AddExpense = ({ selfService = false }) => {
   const dispatch = useDispatch();
 
   const userData = useSelector(showUserData);
-  const tenantCurrency = userData?.currency || "SAR";
+  const tenantCurrency = userData?.currency || tenantCurrency;
 
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [selExpenseType, setSelExpenseType] = useState(EXPENSE_TYPE_OPTIONS[0]);
@@ -122,7 +123,7 @@ const AddExpense = ({ selfService = false }) => {
 
   if (!selfService && !checkRoleAuth(add_expense)) return null;
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -182,7 +183,7 @@ const AddExpense = ({ selfService = false }) => {
               pattern={/[a-zA-Z0-9\s.'-]/}
               minLength={2}
               maxLength={100}
-              placeholder="Project Alpha"
+              placeholder={i18nT("ui_project_alpha")}
             />
             <SelectDropdown
               label={t("expenses:expense_type")}

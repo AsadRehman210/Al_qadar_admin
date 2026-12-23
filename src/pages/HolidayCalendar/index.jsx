@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { tv } from "global/translateValue";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import dayjs from "dayjs";
@@ -40,7 +41,7 @@ const HolidayCalendar = () => {
   const dispatch = useDispatch();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [selType, setSelType] = useState(holidayTypeOptions[0]);
+  const [selType, setSelType] = useState(null);
   const [recurring, setRecurring] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-holiday-calendar", {
@@ -95,7 +96,7 @@ const HolidayCalendar = () => {
     setEditingId(null);
     reset({ name: "", date: "" });
     setRecurring(false);
-    setSelType(holidayTypeOptions[0]);
+    setSelType(null);
   };
 
   const openAddForm = () => {
@@ -106,7 +107,7 @@ const HolidayCalendar = () => {
     setEditingId(null);
     reset({ name: "", date: "" });
     setRecurring(false);
-    setSelType(holidayTypeOptions[0]);
+    setSelType(null);
     setShowForm(true);
   };
 
@@ -271,7 +272,7 @@ const HolidayCalendar = () => {
                       </p>
                     </div>
                     <AuditLine record={h} className="" />
-                    <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${HOLIDAY_TYPE_BADGE[h.type]}`}>{typeLabel(h.type)}</span>
+                    <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${HOLIDAY_TYPE_BADGE[h.type]}`}>{tv(typeLabel(h.type))}</span>
                     {past && (
                       <span className="whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-white/50">
                         {t("hrhub:past_holiday")}

@@ -42,8 +42,8 @@ const AddAssetCategory = () => {
     [categories, id],
   );
 
-  const [selStatus, setSelStatus] = useState(assetActiveInactiveOptions[0]);
-  const [selDeprMethod, setSelDeprMethod] = useState(assetDepreciationMethodOptions[0]);
+  const [selStatus, setSelStatus] = useState(null);
+  const [selDeprMethod, setSelDeprMethod] = useState(null);
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
     mode: "onChange",
@@ -91,14 +91,16 @@ const AddAssetCategory = () => {
       toast.error(t("asset:name_required"));
       return;
     }
+    if (!selStatus?.id) { toast.error(t("asset:select_status")); return; }
+    if (!selDeprMethod?.id) { toast.error(t("asset:select_depr_method")); return; }
     setSubmitting(true);
     try {
       const payload = {
         code: data.code,
         name: data.name,
         description: data.description || undefined,
-        status: selStatus?.id || "Active",
-        defaultDepreciationMethod: selDeprMethod?.id || "straight_line",
+        status: selStatus.id,
+        defaultDepreciationMethod: selDeprMethod.id,
         defaultUsefulLifeYears:
           data.defaultUsefulLifeYears === "" ? 5 : parseInt(data.defaultUsefulLifeYears, 10),
       };
@@ -119,7 +121,7 @@ const AddAssetCategory = () => {
   if (id && !checkRoleAuth(edit_asset_category)) return null;
   if (!id && !checkRoleAuth(add_asset_category)) return null;
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const categoryPending = !!id && categoryLoading && !existing;
 

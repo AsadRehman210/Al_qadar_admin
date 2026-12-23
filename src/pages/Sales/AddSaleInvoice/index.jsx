@@ -171,7 +171,7 @@ const AddSaleInvoice = () => {
         // Asked before anything is saved, so cancelling the prompt changes nothing.
         let cancelReason;
         if (data.deliveryStatus === "Cancelled" && current?.deliveryStatus !== "Cancelled") {
-          cancelReason = askReason(t, t("sales:cancel_reason_prompt"));
+          cancelReason = await askReason(t, t("sales:cancel_reason_prompt"));
           if (!cancelReason) return;
         }
         await dispatch(updateSaleInvoice({ id, data: payload })).unwrap();
@@ -215,7 +215,7 @@ const AddSaleInvoice = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">

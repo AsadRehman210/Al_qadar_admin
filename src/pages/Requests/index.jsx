@@ -28,6 +28,7 @@ import {
   showLastUpdated,
 } from "store/slices/requestSlice";
 import ResetFiltersButton from "components/ResetFiltersButton";
+import { tv } from "global/translateValue";
 
 const { add_employee_request, view_employee_request, approve_employee_request } = alqadar_role_ids;
 
@@ -246,7 +247,7 @@ const Requests = () => {
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/70">{r.summary}</td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/70">{r.managerName}</td>
                       <td className="px-4 py-4 align-middle">
-                        <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[r.status]}`}>{r.status}</span>
+                        <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${APPROVAL_STATUS_BADGE[r.status]}`}>{tv(r.status)}</span>
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(r, "created") || ""}>
                         {labelOf(r, "created") || "—"}

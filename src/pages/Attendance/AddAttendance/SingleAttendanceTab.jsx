@@ -3,6 +3,7 @@ import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import SelectDropdown from "components/SelectDropdown";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
+import { t as i18nT } from "i18next";
 
 const SingleAttendanceTab = ({
   register,
@@ -84,7 +85,9 @@ const SingleAttendanceTab = ({
           {t("attendance:overtime_hours")}
         </label>
         <div className="h-[46px] rounded-lg border border-slate-200 dark:border-white/20 bg-slate-50 dark:bg-white/5 flex items-center px-4 text-slate-600 dark:text-white/80">
-          {overtimeHours} hrs
+          {/* The server works overtime out from this employee's own schedule for that day (and policy), so a figure here
+              would only be a guess that can disagree with what is saved. */}
+          <span className="text-sm text-slate-500">{i18nT("ui_calculated_automatically_from_the_employee_s_schedule_when_s")}</span>
         </div>
       </div>
         </>

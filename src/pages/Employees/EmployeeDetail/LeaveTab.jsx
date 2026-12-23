@@ -17,6 +17,7 @@ import { fetchLeaveTypes, showLeaveTypes } from "store/slices/leaveTypeSlice";
 import { leaveStatusBadge } from "global/constant";
 import { SkeletonCards, SkeletonTable } from "components/Skeleton";
 import { formatCalendarDate } from "global/helper";
+import { tv } from "global/translateValue";
 
 const LeaveTab = ({ data }) => {
   const { t } = useTranslation();
@@ -156,7 +157,7 @@ const LeaveTab = ({ data }) => {
                           leaveStatusBadge[l.status] || "bg-slate-100 text-slate-700"
                       }`}
                       >
-                        {l.status}
+                        {tv(l.status)}
                       </span>
                     </td>
                     <td className="py-2.5 px-4">

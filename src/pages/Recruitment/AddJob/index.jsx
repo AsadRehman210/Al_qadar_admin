@@ -25,7 +25,7 @@ const { add_recruitment, edit_recruitment } = alqadar_role_ids;
 
 const AddJob = () => {
   const { t, i18n } = useTranslation();
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
@@ -34,7 +34,7 @@ const AddJob = () => {
   const existing = useSelector(showCurrentJob);
   const loading = useSelector(showCurrentJobLoading);
   const userData = useSelector(showUserData);
-  const tenantCurrency = userData?.currency || "SAR";
+  const tenantCurrency = userData?.currency || tenantCurrency;
   const [submitting, setSubmitting] = useState(false);
   // Paginated + server-searched department picker.
   const deptLoader = useMemo(() => loadDepartments({ status: "Active" }), []);

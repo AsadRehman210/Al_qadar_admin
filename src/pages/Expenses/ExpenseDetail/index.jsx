@@ -113,7 +113,7 @@ const ExpenseDetail = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const isPendingManager = expense.approvalStatus === EXPENSE_STATUS.PENDING_MANAGER;
   const isPendingHr = expense.approvalStatus === EXPENSE_STATUS.PENDING_HR;
 

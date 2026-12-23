@@ -8,6 +8,7 @@ import { requestTypeById } from "../../Requests/requestsCatalog";
 import { fetchRequestsByEmployee, showRequestsByEmployee, showRequestsByEmployeeLoading, clearRequestsByEmployee } from "store/slices/requestSlice";
 import { APPROVAL_STATUS_BADGE } from "global/approvalEngine";
 import { SkeletonTable } from "components/Skeleton";
+import { tv } from "global/translateValue";
 
 const RequestsTab = ({ data }) => {
   const { t } = useTranslation();
@@ -88,7 +89,7 @@ const RequestsTab = ({ data }) => {
                           APPROVAL_STATUS_BADGE[r.status] || "bg-slate-100 text-slate-700"
                       }`}
                       >
-                        {r.status}
+                        {tv(r.status)}
                       </span>
                     </td>
                     <td className="py-2.5 px-4">

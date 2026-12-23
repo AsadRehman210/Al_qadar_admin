@@ -588,7 +588,7 @@ function OtherCostRow({ index, register, errors, getValues, showLabels, canRemov
           placeholder="0"
           min={0}
           decimal
-          decimalPlaces={6}
+          decimalPlaces={2}
           maxLength={16}
           validate={(v) => {
             const hasL = String(getValues(`otherCostLines.${index}.label`) ?? "").trim() !== "";

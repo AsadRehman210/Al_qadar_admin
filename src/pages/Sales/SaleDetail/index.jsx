@@ -29,6 +29,10 @@ import PaymentHistoryTab from "./PaymentHistoryTab";
 import ReturnsTab from "./ReturnsTab";
 import NotesTab from "./NotesTab";
 import DownloadInvoiceTab from "./DownloadInvoiceTab";
+import Can from "components/Can";
+import { t as i18nT } from "i18next";
+import { tenantCurrency } from "global/currency";
+import { tv } from "global/translateValue";
 
 const TAB_CLASS =
   "min-w-[140px] whitespace-nowrap cursor-pointer py-3 px-5 rounded-lg h-11 flex justify-center items-center font-medium text-sm text-slate-500 dark:text-white/70 transition-all outline-none data-[selected]:bg-[var(--color-teal-500)] data-[selected]:text-white data-[selected]:font-semibold hover:text-teal-700 hover:bg-teal-500/10 dark:hover:text-white dark:hover:bg-teal-500/20";
@@ -81,7 +85,7 @@ const SaleDetail = () => {
     );
   }
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const panelClass =
     "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60";
 
@@ -113,14 +117,14 @@ const SaleDetail = () => {
                   salePaymentStatusBadge[invoice.paymentStatus] || salePaymentStatusBadge.Pending
                 }`}
               >
-                {invoice.paymentStatus}
+                {tv(invoice.paymentStatus)}
               </span>
               <span
                 className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
                   saleDeliveryStatusBadge[invoice.deliveryStatus] || saleDeliveryStatusBadge.Pending
                 }`}
               >
-                {invoice.deliveryStatus || "Pending"}
+                {tv(invoice.deliveryStatus) || i18nT("ui_pending")}
               </span>
               {invoice.convertedFromQuotationId && (
                 <Link
@@ -152,16 +156,17 @@ const SaleDetail = () => {
                     : "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/25"
                 }`}
               >
-                {t("sales:balance_due")}: {formatAmount(invoice.balanceDue)} {invoice.currency || "SAR"}
+                {t("sales:balance_due")}: {formatAmount(invoice.balanceDue)} {invoice.currency || tenantCurrency()}
               </span>
               {(Number(invoice.refundDue) || 0) > 0 && (
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 ring-1 ring-inset ring-amber-200 dark:ring-amber-500/25">
-                  {t("sales:refund_due", { defaultValue: "Refund due" })}: {formatAmount(invoice.refundDue)} {invoice.currency || "SAR"}
+                  {t("sales:refund_due", { defaultValue: "Refund due" })}: {formatAmount(invoice.refundDue)} {invoice.currency || tenantCurrency()}
                 </span>
               )}
             </div>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
+            {invoice.deliveryStatus === "Delivered" && (
             <Button
               type="button"
               title={t("sales:create_credit_note")}
@@ -170,6 +175,7 @@ const SaleDetail = () => {
               iconClass="!text-base"
               onClick={() => navigate(`/credit-notes/add?invoiceId=${invoice.id}`)}
             />
+            )}
             <Button
               type="button"
               title={t("sales:download_invoice")}
@@ -190,14 +196,16 @@ const SaleDetail = () => {
                 {t("sales:update_delivery_status")}
               </button>
             )}
-            <Button
-              title={t("edit")}
-              icon={FaRegEdit}
-              className="!w-auto !rounded-md !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-slate-50 dark:hover:!bg-white/20"
-              iconClass="!text-lg"
-              onClick={() => navigate(`/sales/edit/${invoice.id}`)}
-              btn="primary"
-            />
+            <Can perm="edit_sales_invoice">
+              <Button
+                title={t("edit")}
+                icon={FaRegEdit}
+                className="!w-auto !rounded-md !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !text-white dark:!text-white dark:!bg-white/10 hover:!bg-slate-50 dark:hover:!bg-white/20"
+                iconClass="!text-lg"
+                onClick={() => navigate(`/sales/edit/${invoice.id}`)}
+                btn="primary"
+              />
+            </Can>
           </div>
         </div>
 
@@ -220,7 +228,7 @@ const SaleDetail = () => {
                 onClick={async () => {
                   let reason;
                   if (selNewStatus.id === "Cancelled") {
-                    reason = askReason(t, t("sales:cancel_reason_prompt"));
+                    reason = await askReason(t, t("sales:cancel_reason_prompt"));
                     if (!reason) return;
                   }
                   try {

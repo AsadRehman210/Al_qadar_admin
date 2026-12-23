@@ -4,7 +4,6 @@ import { IoEyeOutline } from "react-icons/io5";
 import { MdError } from "react-icons/md";
 import { useTranslation } from "react-i18next";
 import { formatCnic } from "global/helper";
-import DOMPurify from "dompurify";
 import IBAN from "iban";
 import { ibanLengths } from "global/constant";
 import DateField from "components/DateField";
@@ -78,7 +77,7 @@ export default function FormInput({
   wrapperClass,
 }) {
   const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const [inType, setInType] = useState(type);
   const [iban, setIban] = useState("");
   const [ibanError, setIbanError] = useState("");
@@ -190,12 +189,16 @@ export default function FormInput({
 
   // handle input valdations on change
   const handleInput = (e) => {
-    let value = e.target.value.trimStart().replace(/\s\s+/g, " ");
-    if (e.type === "blur") value = value.trim();
-    value = DOMPurify.sanitize(value, {
-      ALLOWED_TAGS: [], // Remove all tags
-      ALLOWED_ATTR: [], // Remove all attributes
-    });
+    // A password is kept exactly as typed (spaces, &, <, > are all part of
+    // it). Other text loses HTML tags but is never entity-encoded: React
+    // already escapes on screen, and encoding would store "A &amp; B".
+    const isPassword = isPasswordField(name);
+    let value = e.target.value;
+    if (!isPassword) {
+      value = value.trimStart().replace(/\s\s+/g, " ");
+      if (e.type === "blur") value = value.trim();
+      value = value.replace(/<\/?[a-z!][^>]*>/gi, "");
+    }
 
     // Convert email to lowercase
     if (name === "email") {

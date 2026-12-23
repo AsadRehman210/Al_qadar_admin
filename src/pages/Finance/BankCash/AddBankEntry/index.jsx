@@ -45,7 +45,7 @@ const AddBankEntry = () => {
     return () => { cancelled = true; };
   }, [accountId]);
 
-  const [selType, setSelType] = useState(bankTxTypeOptions[0]);
+  const [selType, setSelType] = useState(null);
 
   const isTransfer = selType?.id === "transfer";
   // Transfer target: any other active bank/cash account of this tenant.
@@ -76,6 +76,10 @@ const AddBankEntry = () => {
   }, [navigate, t, accountId]);
 
   const onSubmit = async (data) => {
+    if (!selType?.id) {
+      toast.error(t("finance:err_select_entry_type", "Please select an entry type."));
+      return;
+    }
     if (isTransfer && !selTarget?.id) {
       toast.error(t("finance:err_select_contra"));
       return;
@@ -120,7 +124,7 @@ const AddBankEntry = () => {
 
   if (!checkRoleAuth(add_finance_bank)) return null;
 
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -151,7 +155,7 @@ const AddBankEntry = () => {
             <SelectDropdown
               label={t("finance:tx_type")}
               data={bankTxTypeOptions}
-              selected={selType}
+              selected={selType || {}}
               setSelected={setSelType}
               hideClear
               classes="!h-[46px] !rounded-lg"
@@ -171,7 +175,7 @@ const AddBankEntry = () => {
                 classes="!h-[46px] !rounded-lg"
               />
             ) : (
-              <p className="self-end pb-3 text-sm text-mutedForeground">{t(`finance:txhint_${selType?.id}`)}</p>
+              selType?.id ? <p className="self-end pb-3 text-sm text-mutedForeground">{t(`finance:txhint_${selType.id}`)}</p> : null
             )}
             <div className="md:col-span-2">
               <FormInput label={t("description")} name="description" maxLength={500} register={register} errors={errors} required={!isTransfer} />

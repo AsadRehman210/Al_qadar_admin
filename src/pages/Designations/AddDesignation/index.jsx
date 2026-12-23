@@ -23,6 +23,7 @@ import {
   clearCurrentDesignation,
 } from "store/slices/designationSlice";
 import { showUserData } from "store/slices/uniqueSlice";
+import { t as i18nT } from "i18next";
 
 
 
@@ -33,12 +34,12 @@ const AddDesignation = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
 
   const existing = useSelector(showCurrentDesignation);
   const loading = useSelector(showCurrentDesignationLoading);
   const userData = useSelector(showUserData);
-  const tenantCurrency = userData?.currency || "SAR";
+  const tenantCurrency = userData?.currency || tenantCurrency;
   // Paginated + server-searched department picker.
   const deptLoader = useMemo(() => loadDepartments({ status: "Active" }), []);
 
@@ -47,8 +48,8 @@ const AddDesignation = () => {
     return () => dispatch(clearCurrentDesignation());
   }, [id, dispatch]);
 
-  const [selLevel, setSelLevel] = useState(designationLevelOptions[4]);
-  const [selGrade, setSelGrade] = useState(designationGradeOptions[3]);
+  const [selLevel, setSelLevel] = useState(null);
+  const [selGrade, setSelGrade] = useState(null);
   const [selStatus, setSelStatus] = useState(STATUS_OPTS[0]);
   const [selDept, setSelDept] = useState(null);
 
@@ -106,6 +107,10 @@ const AddDesignation = () => {
     if (data.minSalary !== "" && data.maxSalary !== ""
       && Number(data.maxSalary) < Number(data.minSalary)) {
       toast.error(t("designation:max_gte_min", "Max salary must be greater than or equal to min salary"));
+      return;
+    }
+    if (!selLevel?.id || !selGrade?.id) {
+      toast.error(t("designation:level_grade_required", "Please select a level and a grade."));
       return;
     }
     const payload = {
@@ -188,7 +193,7 @@ const AddDesignation = () => {
               register={register}
               errors={errors}
               required
-              placeholder="e.g. Finance Manager"
+              placeholder={i18nT("ui_e_g_finance_manager")}
               pattern={/[a-zA-Z0-9\s.'-]/}
               minLength={2}
               maxLength={100}
@@ -198,7 +203,7 @@ const AddDesignation = () => {
               name="shortName"
               register={register}
               errors={errors}
-              placeholder="e.g. FM"
+              placeholder={i18nT("ui_e_g_fm")}
               pattern={/[A-Za-z0-9\-_]/}
               minLength={2}
               maxLength={20}

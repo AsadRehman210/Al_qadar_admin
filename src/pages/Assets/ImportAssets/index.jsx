@@ -23,11 +23,18 @@ const TEMPLATE_COLUMNS = [
   { label: "currentValue", key: "currentValue" },
 ];
 
+// A real Excel date cell arrives as a day number; text is passed through.
+const sheetDate = (value) => {
+  if (typeof value !== "number") return String(value || "").trim();
+  const d = XLSX.SSF.parse_date_code(value);
+  return d ? `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}` : String(value);
+};
+
 const ImportAssets = () => {
   const { t, i18n } = useTranslation();
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
 
   const categories = useSelector(showAssetCategories);
 
@@ -72,7 +79,7 @@ const ImportAssets = () => {
             categoryCode: r.categoryCode || "",
             serialNumber: r.serialNumber || "",
             location: r.location || "",
-            purchaseDate: r.purchaseDate || "",
+            purchaseDate: sheetDate(r.purchaseDate),
             purchaseCost: parseFloat(r.purchaseCost) || 0,
             currentValue: parseFloat(r.currentValue) || parseFloat(r.purchaseCost) || 0,
             valid: errors.length === 0,
@@ -98,7 +105,7 @@ const ImportAssets = () => {
     if (!validRows.length) return;
     setImporting(true);
     let successCount = 0;
-    let failCount = 0;
+    const failures = [];
     for (const r of validRows) {
       try {
         await dispatch(createAsset({
@@ -112,13 +119,15 @@ const ImportAssets = () => {
           currentValue: r.currentValue > 0 ? r.currentValue : r.purchaseCost || undefined,
         })).unwrap();
         successCount += 1;
-      } catch {
-        failCount += 1;
+      } catch (message) {
+        failures.push(`${r.name}: ${message || t("asset:save_failed")}`);
       }
     }
     setImporting(false);
     if (successCount) toast.success(t("asset:import_success", { count: successCount }));
-    if (failCount) toast.error(t("asset:import_partial_failure", { count: failCount }));
+    if (failures.length) {
+      toast.error(`${t("asset:import_partial_failure", { count: failures.length })} ${failures.slice(0, 3).join(" | ")}`, { autoClose: 10000 });
+    }
     if (successCount) navigate("/assets");
   };
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PaginatedSelectBox from "components/PaginatedSelectBox";
 import Error from "images/icons/error.png";
+import { t as i18nT } from "i18next";
 
 /**
  * SelectDropdown-compatible wrapper around PaginatedSelectBox for dropdowns
@@ -149,7 +150,7 @@ export default function ApiSelectDropdown({
 
       {errorMessage && (
         <p className="text-red text-xs flex items-center gap-2 mt-1 font-medium">
-          <img src={Error} alt="Error" />
+          <img src={Error} alt={i18nT("ui_error")} />
           {errorMessage}
         </p>
       )}

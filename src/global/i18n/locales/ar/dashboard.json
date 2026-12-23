@@ -175,5 +175,19 @@
   "inventory_section": "المخزون والمبيعات",
   "other_label": "أخرى",
   "half_day": "نصف يوم",
-  "incl_half_day": "منها {{count}} نصف يوم"
+  "incl_half_day": "منها {{count}} نصف يوم",
+  "col_employee": "الموظف",
+  "col_code": "الرمز",
+  "col_department": "القسم",
+  "col_status": "الحالة",
+  "col_product": "المنتج",
+  "col_category": "الفئة",
+  "col_type": "النوع",
+  "col_sku": "رمز الصنف",
+  "col_warehouse": "المستودع",
+  "col_expiry": "تاريخ الانتهاء",
+  "col_qty": "الكمية",
+  "col_qty_sold": "الكمية المباعة",
+  "col_revenue": "الإيرادات",
+  "col_profit": "الربح"
 }

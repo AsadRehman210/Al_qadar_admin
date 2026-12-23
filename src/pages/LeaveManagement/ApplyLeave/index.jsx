@@ -53,12 +53,10 @@ const ApplyLeave = () => {
   const [defaultType, setDefaultType] = useState(null);
   useEffect(() => {
     let alive = true;
-    fetchFirstOption(leaveTypeLoader).then((first) => {
-      if (!alive || !first) return;
-      setDefaultType(first);
-      const fits = (x) => !empGender || !x?.applicableGender || x.applicableGender === "all" || x.applicableGender === empGender;
-      setSelType((cur) => (cur && fits(cur) ? cur : first));
-    });
+    // No leave type is pre-selected: the user must choose one. Only drop an
+    // existing choice that does not suit the (newly picked) employee's gender.
+    const fits = (x) => !empGender || !x?.applicableGender || x.applicableGender === "all" || x.applicableGender === empGender;
+    setSelType((cur) => (cur && fits(cur) ? cur : null));
     return () => {
       alive = false;
     };
@@ -109,7 +107,10 @@ const ApplyLeave = () => {
   }, [managerId]);
 
   const onSubmit = async (data) => {
-    if (!selectedEmployee?.id || !selType?.id) return;
+    if (!selectedEmployee?.id || !selType?.id) {
+      toast.error(!selectedEmployee?.id ? "Please select an employee." : "Please select a leave type.");
+      return;
+    }
 
     if (calendarDays <= 0 || data.toDate < data.fromDate) {
       toast.error(t("leave:err_invalid_dates"));
@@ -143,7 +144,7 @@ const ApplyLeave = () => {
           <Button
             type="button"
             onClick={() => navigate("/leave-management")}
-            icon={i18n.language === "ar" ? FiArrowRight : FiArrowLeft}
+            icon={i18n.dir() === "rtl" ? FiArrowRight : FiArrowLeft}
             className="!h-11 !w-11 !min-w-11 !p-0 !rounded-md shrink-0 bg-white border border-slate-200 hover:bg-slate-50 dark:bg-white/10 dark:border-white/20"
             iconClass="!text-lg"
           />
@@ -212,7 +213,7 @@ const ApplyLeave = () => {
               loadOptions={leaveTypeLoader}
               reloadKey={empGender}
               selected={selType || {}}
-              setSelected={(v) => setSelType(v?.id ? v : defaultType)}
+              setSelected={(v) => setSelType(v?.id ? v : null)}
               name="leaveTypeId"
               register={register} errors={errors}
               setValue={setValue}

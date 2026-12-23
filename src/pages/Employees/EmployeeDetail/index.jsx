@@ -47,7 +47,7 @@ export default function EmployeeDetail() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
-  const isRTL = String(i18n.language || "").toLowerCase().startsWith("ar");
+  const isRTL = i18n.dir() === "rtl";
 
   const currentEmployee = useSelector(showCurrentEmployee);
   const currentLoading = useSelector(showCurrentEmployeeLoading);

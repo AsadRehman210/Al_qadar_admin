@@ -100,7 +100,7 @@ const AddAttendancePolicy = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { id } = useParams();
-  const isRTL = i18n.language === "ar";
+  const isRTL = i18n.dir() === "rtl";
   const isEditing = Boolean(id);
 
   const existing = useSelector(showCurrentAttendancePolicy);

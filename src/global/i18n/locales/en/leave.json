@@ -124,5 +124,7 @@
   "carried_forward": "carried fwd",
   "encashable_hint": "Unused days of this (paid) leave are paid out in the final settlement when the employee leaves.",
   "encashable": "Encashable on exit",
-  "step_skipped": "Skipped"
+  "step_skipped": "Skipped",
+  "carry_forward_exceeds": "Carry forward cannot exceed Days / Year",
+  "all_statuses": "All Statuses"
 }

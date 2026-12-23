@@ -13,6 +13,7 @@ import { tableRows } from "global/constant";
 import { fetchSupplierInvoices, showSupplierInvoices, showSupplierInvoicesTotal, showSupplierTabLoading } from "store/slices/supplierSlice";
 import { DateRangePicker } from "components/DateRangePicker";
 import TableState from "components/TableState";
+import { tenantCurrency } from "global/currency";
 
 const toIsoDate = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10) : undefined);
 
@@ -142,13 +143,13 @@ const SupplyInvoicesTab = ({ supplier }) => {
                       {formatDisplayDate(inv.date, "-")}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                      {formatAmount(inv.total)} {supplier.currency || "SAR"}
+                      {formatAmount(inv.total)} {supplier.currency || tenantCurrency()}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                      {returned ? `${formatAmount(returned)} ${supplier.currency || "SAR"}` : "—"}
+                      {returned ? `${formatAmount(returned)} ${supplier.currency || tenantCurrency()}` : "—"}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-white/90">
-                      {formatAmount(net)} {supplier.currency || "SAR"}
+                      {formatAmount(net)} {supplier.currency || tenantCurrency()}
                     </td>
                     <td className="px-4 py-3">
                       <span

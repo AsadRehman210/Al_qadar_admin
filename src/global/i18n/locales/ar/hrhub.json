@@ -86,5 +86,6 @@
   "search_announcements": "البحث في الإعلانات",
   "hr_department": "قسم الموارد البشرية",
   "holiday_type_required": "نوع العطلة مطلوب",
-  "search_holidays": "البحث في العطلات"
+  "search_holidays": "البحث في العطلات",
+  "task_save_failed": "تعذر حفظ المهمة."
 }
