@@ -1273,6 +1273,7 @@
   "set_no_new_alerts": "No new alerts right now.",
   "set_email": "Email",
   "set_daily_email": "Send a daily email with new alerts",
+  "set_email_language": "Email Language",
   "set_alert_email": "Alert Email",
   "set_alerts": "Alerts",
   "set_alerts_hint": "Checked every day at 06:00 (Riyadh). Each alert shows in the bell at the top of the portal.",

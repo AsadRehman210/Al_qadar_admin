@@ -2,17 +2,28 @@ import { useCallback, useEffect, useState } from "react";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
 import { useNavigate } from "react-router-dom";
 import { FiBell, FiCheck, FiChevronDown, FiChevronUp } from "react-icons/fi";
-import moment from "moment";
 import { erpGet, erpPut } from "api/erpClient";
 import { erpUrls } from "global/config";
 import { t as i18nT } from "i18next";
+import { useTranslation } from "react-i18next";
 
 // Header bell for the daily tenant alerts (Settings → Notifications). Polls
 // every 5 minutes; Settings' "Check alerts now" fires `erp-notifications-refresh`.
 const POLL_MS = 5 * 60 * 1000;
 
+// "3 minutes ago" in the portal's language, with the same digits as the rest of it.
+const UNITS = [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60], ["second", 1]];
+const timeAgo = (date, language) => {
+  const seconds = (new Date(date).getTime() - Date.now()) / 1000;
+  if (Number.isNaN(seconds)) return "";
+  const [unit, size] = UNITS.find(([, s]) => Math.abs(seconds) >= s) || UNITS[UNITS.length - 1];
+  return new Intl.RelativeTimeFormat(`${language}-u-nu-latn`, { numeric: "auto" }).format(Math.round(seconds / size), unit);
+};
+
 const NotificationBell = () => {
   const navigate = useNavigate();
+  // The server writes each alert in the portal's language, so a switch refetches.
+  const { language } = useTranslation().i18n;
   const [data, setData] = useState({ rows: [], unread: 0, total: 0 });
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState(null);
@@ -25,7 +36,7 @@ const NotificationBell = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     load();
@@ -103,7 +114,7 @@ const NotificationBell = () => {
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-slate-900 dark:text-white">{n.title}</p>
                           <p className="text-xs text-slate-600 dark:text-white/60 mt-0.5">{n.message}</p>
-                          <p className="text-[11px] text-slate-400 mt-1">{moment(n.createdAt).fromNow()}</p>
+                          <p className="text-[11px] text-slate-400 mt-1">{timeAgo(n.createdAt, language)}</p>
                         </div>
                       </div>
                     </button>

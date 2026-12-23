@@ -316,6 +316,8 @@ const TaxTab = ({ canEdit }) => {
 // Real data: GET/PUT /tenant-settings. A daily job (06:00 Riyadh) turns every
 // enabled alert into a notification in the header bell, and — when email
 // alerts are on — one digest email to the alert email.
+// Each language is named in itself, whatever the portal is showing.
+const EMAIL_LANGUAGES = [["en", "English"], ["ur", "اردو"], ["ar", "العربية"]];
 const ALERT_TOGGLES = [
   ["lowStockAlert", "Low stock (items at or below their low-stock level)", "set_alert_low_stock"],
   ["paymentDueAlert", "Payments due (customer invoices & vendor bills overdue or due in 3 days)", "set_alert_payment_due"],
@@ -398,6 +400,12 @@ const NotificationsTab = ({ canEdit }) => {
           inputClass={formInputCls}
           labelClass={labelCls}
         />
+        <div className="mt-4 max-w-sm">
+          <label htmlFor="emailLanguage" className={labelCls}>{t("set_email_language", "Email Language")}</label>
+          <select id="emailLanguage" value={form.emailLanguage || "en"} onChange={(e) => set("emailLanguage", e.target.value)} className={inputCls} disabled={!canEdit}>
+            {EMAIL_LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </div>
       </div>
       <div className="bg-white dark:bg-white/10 rounded-2xl border border-slate-200 dark:border-white/20 p-6">
         <h3 className={sectionHead}>{t("set_alerts", "Alerts")}</h3>
