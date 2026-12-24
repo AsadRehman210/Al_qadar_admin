@@ -1221,7 +1221,8 @@ export const leaveApprovalStepStatus = (s) => ({
 /** Signed amount string (leading "-" for negatives). */
 export const formatSignedAmount = (value, fractionDigits = 2) => {
   const v = parseFloat(value) || 0;
-  return `${v >= 0 ? "" : "-"}${Math.abs(v).toLocaleString(undefined, {
+  // The left-to-right mark keeps the minus in front of the number in Urdu and Arabic.
+  return `${v >= 0 ? "" : "\u200E-"}${Math.abs(v).toLocaleString(undefined, {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   })}`;
