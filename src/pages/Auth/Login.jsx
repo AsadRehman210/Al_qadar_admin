@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet";
 import Button from "components/Button";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   showStatus,
@@ -17,9 +17,12 @@ import FormInput from "components/FormInput";
 import { LogoFull } from "assets";
 import ImageWithFallback from "components/ImageWithFallback";
 import "./Login.css";
+import LoginFlow from "./LoginFlow";
+import loginTracks from "./loginTracks";
 
 const Login = () => {
   const { t } = useTranslation();
+  const tracks = useMemo(() => loginTracks(t), [t]);
   const [loginError, setLoginError] = useState("");
   const status = useSelector(showStatus);
   const dispatch = useDispatch();
@@ -139,15 +142,9 @@ const Login = () => {
           </div>
 
           <div className="login-welcome">
-            <h1>{t("auth_welcome", { defaultValue: "Welcome back" })}</h1>
-            <p>
-              {t("auth_welcome_text", { defaultValue: "Manage your workforce, attendance, payroll and more from one place." })}
-            </p>
-            <ul className="login-features">
-              <li>{t("auth_feature_employees", { defaultValue: "Employee management" })}</li>
-              <li>{t("auth_feature_leave", { defaultValue: "Leave & attendance" })}</li>
-              <li>{t("auth_feature_payroll", { defaultValue: "Payroll & reports" })}</li>
-            </ul>
+            <h1>{t("lf_heading")}</h1>
+            <p>{t("lf_intro")}</p>
+            <LoginFlow tracks={tracks} />
           </div>
         </div>
       </div>

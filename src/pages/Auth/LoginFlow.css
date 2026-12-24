@@ -1,0 +1,271 @@
+/* Animated flow panel on the sign-in page. Colours are fixed light tints, not the
+   tenant brand colour, because the brand colour can be too dark for this background.
+   Logical properties keep it correct in Urdu and Arabic. */
+.login-welcome h1 {
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.login-welcome p {
+  font-size: 15px;
+  margin-bottom: 18px;
+}
+
+.lf-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.lf-tab {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.lf-tab.is-active {
+  background: rgba(103, 232, 249, 0.16);
+  border-color: #67e8f9;
+  color: #fff;
+}
+
+.lf-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* same height for both flows, so the heading does not jump when they switch */
+  min-height: 400px;
+}
+
+.lf-step {
+  position: relative;
+  animation: lf-in 0.45s ease-out both;
+  animation-delay: calc(var(--lf-i) * 70ms);
+}
+
+/* connector between one node and the next */
+.lf-step:not(:last-child)::before,
+.lf-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 27px;
+  top: 46px;
+  bottom: -6px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lf-step:not(:last-child)::after {
+  background: linear-gradient(#67e8f9, #a5b4fc);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+.lf-step.is-done::after {
+  transform: scaleY(1);
+}
+
+/* the line below the current step fills up until the next step starts */
+.lf-step.is-active::after {
+  animation: lf-fill 2.6s linear forwards;
+}
+
+.lf:hover .lf-step.is-active::after,
+.lf:has(:focus-visible) .lf-step.is-active::after {
+  animation-play-state: paused;
+}
+
+.lf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.lf-step.is-active .lf-row {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.lf-node {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #1e293b;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.3s, border-color 0.3s, background 0.3s, transform 0.3s;
+}
+
+.lf-step.is-done .lf-node {
+  border-color: #67e8f9;
+  color: #67e8f9;
+}
+
+.lf-step.is-active .lf-node {
+  background: #67e8f9;
+  border-color: #67e8f9;
+  color: #0f172a;
+  transform: scale(1.08);
+}
+
+.lf-step.is-active .lf-node::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 2px solid #67e8f9;
+  animation: lf-ring 1.6s ease-out infinite;
+}
+
+.lf-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 7px;
+}
+
+.lf-title {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.lf-step.is-active .lf-title {
+  color: #fff;
+}
+
+/* details open only on the current step, so the panel stays compact */
+.lf-text,
+.lf-effect {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.35s ease, opacity 0.35s ease, margin 0.35s ease;
+}
+
+.lf-step.is-active .lf-text,
+.lf-step.is-active .lf-effect {
+  max-height: 96px;
+  opacity: 1;
+}
+
+.lf-text {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.lf-effect {
+  align-self: flex-start;
+  border-radius: 8px;
+  background: rgba(103, 232, 249, 0.14);
+  color: #a5f3fc;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.lf-step.is-active .lf-effect {
+  margin-top: 6px;
+  padding: 2px 8px;
+}
+
+/* sign-in card: fields arrive one after another, logo breathes */
+.login-form > * {
+  animation: lf-in 0.45s ease-out both;
+}
+
+.login-form > *:nth-child(2) { animation-delay: 0.08s; }
+.login-form > *:nth-child(3) { animation-delay: 0.16s; }
+.login-form > *:nth-child(4) { animation-delay: 0.24s; }
+.login-form > *:nth-child(5) { animation-delay: 0.32s; }
+
+.login-logo-icon {
+  animation: lf-breathe 4s ease-in-out infinite;
+}
+
+/* small screens: show the flow under the card instead of hiding it */
+@media (max-width: 900px) {
+  .login-welcome {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+    flex: none;
+  }
+
+  .login-welcome h1 {
+    font-size: 24px;
+  }
+}
+
+@keyframes lf-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lf-fill {
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes lf-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes lf-breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+.lf-still .lf-step::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-step,
+  .lf-step *,
+  .lf-step::after,
+  .lf-node::after,
+  .login-form > *,
+  .login-logo-icon,
+  .login-shape {
+    animation: none !important;
+    transition: none !important;
+  }
+}
