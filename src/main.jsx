@@ -12,6 +12,7 @@ import { registerServiceWorker } from "../public/register-service-worker";
 import { APP_VERSION } from "global/config";
 
 import "global/i18n";
+import { keepMinusSignInPlace } from "global/rtlNumbers";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import "react-toastify/dist/ReactToastify.css";
@@ -65,6 +66,7 @@ async function bootstrapApp() {
   // Register service worker
   registerServiceWorker();
 
+  keepMinusSignInPlace();
   createRoot(document.getElementById("root")).render(
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>

@@ -92,7 +92,7 @@ const SalaryTable = ({ data, page = 1, setPage, selRows: selRowsProp, setSelRows
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/80 whitespace-nowrap">{record.departmentName || "—"}</td>
                       <td className="px-4 py-4 align-middle text-emerald-600 dark:text-emerald-400 whitespace-nowrap">{formatAmount(line.grossEarnings)}</td>
-                      <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400 whitespace-nowrap">-{formatAmount(line.totalDeductions)}</td>
+                      <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400 whitespace-nowrap">{line.totalDeductions > 0 ? "-" : ""}{formatAmount(line.totalDeductions)}</td>
                       <td className="px-4 py-4 align-middle font-semibold text-teal-600 dark:text-teal-400 whitespace-nowrap">{formatAmount(line.netPay)}</td>
                       <td className="px-4 py-4 align-middle whitespace-nowrap">
                         <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${PAYMENT_BADGE[status] || PAYMENT_BADGE.Pending}`}>

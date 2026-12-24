@@ -627,7 +627,7 @@ const ExitDetail = () => {
                   )}
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:loan_recovery")}</span>
-                    <span className="font-semibold text-rose-600 dark:text-rose-300">-{formatAmount(settlement.loanRecovered ?? settlement.loanOutstanding)}</span>
+                    <span className="font-semibold text-rose-600 dark:text-rose-300">{Number(settlement.loanRecovered ?? settlement.loanOutstanding) > 0 ? "-" : ""}{formatAmount(settlement.loanRecovered ?? settlement.loanOutstanding)}</span>
                   </div>
                   {settlement.loanUnrecovered > 0 && (
                     <p className="text-xs text-rose-600 dark:text-rose-300 -mt-2">

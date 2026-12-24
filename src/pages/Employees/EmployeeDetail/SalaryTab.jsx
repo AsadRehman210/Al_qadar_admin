@@ -106,7 +106,7 @@ const SalaryTab = ({ salary }) => {
           </div>
           <div className="p-4 rounded-xl bg-rose-50/80 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/20">
             <p className="text-xs font-medium text-rose-600 dark:text-rose-400 uppercase">{t("employees:total")} {t("employees:deductions")}</p>
-            <p className="text-lg font-bold text-rose-700 dark:text-rose-300 mt-1">-{formatAmount(totalDeductions)}</p>
+            <p className="text-lg font-bold text-rose-700 dark:text-rose-300 mt-1">{totalDeductions > 0 ? "-" : ""}{formatAmount(totalDeductions)}</p>
           </div>
           <div className="p-4 rounded-xl bg-teal-50 dark:bg-teal-500/20 border-2 border-teal-500/30 dark:border-teal-500/50">
             <p className="text-xs font-medium text-teal-600 dark:text-teal-400 uppercase">{t("employees:net_salary")}</p>

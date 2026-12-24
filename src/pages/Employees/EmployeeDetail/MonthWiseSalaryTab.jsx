@@ -147,7 +147,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
                       {formatAmount(line.grossEarnings)}
                     </td>
                     <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400">
-                      -{formatAmount(line.totalDeductions)}
+                      {line.totalDeductions > 0 ? "-" : ""}{formatAmount(line.totalDeductions)}
                     </td>
                     <td className="px-4 py-4 align-middle font-semibold text-teal-600 dark:text-teal-400">
                       {formatAmount(line.netPay)}
