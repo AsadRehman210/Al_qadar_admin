@@ -39,6 +39,15 @@ import { loadCoaAccounts, coaById } from "global/dropdownLoaders";
 import { tenantCurrency } from "global/currency";
 
 // Account lines of one report section, with its total.
+// Rows the server computes (not real accounts) have fixed ids, so translate them here.
+const SYSTEM_ROW_KEYS = {
+  "retained-earnings-before-period": "finance:retained_before_period",
+  "prior-years-earnings": "finance:retained_prior_years",
+  "current-year-earnings": "finance:current_year_earnings",
+};
+const rowName = (row, t) =>
+  SYSTEM_ROW_KEYS[row.accountId] ? t(SYSTEM_ROW_KEYS[row.accountId], { defaultValue: row.name }) : row.name;
+
 const AccountList = ({ title, rows, total, cur, t }) => (
   <div className="rounded-xl border border-slate-200 dark:border-white/10 overflow-hidden">
     <div className="flex justify-between items-center px-4 py-2 bg-slate-50 dark:bg-white/5 font-semibold text-sm">
@@ -53,7 +62,7 @@ const AccountList = ({ title, rows, total, cur, t }) => (
           {rows.map((r) => (
             <tr key={r.accountId} className="border-t border-slate-100 dark:border-white/5">
               <td className="px-4 py-1.5 font-mono text-xs w-20">{r.code || ""}</td>
-              <td className="px-4 py-1.5">{r.name}</td>
+              <td className="px-4 py-1.5">{rowName(r, t)}</td>
               <td className="px-4 py-1.5 text-end tabular-nums">{formatSignedAmount(r.amount)}</td>
             </tr>
           ))}
@@ -133,13 +142,13 @@ const FinancialReports = () => {
     const num = (v) => Math.round((Number(v) || 0) * 100) / 100;
     const lines = (title, list, total) => [
       [title, ""],
-      ...(list || []).map((r) => [`${r.code || ""} ${r.name || ""}`.trim(), num(r.amount)]),
+      ...(list || []).map((r) => [`${r.code || ""} ${rowName(r, t) || ""}`.trim(), num(r.amount)]),
       [t("finance:totals"), num(total)],
       ["", ""],
     ];
     sheet(t("finance:tab_trial"), [
       [t("finance:account_code"), t("finance:account_name"), t("finance:debit"), t("finance:credit")],
-      ...(trialBalance.rows || []).map((r) => [r.code, r.name, num(r.debit), num(r.credit)]),
+      ...(trialBalance.rows || []).map((r) => [r.code, rowName(r, t), num(r.debit), num(r.credit)]),
       [t("finance:totals"), "", num(trialBalance.totalDebit), num(trialBalance.totalCredit)],
     ]);
     sheet(t("finance:tab_pl"), [
@@ -285,7 +294,7 @@ const FinancialReports = () => {
                         {(trialBalance.rows || []).map((row) => (
                           <tr key={row.accountId} className="border-t border-slate-100 dark:border-white/10">
                             <td className="px-4 py-2 font-mono text-xs">{row.code}</td>
-                            <td className="px-4 py-2">{row.name}</td>
+                            <td className="px-4 py-2">{rowName(row, t)}</td>
                             <td className="px-4 py-2 text-end tabular-nums">{row.debit ? formatAmount(row.debit) : "—"}</td>
                             <td className="px-4 py-2 text-end tabular-nums">{row.credit ? formatAmount(row.credit) : "—"}</td>
                           </tr>

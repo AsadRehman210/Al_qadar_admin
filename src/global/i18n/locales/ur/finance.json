@@ -331,5 +331,8 @@
   "ye_drawings": "مالک کی نکاسی",
   "reason_placeholder": "وجہ یہاں لکھیں",
   "err_select_account_type": "براہ کرم اکاؤنٹ کی قسم منتخب کریں۔",
-  "err_select_entry_type": "براہ کرم اندراج کی قسم منتخب کریں۔"
+  "err_select_entry_type": "براہ کرم اندراج کی قسم منتخب کریں۔",
+  "retained_before_period": "محفوظ آمدنی — اس مدت سے پہلے (ابھی بند نہیں ہوئی)",
+  "retained_prior_years": "محفوظ آمدنی — پچھلے سال (ابھی بند نہیں ہوئی)",
+  "current_year_earnings": "رواں سال کی آمدنی"
 }

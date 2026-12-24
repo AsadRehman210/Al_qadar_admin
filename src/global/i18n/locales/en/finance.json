@@ -368,5 +368,8 @@
   "ye_drawings": "Owner drawings",
   "reason_placeholder": "Type the reason here",
   "err_select_account_type": "Please select an account type.",
-  "err_select_entry_type": "Please select an entry type."
+  "err_select_entry_type": "Please select an entry type.",
+  "retained_before_period": "Retained earnings — before this period (not yet closed)",
+  "retained_prior_years": "Retained Earnings — Prior Years (not yet closed)",
+  "current_year_earnings": "Current Year Earnings"
 }

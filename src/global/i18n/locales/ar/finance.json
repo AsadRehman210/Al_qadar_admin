@@ -366,5 +366,8 @@
   "ye_drawings": "مسحوبات المالك",
   "reason_placeholder": "اكتب السبب هنا",
   "err_select_account_type": "يرجى اختيار نوع الحساب.",
-  "err_select_entry_type": "يرجى اختيار نوع القيد."
+  "err_select_entry_type": "يرجى اختيار نوع القيد.",
+  "retained_before_period": "الأرباح المحتجزة — قبل هذه الفترة (لم تُقفل بعد)",
+  "retained_prior_years": "الأرباح المحتجزة — السنوات السابقة (لم تُقفل بعد)",
+  "current_year_earnings": "أرباح السنة الحالية"
 }
