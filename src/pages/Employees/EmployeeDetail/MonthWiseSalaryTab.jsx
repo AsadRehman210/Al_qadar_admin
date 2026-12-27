@@ -6,7 +6,7 @@ import {
   Transition,
   TransitionChild,
 } from "@headlessui/react";
-import { HiOutlineDocumentText, HiOutlineArrowDownTray, HiOutlineCurrencyDollar } from "react-icons/hi2";
+import { HiOutlineArrowDownTray, HiOutlineCurrencyDollar } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import Pagination from "components/Pagination";
@@ -17,6 +17,7 @@ import dayjs from "dayjs";
 import SalarySlipDocument from "components/SalarySlipDocument";
 import { SkeletonTable } from "components/Skeleton";
 import { formatAmount } from "global/helper";
+import { Card, Stats, Table, Badge, EmptyState, TD, TR, LINK } from "./ui";
 
 // `payrollHistory` is this employee's real line across every non-draft,
 // non-cancelled Payroll Run (see payroll-run-service.getByEmployee) —
@@ -85,122 +86,88 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
 
   if (!fullList.length) {
     return (
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/5 p-10 text-center">
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-teal-500/10 dark:bg-teal-500/20 flex items-center justify-center mb-4">
-          <HiOutlineCurrencyDollar className="h-7 w-7 text-teal-600 dark:text-teal-400" />
-        </div>
-        <p className="font-semibold text-slate-800 dark:text-white">
-          {t("employees:no_payroll_history")}
-        </p>
-        <p className="text-sm text-slate-500 dark:text-white/50 mt-1">
-          {t("employees:no_payroll_history_hint")}
-        </p>
-      </div>
+      <EmptyState
+        icon={HiOutlineCurrencyDollar}
+        title={t("employees:no_payroll_history")}
+        hint={t("employees:no_payroll_history_hint")}
+      />
     );
   }
 
+  // Newest first, so the first paid line is the latest payment.
+  const paid = fullList.filter((r) => r.line?.paymentStatus === "Paid");
+  const totalPaid = paid.reduce((sum, r) => sum + (r.line?.netPay || 0), 0);
+  const statusTone = (status) => (status === "Paid" ? "green" : status === "Reversed" ? "red" : "amber");
+
   return (
-    <div className="space-y-6">
-      <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
-        <div className="min-w-[900px]">
-          <table className="w-full border-collapse text-sm mb-0">
-            <thead>
-              <tr className="bg-[var(--color-teal-500)] border-none">
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pl-6 rounded-tl-md">
-                  {t("employees:date")}
-                </th>
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
-                  {t("employees:basic_salary")}
-                </th>
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
-                  {t("employees:gross_earnings")}
-                </th>
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
-                  {t("employees:total_deductions")}
-                </th>
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
-                  {t("employees:net_pay")}
-                </th>
-                <th className="px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap">
-                  {t("employees:payment_status")}
-                </th>
-                <th className="w-[100px] px-4 py-4 text-start font-semibold text-white/95 border-none whitespace-nowrap pr-6 rounded-tr-md">
-                  {t("employees:salary_slip")}
-                </th>
+    <div className="space-y-4">
+      <Stats
+        items={[
+          {
+            label: t("employees:last_net_pay"),
+            value: paid.length ? formatAmount(paid[0].line.netPay) : "-",
+            hint: paid.length ? fmtMonth(paid[0].month) : "",
+          },
+          { label: t("employees:months_paid"), value: paid.length },
+          { label: t("employees:total_paid"), value: formatAmount(totalPaid) },
+        ]}
+      />
+
+      <Card title={t("employees:month_wise_salary")}>
+        <Table
+          columns={[
+            t("employees:date"),
+            { label: t("employees:basic_salary"), end: true },
+            { label: t("employees:gross_earnings"), end: true },
+            { label: t("employees:total_deductions"), end: true },
+            { label: t("employees:net_pay"), end: true },
+            t("employees:payment_status"),
+            t("employees:salary_slip"),
+          ]}
+        >
+          {pageRecords.map((record) => {
+            const line = record.line || {};
+            return (
+              <tr key={record.runId} className={TR}>
+                <td className={`${TD} font-semibold whitespace-nowrap`}>{fmtMonth(record.month)}</td>
+                <td className={`${TD} text-end`}>{formatAmount(line.basic)}</td>
+                <td className={`${TD} text-end`}>{formatAmount(line.grossEarnings)}</td>
+                <td className={`${TD} text-end`} dir="ltr">
+                  {line.totalDeductions > 0 ? "-" : ""}
+                  {formatAmount(line.totalDeductions)}
+                </td>
+                <td className={`${TD} text-end font-bold`}>{formatAmount(line.netPay)}</td>
+                <td className={TD}>
+                  <Badge tone={statusTone(line.paymentStatus)}>
+                    {t(`payroll:pay_status_${String(line.paymentStatus || "Pending").toLowerCase()}`, {
+                      defaultValue: line.paymentStatus || "Pending",
+                    })}
+                  </Badge>
+                </td>
+                <td className={TD}>
+                  <button type="button" onClick={() => openSlip(record)} className={LINK}>
+                    {t("employees:view_salary_slip")}
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {pageRecords.map((record) => {
-                const line = record.line || {};
-                return (
-                  <tr
-                    key={record.runId}
-                    className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
-                  >
-                    <td className="px-4 py-4 align-middle text-slate-700 dark:text-white/90 pl-6 font-medium">
-                      {fmtMonth(record.month)}
-                    </td>
-                    <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
-                      {formatAmount(line.basic)}
-                    </td>
-                    <td className="px-4 py-4 align-middle text-emerald-600 dark:text-emerald-400">
-                      {formatAmount(line.grossEarnings)}
-                    </td>
-                    <td className="px-4 py-4 align-middle text-rose-600 dark:text-rose-400">
-                      {line.totalDeductions > 0 ? "-" : ""}{formatAmount(line.totalDeductions)}
-                    </td>
-                    <td className="px-4 py-4 align-middle font-semibold text-teal-600 dark:text-teal-400">
-                      {formatAmount(line.netPay)}
-                    </td>
-                    <td className="px-4 py-4 align-middle">
-                      <span
-                        className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
-                          line.paymentStatus === "Paid"
-                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                            : line.paymentStatus === "Reversed"
-                              ? "bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
-                              : "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
-                      }`}
-                      >
-                        {t(`payroll:pay_status_${String(line.paymentStatus || "Pending").toLowerCase()}`, { defaultValue: line.paymentStatus || "Pending" })}
-                      </span>
-                    </td>
-                    <td className="px-4 py-4 align-middle pr-6">
-                      <div className="flex items-center justify-center gap-3">
-                        <button
-                          type="button"
-                          onClick={() => openSlip(record)}
-                          className="text-slate-500 dark:text-white/80 transition-all hover:text-teal-600 dark:hover:text-teal-300"
-                          title={t("employees:view_salary_slip")}
-                        >
-                          <HiOutlineDocumentText className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            );
+          })}
+        </Table>
 
-      <div className="flex items-center flex-wrap gap-4 pt-5 border-t border-slate-200 dark:border-white/20 [&_.pagination_li.selected_a]:!bg-gradient-to-br [&_.pagination_li.selected_a]:!from-teal-500 [&_.pagination_li.selected_a]:!to-teal-600 [&_.pagination_li.selected_a]:!border-transparent [&_.pagination_li.selected_a]:!text-white [&_.pagination_li_a:hover]:!text-teal-600 [&_.pagination_li_a:hover]:!bg-teal-50 dark:[&_.pagination_li_a:hover]:!border-teal-500 dark:[&_.pagination_li_a:hover]:!text-teal-300 dark:[&_.pagination_li_a:hover]:!bg-teal-500/20">
-        <div className="flex items-center gap-4">
-          <SelectDropdown
-            data={rows}
-            selected={selRows}
-            setSelected={(newVal) => {
-              setSelRows(newVal);
-              setPage(1);
-            }}
-            hideClear
-            classes="!h-10 !rounded-lg"
-          />
-          <span className="whitespace-nowrap">{t("per_page")}</span>
-        </div>
-
-        <div className="pagination ltr:ml-auto rtl:mr-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-white/10">
+          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-white/70">
+            <SelectDropdown
+              data={rows}
+              selected={selRows}
+              setSelected={(newVal) => {
+                setSelRows(newVal);
+                setPage(1);
+              }}
+              hideClear
+              classes="!h-10 !rounded-lg"
+            />
+            <span className="whitespace-nowrap">{t("per_page")}</span>
+          </div>
           <Pagination
             breakLabel="..."
             nextLabel={<FaAngleRight />}
@@ -214,7 +181,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
             containerClassName="custom-pagination flex flex-row rtl:flex-row-reverse flex-wrap items-center gap-1 text-sm"
           />
         </div>
-      </div>
+      </Card>
 
       {/* Salary Slip Popup */}
       <Transition show={!!selectedSlip}>

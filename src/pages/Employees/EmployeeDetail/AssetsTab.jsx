@@ -1,12 +1,11 @@
-﻿import { formatDisplayDate } from "global/helper";
+import { formatDisplayDate } from "global/helper";
 import { localTodayIso } from "global/today";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { HiOutlineCube } from "react-icons/hi2";
-import { FiArrowRight, FiPackage, FiClock } from "react-icons/fi";
+import { FiPackage } from "react-icons/fi";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { makeLoader } from "global/dropdownLoaders";
 import { erpUrls } from "global/config";
@@ -19,6 +18,7 @@ import {
 } from "store/slices/assetSlice";
 import { SkeletonCards, SkeletonList } from "components/Skeleton";
 import { tv } from "global/translateValue";
+import { Card, Table, Badge, TD, TR, LINK } from "./ui";
 
 const today = () => localTodayIso();
 
@@ -137,31 +137,7 @@ const AssetsTab = ({ data }) => {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/20 bg-gradient-to-br from-teal-500/10 via-emerald-500/5 to-transparent dark:from-teal-500/20 dark:via-emerald-500/10 p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-teal-500/20 dark:bg-teal-500/30 translate-x-1/4 -translate-y-1/4" />
-        <div className="relative flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <HiOutlineCube className="h-6 w-6 text-teal-600 dark:text-teal-400" />
-            <div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-                {t("employees:assigned_assets")}
-              </h3>
-              <p className="text-sm text-slate-500 dark:text-white/60">
-                {assignedAssets.length} {t("employees:currently_assigned")}
-              </p>
-            </div>
-          </div>
-          <Button
-            type="button"
-            title={t("employees:assign_asset")}
-            icon={FiPackage}
-            onClick={() => setShowAssign((v) => !v)}
-            className="!w-auto !rounded-md !h-10 !px-4 !border-0 !text-white !bg-teal-500 hover:!bg-teal-600"
-          />
-        </div>
-      </div>
-
+    <div className="space-y-4">
       {showAssign && (
         <div className="p-5 rounded-2xl border-2 border-teal-200 dark:border-teal-500/30 bg-white dark:bg-white/5 space-y-3">
           <h4 className="font-semibold text-slate-800 dark:text-white">{t("employees:assign_asset")}</h4>
@@ -211,38 +187,60 @@ const AssetsTab = ({ data }) => {
         </div>
       )}
 
-      {assignedAssets.length === 0 ? (
-        <div className="text-center py-14 text-slate-400 dark:text-white/40">
-          <HiOutlineCube className="h-10 w-10 mx-auto mb-2 opacity-50" />
-          <p>{t("employees:no_assets_assigned")}</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {assignedAssets.map((asset) => {
-            const latest = (asset.assignmentHistory || [])[0];
-            return (
-              <div
-                key={asset.id}
-                className="rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/5 p-5"
-              >
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div>
-                    <p className="font-semibold text-slate-900 dark:text-white">{asset.name}</p>
-                    <p className="text-xs text-slate-400 font-mono">{asset.assetTag}</p>
-                  </div>
-                  <span className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${statusClass(asset.status)}`}>
-                    {tv(asset.status)}
-                  </span>
-                </div>
-                <p className="text-sm text-slate-500 dark:text-white/60">
-                  {asset.categoryName || "—"} · {t("employees:assigned_since")} {formatDisplayDate(asset.assignedDate, "—")}
-                </p>
-                {latest?.notes && (
-                  <p className="text-xs text-slate-400 dark:text-white/40 mt-1">{latest.notes}</p>
-                )}
-
-                {returningId === asset.id ? (
-                  <div className="mt-3 p-3 rounded-xl bg-amber-50/60 dark:bg-amber-500/5 border border-amber-200 dark:border-amber-500/20 space-y-2">
+      <Card
+        title={`${t("employees:assigned_assets")} (${assignedAssets.length})`}
+        action={
+          <Button
+            type="button"
+            title={t("employees:assign_asset")}
+            icon={FiPackage}
+            iconClass="h-4 w-4"
+            btn="primary"
+            onClick={() => setShowAssign((v) => !v)}
+            className="!w-auto !h-9 !px-3"
+          />
+        }
+      >
+        {assignedAssets.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-500 dark:text-white/60">{t("employees:no_assets_assigned")}</p>
+        ) : (
+          <Table
+            columns={[
+              t("employees:asset"),
+              t("employees:asset_tag"),
+              t("employees:category"),
+              t("employees:assigned_since"),
+              t("employees:notes"),
+              t("employees:status"),
+              "",
+            ]}
+          >
+            {assignedAssets.map((asset) => {
+              const latest = (asset.assignmentHistory || [])[0];
+              return (
+                <Fragment key={asset.id}>
+                  <tr className={TR}>
+                    <td className={`${TD} font-semibold`}>{asset.name}</td>
+                    <td className={`${TD} whitespace-nowrap`} dir="ltr">{asset.assetTag}</td>
+                    <td className={TD}>{asset.categoryName || "—"}</td>
+                    <td className={TD}>{formatDisplayDate(asset.assignedDate, "—")}</td>
+                    <td className={TD}>{latest?.notes || "—"}</td>
+                    <td className={TD}>
+                      <Badge className={statusClass(asset.status)}>{tv(asset.status)}</Badge>
+                    </td>
+                    <td className={`${TD} text-end whitespace-nowrap`}>
+                      <button type="button" onClick={() => openReturn(asset.id)} className={`${LINK} !text-amber-600 dark:!text-amber-300 me-4`}>
+                        {t("employees:return_asset")}
+                      </button>
+                      <Link to={`/assets/detail/${asset.id}`} className={LINK}>
+                        {t("employees:view_asset")}
+                      </Link>
+                    </td>
+                  </tr>
+                  {returningId === asset.id && (
+                    <tr className={TR}>
+                      <td colSpan={7} className={TD}>
+                  <div className="max-w-md p-3 rounded-xl bg-amber-50/60 dark:bg-amber-500/5 border border-amber-200 dark:border-amber-500/20 space-y-2">
                     <FormInput
                       label={t("employees:return_date")}
                       type="date"
@@ -275,63 +273,47 @@ const AssetsTab = ({ data }) => {
                       </button>
                     </div>
                   </div>
-                ) : (
-                  <div className="flex items-center gap-2 mt-3">
-                    <button
-                      type="button"
-                      onClick={() => openReturn(asset.id)}
-                      className="flex-1 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/20"
-                    >
-                      {t("employees:return_asset")}
-                    </button>
-                    <Link
-                      to={`/assets/detail/${asset.id}`}
-                      className="flex-1 h-8 rounded-lg bg-teal-50 dark:bg-teal-500/10 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-500/20 flex items-center justify-center gap-1"
-                    >
-                      {t("employees:view_asset")} <FiArrowRight className="h-3 w-3 rtl:rotate-180" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </Table>
+        )}
+      </Card>
 
       {/* Past Assignments — assets this employee held before but has since
           returned. Kept visible instead of disappearing on return. */}
-      <div>
-        <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-white/90 mb-3">
-          <FiClock className="h-4 w-4" />
-          {t("employees:past_assignments")}
-        </h4>
+      <Card title={`${t("employees:past_assignments")} (${pastAssignments.length})`}>
         {pastAssignments.length === 0 ? (
-          <p className="text-sm text-slate-400 dark:text-white/40">{t("employees:no_past_assignments")}</p>
+          <p className="py-6 text-center text-sm text-slate-500 dark:text-white/60">{t("employees:no_past_assignments")}</p>
         ) : (
-          <div className="space-y-2">
+          <Table
+            columns={[
+              t("employees:asset"),
+              t("employees:assignment_date"),
+              t("employees:return_date"),
+              t("employees:notes"),
+              "",
+            ]}
+          >
             {pastAssignments.map(({ asset, entry }) => (
-              <div
-                key={entry.id}
-                className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/60 dark:bg-white/5"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-800 dark:text-white/90">{asset.name}</p>
-                  <p className="text-xs text-slate-400 dark:text-white/40">
-                    {formatDisplayDate(entry.assignedDate, "—")} → {formatDisplayDate(entry.returnDate, "—")}
-                    {entry.notes ? ` · ${entry.notes}` : ""}
-                  </p>
-                </div>
-                <Link
-                  to={`/assets/detail/${asset.id}`}
-                  className="text-xs font-semibold text-teal-600 dark:text-teal-300 hover:underline shrink-0"
-                >
-                  {t("employees:view_asset")}
-                </Link>
-              </div>
+              <tr key={entry.id} className={TR}>
+                <td className={`${TD} font-semibold`}>{asset.name}</td>
+                <td className={TD}>{formatDisplayDate(entry.assignedDate, "—")}</td>
+                <td className={TD}>{formatDisplayDate(entry.returnDate, "—")}</td>
+                <td className={TD}>{entry.notes || "—"}</td>
+                <td className={`${TD} text-end`}>
+                  <Link to={`/assets/detail/${asset.id}`} className={LINK}>
+                    {t("employees:view_asset")}
+                  </Link>
+                </td>
+              </tr>
             ))}
-          </div>
+          </Table>
         )}
-      </div>
+      </Card>
     </div>
   );
 };

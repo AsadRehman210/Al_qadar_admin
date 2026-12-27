@@ -345,5 +345,14 @@
   "alert_national_id_expired": "National ID expired on {{date}}",
   "alert_national_id_soon": "National ID expires on {{date}}",
   "alert_work_permit_expired": "Work permit expired on {{date}}",
-  "alert_work_permit_soon": "Work permit expires on {{date}}"
+  "alert_work_permit_soon": "Work permit expires on {{date}}",
+  "asset": "Asset",
+  "asset_tag": "Tag",
+  "view_file": "View",
+  "last_net_pay": "Last Net Pay",
+  "months_paid": "Months Paid",
+  "total_paid": "Total Paid",
+  "schedule_summary": "Working days: {{days}} · Hours a week: {{hours}}",
+  "valid_till": "Valid till {{date}}",
+  "expired_on": "Expired {{date}}"
 }

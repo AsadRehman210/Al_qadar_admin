@@ -43,8 +43,7 @@ const GROUP_TAB_CLASS =
   "whitespace-nowrap cursor-pointer pb-3 pt-1 px-1 me-4 sm:me-6 border-b-[3px] border-transparent text-[0.9375rem] font-semibold text-slate-500 dark:text-white/60 transition-all outline-none hover:text-teal-700 dark:hover:text-white data-[selected]:border-[var(--color-teal-500)] data-[selected]:text-teal-600 dark:data-[selected]:text-white focus-visible:ring-2 focus-visible:ring-teal-500/50";
 const TAB_CLASS =
   "whitespace-nowrap cursor-pointer py-1.5 px-4 rounded-full border text-[0.8125rem] font-semibold transition-all outline-none bg-white dark:bg-white/10 border-slate-200 dark:border-white/20 text-slate-600 dark:text-white/70 hover:border-teal-500/50 data-[selected]:bg-[var(--color-teal-500)] data-[selected]:border-[var(--color-teal-500)] data-[selected]:text-white focus-visible:ring-2 focus-visible:ring-teal-500/50";
-const panelClass =
-  "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-6 dark:[&_label]:!text-white/90 dark:[&_.font-medium]:!text-white/90 dark:[&_input]:!bg-white/10 dark:[&_input]:!border-white/20 dark:[&_input]:!text-white dark:[&_select]:!bg-white/10 dark:[&_select]:!border-white/20 dark:[&_select]:!text-white dark:[&_textarea]:!bg-white/10 dark:[&_textarea]:!border-white/20 dark:[&_textarea]:!text-white";
+
 
 const ALERT_CLASS = {
   expired: "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-300",
@@ -185,7 +184,7 @@ export default function EmployeeDetail() {
     {
       id: "profile",
       tabs: [
-        { label: t("employees:personal_details"), bare: true, content: <PersonalDetailsTab data={emp} /> },
+        { label: t("employees:personal_details"), content: <PersonalDetailsTab data={emp} /> },
         { label: t("employees:official_details"), content: <OfficialDetailsTab data={emp} /> },
         { label: t("employees:qualification"), content: <QualificationTab data={emp} /> },
         { label: t("employees:documents"), content: <DocumentsTab data={emp} /> },
@@ -400,7 +399,7 @@ export default function EmployeeDetail() {
                     <TabPanels className="mt-4">
                       {group.tabs.map((tab) => (
                         <TabPanel key={tab.label}>
-                          {tab.bare ? tab.content : <div className={panelClass}>{tab.content}</div>}
+                          {tab.content}
                         </TabPanel>
                       ))}
                     </TabPanels>

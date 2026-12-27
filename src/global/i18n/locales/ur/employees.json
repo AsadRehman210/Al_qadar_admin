@@ -314,5 +314,14 @@
   "alert_national_id_expired": "قومی شناختی کارڈ کی میعاد {{date}} کو ختم ہو گئی",
   "alert_national_id_soon": "قومی شناختی کارڈ کی میعاد {{date}} کو ختم ہو رہی ہے",
   "alert_work_permit_expired": "ورک پرمٹ کی میعاد {{date}} کو ختم ہو گئی",
-  "alert_work_permit_soon": "ورک پرمٹ کی میعاد {{date}} کو ختم ہو رہی ہے"
+  "alert_work_permit_soon": "ورک پرمٹ کی میعاد {{date}} کو ختم ہو رہی ہے",
+  "asset": "اثاثہ",
+  "asset_tag": "ٹیگ",
+  "view_file": "دیکھیں",
+  "last_net_pay": "آخری خالص تنخواہ",
+  "months_paid": "ادا شدہ مہینے",
+  "total_paid": "کل ادا شدہ",
+  "schedule_summary": "کام کے دن: {{days}} · ہفتہ وار گھنٹے: {{hours}}",
+  "valid_till": "{{date}} تک کارآمد",
+  "expired_on": "{{date}} کو ختم"
 }

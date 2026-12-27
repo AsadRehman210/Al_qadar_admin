@@ -345,5 +345,14 @@
   "alert_national_id_expired": "انتهت صلاحية الهوية الوطنية في {{date}}",
   "alert_national_id_soon": "تنتهي صلاحية الهوية الوطنية في {{date}}",
   "alert_work_permit_expired": "انتهت صلاحية تصريح العمل في {{date}}",
-  "alert_work_permit_soon": "تنتهي صلاحية تصريح العمل في {{date}}"
+  "alert_work_permit_soon": "تنتهي صلاحية تصريح العمل في {{date}}",
+  "asset": "الأصل",
+  "asset_tag": "الرمز",
+  "view_file": "عرض",
+  "last_net_pay": "آخر صافي راتب",
+  "months_paid": "الأشهر المدفوعة",
+  "total_paid": "إجمالي المدفوع",
+  "schedule_summary": "أيام العمل: {{days}} · الساعات أسبوعيًا: {{hours}}",
+  "valid_till": "صالحة حتى {{date}}",
+  "expired_on": "انتهت في {{date}}"
 }

@@ -4,24 +4,16 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import Calendar from "react-calendar";
 import dayjs from "dayjs";
-import { Calendar as CalendarIcon, Clock } from "lucide-react";
 import "react-calendar/dist/Calendar.css";
 import "./AttendanceTab.css";
-import { buildEmployeeAttendanceMap, getEmployeeSchedule } from "./attendanceResolver";
+import { buildEmployeeAttendanceMap, getEmployeeSchedule, getScheduleForDate } from "./attendanceResolver";
 import { fetchAttendance, showAttendanceList, showAttendanceLoading } from "store/slices/attendanceSlice";
 import { fetchLeavesByEmployee, showEmployeeLeaves, showEmployeeLeavesLoading, clearEmployeeLeaves } from "store/slices/leaveSlice";
 import { fetchHolidays, showHolidays, showHolidaysLoading } from "store/slices/holidaySlice";
 import { SkeletonChart } from "components/Skeleton";
-
-const DAY_LABELS = {
-  mon: "Mon",
-  tue: "Tue",
-  wed: "Wed",
-  thu: "Thu",
-  fri: "Fri",
-  sat: "Sat",
-  sun: "Sun",
-};
+import { weekdayLabelKeys } from "global/constant";
+import { WEEKLY_DAY_KEYS } from "../../Attendance/attendancePolicyStorage";
+import { Card, Stats } from "./ui";
 
 const STATUS_CONFIG = {
   present: {
@@ -53,6 +45,11 @@ const STATUS_CONFIG = {
     labelKey: "attendance:incomplete",
     className: "attendance-incomplete",
     dot: "attendance-legend-incomplete",
+  },
+  off: {
+    labelKey: "employees:day_off",
+    className: "attendance-off",
+    dot: "attendance-legend-off",
   },
 };
 
@@ -99,11 +96,28 @@ const AttendanceTab = ({ data }) => {
 
   const todayStr = dayjs().format("YYYY-MM-DD");
 
+  // The map marks weekly-off days as "holiday" too; show those as days off.
+  const statusOf = (dateStr, map) => {
+    const status = map[dateStr];
+    if (status !== "holiday") return status;
+    const weekday = WEEKLY_DAY_KEYS[(dayjs(dateStr).day() + 6) % 7];
+    const day = getScheduleForDate(data, dateStr).find((d) => d.day === weekday);
+    return day && !day.isWorking ? "off" : status;
+  };
+
+  const activeMap = viewMode === "yearly" ? yearMap : monthlyMap;
+
+  // Totals for what is on screen: the month, or the whole year.
+  const counts = {};
+  Object.keys(activeMap).forEach((dateStr) => {
+    const status = statusOf(dateStr, activeMap);
+    counts[status] = (counts[status] || 0) + 1;
+  });
+
   const getTileClassName = ({ date, view }) => {
     if (view !== "month") return null;
     const dateStr = dayjs(date).format("YYYY-MM-DD");
-    const map = viewMode === "yearly" ? yearMap : monthlyMap;
-    const status = map[dateStr];
+    const status = statusOf(dateStr, activeMap);
     // A real status (a scheduled holiday, weekly-off, or actual attendance)
     // always wins over the plain "future" grayout — a holiday added for next
     // week must still show as a holiday, not get hidden behind a generic
@@ -113,62 +127,26 @@ const AttendanceTab = ({ data }) => {
     return null;
   };
 
+  const getTileContent = ({ date, view }) => {
+    if (view !== "month") return null;
+    const config = STATUS_CONFIG[statusOf(dayjs(date).format("YYYY-MM-DD"), activeMap)];
+    return config ? <span className="attendance-tile-label">{t(config.labelKey)}</span> : null;
+  };
+
   const locale = ["ar", "ur"].includes(i18n.language) ? i18n.language : "en";
 
   return (
-    <div className="space-y-6">
-      {/* Schedule strip — each employee can have their own hours per day now */}
-      <div className="p-4 rounded-2xl border border-slate-200 dark:border-white/20 bg-slate-50/60 dark:bg-white/5">
-        <div className="flex items-center gap-2 mb-3">
-          <Clock className="h-5 w-5 text-teal-500 shrink-0" />
-          <p className="text-xs text-slate-500 dark:text-white/50 uppercase tracking-wider">
-            {t("employees:weekly_schedule")}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {schedule.weeklySchedule.map((d) => (
-            <div
-              key={d.day}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                d.isWorking
-                  ? "bg-teal-500/10 text-teal-700 dark:text-teal-300"
-                  : "bg-slate-200/70 dark:bg-white/10 text-slate-500 dark:text-white/50"
-            }`}
-            >
-              {DAY_LABELS[d.day]}
-              {d.isWorking ? ` ${formatTime12(d.start)}–${formatTime12(d.end)}` : ` ${t("employees:day_off")}`}
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="space-y-4">
+      <Stats
+        items={["present", "absent", "leave", "half_day", "incomplete", "holiday", "off"].map((key) => ({
+          label: t(STATUS_CONFIG[key].labelKey),
+          value: isLoading ? "-" : counts[key] || 0,
+        }))}
+      />
 
-      {/* Header + Legend */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <CalendarIcon className="h-6 w-6 text-teal-500" />
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-            {t("employees:attendance_calendar")}
-          </h3>
-        </div>
-
-        {/* Status legend */}
-        <div className="flex flex-wrap items-center gap-3">
-          {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-            <div
-              key={key}
-              className="flex items-center gap-2 text-sm text-slate-700 dark:text-white/90"
-            >
-              <span
-                className={`w-3 h-3 rounded-full shrink-0 ${config.dot}`}
-                aria-hidden
-              />
-              <span>{t(config.labelKey)}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Monthly / Yearly toggle */}
+      <Card
+        title={t("employees:attendance_calendar")}
+        action={
       <div className="flex items-center gap-2 p-1 rounded-xl bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 w-fit">
         <button
           type="button"
@@ -193,11 +171,21 @@ const AttendanceTab = ({ data }) => {
           {t("employees:yearly")}
         </button>
       </div>
+        }
+      >
+        {/* Status legend */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
+          {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+            <div key={key} className="flex items-center gap-2 text-[0.8125rem] text-slate-700 dark:text-white/90">
+              <span className={`w-3 h-3 rounded-full shrink-0 ${config.dot}`} aria-hidden />
+              <span>{t(config.labelKey)}</span>
+            </div>
+          ))}
+        </div>
 
-      {/* Calendar */}
-      {isLoading ? (
-        <SkeletonChart height={380} />
-      ) : viewMode === "monthly" ? (
+        {isLoading ? (
+          <SkeletonChart height={380} />
+        ) : viewMode === "monthly" ? (
         <div className="attendance-calendar-wrapper">
           <Calendar
             locale={locale}
@@ -206,14 +194,15 @@ const AttendanceTab = ({ data }) => {
               setActiveDate(activeStartDate)
             }
             tileClassName={getTileClassName}
+            tileContent={getTileContent}
             view="month"
             minDetail="month"
             maxDetail="month"
             showNeighboringMonth={false}
-            className="rounded-2xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/5 overflow-hidden [&_.react-calendar__navigation]:flex [&_.react-calendar__navigation]:items-center [&_.react-calendar__navigation]:gap-2 [&_.react-calendar__navigation]:p-3 [&_.react-calendar__navigation]:border-b [&_.react-calendar__navigation]:border-slate-200 [&_.react-calendar__navigation]:dark:border-white/20 [&_.react-calendar__navigation__label]:text-slate-900 [&_.react-calendar__navigation__label]:dark:text-white [&_.react-calendar__navigation__label]:font-semibold [&_.react-calendar__navigation__arrow]:text-teal-600 [&_.react-calendar__navigation__arrow]:dark:text-teal-400 [&_.react-calendar__month-view__weekdays]:text-slate-600 [&_.react-calendar__month-view__weekdays]:dark:text-white/70 [&_.react-calendar__tile]:rounded-lg [&_.react-calendar__tile]:transition-colors"
+            className="attendance-month"
           />
         </div>
-      ) : (
+        ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <button
@@ -272,7 +261,27 @@ const AttendanceTab = ({ data }) => {
           })}
           </div>
         </div>
-      )}
+        )}
+
+        {/* Each employee can have their own hours per day. */}
+        <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-slate-100 dark:border-white/10">
+          <p className="w-full text-xs font-semibold text-slate-500 dark:text-white/50">{t("employees:weekly_schedule")}</p>
+          {schedule.weeklySchedule.map((d) => (
+            <span
+              key={d.day}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium ${
+                d.isWorking
+                  ? "bg-teal-500/10 text-teal-700 dark:text-teal-300"
+                  : "bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-white/50"
+              }`}
+            >
+              {t(weekdayLabelKeys[d.day])}{" "}
+              <span dir="ltr">{d.isWorking ? `${formatTime12(d.start)}–${formatTime12(d.end)}` : ""}</span>
+              {d.isWorking ? "" : t("employees:day_off")}
+            </span>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 };
