@@ -184,3 +184,53 @@
     font-size: 0.6875rem;
   }
 }
+
+/* Yearly view: twelve small months, each day with its short status */
+.attendance-year .react-calendar {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+}
+.attendance-year .react-calendar__month-view__weekdays__weekday {
+  padding: 0.25rem 0;
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: rgb(148 163 184);
+}
+.attendance-year .react-calendar__month-view__weekdays abbr {
+  text-decoration: none;
+}
+.attendance-year .react-calendar__tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.125rem;
+  height: 2.5rem;
+  padding: 0 !important;
+  border: 2px solid transparent;
+  border-radius: 0.625rem;
+  background-clip: padding-box;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.attendance-year .react-calendar__tile--now {
+  box-shadow: inset 0 0 0 1.5px var(--color-teal-500);
+  font-weight: 700;
+}
+.attendance-year .react-calendar__month-view__days__day--weekend {
+  color: inherit;
+}
+.dark .attendance-year .react-calendar__tile {
+  color: rgb(226 232 240);
+}
+.dark .attendance-year .react-calendar__tile:enabled:hover,
+.dark .attendance-year .react-calendar__tile:enabled:focus {
+  background-color: rgb(255 255 255 / 0.1);
+}
+.attendance-tile-short {
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1;
+}

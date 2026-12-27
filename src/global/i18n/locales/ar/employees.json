@@ -354,5 +354,11 @@
   "total_paid": "إجمالي المدفوع",
   "schedule_summary": "أيام العمل: {{days}} · الساعات أسبوعيًا: {{hours}}",
   "valid_till": "صالحة حتى {{date}}",
-  "expired_on": "انتهت في {{date}}"
+  "expired_on": "انتهت في {{date}}",
+  "attendance_short_present": "ح",
+  "attendance_short_leave": "إ",
+  "attendance_short_absent": "غ",
+  "attendance_short_holiday": "ع",
+  "attendance_short_half_day": "ن",
+  "attendance_short_incomplete": "ق"
 }

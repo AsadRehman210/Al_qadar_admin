@@ -354,5 +354,11 @@
   "total_paid": "Total Paid",
   "schedule_summary": "Working days: {{days}} · Hours a week: {{hours}}",
   "valid_till": "Valid till {{date}}",
-  "expired_on": "Expired {{date}}"
+  "expired_on": "Expired {{date}}",
+  "attendance_short_present": "P",
+  "attendance_short_leave": "L",
+  "attendance_short_absent": "A",
+  "attendance_short_holiday": "H",
+  "attendance_short_half_day": "HD",
+  "attendance_short_incomplete": "IN"
 }
