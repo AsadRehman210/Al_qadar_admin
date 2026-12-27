@@ -17,7 +17,7 @@ import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 
-import { deductionModeOf } from "../../attendancePolicyStorage";
+import { deductionModeOf, isInForce } from "../../attendancePolicyStorage";
 
 const { view_attendance_policy, edit_attendance_policy } = alqadar_role_ids;
 
@@ -111,7 +111,9 @@ const AttendancePolicyDetail = () => {
             <p className="text-sm text-mutedForeground mt-1">
               {isCurrent
                 ? t(policy.implementedDate && new Date(policy.implementedDate).toISOString().slice(0, 10) > localTodayIso() ? "attendance:policy_starts_on" : "attendance:policy_active_since", { date: formatDisplayDate(policy.implementedDate) })
-                : t("attendance:policy_ended_range", {
+                : isInForce(policy, localTodayIso())
+                  ? t("attendance:policy_in_force_until", { date: formatDisplayDate(policy.endDate) })
+                  : t("attendance:policy_ended_range", {
                     start: formatDisplayDate(policy.implementedDate),
                     end: policy.endDate ? formatDisplayDate(policy.endDate) : "",
                   })}

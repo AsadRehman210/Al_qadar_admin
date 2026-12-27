@@ -19,7 +19,7 @@ import GroupTabs from "./GroupTabs";
 import GroupPanel from "./GroupPanel";
 import useAttendanceGroups from "./useAttendanceGroups";
 
-import { deductionModeOf } from "../attendancePolicyStorage";
+import { deductionModeOf, isInForce } from "../attendancePolicyStorage";
 
 const { view_attendance_policy, add_attendance_policy, edit_attendance_policy } = alqadar_role_ids;
 
@@ -200,7 +200,19 @@ const AttendancePolicyOverview = () => {
                 <tbody>
                   {previous.map((policy) => (
                     <tr key={policy.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
-                      <td className="px-4 py-3 pl-6 font-medium text-slate-900 dark:text-white">{policy.name}</td>
+                      <td className="px-4 py-3 pl-6 font-medium text-slate-900 dark:text-white">
+                        {policy.name}
+                        {policy.implementedDate && new Date(policy.implementedDate).toISOString().slice(0, 10) > localTodayIso() && (
+                          <span className="ms-2 inline-block text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 font-semibold">
+                            {t("attendance:policy_upcoming")}
+                          </span>
+                        )}
+                        {isInForce(policy, localTodayIso()) && (
+                          <span className="ms-2 inline-block text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-semibold">
+                            {t("attendance:policy_in_force")}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.implementedDate ? formatDisplayDate(policy.implementedDate) : "-"}</td>
                       <td className="px-4 py-3 text-slate-600 dark:text-white/70">{policy.endDate ? formatDisplayDate(policy.endDate) : "-"}</td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap" title={labelOf(policy, "created") || ""}>

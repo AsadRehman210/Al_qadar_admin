@@ -1,6 +1,8 @@
 {
+  "policy_in_force": "ابھی لاگو ہے",
+  "policy_in_force_until": "ابھی لاگو ہے، {{date}} تک",
   "policy_edit_from_hint": "تبدیلی اس تاریخ سے لاگو ہوگی۔ آج اور پچھلے دنوں پر پرانے قواعد رہیں گے۔",
-  "policy_edit_from_tomorrow": "کل یا اس کے بعد کی تاریخ منتخب کریں",
+  "policy_edit_from_tomorrow": "{{date}} یا اس کے بعد کی تاریخ منتخب کریں",
   "policy_starts_on": "{{date}} سے شروع ہوگی",
   "policy_upcoming": "آنے والی پالیسی",
   "policy_deduction_mode": "تاخیر / جلدی کے منٹوں کی تنخواہ کٹوتی",

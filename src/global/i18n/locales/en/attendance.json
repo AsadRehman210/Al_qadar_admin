@@ -1,6 +1,8 @@
 {
+  "policy_in_force": "In force now",
+  "policy_in_force_until": "In force now, until {{date}}",
   "policy_edit_from_hint": "Changes apply from this date. Today and earlier days keep the old rules.",
-  "policy_edit_from_tomorrow": "Choose tomorrow or a later date",
+  "policy_edit_from_tomorrow": "Choose {{date}} or a later date",
   "policy_starts_on": "Starts from {{date}}",
   "policy_upcoming": "Upcoming policy",
   "policy_deduction_mode": "Salary deduction for late / early minutes",

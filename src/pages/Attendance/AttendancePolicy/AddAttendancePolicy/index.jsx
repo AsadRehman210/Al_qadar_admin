@@ -181,9 +181,9 @@ const AddAttendancePolicy = () => {
     if (!policy.implementedDate) nextErrors.implementedDate = t("attendance:implemented_date_required");
     const today = localTodayIso();
     if (policy.implementedDate && isEditing && policy.implementedDate <= today) {
-      nextErrors.implementedDate = t("attendance:policy_edit_from_tomorrow");
+      nextErrors.implementedDate = t("attendance:policy_edit_from_tomorrow", { date: localTomorrowIso().split("-").reverse().join("/") });
     } else if (policy.implementedDate && replacing && policy.implementedDate < earliest) {
-      nextErrors.implementedDate = t("attendance:policy_edit_from_tomorrow");
+      nextErrors.implementedDate = t("attendance:policy_edit_from_tomorrow", { date: earliest.split("-").reverse().join("/") });
     } else if (policy.implementedDate && !isEditing && !replacing && policy.implementedDate > today) {
       nextErrors.implementedDate = t("attendance:implemented_not_future", "Implemented date cannot be in the future");
     }

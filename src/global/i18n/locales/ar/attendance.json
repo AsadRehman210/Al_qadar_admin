@@ -1,6 +1,8 @@
 {
+  "policy_in_force": "سارية الآن",
+  "policy_in_force_until": "سارية الآن حتى {{date}}",
   "policy_edit_from_hint": "تُطبَّق التغييرات من هذا التاريخ. يبقى اليوم والأيام السابقة على القواعد القديمة.",
-  "policy_edit_from_tomorrow": "اختر الغد أو تاريخًا بعده",
+  "policy_edit_from_tomorrow": "اختر {{date}} أو تاريخًا بعده",
   "policy_starts_on": "تبدأ من {{date}}",
   "policy_upcoming": "سياسة قادمة",
   "policy_deduction_mode": "خصم دقائق التأخر / الانصراف المبكر",

@@ -9,6 +9,12 @@ const DEFAULT_WEEKLY_OFF_DAYS = ["fri", "sat"];
 /** Rules saved before the choice existed: a rate meant "fixed", no rate "none". */
 export const deductionModeOf = (rules) => rules?.deductionMode || (Number(rules?.deductionPerMinute) > 0 ? "fixed" : "none");
 
+/** A closed version still applying today: its replacement has not started yet. */
+export const isInForce = (policy, today) => {
+  const day = (value) => new Date(value).toISOString().slice(0, 10);
+  return Boolean(policy?.endDate && policy.implementedDate && day(policy.implementedDate) <= today && today <= day(policy.endDate));
+};
+
 export const DEDUCTION_MODES = ["none", "salary", "fixed"];
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
