@@ -16,6 +16,8 @@ import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 
+import { deductionModeOf } from "../../attendancePolicyStorage";
+
 const { view_attendance_policy, edit_attendance_policy } = alqadar_role_ids;
 
 const InfoRow = ({ label, value }) => (
@@ -33,6 +35,7 @@ const CHANGE_LABELS = {
   alwaysPresent: "policy_always_present",
   lateGraceMinutes: "policy_grace_late",
   earlyGraceMinutes: "policy_grace_early",
+  deductionMode: "policy_deduction_mode",
   deductionPerMinute: "policy_deduction_per_minute",
   managerApprovalEnabled: "policy_manager_enable",
   managerLateFullDay: "policy_manager_late_present",
@@ -84,6 +87,7 @@ const AttendancePolicyDetail = () => {
 
   const showValue = (field, value) => {
     if (typeof value === "boolean") return value ? t("yes") : t("no");
+    if (field === "deductionMode" && value) return t(`attendance:policy_deduction_${value}`);
     if (field === "implementedDate" && value) return formatDisplayDate(value);
     return value === "" || value == null ? "—" : String(value);
   };
@@ -141,10 +145,10 @@ const AttendancePolicyDetail = () => {
                   <InfoRow label={t("attendance:policy_grace_early")} value={`${rules.earlyGraceMinutes} min`} />
                   <InfoRow label={t("attendance:policy_half_day_hours")} value={rules.halfDayBelowHours || "—"} />
                   <InfoRow label={t("attendance:policy_absent_hours")} value={rules.absentBelowHours || "—"} />
-                  <InfoRow
-                    label={t("attendance:policy_deduction_per_minute")}
-                    value={rules.deductionPerMinute}
-                  />
+                  <InfoRow label={t("attendance:policy_deduction_mode")} value={t(`attendance:policy_deduction_${deductionModeOf(rules)}`)} />
+                  {deductionModeOf(rules) === "fixed" && (
+                    <InfoRow label={t("attendance:policy_deduction_per_minute")} value={rules.deductionPerMinute} />
+                  )}
                 </>
               )}
             </div>

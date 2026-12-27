@@ -1,4 +1,10 @@
 {
+  "policy_deduction_mode": "تاخیر / جلدی کے منٹوں کی تنخواہ کٹوتی",
+  "policy_deduction_none": "کوئی کٹوتی نہیں",
+  "policy_deduction_salary": "ہر ملازم کی تنخواہ کے حساب سے",
+  "policy_deduction_fixed": "فی منٹ مقررہ رقم",
+  "policy_deduction_salary_hint": "ایک منٹ = بنیادی تنخواہ ÷ تنخواہ کے دن ÷ اس دن کی ڈیوٹی کے منٹ۔",
+  "policy_preview_deduction_salary": "رعایت کے بعد تاخیر/جلدی کے منٹ ہر ملازم کی اپنی فی منٹ تنخواہ سے کاٹے جاتے ہیں۔",
   "attendance": "حاضری",
   "attendance_module_desc": "ملازمین کی حاضری کا ریکارڈ منظم کریں",
   "attendance_list_desc": "حاضری کا ریکارڈ دیکھیں اور منظم کریں",

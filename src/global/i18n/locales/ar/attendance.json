@@ -1,4 +1,10 @@
 {
+  "policy_deduction_mode": "خصم دقائق التأخر / الانصراف المبكر",
+  "policy_deduction_none": "بدون خصم",
+  "policy_deduction_salary": "حسب راتب كل موظف",
+  "policy_deduction_fixed": "مبلغ ثابت لكل دقيقة",
+  "policy_deduction_salary_hint": "الدقيقة = الراتب الأساسي ÷ أيام الراتب ÷ دقائق دوام ذلك اليوم.",
+  "policy_preview_deduction_salary": "تُخصم دقائق التأخر/الانصراف المبكر بعد السماح حسب أجر الدقيقة لكل موظف.",
   "attendance": "الحضور",
   "attendance_module_desc": "إدارة سجلات حضور الموظفين",
   "attendance_list_desc": "عرض وإدارة سجلات الحضور",

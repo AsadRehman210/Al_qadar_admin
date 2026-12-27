@@ -18,6 +18,8 @@ import GroupTabs from "./GroupTabs";
 import GroupPanel from "./GroupPanel";
 import useAttendanceGroups from "./useAttendanceGroups";
 
+import { deductionModeOf } from "../attendancePolicyStorage";
+
 const { view_attendance_policy, add_attendance_policy, edit_attendance_policy } = alqadar_role_ids;
 
 const AttendancePolicyOverview = () => {
@@ -119,10 +121,14 @@ const AttendancePolicyOverview = () => {
               </div>
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/5">
                 <p className="text-xs font-medium text-slate-500 dark:text-white/50 uppercase">
-                  {t("attendance:policy_deduction_per_minute")}
+                  {t("attendance:policy_deduction_mode")}
                 </p>
                 <p className="text-sm font-semibold text-slate-900 dark:text-white mt-1">
-                  {current.rules.alwaysPresent ? "—" : `${current.rules.deductionPerMinute}`}
+                  {current.rules.alwaysPresent
+                    ? "—"
+                    : deductionModeOf(current.rules) === "fixed"
+                      ? `${t("attendance:policy_deduction_fixed")}: ${current.rules.deductionPerMinute}`
+                      : t(`attendance:policy_deduction_${deductionModeOf(current.rules)}`)}
                 </p>
               </div>
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-white/5">

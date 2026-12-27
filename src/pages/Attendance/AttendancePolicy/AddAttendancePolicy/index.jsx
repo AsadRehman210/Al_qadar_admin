@@ -7,6 +7,8 @@ import { toast } from "react-toastify";
 import { FiArrowLeft, FiArrowRight, FiCheck, FiSave } from "react-icons/fi";
 import Button from "components/Button";
 import Checkboxes from "components/Checkboxes";
+import SelectDropdown from "components/SelectDropdown";
+import { DEDUCTION_MODES, deductionModeOf } from "../../attendancePolicyStorage";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import { SkeletonDetail } from "components/Skeleton";
@@ -40,6 +42,7 @@ const BLANK_POLICY = {
     alwaysPresent: false,
     lateGraceMinutes: 10,
     earlyGraceMinutes: 10,
+    deductionMode: "salary",
     deductionPerMinute: 0,
     managerApprovalEnabled: true,
     managerLateFullDay: true,
@@ -64,9 +67,11 @@ const PolicyPreviewCard = ({ policy, t }) => {
       if (rules.halfDayBelowHours > 0) items.push(t("attendance:policy_preview_half_day", { hours: rules.halfDayBelowHours }));
       if (rules.absentBelowHours > 0) items.push(t("attendance:policy_preview_absent_hours", { hours: rules.absentBelowHours }));
       items.push(
-        rules.deductionPerMinute > 0
-          ? t("attendance:policy_preview_deduction", { amount: rules.deductionPerMinute })
-          : t("attendance:policy_preview_deduction_none"),
+        rules.deductionMode === "salary"
+          ? t("attendance:policy_preview_deduction_salary")
+          : rules.deductionMode === "fixed" && rules.deductionPerMinute > 0
+            ? t("attendance:policy_preview_deduction", { amount: rules.deductionPerMinute })
+            : t("attendance:policy_preview_deduction_none"),
       );
       if (rules.managerApprovalEnabled) {
         items.push(t("attendance:policy_preview_manager_on"));
@@ -130,7 +135,7 @@ const AddAttendancePolicy = () => {
         implementedDate: existing.implementedDate ? new Date(existing.implementedDate).toISOString().slice(0, 10) : "",
         salaryCalculationDays: existing.salaryCalculationDays ?? 30,
         notes: existing.notes || "",
-        rules: { ...BLANK_POLICY.rules, ...(existing.rules || {}) },
+        rules: { ...BLANK_POLICY.rules, ...(existing.rules || {}), deductionMode: deductionModeOf(existing.rules) },
       });
     }
   }, [existing, id, isEditing]);
@@ -318,19 +323,33 @@ const AddAttendancePolicy = () => {
                   labelClass="!text-xs"
                 />
                 <div className="sm:col-span-2">
-                  <FormInput
-                    label={t("attendance:policy_deduction_per_minute")}
-                    type="number"
-                    min={0}
-                    decimal
-                    decimalPlaces={2}
-                    value={rules.deductionPerMinute}
-                    onValueChange={(v) => setRule("deductionPerMinute", Number(v))}
-                    inputClass="!h-11"
-                    labelClass="!text-xs"
+                  <SelectDropdown
+                    label={t("attendance:policy_deduction_mode")}
+                    data={DEDUCTION_MODES.map((id) => ({ id, title: t(`attendance:policy_deduction_${id}`) }))}
+                    selected={{ id: rules.deductionMode, title: t(`attendance:policy_deduction_${rules.deductionMode}`) }}
+                    hideClear
+                    setSelected={(v) => v?.id && setRule("deductionMode", v.id)}
                   />
-                  <p className="text-xs text-slate-500 dark:text-white/45 mt-1">{t("attendance:policy_deduction_hint")}</p>
+                  {rules.deductionMode === "salary" && (
+                    <p className="text-xs text-slate-500 dark:text-white/45 mt-1">{t("attendance:policy_deduction_salary_hint")}</p>
+                  )}
                 </div>
+                {rules.deductionMode === "fixed" && (
+                  <div className="sm:col-span-2">
+                    <FormInput
+                      label={t("attendance:policy_deduction_per_minute")}
+                      type="number"
+                      min={0}
+                      decimal
+                      decimalPlaces={2}
+                      value={rules.deductionPerMinute}
+                      onValueChange={(v) => setRule("deductionPerMinute", Number(v))}
+                      inputClass="!h-11"
+                      labelClass="!text-xs"
+                    />
+                    <p className="text-xs text-slate-500 dark:text-white/45 mt-1">{t("attendance:policy_deduction_hint")}</p>
+                  </div>
+                )}
                 {["halfDayBelowHours", "absentBelowHours"].map((field) => (
                   <FormInput
                     key={field}

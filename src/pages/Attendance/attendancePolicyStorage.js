@@ -6,6 +6,11 @@ export const WEEKLY_DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 // company off-days.
 const DEFAULT_WEEKLY_OFF_DAYS = ["fri", "sat"];
 
+/** Rules saved before the choice existed: a rate meant "fixed", no rate "none". */
+export const deductionModeOf = (rules) => rules?.deductionMode || (Number(rules?.deductionPerMinute) > 0 ? "fixed" : "none");
+
+export const DEDUCTION_MODES = ["none", "salary", "fixed"];
+
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
 // ─────────────────────────────────────────────

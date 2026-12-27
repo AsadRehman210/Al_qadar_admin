@@ -1,4 +1,10 @@
 {
+  "policy_deduction_mode": "Salary deduction for late / early minutes",
+  "policy_deduction_none": "No deduction",
+  "policy_deduction_salary": "Based on each employee's salary",
+  "policy_deduction_fixed": "Fixed amount per minute",
+  "policy_deduction_salary_hint": "One minute = basic salary ÷ salary days ÷ that day's duty minutes.",
+  "policy_preview_deduction_salary": "Late/early minutes beyond grace are deducted at each employee's own per-minute salary.",
   "attendance": "Attendance",
   "attendance_module_desc": "Manage employee attendance records",
   "attendance_list_desc": "View and manage attendance records",
