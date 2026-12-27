@@ -34,7 +34,7 @@ const SetupSteps = ({ device }) => {
   const { t } = useTranslation();
   const url = server();
   return (
-    <div className={`${muted} rounded-xl bg-slate-50 dark:bg-white/5 p-3 space-y-1 break-all`}>
+    <div className={`${muted} rounded-xl bg-slate-50 dark:bg-white/5 p-3 space-y-1 break-words`}>
       {device.connection === "zkteco" ? (
         <p>{t("device_steps_zkteco", { host: url.hostname, port: url.port || (url.protocol === "https:" ? "443" : "80") })}</p>
       ) : (
