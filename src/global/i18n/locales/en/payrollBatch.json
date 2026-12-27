@@ -1,4 +1,5 @@
 {
+  "uncollected_deduction": "{{amount}} not deducted: more than the pay",
   "payroll_batch": "Payroll Batch Processing",
   "module_desc": "Process salaries for all employees in one batch run",
   "new_run": "New Payroll Run",

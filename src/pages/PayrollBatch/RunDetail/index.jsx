@@ -493,6 +493,11 @@ const RunDetail = () => {
                                 ].filter(Boolean).join(" · ")}
                               </p>
                             ) : null}
+                            {e.uncollectedDeduction > 0 && (
+                              <p className="text-[10px] font-semibold text-amber-600">
+                                ⚠ {t("payroll:uncollected_deduction", { amount: formatAmount(e.uncollectedDeduction) })}
+                              </p>
+                            )}
                             {e.employedDays && e.daysInMonth && e.employedDays < e.daysInMonth ? (
                               <p className="text-[10px] text-amber-600 whitespace-nowrap">{e.employedDays}/{e.daysInMonth} {t("payroll:days_employed", "days employed")}</p>
                             ) : null}
