@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -83,11 +84,11 @@ const AttendancePolicyOverview = () => {
             <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
               <div>
                 <span className="inline-block text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 font-semibold mb-2">
-                  {t("attendance:current_policy")}
+                  {t(current.implementedDate && new Date(current.implementedDate).toISOString().slice(0, 10) > localTodayIso() ? "attendance:policy_upcoming" : "attendance:current_policy")}
                 </span>
                 <h2 className="text-xl font-bold text-slate-900 dark:text-white">{current.name}</h2>
                 <p className="text-sm text-slate-500 dark:text-white/60 mt-1">
-                  {t("attendance:policy_active_since", { date: current.implementedDate ? formatDisplayDate(current.implementedDate) : "" })}
+                  {t(current.implementedDate && new Date(current.implementedDate).toISOString().slice(0, 10) > localTodayIso() ? "attendance:policy_starts_on" : "attendance:policy_active_since", { date: current.implementedDate ? formatDisplayDate(current.implementedDate) : "" })}
                 </p>
               </div>
               <div className="flex gap-2">

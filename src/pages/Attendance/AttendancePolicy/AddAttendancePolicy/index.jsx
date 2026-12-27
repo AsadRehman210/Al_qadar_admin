@@ -9,6 +9,7 @@ import Button from "components/Button";
 import Checkboxes from "components/Checkboxes";
 import SelectDropdown from "components/SelectDropdown";
 import { DEDUCTION_MODES, deductionModeOf } from "../../attendancePolicyStorage";
+import useAttendanceGroups from "../useAttendanceGroups";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
 import { SkeletonDetail } from "components/Skeleton";
@@ -32,6 +33,14 @@ const SectionTitle = ({ title, hint }) => (
     {hint ? <p className="text-sm text-slate-500 dark:text-white/50 mt-1">{hint}</p> : null}
   </div>
 );
+
+// An edit never reaches today: the earliest it can start is tomorrow.
+const localTomorrowIso = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
 
 const BLANK_POLICY = {
   name: "",
@@ -122,6 +131,24 @@ const AddAttendancePolicy = () => {
   const [saving, setSaving] = useState(false);
   const [formErrors, setFormErrors] = useState({});
 
+  // Replacing rules people are already under (or, for a group without its
+  // own, the default ones) starts tomorrow at the soonest.
+  const { groups } = useAttendanceGroups();
+  const current = !isEditing ? existing : null;
+  const replacing = !isEditing && Boolean(current || (groupId && groups[0]?.policyId));
+  const currentStart = current?.implementedDate ? new Date(current.implementedDate).toISOString().slice(0, 10) : "";
+  const earliest = (() => {
+    const tomorrow = localTomorrowIso();
+    if (!currentStart || currentStart < tomorrow) return tomorrow;
+    const next = new Date(currentStart);
+    next.setUTCDate(next.getUTCDate() + 1);
+    return next.toISOString().slice(0, 10);
+  })();
+
+  useEffect(() => {
+    if (replacing) setPolicy((prev) => (prev.implementedDate < earliest ? { ...prev, implementedDate: earliest } : prev));
+  }, [replacing, earliest]);
+
   useEffect(() => {
     if (isEditing) dispatch(fetchAttendancePolicyById(id));
     else dispatch(fetchCurrentAttendancePolicy(groupId));
@@ -132,7 +159,11 @@ const AddAttendancePolicy = () => {
     if (isEditing && existing && existing.id === id) {
       setPolicy({
         name: existing.name || "",
-        implementedDate: existing.implementedDate ? new Date(existing.implementedDate).toISOString().slice(0, 10) : "",
+        // A version already running can only be changed from tomorrow on.
+        implementedDate:
+          existing.implementedDate && new Date(existing.implementedDate).toISOString().slice(0, 10) > localTodayIso()
+            ? new Date(existing.implementedDate).toISOString().slice(0, 10)
+            : localTomorrowIso(),
         salaryCalculationDays: existing.salaryCalculationDays ?? 30,
         notes: existing.notes || "",
         rules: { ...BLANK_POLICY.rules, ...(existing.rules || {}), deductionMode: deductionModeOf(existing.rules) },
@@ -149,7 +180,11 @@ const AddAttendancePolicy = () => {
     if (!policy.name?.trim() || policy.name.trim().length < 2) nextErrors.name = t("attendance:policy_name_error", "Policy name is required (at least 2 characters).");
     if (!policy.implementedDate) nextErrors.implementedDate = t("attendance:implemented_date_required");
     const today = localTodayIso();
-    if (policy.implementedDate && policy.implementedDate > today) {
+    if (policy.implementedDate && isEditing && policy.implementedDate <= today) {
+      nextErrors.implementedDate = t("attendance:policy_edit_from_tomorrow");
+    } else if (policy.implementedDate && replacing && policy.implementedDate < earliest) {
+      nextErrors.implementedDate = t("attendance:policy_edit_from_tomorrow");
+    } else if (policy.implementedDate && !isEditing && !replacing && policy.implementedDate > today) {
       nextErrors.implementedDate = t("attendance:implemented_not_future", "Implemented date cannot be in the future");
     }
     if (policy.salaryCalculationDays === "" || policy.salaryCalculationDays == null
@@ -179,7 +214,6 @@ const AddAttendancePolicy = () => {
   const showGrace = !rules.alwaysPresent;
   // Not editing => `existing` here is the *current* policy (fetched above),
   // used only to decide whether saving will replace it.
-  const current = !isEditing ? existing : null;
   const isReplacingCurrent = !isEditing && current;
 
   if (!(isEditing ? checkRoleAuth(edit_attendance_policy) : checkRoleAuth(add_attendance_policy))) {
@@ -259,17 +293,21 @@ const AddAttendancePolicy = () => {
               labelClass="!text-xs"
               errors={formErrors.name ? { name: { message: formErrors.name } } : undefined}
             />
+            <div>
             <FormInput
               label={t("attendance:implemented_date")}
               name="implementedDate"
               type="date"
               value={policy.implementedDate}
               onValueChange={(v) => setValue("implementedDate", v)}
-              max={localTodayIso()}
+              min={isEditing ? localTomorrowIso() : replacing ? earliest : undefined}
+              max={isEditing || replacing ? undefined : localTodayIso()}
               inputClass="!h-11"
               labelClass="!text-xs"
               errors={formErrors.implementedDate ? { implementedDate: { message: formErrors.implementedDate } } : undefined}
             />
+              {(isEditing || replacing) && <p className="text-xs text-slate-500 dark:text-white/45 mt-1">{t("attendance:policy_edit_from_hint")}</p>}
+            </div>
           </div>
 
           <div className="rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 p-4">

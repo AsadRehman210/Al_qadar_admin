@@ -1,3 +1,4 @@
+import { localTodayIso } from "global/today";
 import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -109,7 +110,7 @@ const AttendancePolicyDetail = () => {
             <h1 className="text-2xl font-bold tracking-tight">{policy.name}</h1>
             <p className="text-sm text-mutedForeground mt-1">
               {isCurrent
-                ? t("attendance:policy_active_since", { date: formatDisplayDate(policy.implementedDate) })
+                ? t(policy.implementedDate && new Date(policy.implementedDate).toISOString().slice(0, 10) > localTodayIso() ? "attendance:policy_starts_on" : "attendance:policy_active_since", { date: formatDisplayDate(policy.implementedDate) })
                 : t("attendance:policy_ended_range", {
                     start: formatDisplayDate(policy.implementedDate),
                     end: policy.endDate ? formatDisplayDate(policy.endDate) : "",

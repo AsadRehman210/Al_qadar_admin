@@ -1,4 +1,8 @@
 {
+  "policy_edit_from_hint": "Changes apply from this date. Today and earlier days keep the old rules.",
+  "policy_edit_from_tomorrow": "Choose tomorrow or a later date",
+  "policy_starts_on": "Starts from {{date}}",
+  "policy_upcoming": "Upcoming policy",
   "policy_deduction_mode": "Salary deduction for late / early minutes",
   "policy_deduction_none": "No deduction",
   "policy_deduction_salary": "Based on each employee's salary",
@@ -287,7 +291,7 @@
   "review_clear": "Nothing to settle for this month.",
   "review_notice": "Attendance to check for {{employees}} employee(s): {{waiting}} item(s) waiting or incomplete, {{deducted}} day(s) that will be deducted.",
   "review_open": "Review attendance",
-  "policy_version_notice": "Changing a rule saves a new version that applies from today. The old version stays under Previous Policies and earlier days keep its rules.",
+  "policy_version_notice": "Changing a rule saves a new version that applies from tomorrow (or a later date you choose). The old version stays under Previous Policies; today and earlier days keep its rules.",
   "policy_changes_title": "Changes",
   "policy_change_from": "From",
   "policy_change_to": "To",
