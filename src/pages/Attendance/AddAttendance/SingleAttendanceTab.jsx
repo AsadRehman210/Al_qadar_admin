@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
 import FormTextarea from "components/FormTextarea";
-import SelectDropdown from "components/SelectDropdown";
+import Checkboxes from "components/Checkboxes";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { t as i18nT } from "i18next";
 
@@ -13,14 +13,12 @@ const SingleAttendanceTab = ({
   employeeLoader,
   selectedEmployee,
   onEmployeeChange,
-  selStatus,
-  setSelStatus,
+  onDuty,
+  setOnDuty,
   selShift,
   setSelShift,
-  statusOptions,
   shiftOptions,
   overtimeHours,
-  timeless = false,
   lockEmployee = false,
 }) => {
   const { t } = useTranslation();
@@ -51,27 +49,12 @@ const SingleAttendanceTab = ({
         required
         max={(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })()}
       />
-      <SelectDropdown
-        label={t("attendance:status")}
-        data={statusOptions}
-        selected={selStatus}
-        setSelected={setSelStatus}
-        name="status"
-        register={register}
-        setValue={setValue}
-        trigger={trigger}
-        errors={errors}
-        required
-      />
-      {!timeless && (
-        <>
       <FormInput
         label={t("attendance:check_in")}
         name="check_in"
         type="time"
         register={register}
         errors={errors}
-        required={selStatus?.id === "Present"}
       />
       <FormInput
         label={t("attendance:check_out")}
@@ -90,8 +73,15 @@ const SingleAttendanceTab = ({
           <span className="text-sm text-slate-500">{i18nT("ui_calculated_automatically_from_the_employee_s_schedule_when_s")}</span>
         </div>
       </div>
-        </>
-      )}
+      <div className="col-span-full rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 p-4">
+        <Checkboxes
+          enabled={onDuty}
+          onChange={setOnDuty}
+          label={t("attendance:on_duty_label")}
+          labelClass="text-sm font-medium text-slate-800 dark:text-white"
+        />
+        <p className="text-xs text-slate-500 dark:text-white/50 mt-2">{t("attendance:status_auto_hint")}</p>
+      </div>
       <FormTextarea
         label={t("attendance:notes")}
         name="notes"

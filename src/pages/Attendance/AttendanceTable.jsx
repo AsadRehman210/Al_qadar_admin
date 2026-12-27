@@ -64,6 +64,8 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
       Present: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",
       Absent: "bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300",
       Leave: "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300",
+      "On duty": "bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300",
+      Incomplete: "bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300",
       Holiday: "bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300", "Half-day": "bg-teal-100 text-teal-700 dark:bg-teal-500/20 dark:text-teal-300",
     };
     return map[status] || "bg-slate-100 text-slate-700 dark:bg-slate-500/20";

@@ -96,3 +96,15 @@
 .attendance-calendar-wrapper .react-calendar__navigation {
   min-height: 52px;
 }
+
+.react-calendar__tile.attendance-incomplete {
+  background: rgb(249 115 22 / 0.25) !important;
+  color: rgb(30 41 59);
+}
+.dark .react-calendar__tile.attendance-incomplete {
+  background: rgb(249 115 22 / 0.2) !important;
+  color: #fff;
+}
+.attendance-legend-incomplete {
+  background: rgb(249 115 22);
+}

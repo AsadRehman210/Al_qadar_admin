@@ -97,3 +97,27 @@
   display: block;
   cursor: help;
 }
+
+.react-calendar__tile.attendance-on_duty {
+  background: rgb(14 165 233 / 0.25) !important;
+  color: rgb(30 41 59);
+}
+.dark .react-calendar__tile.attendance-on_duty {
+  background: rgb(14 165 233 / 0.2) !important;
+  color: #fff;
+}
+.attendance-legend-on-duty {
+  background: rgb(14 165 233);
+}
+
+.react-calendar__tile.attendance-incomplete {
+  background: rgb(249 115 22 / 0.25) !important;
+  color: rgb(30 41 59);
+}
+.dark .react-calendar__tile.attendance-incomplete {
+  background: rgb(249 115 22 / 0.2) !important;
+  color: #fff;
+}
+.attendance-legend-incomplete {
+  background: rgb(249 115 22);
+}

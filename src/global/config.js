@@ -23,6 +23,8 @@ export const erpUrls = {
   employees: "/employee",
 
   attendancePolicies: "/attendance-policy",
+  attendanceGroups: "/attendance-group",
+  attendanceRequests: "/attendance-request",
   attendance: "/attendance",
 
   salaries: "/salary",

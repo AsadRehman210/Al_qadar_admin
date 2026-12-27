@@ -25,7 +25,11 @@ const EmployeeDetail = lazy(() => import("pages/Employees/EmployeeDetail"));
 const OrgChart = lazy(() => import("pages/OrgChart"));
 const Compliance = lazy(() => import("pages/Compliance"));
 const Attendance = lazy(() => import("pages/Attendance"));
+const AttendanceMachines = lazy(() => import("pages/AttendanceMachines"));
 const AddAttendance = lazy(() => import("pages/Attendance/AddAttendance"));
+const AttendanceRequests = lazy(() => import("pages/Attendance/AttendanceRequests"));
+const AttendanceReview = lazy(() => import("pages/Attendance/AttendanceReview"));
+const ImportAttendance = lazy(() => import("pages/Attendance/ImportAttendance"));
 const AttendancePolicy = lazy(
   () => import("pages/Attendance/AttendancePolicy"),
 );
@@ -513,6 +517,10 @@ function Router() {
                 element={<DepartmentDetail />}
               />
               <Route path="attendance" element={<Attendance />} />
+              <Route path="attendance/requests" element={<AttendanceRequests />} />
+              <Route path="attendance/devices" element={<AttendanceMachines />} />
+              <Route path="attendance/review" element={<AttendanceReview />} />
+              <Route path="attendance/import" element={<ImportAttendance />} />
               <Route path="attendance/add" element={<AddAttendance />} />
               <Route path="attendance/edit/:id" element={<AddAttendance />} />
               <Route

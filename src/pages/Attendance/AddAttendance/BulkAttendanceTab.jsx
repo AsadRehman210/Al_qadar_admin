@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import FormInput from "components/FormInput";
-import SelectDropdown from "components/SelectDropdown";
+import Checkboxes from "components/Checkboxes";
 import ApiMultiSelectDropdown from "components/ApiMultiSelectDropdown";
 
 const tabToggleClass = (active) =>
@@ -22,11 +22,10 @@ const BulkAttendanceTab = ({
   setBulkTimeMode,
   employeeTimes,
   setEmployeeTimes,
-  selStatus,
-  setSelStatus,
+  onDuty,
+  setOnDuty,
   selShift,
   setSelShift,
-  statusOptions,
   shiftOptions,
   startDate,
 }) => {
@@ -38,7 +37,7 @@ const BulkAttendanceTab = ({
     setEmployeeTimes((prev) => {
       const next = { ...prev };
       emps.forEach((e) => {
-        if (!next[e._id]) next[e._id] = { checkIn: "09:00", checkOut: "18:00" };
+        if (!next[e._id]) next[e._id] = { checkIn: "", checkOut: "" };
       });
       Object.keys(next).forEach((k) => {
         if (!emps.find((e) => e._id === k)) delete next[k];
@@ -52,7 +51,7 @@ const BulkAttendanceTab = ({
     setEmployeeTimes((prev) => {
       const next = { ...prev };
       selectedEmployees.forEach((e) => {
-        if (!next[e._id]) next[e._id] = { checkIn: "09:00", checkOut: "18:00" };
+        if (!next[e._id]) next[e._id] = { checkIn: "", checkOut: "" };
       });
       return next;
     });
@@ -92,18 +91,15 @@ const BulkAttendanceTab = ({
         required
         min={startDate}
       />
-      <SelectDropdown
-        label={t("attendance:status")}
-        data={statusOptions}
-        selected={selStatus}
-        setSelected={setSelStatus}
-        name="status"
-        register={register}
-        setValue={setValue}
-        trigger={trigger}
-        errors={errors}
-        required
-      />
+      <div className="col-span-full rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/10 p-4">
+        <Checkboxes
+          enabled={onDuty}
+          onChange={setOnDuty}
+          label={t("attendance:on_duty_label")}
+          labelClass="text-sm font-medium text-slate-800 dark:text-white"
+        />
+        <p className="text-xs text-slate-500 dark:text-white/50 mt-2">{t("attendance:status_auto_hint")}</p>
+      </div>
       <div className="col-span-full">
         <label className="text-sm font-medium text-linkText leading-6 mb-2 block">
           {t("attendance:check_in")} / {t("attendance:check_out")}
@@ -175,7 +171,7 @@ const BulkAttendanceTab = ({
                     <td className="px-4 py-3">
                       <FormInput
                         type="time"
-                        value={employeeTimes[emp._id]?.checkIn ?? "09:00"}
+                        value={employeeTimes[emp._id]?.checkIn ?? ""}
                         onValueChange={(v) =>
                           setEmployeeTimes((prev) => ({
                             ...prev,
@@ -191,7 +187,7 @@ const BulkAttendanceTab = ({
                     <td className="px-4 py-3">
                       <FormInput
                         type="time"
-                        value={employeeTimes[emp._id]?.checkOut ?? "18:00"}
+                        value={employeeTimes[emp._id]?.checkOut ?? ""}
                         onValueChange={(v) =>
                           setEmployeeTimes((prev) => ({
                             ...prev,

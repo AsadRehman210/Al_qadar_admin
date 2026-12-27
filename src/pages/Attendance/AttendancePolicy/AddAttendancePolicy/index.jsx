@@ -1,7 +1,7 @@
 import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import { FiArrowLeft, FiArrowRight, FiCheck, FiSave } from "react-icons/fi";
@@ -44,6 +44,9 @@ const BLANK_POLICY = {
     managerApprovalEnabled: true,
     managerLateFullDay: true,
     managerEarlyFullDay: true,
+    halfDayBelowHours: 0,
+    absentBelowHours: 0,
+    requestBackDays: 3,
   },
 };
 
@@ -58,6 +61,8 @@ const PolicyPreviewCard = ({ policy, t }) => {
       items.push(
         t("attendance:policy_preview_grace", { late: rules.lateGraceMinutes, early: rules.earlyGraceMinutes }),
       );
+      if (rules.halfDayBelowHours > 0) items.push(t("attendance:policy_preview_half_day", { hours: rules.halfDayBelowHours }));
+      if (rules.absentBelowHours > 0) items.push(t("attendance:policy_preview_absent_hours", { hours: rules.absentBelowHours }));
       items.push(
         rules.deductionPerMinute > 0
           ? t("attendance:policy_preview_deduction", { amount: rules.deductionPerMinute })
@@ -102,6 +107,9 @@ const AddAttendancePolicy = () => {
   const { id } = useParams();
   const isRTL = i18n.dir() === "rtl";
   const isEditing = Boolean(id);
+  // A new policy for a group arrives as ?group=<id>; none means the default rules.
+  const [params] = useSearchParams();
+  const groupId = params.get("group");
 
   const existing = useSelector(showCurrentAttendancePolicy);
   const loading = useSelector(showCurrentAttendancePolicyLoading);
@@ -111,9 +119,9 @@ const AddAttendancePolicy = () => {
 
   useEffect(() => {
     if (isEditing) dispatch(fetchAttendancePolicyById(id));
-    else dispatch(fetchCurrentAttendancePolicy());
+    else dispatch(fetchCurrentAttendancePolicy(groupId));
     return () => dispatch(clearCurrentAttendancePolicy());
-  }, [id, isEditing, dispatch]);
+  }, [id, isEditing, groupId, dispatch]);
 
   useEffect(() => {
     if (isEditing && existing && existing.id === id) {
@@ -151,10 +159,10 @@ const AddAttendancePolicy = () => {
       if (isEditing) {
         await dispatch(updateAttendancePolicy({ id, data: policy })).unwrap();
       } else {
-        await dispatch(createAttendancePolicy(policy)).unwrap();
+        await dispatch(createAttendancePolicy({ ...policy, groupId })).unwrap();
       }
       toast.success(t("attendance:policy_saved_local"));
-      navigate("/attendance-policy");
+      navigate(groupId ? `/attendance-policy?group=${groupId}` : "/attendance-policy");
     } catch (err) {
       toast.error(err || t("attendance:policy_save_failed"));
     } finally {
@@ -212,6 +220,12 @@ const AddAttendancePolicy = () => {
           />
         </div>
 
+        {isEditing && (
+          <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-300">
+            {t("attendance:policy_version_notice")}
+          </div>
+        )}
+
         {isReplacingCurrent && (
           <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-300">
             {t("attendance:replace_current_notice", { name: current.name })}
@@ -265,6 +279,17 @@ const AddAttendancePolicy = () => {
             </p>
           </div>
 
+          <FormInput
+            label={t("attendance:policy_request_days")}
+            type="number"
+            min={0}
+            max={31}
+            value={rules.requestBackDays ?? 3}
+            onValueChange={(v) => setRule("requestBackDays", Number(v))}
+            inputClass="!h-11"
+            labelClass="!text-xs"
+          />
+
           {showGrace && (
             <section>
               <SectionTitle
@@ -306,6 +331,22 @@ const AddAttendancePolicy = () => {
                   />
                   <p className="text-xs text-slate-500 dark:text-white/45 mt-1">{t("attendance:policy_deduction_hint")}</p>
                 </div>
+                {["halfDayBelowHours", "absentBelowHours"].map((field) => (
+                  <FormInput
+                    key={field}
+                    label={t(field === "halfDayBelowHours" ? "attendance:policy_half_day_hours" : "attendance:policy_absent_hours")}
+                    type="number"
+                    min={0}
+                    max={24}
+                    decimal
+                    decimalPlaces={2}
+                    value={rules[field] ?? 0}
+                    onValueChange={(v) => setRule(field, Number(v))}
+                    inputClass="!h-11"
+                    labelClass="!text-xs"
+                  />
+                ))}
+                <p className="sm:col-span-2 text-xs text-slate-500 dark:text-white/45 -mt-2">{t("attendance:policy_hours_hint")}</p>
               </div>
 
               <div className="mt-6 pt-6 border-t border-slate-100 dark:border-white/10">

@@ -11,6 +11,7 @@ import { createPayrollRun } from "store/slices/payrollBatchSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { tv } from "global/translateValue";
+import ReviewNotice from "pages/Attendance/AttendanceReview/ReviewNotice";
 
 const { add_payroll_run } = alqadar_role_ids;
 
@@ -166,6 +167,10 @@ const CreateRun = () => {
                 placeholder={t("payroll:notes_placeholder")}
                 inputClass="!h-[46px] !rounded-lg"
               />
+            </div>
+
+            <div className="mt-6 empty:hidden">
+              <ReviewNotice month={month} />
             </div>
 
             {/* auto-deductions note */}

@@ -1178,11 +1178,11 @@ export const defaultWeeklySchedule = weekDayKeys.map((day) => ({
   end: "18:00",
 }));
 
-/** At least one working day; every working day has start < end. */
+/** At least one working day, each with two different times (an earlier end means a night shift). */
 export const isWeeklyScheduleValid = (schedule) =>
   Array.isArray(schedule) &&
   schedule.some((d) => d.isWorking) &&
-  schedule.every((d) => !d.isWorking || (d.start && d.end && d.start < d.end));
+  schedule.every((d) => !d.isWorking || (d.start && d.end && d.start !== d.end));
 
 /** Onboarding checklist progress — used by Onboarding list + Employee detail. */
 export const onboardingProgressOf = (o) => {

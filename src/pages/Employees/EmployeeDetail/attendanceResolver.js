@@ -9,6 +9,8 @@ const ATTENDANCE_STATUS_MAP = {
   holiday: "holiday",
   "half-day": "half_day",
   half_day: "half_day",
+  "on duty": "present",
+  incomplete: "incomplete",
 };
 
 const dayKeyForDate = (dateStr) =>

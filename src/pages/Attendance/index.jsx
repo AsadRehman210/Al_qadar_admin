@@ -25,7 +25,7 @@ import {
   showAttendanceTodayStats,
 } from "store/slices/attendanceSlice";
 
-const { view_attendance, add_attendance } = alqadar_role_ids;
+const { view_attendance, add_attendance, view_attendance_request } = alqadar_role_ids;
 
 const Attendance = () => {
   const { t } = useTranslation();
@@ -102,6 +102,33 @@ const Attendance = () => {
                   { label: t("reports:hr_overtime_h"), value: (a) => a.overtimeHours || 0 },
                   { label: t("reports:hr_notes"), value: (a) => a.notes || "" },
                 ]}
+              />
+            )}
+            {checkRoleAuth(add_attendance) && (
+              <Button
+                type="button"
+                title={t("attendance:import_open")}
+                btn="secondary"
+                onClick={() => navigate("/attendance/import")}
+                className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
+              />
+            )}
+            {checkRoleAuth(view_attendance) && (
+              <Button
+                type="button"
+                title={t("attendance:review_open")}
+                btn="secondary"
+                onClick={() => navigate("/attendance/review")}
+                className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
+              />
+            )}
+            {checkRoleAuth(view_attendance_request) && (
+              <Button
+                type="button"
+                title={t("attendance:requests_title")}
+                btn="secondary"
+                onClick={() => navigate("/attendance/requests")}
+                className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
               />
             )}
             <Button

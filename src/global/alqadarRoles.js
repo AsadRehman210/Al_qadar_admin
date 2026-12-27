@@ -37,6 +37,9 @@ export const alqadar_role_ids = {
   ...crud("designation"),
   ...crud("attendance"),
   ...crud("attendance-policy"),
+  ...crud("attendance-device"),
+  ...crud("attendance-request"),
+  approve_attendance_request: "attendance-request.approve",
   ...crud("salary"),
   ...crud("loan"),
   approve_loan: "loan.approve",
@@ -181,6 +184,11 @@ export const alqadar_roles = [
     grp("Designations", "sidebar_designations", crudRows("designation", "Designation")),
     grp("Attendance", "sidebar_attendance", crudRows("attendance", "Attendance")),
     grp("Attendance Policies", "sidebar_attendance_policies", crudRows("attendance-policy", "Attendance Policy")),
+    grp("Attendance Machines", "sidebar_attendance_machines", crudRows("attendance-device", "Attendance Machine")),
+    grp("Attendance Requests", "sidebar_attendance_requests", [
+      ...crudRows("attendance-request", "Attendance Request"),
+      [alqadar_role_ids.approve_attendance_request, "Approve Attendance Request", "approve_attendance_request"],
+    ]),
     grp("Leave", "sidebar_leave_management", [
       ...crudRows("leave", "Leave"),
       [alqadar_role_ids.approve_leave, "Approve Leave", "approve_leave"],

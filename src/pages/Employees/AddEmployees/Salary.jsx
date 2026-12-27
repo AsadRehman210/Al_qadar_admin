@@ -224,6 +224,7 @@ const Salary = ({ setSelectedIndex, id }) => {
         joining_date: toIso(formData.joining_date),
         managerEmployeeId: formData.managerEmployeeId || undefined,
         work_location: formData.work_location || undefined,
+        biometricId: formData.biometricId || "",
         employment_type: formData.employment_type || undefined,
         probation_end: toIso(formData.probation_end),
         status: formData.status,

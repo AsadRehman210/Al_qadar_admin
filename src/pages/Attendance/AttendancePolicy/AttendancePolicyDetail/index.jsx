@@ -25,6 +25,23 @@ const InfoRow = ({ label, value }) => (
   </div>
 );
 
+const CHANGE_LABELS = {
+  name: "policy_name_required",
+  implementedDate: "implemented_date",
+  salaryCalculationDays: "policy_salary_days_label",
+  notes: "policy_notes",
+  alwaysPresent: "policy_always_present",
+  lateGraceMinutes: "policy_grace_late",
+  earlyGraceMinutes: "policy_grace_early",
+  deductionPerMinute: "policy_deduction_per_minute",
+  managerApprovalEnabled: "policy_manager_enable",
+  managerLateFullDay: "policy_manager_late_present",
+  managerEarlyFullDay: "policy_manager_early_present",
+  halfDayBelowHours: "policy_half_day_hours",
+  absentBelowHours: "policy_absent_hours",
+  requestBackDays: "policy_request_days",
+};
+
 const AttendancePolicyDetail = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -64,6 +81,13 @@ const AttendancePolicyDetail = () => {
   }
 
   const { rules } = policy;
+
+  const showValue = (field, value) => {
+    if (typeof value === "boolean") return value ? t("yes") : t("no");
+    if (field === "implementedDate" && value) return formatDisplayDate(value);
+    return value === "" || value == null ? "—" : String(value);
+  };
+  const changeLog = [...(policy.changeLog || [])].reverse();
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -106,6 +130,7 @@ const AttendancePolicyDetail = () => {
               <h2 className="font-semibold text-slate-800 dark:text-white mb-3">
                 {t("attendance:policy_grace_section")}
               </h2>
+              <InfoRow label={t("attendance:policy_request_days")} value={rules.requestBackDays ?? 3} />
               {rules.alwaysPresent ? (
                 <p className="text-sm text-slate-600 dark:text-white/70">
                   {t("attendance:policy_preview_always_present")}
@@ -114,6 +139,8 @@ const AttendancePolicyDetail = () => {
                 <>
                   <InfoRow label={t("attendance:policy_grace_late")} value={`${rules.lateGraceMinutes} min`} />
                   <InfoRow label={t("attendance:policy_grace_early")} value={`${rules.earlyGraceMinutes} min`} />
+                  <InfoRow label={t("attendance:policy_half_day_hours")} value={rules.halfDayBelowHours || "—"} />
+                  <InfoRow label={t("attendance:policy_absent_hours")} value={rules.absentBelowHours || "—"} />
                   <InfoRow
                     label={t("attendance:policy_deduction_per_minute")}
                     value={rules.deductionPerMinute}
@@ -143,6 +170,30 @@ const AttendancePolicyDetail = () => {
                 </>
               )}
             </div>
+
+            {changeLog.length > 0 && (
+              <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
+                <h2 className="font-semibold text-slate-800 dark:text-white mb-3">
+                  {t("attendance:policy_changes_title")}
+                </h2>
+                {changeLog.map((entry) => (
+                  <div key={entry.at} className="py-3 border-b border-slate-100 dark:border-white/10 last:border-b-0">
+                    <p className="text-xs text-slate-500 dark:text-white/50 mb-2">
+                      {formatDisplayDate(entry.at)}
+                      {entry.byName ? ` · ${entry.byName}` : ""}
+                    </p>
+                    {entry.changes.map((c) => (
+                      <p key={c.field} className="text-sm text-slate-700 dark:text-white/85 break-words">
+                        <span className="font-medium">{t(`attendance:${CHANGE_LABELS[c.field]}`)}</span>
+                        {": "}
+                        {t("attendance:policy_change_from")} <span className="line-through opacity-70">{showValue(c.field, c.from)}</span>{" "}
+                        {t("attendance:policy_change_to")} <span className="font-semibold">{showValue(c.field, c.to)}</span>
+                      </p>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
 
             {policy.notes && (
               <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">

@@ -22,8 +22,9 @@ export const fetchAttendancePolicies = createAsyncThunk(
 
 export const fetchCurrentAttendancePolicy = createAsyncThunk(
   "attendancePolicy/fetchCurrent",
-  async (_arg, { rejectWithValue }) => {
-    const response = await erpGet(`${erpUrls.attendancePolicies}/current`);
+  async (groupId, { rejectWithValue }) => {
+    const query = groupId ? `?groupId=${groupId}` : "";
+    const response = await erpGet(`${erpUrls.attendancePolicies}/current${query}`);
     if (response?.success === false && response?.error_code === 404) return null;
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;

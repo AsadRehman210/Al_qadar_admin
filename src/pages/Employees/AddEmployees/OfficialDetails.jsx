@@ -373,6 +373,13 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           minLength={2}
           maxLength={100}
         />
+        <FormInput
+          label={t("employees:biometric_id")}
+          name="biometricId"
+          register={register}
+          errors={errors}
+          maxLength={30}
+        />
         <SelectDropdown
           label={t("employees:employment_type")}
           data={employmentTypeOptions}

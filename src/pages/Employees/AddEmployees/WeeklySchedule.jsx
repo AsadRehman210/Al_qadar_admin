@@ -28,7 +28,7 @@ const WeeklySchedule = ({ value, onChange }) => {
 
   const noWorkingDays = value.every((d) => !d.isWorking);
   const hasInvalidRange = value.some(
-    (d) => d.isWorking && d.start && d.end && d.start >= d.end,
+    (d) => d.isWorking && d.start && d.end && d.start === d.end,
   );
 
   return (
@@ -72,12 +72,18 @@ const WeeklySchedule = ({ value, onChange }) => {
                   onValueChange={(v) => updateDay(idx, { start: v })}
                   inputClass="!h-9 !rounded-lg !px-2"
                 />
-                <FormInput
-                  type="time"
-                  value={d.end}
-                  onValueChange={(v) => updateDay(idx, { end: v })}
-                  inputClass="!h-9 !rounded-lg !px-2"
-                />
+                <div>
+                  <FormInput
+                    type="time"
+                    value={d.end}
+                    onValueChange={(v) => updateDay(idx, { end: v })}
+                    inputClass="!h-9 !rounded-lg !px-2"
+                  />
+                  {/* said out loud, so a swapped start and end is noticed */}
+                  {d.start && d.end && d.end < d.start && (
+                    <p className="text-xs text-amber-600 dark:text-amber-300 mt-1">{t("employees:schedule_ends_next_day")}</p>
+                  )}
+                </div>
               </>
             ) : (
               <span className="col-span-2 text-xs text-slate-400 dark:text-white/40">—</span>

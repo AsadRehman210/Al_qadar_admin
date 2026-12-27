@@ -46,6 +46,16 @@ const STATUS_CONFIG = {
     className: "attendance-half_day",
     dot: "attendance-legend-half-day",
   },
+  "On duty": {
+    labelKey: "attendance:on_duty",
+    className: "attendance-on_duty",
+    dot: "attendance-legend-on-duty",
+  },
+  Incomplete: {
+    labelKey: "attendance:incomplete",
+    className: "attendance-incomplete",
+    dot: "attendance-legend-incomplete",
+  },
 };
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => ({

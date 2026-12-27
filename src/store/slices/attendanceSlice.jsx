@@ -60,7 +60,8 @@ export const markAttendanceBulk = createAsyncThunk(
   async (data, { rejectWithValue }) => {
     const response = await erpPost(`${erpUrls.attendance}/bulk`, data);
     if (!response?.success) return rejectWithValue(response?.message);
-    return response.result;
+    // The message counts what was saved and what was skipped.
+    return response.message;
   },
 );
 

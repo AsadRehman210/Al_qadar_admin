@@ -156,6 +156,7 @@ const {
   edit_attendance,
   delete_attendance,
   view_attendance_policy,
+  view_attendance_request,
   add_attendance_policy,
   edit_attendance_policy,
   delete_attendance_policy,
@@ -406,7 +407,7 @@ export const menuSections = [
         name: "Time & Attendance",
         nameKey: "sidebar_grp_time_attendance",
         icon: CalendarClock,
-        role: `${view_attendance},${view_leave},${view_holiday},${view_attendance_policy}`,
+        role: `${view_attendance},${view_attendance_request},${view_leave},${view_holiday},${view_attendance_policy}`,
         children: [
           {
             name: "Attendance",
@@ -414,6 +415,20 @@ export const menuSections = [
             href: "/attendance",
             icon: UserCheck,
             role: `${view_attendance},${add_attendance},${edit_attendance},${delete_attendance}`,
+          },
+          {
+            name: "Attendance Machines",
+            nameKey: "sidebar_attendance_machines",
+            href: "/attendance/devices",
+            icon: ClipboardList,
+            role: "attendance-device.view",
+          },
+          {
+            name: "Attendance Requests",
+            nameKey: "sidebar_attendance_requests",
+            href: "/attendance/requests",
+            icon: ClipboardList,
+            role: `${view_attendance_request}`,
           },
           {
             name: "Leave Management",
@@ -2211,6 +2226,8 @@ export const attendanceStatusOptions = [
   { id: "Leave", title: "attendance:leave" },
   { id: "Holiday", title: "attendance:holiday" },
   { id: "Half-day", title: "attendance:half_day" },
+  { id: "On duty", title: "attendance:on_duty" },
+  { id: "Incomplete", title: "attendance:incomplete" },
 ];
 
 export const attendanceStatusFilterOptions = [

@@ -27,6 +27,7 @@ const OfficialDetailsTab = ({ data }) => {
     { icon: FiCalendar, label: t("employees:joining_date"), value: data?.joining_date },
     { icon: FiUser, label: t("employees:manager"), value: data?.manager },
     { icon: FiMapPin, label: t("employees:work_location"), value: data?.work_location },
+    { icon: FiMapPin, label: t("employees:biometric_id"), value: data?.biometricId },
   ];
 
   const statusLabel =

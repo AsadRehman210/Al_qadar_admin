@@ -2,19 +2,19 @@ import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { toast } from "react-toastify";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import Button from "components/Button";
 import ActionPopup from "components/ActionPopup";
-import { makeLoader, employeeOption } from "global/dropdownLoaders";
+import { makeLoader, employeeOption, fetchEmployeeOption } from "global/dropdownLoaders";
 import { erpUrls } from "global/config";
 import { markAttendance, markAttendanceBulk, fetchAttendanceById, updateAttendance } from "store/slices/attendanceSlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import SingleAttendanceTab from "./SingleAttendanceTab";
 import BulkAttendanceTab from "./BulkAttendanceTab";
-import { attendanceStatusOptions, attendanceShiftOptions } from "global/constant";
+import { attendanceShiftOptions } from "global/constant";
 
 // Today's calendar date in the USER's timezone ("YYYY-MM-DD"). toISOString()
 // gives the UTC date, which is yesterday/tomorrow near midnight (HR audit A8).
@@ -24,9 +24,6 @@ const localToday = () => {
 };
 
 const { add_attendance } = alqadar_role_ids;
-
-// Statuses with no time on the clock — check-in/out don't apply to them.
-export const TIMELESS_STATUSES = ["Absent", "Leave", "Holiday"];
 
 const tabBtnClass = (active) =>
   `px-4 py-2 rounded-lg text-sm font-medium transition-all ${
@@ -41,11 +38,18 @@ const AddAttendance = () => {
   const dispatch = useDispatch();
   const { id: editId } = useParams();
   const isEdit = Boolean(editId);
+  // The pre-salary check links here with the person and day already known.
+  const [params] = useSearchParams();
+  const forEmployee = params.get("employee");
+  const forDate = params.get("date");
   const overwriteRef = useRef(null);
   const [pendingPayload, setPendingPayload] = useState(null);
   const [activeTab, setActiveTab] = useState("single");
   const [bulkTimeMode, setBulkTimeMode] = useState("same");
-  const [selStatus, setSelStatus] = useState(attendanceStatusOptions[0]);
+  // The status is worked out by the server; HR only says what happened.
+  const [onDuty, setOnDuty] = useState(false);
+  const absentRef = useRef(null);
+  const [absentData, setAbsentData] = useState(null);
   const [selShift, setSelShift] = useState(attendanceShiftOptions[0]);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [selectedEmployees, setSelectedEmployees] = useState([]);
@@ -75,11 +79,21 @@ const AddAttendance = () => {
       date: localToday(),
       start_date: localToday(),
       end_date: localToday(),
-      check_in: "09:00",
-      check_out: "18:00",
+      check_in: "",
+      check_out: "",
       notes: "",
     },
   });
+
+  useEffect(() => {
+    if (editId || !forEmployee) return;
+    if (forDate) setValue("date", forDate);
+    fetchEmployeeOption(forEmployee).then((opt) => {
+      if (!opt) return;
+      setSelectedEmployee({ ...opt, _id: opt.value, id: opt.value, title: opt.label });
+      setValue("employee_id", opt.value);
+    });
+  }, [editId, forEmployee, forDate, setValue]);
 
   // Edit mode: load the record and prefill the single-entry form.
   useEffect(() => {
@@ -98,7 +112,7 @@ const AddAttendance = () => {
             ? { id: a.employeeId, _id: a.employeeId, title: `${a.employeeName || ""}${a.employeeCode ? ` (${a.employeeCode})` : ""}` }
             : null,
         );
-        setSelStatus(attendanceStatusOptions.find((o) => o.id === a?.status) || attendanceStatusOptions[0]);
+        setOnDuty(a?.status === "On duty");
         setSelShift(attendanceShiftOptions.find((o) => o.id === a?.shiftType) || attendanceShiftOptions[0]);
       })
       .catch((err) => {
@@ -130,12 +144,9 @@ const AddAttendance = () => {
 
   const onSubmit = async (data) => {
     const isBulk = activeTab === "bulk";
+    const overnight = selShift?.id === "Night";
     if (!isBulk) {
-      if (selStatus?.id === "Present" && !data.check_in) {
-        toast.error(t("attendance:check_in_required_present", "Check-in is required when status is Present"));
-        return;
-      }
-      if (data.check_in && data.check_out && data.check_out < data.check_in) {
+      if (!overnight && data.check_in && data.check_out && data.check_out < data.check_in) {
         toast.error(t("attendance:checkout_after_checkin", "Check-out must be on or after check-in"));
         return;
       }
@@ -145,14 +156,14 @@ const AddAttendance = () => {
         return;
       }
       if (bulkTimeMode === "same") {
-        if (data.check_in && data.check_out && data.check_out < data.check_in) {
+        if (!overnight && data.check_in && data.check_out && data.check_out < data.check_in) {
           toast.error(t("attendance:checkout_after_checkin", "Check-out must be on or after check-in"));
           return;
         }
       } else {
         const invalidEmp = selectedEmployees.find((emp) => {
           const times = employeeTimes[emp._id] || {};
-          return times.checkIn && times.checkOut && times.checkOut < times.checkIn;
+          return !overnight && times.checkIn && times.checkOut && times.checkOut < times.checkIn;
         });
         if (invalidEmp) {
           toast.error(t("attendance:checkout_after_checkin", "Check-out must be on or after check-in"));
@@ -160,56 +171,44 @@ const AddAttendance = () => {
         }
       }
     }
+    const noTimes =
+      isBulk && bulkTimeMode === "different"
+        ? selectedEmployees.some((e) => !employeeTimes[e._id]?.checkIn && !employeeTimes[e._id]?.checkOut)
+        : !data.check_in && !data.check_out;
+    if (noTimes && !onDuty) {
+      setAbsentData(data);
+      absentRef.current?.openModal();
+      return;
+    }
+    await save(data);
+  };
+
+  const save = async (data) => {
+    const isBulk = activeTab === "bulk";
     setSubmitting(true);
     try {
+      let savedMessage = "";
       if (isBulk) {
-        if (bulkTimeMode === "different") {
-          // Backend's /bulk endpoint applies one status across a date range
-          // for a set of employees — per-employee check-in/out isn't part of
-          // that contract, so mark each employee's attendance individually
-          // for each day in range to honor their own times.
-          const start = new Date(data.start_date);
-          const end = new Date(data.end_date);
-          const dates = [];
-          for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
-            dates.push(new Date(d).toISOString().split("T")[0]);
-          }
-          for (const emp of selectedEmployees) {
-            const times = employeeTimes[emp._id] || {};
-            for (const date of dates) {
-              await dispatch(
-                markAttendance({
-                  employeeId: emp._id,
-                  date,
-                  status: selStatus?.id,
-                  checkIn: times.checkIn,
-                  checkOut: times.checkOut,
-                  shiftType: selShift?.id,
-                }),
-              ).unwrap();
-            }
-          }
-        } else {
-          await dispatch(
-            markAttendanceBulk({
-              employeeIds: selectedEmployees.map((e) => e._id),
-              startDate: data.start_date,
-              endDate: data.end_date,
-              status: selStatus?.id,
-              checkIn: data.check_in,
-              checkOut: data.check_out,
-              shiftType: selShift?.id,
-            }),
-          ).unwrap();
-        }
+        const ownTimes = bulkTimeMode === "different";
+        savedMessage = await dispatch(
+          markAttendanceBulk({
+            employeeIds: selectedEmployees.map((e) => e._id),
+            startDate: data.start_date,
+            endDate: data.end_date,
+            onDuty,
+            checkIn: ownTimes ? null : data.check_in || null,
+            checkOut: ownTimes ? null : data.check_out || null,
+            employeeTimes: ownTimes ? employeeTimes : undefined,
+            shiftType: selShift?.id,
+          }),
+        ).unwrap();
       } else {
-        const timeless = TIMELESS_STATUSES.includes(selStatus?.id);
         const payload = {
           employeeId: selectedEmployee?._id,
           date: data.date,
-          status: selStatus?.id,
-          checkIn: timeless ? null : data.check_in,
-          checkOut: timeless ? null : data.check_out,
+          onDuty,
+          checkIn: data.check_in || null,
+          checkOut: data.check_out || null,
           shiftType: selShift?.id,
           notes: data.notes || undefined,
         };
@@ -231,7 +230,7 @@ const AddAttendance = () => {
           }
         }
       }
-      toast.success(t("attendance:save_success"));
+      toast.success(savedMessage || t("attendance:save_success"));
       navigate("/attendance");
     } catch (err) {
       toast.error(err || t("attendance:save_failed"));
@@ -253,6 +252,11 @@ const AddAttendance = () => {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const confirmAbsent = async () => {
+    absentRef.current?.closeModal();
+    if (absentData) await save(absentData);
   };
 
   if (!checkRoleAuth(add_attendance)) return null;
@@ -314,14 +318,12 @@ const AddAttendance = () => {
                 employeeLoader={employeeLoader}
                 selectedEmployee={selectedEmployee}
                 onEmployeeChange={onEmployeeChange}
-                selStatus={selStatus}
-                setSelStatus={setSelStatus}
+                onDuty={onDuty}
+                setOnDuty={setOnDuty}
                 selShift={selShift}
                 setSelShift={setSelShift}
-                statusOptions={attendanceStatusOptions}
                 shiftOptions={attendanceShiftOptions}
                 overtimeHours={overtimeHours}
-                timeless={TIMELESS_STATUSES.includes(selStatus?.id)}
                 lockEmployee={isEdit}
               />
             ) : (
@@ -337,11 +339,10 @@ const AddAttendance = () => {
                 setBulkTimeMode={setBulkTimeMode}
                 employeeTimes={employeeTimes}
                 setEmployeeTimes={setEmployeeTimes}
-                selStatus={selStatus}
-                setSelStatus={setSelStatus}
+                onDuty={onDuty}
+                setOnDuty={setOnDuty}
                 selShift={selShift}
                 setSelShift={setSelShift}
-                statusOptions={attendanceStatusOptions}
                 shiftOptions={attendanceShiftOptions}
                 startDate={watch("start_date")}
               />
@@ -364,6 +365,15 @@ const AddAttendance = () => {
             />
           </div>
         </form>
+        <ActionPopup
+          ref={absentRef}
+          title={t("attendance:no_times_title")}
+          description={t("attendance:no_times_desc")}
+          cancel={t("attendance:cancel")}
+          confirm={t("attendance:record_absent")}
+          onClick={confirmAbsent}
+          loading={submitting}
+        />
         <ActionPopup
           ref={overwriteRef}
           title={t("attendance:already_marked_title", "Attendance already marked")}

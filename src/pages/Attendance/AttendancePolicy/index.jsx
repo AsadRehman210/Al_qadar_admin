@@ -1,23 +1,22 @@
 import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { FiArrowLeft, FiArrowRight, FiEdit2, FiEye, FiPlus, FiUsers } from "react-icons/fi";
 import Button from "components/Button";
 import { SkeletonDetail, SkeletonTable } from "components/Skeleton";
 import {
   fetchAttendancePolicies,
-  fetchCurrentAttendancePolicy,
-  clearCurrentAttendancePolicy,
   showAttendancePolicies,
   showAttendancePoliciesLoading,
-  showCurrentAttendancePolicy,
-  showCurrentAttendancePolicyLoading,
 } from "store/slices/attendancePolicySlice";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { labelOf } from "components/AuditMeta";
+import GroupTabs from "./GroupTabs";
+import GroupPanel from "./GroupPanel";
+import useAttendanceGroups from "./useAttendanceGroups";
 
 const { view_attendance_policy, add_attendance_policy, edit_attendance_policy } = alqadar_role_ids;
 
@@ -27,16 +26,19 @@ const AttendancePolicyOverview = () => {
   const dispatch = useDispatch();
   const isRTL = i18n.dir() === "rtl";
 
-  const current = useSelector(showCurrentAttendancePolicy);
-  const currentLoading = useSelector(showCurrentAttendancePolicyLoading);
+  const [params, setParams] = useSearchParams();
+  const selected = params.get("group") || "default";
+  const { groups, reload } = useAttendanceGroups();
+  const group = groups.find((g) => g.id === selected);
+
   const allPolicies = useSelector(showAttendancePolicies);
   const listLoading = useSelector(showAttendancePoliciesLoading);
-  const previous = allPolicies.filter((p) => p.endDate);
+  const ofGroup = allPolicies.filter((p) => (p.groupId || "default") === selected);
+  const current = ofGroup.find((p) => !p.endDate) || null;
+  const previous = ofGroup.filter((p) => p.endDate);
 
   useEffect(() => {
-    dispatch(fetchCurrentAttendancePolicy());
     dispatch(fetchAttendancePolicies());
-    return () => dispatch(clearCurrentAttendancePolicy());
   }, [dispatch]);
 
   if (!checkRoleAuth(view_attendance_policy)) return null;
@@ -63,14 +65,16 @@ const AttendancePolicyOverview = () => {
             title={t("attendance:create_new_policy")}
             icon={FiPlus}
             btn="primary"
-            onClick={() => navigate("/attendance-policy/add")}
+            onClick={() => navigate(selected === "default" ? "/attendance-policy/add" : `/attendance-policy/add?group=${selected}`)}
             className="!w-auto !rounded-lg !h-10 !px-4 !text-white"
             iconClass="h-4 w-4 text-white"
           />
           )}
         </div>
 
-        {currentLoading ? (
+        <GroupTabs groups={groups} selected={selected} onSelect={(id) => setParams({ group: id })} onCreated={reload} />
+
+        {listLoading ? (
           <SkeletonDetail fields={4} />
         ) : current ? (
           <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-2xl p-6 md:p-8 border-l-4 !border-l-teal-500">
@@ -141,7 +145,9 @@ const AttendancePolicyOverview = () => {
           </div>
         ) : (
           <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 rounded-2xl p-5 text-sm">
-            {t("attendance:no_active_policy", "No active attendance policy yet. Create one so late/early rules and the salary-calculation days apply.")}
+            {selected === "default"
+              ? t("attendance:no_active_policy", "No active attendance policy yet. Create one so late/early rules and the salary-calculation days apply.")
+              : t("attendance:group_uses_default_rules")}
           </div>
         )}
 
@@ -212,6 +218,8 @@ const AttendancePolicyOverview = () => {
             </div>
           )}
         </div>
+
+        {group && <GroupPanel key={group.id} group={group} onChanged={reload} />}
       </div>
     </div>
   );

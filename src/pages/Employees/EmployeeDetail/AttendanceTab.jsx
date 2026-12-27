@@ -49,6 +49,11 @@ const STATUS_CONFIG = {
     className: "attendance-half_day",
     dot: "attendance-legend-half-day",
   },
+  incomplete: {
+    labelKey: "attendance:incomplete",
+    className: "attendance-incomplete",
+    dot: "attendance-legend-incomplete",
+  },
 };
 
 const AttendanceTab = ({ data }) => {
