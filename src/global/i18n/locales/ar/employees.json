@@ -336,5 +336,14 @@
   "new_probation_end": "تاريخ انتهاء التجربة الجديد",
   "extension_reason": "السبب",
   "confirm_employee_desc": "إنهاء فترة التجربة وجعل هذا الموظف نشطاً؟",
-  "probation_due_short": "التثبيت مستحق"
+  "probation_due_short": "التثبيت مستحق",
+  "group_profile": "الملف الشخصي",
+  "group_pay": "الراتب والمزايا",
+  "group_time": "الوقت",
+  "group_work": "العمل",
+  "identity_contact": "الهوية والاتصال",
+  "alert_national_id_expired": "انتهت صلاحية الهوية الوطنية في {{date}}",
+  "alert_national_id_soon": "تنتهي صلاحية الهوية الوطنية في {{date}}",
+  "alert_work_permit_expired": "انتهت صلاحية تصريح العمل في {{date}}",
+  "alert_work_permit_soon": "تنتهي صلاحية تصريح العمل في {{date}}"
 }

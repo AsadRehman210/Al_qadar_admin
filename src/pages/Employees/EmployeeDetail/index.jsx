@@ -22,6 +22,8 @@ import PerformanceTab from "./PerformanceTab";
 import RequestsTab from "./RequestsTab";
 import SpecialPaymentsTab from "./SpecialPaymentsTab";
 import ProbationCard from "./ProbationCard";
+import { expiryStateOf } from "./expiry";
+import ImageWithFallback from "components/ImageWithFallback";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchEmployeeById, showCurrentEmployee, showCurrentEmployeeLoading, clearCurrentEmployee } from "store/slices/employeeSlice";
@@ -30,17 +32,24 @@ import { fetchPayrollHistoryByEmployee, showEmployeePayrollHistory, showEmployee
 import { SkeletonDetail } from "components/Skeleton";
 import { onboardingProgressOf, checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { ONBOARDING_STATUS } from "global/constant";
+import { ONBOARDING_STATUS, employeeStatusOptions, employeeStatusBadge } from "global/constant";
 import { fetchOnboardingByEmployee, showOnboardingByEmployee } from "store/slices/onboardingSlice";
 import { erpGet } from "api/erpClient";
 import { erpUrls } from "global/config";
 
 const { view_employee, edit_employee, add_offboarding } = alqadar_role_ids;
 
+const GROUP_TAB_CLASS =
+  "whitespace-nowrap cursor-pointer pb-3 pt-1 px-1 me-4 sm:me-6 border-b-[3px] border-transparent text-[0.9375rem] font-semibold text-slate-500 dark:text-white/60 transition-all outline-none hover:text-teal-700 dark:hover:text-white data-[selected]:border-[var(--color-teal-500)] data-[selected]:text-teal-600 dark:data-[selected]:text-white focus-visible:ring-2 focus-visible:ring-teal-500/50";
 const TAB_CLASS =
-  "min-w-[120px] whitespace-nowrap cursor-pointer py-3 px-5 rounded-lg h-11 flex justify-center items-center font-medium text-[0.9375rem] text-slate-500 dark:text-white/70 transition-all outline-none data-[selected]:bg-[var(--color-teal-500)] data-[selected]:from-teal-500 data-[selected]:to-teal-600 data-[selected]:text-white data-[selected]:font-semibold hover:text-teal-700 hover:bg-teal-500/10 dark:hover:text-white dark:hover:bg-teal-500/20";
+  "whitespace-nowrap cursor-pointer py-1.5 px-4 rounded-full border text-[0.8125rem] font-semibold transition-all outline-none bg-white dark:bg-white/10 border-slate-200 dark:border-white/20 text-slate-600 dark:text-white/70 hover:border-teal-500/50 data-[selected]:bg-[var(--color-teal-500)] data-[selected]:border-[var(--color-teal-500)] data-[selected]:text-white focus-visible:ring-2 focus-visible:ring-teal-500/50";
 const panelClass =
-  "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 pl-9 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60 dark:[&_label]:!text-white/90 dark:[&_.font-medium]:!text-white/90 dark:[&_input]:!bg-white/10 dark:[&_input]:!border-white/20 dark:[&_input]:!text-white dark:[&_select]:!bg-white/10 dark:[&_select]:!border-white/20 dark:[&_select]:!text-white dark:[&_textarea]:!bg-white/10 dark:[&_textarea]:!border-white/20 dark:[&_textarea]:!text-white";
+  "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-6 dark:[&_label]:!text-white/90 dark:[&_.font-medium]:!text-white/90 dark:[&_input]:!bg-white/10 dark:[&_input]:!border-white/20 dark:[&_input]:!text-white dark:[&_select]:!bg-white/10 dark:[&_select]:!border-white/20 dark:[&_select]:!text-white dark:[&_textarea]:!bg-white/10 dark:[&_textarea]:!border-white/20 dark:[&_textarea]:!text-white";
+
+const ALERT_CLASS = {
+  expired: "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-300",
+  soon: "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300",
+};
 
 export default function EmployeeDetail() {
   const { t, i18n } = useTranslation();
@@ -152,36 +161,106 @@ export default function EmployeeDetail() {
   const showOnboardingCallout = onboardingInProgress || onboardingDone;
   const onboardingProgress = showOnboardingCallout ? onboardingProgressOf(onboarding) : null;
 
+  const fullName = `${emp.first_name || emp.name || ""} ${emp.last_name || ""}`.trim();
+  const statusTitle = employeeStatusOptions.find((o) => o.id === emp.status)?.title;
+
+  const summary = [
+    { label: t("employees:manager"), value: emp.manager },
+    { label: t("employees:joining_date"), value: emp.joining_date },
+    { label: t("employees:phone"), value: emp.phone, ltr: true },
+    { label: t("email"), value: emp.email, ltr: true },
+    { label: t("employees:work_location"), value: emp.work_location },
+  ];
+
+  // Expired / soon-to-expire documents, shown above the tabs so they are
+  // seen whichever tab is open.
+  const alerts = [
+    { key: "national_id", raw: emp.national_id_expiry_raw, date: emp.national_id_expiry },
+    { key: "work_permit", raw: emp.work_permit_expiry_raw, date: emp.work_permit_expiry },
+  ]
+    .map((a) => ({ ...a, state: expiryStateOf(a.raw) }))
+    .filter((a) => a.state);
+
+  const tabGroups = [
+    {
+      id: "profile",
+      tabs: [
+        { label: t("employees:personal_details"), bare: true, content: <PersonalDetailsTab data={emp} /> },
+        { label: t("employees:official_details"), content: <OfficialDetailsTab data={emp} /> },
+        { label: t("employees:qualification"), content: <QualificationTab data={emp} /> },
+        { label: t("employees:documents"), content: <DocumentsTab data={emp} /> },
+      ],
+    },
+    {
+      id: "pay",
+      tabs: [
+        { label: t("employees:salary_details"), content: <SalaryTab salary={salary} /> },
+        {
+          label: t("employees:month_wise_salary"),
+          content: <MonthWiseSalaryTab employee={emp} payrollHistory={payrollHistory} payrollHistoryLoading={payrollHistoryLoading} />,
+        },
+        { label: t("employees:loans"), content: <LoansTab data={emp} /> },
+        { label: t("employees:expenses"), content: <ExpensesTab data={emp} /> },
+        { label: t("pf:provident_fund"), content: <ProvidentFundTab data={emp} /> },
+        { label: t("employees:special_payments"), content: <SpecialPaymentsTab data={emp} /> },
+      ],
+    },
+    {
+      id: "time",
+      tabs: [
+        { label: t("employees:attendance_calendar"), content: <AttendanceTab data={emp} /> },
+        { label: t("employees:leave"), content: <LeaveTab data={emp} /> },
+      ],
+    },
+    {
+      id: "work",
+      tabs: [
+        { label: t("employees:assets"), content: <AssetsTab data={emp} /> },
+        { label: t("employees:performance"), content: <PerformanceTab data={emp} /> },
+        { label: t("employees:requests"), content: <RequestsTab data={emp} /> },
+      ],
+    },
+  ];
+
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
       <div className="hidden dark:block absolute inset-0 bg-slate-900 z-0 overflow-hidden" />
       <div className="relative z-[1]">
-        <div className="flex flex-col gap-6">
-          <div className="mb-7 relative flex flex-wrap items-center gap-4 animate-[partners-cardIn_0.5s_ease-out] dark:text-white">
-            <Link
-              to="/employees"
-              className="inline-flex items-center justify-center w-11 h-11 rounded-lg shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-teal-700 hover:-translate-x-0.5 rtl:hover:translate-x-0.5 dark:bg-white/10 dark:border-white/20 dark:text-white/90 dark:hover:bg-white/20 dark:hover:text-teal-300 transition-all duration-250"
-              aria-label={t("back")}
-            >
-              {isRTL ? (
-                <FiArrowRight className="text-lg" />
-              ) : (
-                <FiArrowLeft className="text-lg" />
-              )}
-            </Link>
-            <div className="flex flex-col space-y-2 min-w-[200px] flex-1">
-              <h1 className="text-3xl font-bold tracking-tight">
-                {(emp.first_name || emp.name || "") +
-                  " " +
-                  (emp.last_name || "")}
-              </h1>
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-mutedForeground text-sm">
-                  {t("employees:employee_id")}: {emp.employee_id}
-                </span>
+        <div className="flex flex-col gap-4">
+          <div className="rounded-3xl border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 p-5 sm:p-6 dark:text-white">
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                to="/employees"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-lg shrink-0 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:text-teal-700 hover:-translate-x-0.5 rtl:hover:translate-x-0.5 dark:bg-white/10 dark:border-white/20 dark:text-white/90 dark:hover:bg-white/20 dark:hover:text-teal-300 transition-all duration-250"
+                aria-label={t("back")}
+              >
+                {isRTL ? (
+                  <FiArrowRight className="text-lg" />
+                ) : (
+                  <FiArrowLeft className="text-lg" />
+                )}
+              </Link>
+              <ImageWithFallback
+                src={emp.image}
+                alt={fullName}
+                className="h-[72px] w-[72px] shrink-0 rounded-full object-cover"
+              />
+              <div className="min-w-[200px] flex-1">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-2xl font-bold tracking-tight">{fullName}</h1>
+                  <span
+                    className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${
+                      employeeStatusBadge[emp.status] || "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70"
+                    }`}
+                  >
+                    {statusTitle ? t(statusTitle) : emp.status}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-500 dark:text-white/60 mt-1">
+                  {[emp.role, emp.department, emp.employee_id].filter(Boolean).join(" · ")}
+                </p>
               </div>
-            </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
+              <div className="flex w-full flex-wrap gap-3 sm:w-auto">
               <Button
                 title={t("employees:view_in_org_chart")}
                 icon={LuNetwork}
@@ -202,13 +281,35 @@ export default function EmployeeDetail() {
                 <Button
                   title={t("edit")}
                   icon={FaRegEdit}
-                  className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !text-slate-700 dark:!text-white dark:!bg-white/10 hover:!bg-slate-50 dark:hover:!bg-white/20"
+                  btn="primary"
+                  className="!w-auto !rounded-lg !h-11 !px-5 !text-white"
                   iconClass="!text-lg"
                   onClick={() => navigate(`/employees/edit/${id}`)}
                 />
               )}
+              </div>
             </div>
+            <dl className="mt-5 pt-4 border-t border-slate-100 dark:border-white/10 flex flex-wrap justify-between gap-x-8 gap-y-3">
+              {summary.map(({ label, value, ltr }) => (
+                <div key={label} className="min-w-0">
+                  <dt className="text-xs text-slate-500 dark:text-white/60">{label}</dt>
+                  <dd className="text-sm font-semibold text-slate-900 dark:text-white mt-0.5 break-all">
+                    <span dir={ltr ? "ltr" : undefined}>{value || "-"}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
+
+          {alerts.length > 0 && (
+            <div className="flex flex-wrap gap-2.5">
+              {alerts.map((a) => (
+                <p key={a.key} className={`rounded-xl border px-3.5 py-2 text-sm font-semibold ${ALERT_CLASS[a.state]}`}>
+                  ⚠ {t(`employees:alert_${a.key}_${a.state}`, { date: a.date })}
+                </p>
+              ))}
+            </div>
+          )}
 
           <ProbationCard
             employee={currentEmployee}
@@ -277,110 +378,35 @@ export default function EmployeeDetail() {
             </div>
           )}
 
-          <TabGroup>
-            <div className="overflow-x-auto">
-              <TabList className="inline-flex items-center gap-1.5 p-1.5 rounded-lg mb-0 bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20">
-                <Tab className={TAB_CLASS}>
-                  {t("employees:personal_details")}
+          <TabGroup key={id}>
+            <TabList className="flex overflow-x-auto border-b border-slate-200 dark:border-white/15">
+              {tabGroups.map((group) => (
+                <Tab key={group.id} className={GROUP_TAB_CLASS}>
+                  {t(`employees:group_${group.id}`)}
                 </Tab>
-                <Tab className={TAB_CLASS}>
-                  {t("employees:official_details")}
-                </Tab>
-                <Tab className={TAB_CLASS}>{t("employees:qualification")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:documents")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:salary_details")}</Tab>
-                <Tab className={TAB_CLASS}>
-                  {t("employees:month_wise_salary")}
-                </Tab>
-                <Tab className={TAB_CLASS}>
-                  {t("employees:attendance_calendar")}
-                </Tab>
-                <Tab className={TAB_CLASS}>{t("employees:leave")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:loans")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:expenses")}</Tab>
-                <Tab className={TAB_CLASS}>{t("pf:provident_fund")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:assets")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:performance")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:requests")}</Tab>
-                <Tab className={TAB_CLASS}>{t("employees:special_payments")}</Tab>
-              </TabList>
-            </div>
-            <TabPanels className="mt-6">
-              <TabPanel>
-                <div className={panelClass}>
-                  <PersonalDetailsTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <OfficialDetailsTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <QualificationTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <DocumentsTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <SalaryTab salary={salary} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <MonthWiseSalaryTab employee={emp} payrollHistory={payrollHistory} payrollHistoryLoading={payrollHistoryLoading} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <AttendanceTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <LeaveTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <LoansTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <ExpensesTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <ProvidentFundTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <AssetsTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <PerformanceTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <RequestsTab data={emp} />
-                </div>
-              </TabPanel>
-              <TabPanel>
-                <div className={panelClass}>
-                  <SpecialPaymentsTab data={emp} />
-                </div>
-              </TabPanel>
+              ))}
+            </TabList>
+            <TabPanels className="mt-4">
+              {tabGroups.map((group) => (
+                <TabPanel key={group.id}>
+                  <TabGroup>
+                    <TabList className="flex flex-wrap gap-2">
+                      {group.tabs.map((tab) => (
+                        <Tab key={tab.label} className={TAB_CLASS}>
+                          {tab.label}
+                        </Tab>
+                      ))}
+                    </TabList>
+                    <TabPanels className="mt-4">
+                      {group.tabs.map((tab) => (
+                        <TabPanel key={tab.label}>
+                          {tab.bare ? tab.content : <div className={panelClass}>{tab.content}</div>}
+                        </TabPanel>
+                      ))}
+                    </TabPanels>
+                  </TabGroup>
+                </TabPanel>
+              ))}
             </TabPanels>
           </TabGroup>
         </div>

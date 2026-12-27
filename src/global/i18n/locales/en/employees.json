@@ -336,5 +336,14 @@
   "new_probation_end": "New probation end date",
   "extension_reason": "Reason",
   "confirm_employee_desc": "End probation and make this employee Active?",
-  "status_contract_ended": "Contract Ended"
+  "status_contract_ended": "Contract Ended",
+  "group_profile": "Profile",
+  "group_pay": "Pay & Benefits",
+  "group_time": "Time",
+  "group_work": "Work",
+  "identity_contact": "Identity & Contact",
+  "alert_national_id_expired": "National ID expired on {{date}}",
+  "alert_national_id_soon": "National ID expires on {{date}}",
+  "alert_work_permit_expired": "Work permit expired on {{date}}",
+  "alert_work_permit_soon": "Work permit expires on {{date}}"
 }

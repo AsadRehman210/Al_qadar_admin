@@ -305,5 +305,14 @@
   "new_probation_end": "پروبیشن کی نئی آخری تاریخ",
   "extension_reason": "وجہ",
   "confirm_employee_desc": "پروبیشن ختم کر کے اس ملازم کو فعال کریں؟",
-  "status_contract_ended": "معاہدہ ختم"
+  "status_contract_ended": "معاہدہ ختم",
+  "group_profile": "پروفائل",
+  "group_pay": "تنخواہ اور مراعات",
+  "group_time": "وقت",
+  "group_work": "کام",
+  "identity_contact": "شناخت اور رابطہ",
+  "alert_national_id_expired": "قومی شناختی کارڈ کی میعاد {{date}} کو ختم ہو گئی",
+  "alert_national_id_soon": "قومی شناختی کارڈ کی میعاد {{date}} کو ختم ہو رہی ہے",
+  "alert_work_permit_expired": "ورک پرمٹ کی میعاد {{date}} کو ختم ہو گئی",
+  "alert_work_permit_soon": "ورک پرمٹ کی میعاد {{date}} کو ختم ہو رہی ہے"
 }
