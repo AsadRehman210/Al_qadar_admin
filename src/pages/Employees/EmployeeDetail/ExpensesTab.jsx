@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tv } from "global/translateValue";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
@@ -167,13 +168,13 @@ const ExpensesTab = ({ data }) => {
                       {formatAmount(exp.amount)} {exp.currency}
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90">
-                      {exp.paymentMethod || "-"}
+                      {tv(exp.paymentMethod) || "-"}
                     </td>
                     <td className="px-4 py-4 align-middle pr-6">
                       <span
                         className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(exp.approvalStatus)}`}
                       >
-                        {exp.approvalStatus}
+                        {tv(exp.approvalStatus)}
                       </span>
                     </td>
                   </tr>
@@ -208,9 +209,9 @@ const ExpensesTab = ({ data }) => {
               { label: t("employees:description"), value: selectedExpense.description || "-" },
               { label: t("employees:category"), value: selectedExpense.expenseType ? t(`expenses:${selectedExpense.expenseType}`) : "-" },
               { label: t("employees:amount"), value: `${formatAmount(selectedExpense.amount)} ${selectedExpense.currency}` },
-              { label: t("employees:payment_method"), value: selectedExpense.paymentMethod || "-" },
-              { label: t("employees:status"), value: selectedExpense.approvalStatus || "-" },
-              { label: t("expenses:payment_status"), value: selectedExpense.paymentStatus || "-" },
+              { label: t("employees:payment_method"), value: tv(selectedExpense.paymentMethod) || "-" },
+              { label: t("employees:status"), value: tv(selectedExpense.approvalStatus) || "-" },
+              { label: t("expenses:payment_status"), value: tv(selectedExpense.paymentStatus) || "-" },
               { label: t("employees:approved_by"), value: selectedExpense.approvedBy || "-" },
               { label: t("employees:approved_date"), value: fmtDate(selectedExpense.approvalDate) },
               { label: t("employees:notes"), value: selectedExpense.notes || "-" },

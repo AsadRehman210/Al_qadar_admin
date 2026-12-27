@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import dayjs from "dayjs";
 import ImageWithFallback from "components/ImageWithFallback";
 import { genderOptions, bloodGroupOptions, maritalStatusOptions } from "global/constant";
 import {
@@ -66,18 +67,21 @@ const PersonalDetailsTab = ({ data }) => {
       icon: FiCalendar,
       label: t("employees:national_id_expiry"),
       value: data?.national_id_expiry,
+      raw: data?.national_id_expiry_raw,
       expiry: true,
     },
   ];
 
-  const isExpiringSoon = (dateStr) => {
-    if (!dateStr) return false;
-    const diff = new Date(dateStr) - new Date();
-    return diff > 0 && diff < 60 * 24 * 60 * 60 * 1000; // matches Compliance module's default window
+  // Whole calendar days until the date (negative once it has passed).
+  const daysLeft = (raw) =>
+    raw ? dayjs(String(raw).slice(0, 10)).diff(dayjs().startOf("day"), "day") : null;
+  const isExpiringSoon = (raw) => {
+    const left = daysLeft(raw);
+    return left !== null && left >= 0 && left <= 60; // matches Compliance module's default window
   };
-  const isExpired = (dateStr) => {
-    if (!dateStr) return false;
-    return new Date(dateStr) < new Date();
+  const isExpired = (raw) => {
+    const left = daysLeft(raw);
+    return left !== null && left < 0;
   };
 
   const isSaudiNational =
@@ -87,7 +91,7 @@ const PersonalDetailsTab = ({ data }) => {
     (!isSaudiNational && (data?.nationality || data?.work_permit_no)) || data?.work_permit_no
       ? [
           { icon: FiShield, label: t("employees:work_permit_no"), value: data?.work_permit_no, expiry: false },
-          { icon: FiCalendar, label: t("employees:work_permit_expiry"), value: data?.work_permit_expiry, expiry: true },
+          { icon: FiCalendar, label: t("employees:work_permit_expiry"), value: data?.work_permit_expiry, raw: data?.work_permit_expiry_raw, expiry: true },
         ]
       : [];
 
@@ -175,9 +179,9 @@ const PersonalDetailsTab = ({ data }) => {
             {t("employees:personal_details")}
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {personalFields.map(({ icon: Icon, label, value, expiry }) => {
-              const expired = expiry && isExpired(value);
-              const soon = expiry && !expired && isExpiringSoon(value);
+            {personalFields.map(({ icon: Icon, label, value, expiry, raw }) => {
+              const expired = expiry && isExpired(raw);
+              const soon = expiry && !expired && isExpiringSoon(raw);
               return (
                 <div
                   key={label}
@@ -220,9 +224,9 @@ const PersonalDetailsTab = ({ data }) => {
             <p className="text-sm text-slate-500 dark:text-white/60">{t("employees:saudi_no_permit_needed")}</p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {workPermitFields.map(({ icon: Icon, label, value, expiry }) => {
-                const expired = expiry && isExpired(value);
-                const soon = expiry && !expired && isExpiringSoon(value);
+              {workPermitFields.map(({ icon: Icon, label, value, expiry, raw }) => {
+                const expired = expiry && isExpired(raw);
+                const soon = expiry && !expired && isExpiringSoon(raw);
                 return (
                   <div
                     key={label}

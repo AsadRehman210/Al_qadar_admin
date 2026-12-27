@@ -14,6 +14,7 @@ import {
   weekdayLabelKeys as DAY_LABEL_KEY,
   employeeStatusOptions,
   employeeStatusBadge,
+  employmentTypeOptions,
 } from "global/constant";
 import AuditMeta from "components/AuditMeta";
 
@@ -30,9 +31,9 @@ const OfficialDetailsTab = ({ data }) => {
     { icon: FiMapPin, label: t("employees:biometric_id"), value: data?.biometricId },
   ];
 
-  const statusLabel =
-    employeeStatusOptions.find((s) => s.id === data?.status)?.title ||
-    data?.status;
+  const statusTitle = employeeStatusOptions.find((s) => s.id === data?.status)?.title;
+  const statusLabel = statusTitle ? t(statusTitle) : data?.status;
+  const employmentTitle = employmentTypeOptions.find((o) => o.id === data?.employment_type)?.title;
   const statusBadgeClass =
     employeeStatusBadge[data?.status] ||
     "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70";
@@ -47,7 +48,7 @@ const OfficialDetailsTab = ({ data }) => {
   const lifecycleDate = LIFECYCLE_DATE_FIELD[data?.status];
 
   const statusFields = [
-    { icon: FiBriefcase, label: t("employees:employment_type"), value: data?.employment_type },
+    { icon: FiBriefcase, label: t("employees:employment_type"), value: employmentTitle ? t(employmentTitle) : data?.employment_type },
     ...(lifecycleDate ? [{ icon: FiCalendar, label: lifecycleDate.label, value: lifecycleDate.value }] : []),
   ];
 

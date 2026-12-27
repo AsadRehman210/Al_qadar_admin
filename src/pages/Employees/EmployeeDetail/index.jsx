@@ -96,6 +96,11 @@ export default function EmployeeDetail() {
     return {
       ...currentEmployee,
       _id: currentEmployee.id,
+      // The dates below are reformatted for display; these keep the API value
+      // for anything that compares or re-formats them.
+      joining_date_raw: currentEmployee.joining_date,
+      national_id_expiry_raw: currentEmployee.national_id_expiry,
+      work_permit_expiry_raw: currentEmployee.work_permit_expiry,
       employee_id: currentEmployee.employeeCode,
       department: currentEmployee.departmentName,
       role: currentEmployee.designationName,

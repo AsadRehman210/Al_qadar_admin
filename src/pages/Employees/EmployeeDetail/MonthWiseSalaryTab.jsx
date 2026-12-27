@@ -269,7 +269,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
                       code: employee?.employeeCode,
                       designation: employee?.role,
                       department: employee?.department,
-                      joiningDate: employee?.joining_date,
+                      joiningDate: employee?.joining_date_raw,
                     }}
                   />
                 </div>

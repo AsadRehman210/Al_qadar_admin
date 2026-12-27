@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { skillProficiencyOptions, skillTypeOptions } from "global/constant";
 import dayjs from "dayjs";
 import { FiBook, FiAward, FiCode } from "react-icons/fi";
 
@@ -8,6 +9,10 @@ const fmtDate = (d) => (d ? dayjs(d).format("DD/MM/YYYY") : "");
 
 const QualificationTab = ({ data }) => {
   const { t } = useTranslation();
+  const optionLabel = (options, id) => {
+    const title = options.find((o) => o.id === id)?.title;
+    return title ? t(title) : id;
+  };
 
   const educationList = Array.isArray(data?.education)
     ? data.education.filter((e) => e?.degree_name || e?.institute_university)
@@ -147,8 +152,8 @@ const QualificationTab = ({ data }) => {
         ]}
         rows={skillList.map((skill) => [
           skill.skill_name,
-          skill.proficiency_level,
-          skill.skill_type ? skill.skill_type.replace("_", " ") : "",
+          optionLabel(skillProficiencyOptions, skill.proficiency_level),
+          optionLabel(skillTypeOptions, skill.skill_type),
           skill.years_experience,
         ])}
         emptyTitle={t("employees:no_skills_added")}

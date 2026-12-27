@@ -317,7 +317,7 @@ const AssetsTab = ({ data }) => {
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-800 dark:text-white/90">{asset.name}</p>
                   <p className="text-xs text-slate-400 dark:text-white/40">
-                    {String(entry.assignedDate || "").slice(0, 10)} → {String(entry.returnDate || "").slice(0, 10)}
+                    {formatDisplayDate(entry.assignedDate, "—")} → {formatDisplayDate(entry.returnDate, "—")}
                     {entry.notes ? ` · ${entry.notes}` : ""}
                   </p>
                 </div>
