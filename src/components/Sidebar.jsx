@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Package, ShoppingBag, ShoppingCart } from "lucide-react";
 import { logOut } from "global/helper";
 import ActionPopup from "components/ActionPopup";
 import { useTranslation } from "react-i18next";
@@ -46,20 +46,46 @@ const GROUP_ACCENTS = [
   "text-cyan-500 dark:text-cyan-400 bg-cyan-500/10 dark:bg-cyan-500/15",
 ];
 
-// Related sections collapsed under one rail icon — presentation-only, does
-// not touch `menuSections` itself. A group's rail icon/label default to its
-// first member section's own icon/title; only groups combining more than one
-// section (currently just "operations") need an explicit label override.
+// One rail icon per group — presentation-only, does not touch `menuSections`
+// itself. A group's icon/label default to its first section's own; `hrefs`
+// keeps only those pages, so one section can feed two icons (Sales, Purchase).
+// `short` is the word printed under the icon.
 const RAIL_GROUPS = [
-  { key: "main", sectionTitles: ["MAIN"] },
-  { key: "hr", sectionTitles: ["HR Management"] },
-  { key: "operations", labelKey: "sidebar_operations", sectionTitles: ["Products & Inventory", "Warehouse", "Clients & Vendors", "Asset Management"] },
-  { key: "admin", sectionTitles: ["Merchants"] },
-  { key: "finance", sectionTitles: ["Finance Management"] },
-  { key: "reports", sectionTitles: ["Reports"] },
-  { key: "access", sectionTitles: ["Access Control"] },
-  { key: "settings", sectionTitles: ["Settings"] },
+  { key: "main", short: "sidebar_short_home", sectionTitles: ["MAIN"] },
+  { key: "hr", short: "sidebar_short_hr", sectionTitles: ["HR Management"] },
+  {
+    key: "sales",
+    short: "sidebar_short_sales",
+    labelKey: "sidebar_short_sales",
+    icon: ShoppingCart,
+    sectionTitles: ["Clients & Vendors"],
+    hrefs: ["/customers", "/quotation", "/sales", "/credit-notes"],
+  },
+  {
+    key: "purchase",
+    short: "sidebar_short_purchase",
+    labelKey: "sidebar_short_purchase",
+    icon: ShoppingBag,
+    sectionTitles: ["Clients & Vendors"],
+    hrefs: ["/suppliers", "/purchases", "/debit-notes"],
+  },
+  { key: "stock", short: "sidebar_short_stock", labelKey: "sidebar_short_stock", icon: Package, sectionTitles: ["Products & Inventory", "Warehouse"] },
+  { key: "assets", short: "sidebar_short_assets", sectionTitles: ["Asset Management"] },
+  { key: "admin", short: "sidebar_short_merchants", sectionTitles: ["Merchants"] },
+  { key: "finance", short: "sidebar_short_finance", sectionTitles: ["Finance Management"] },
+  { key: "reports", short: "sidebar_short_reports", sectionTitles: ["Reports"] },
+  { key: "access", short: "sidebar_short_access", sectionTitles: ["Access Control"] },
+  { key: "settings", short: "sidebar_short_settings", sectionTitles: ["Settings"] },
 ];
+
+// The block reduced to `hrefs`, in that order; null when none of them is visible.
+const onlyHrefs = (block, hrefs) => {
+  if (!block || !hrefs) return block;
+  const itemNodes = hrefs.map((href) => block.itemNodes.find((n) => n.item?.href === href)).filter(Boolean);
+  return itemNodes.length ? { ...block, itemNodes } : null;
+};
+
+const RAIL_TEXT = "w-full truncate px-0.5 text-center text-[10px] font-semibold leading-tight";
 
 function SidebarNavLink({ href, icon: Icon, label, active, onNavigate, iconSize = "h-5 w-5" }) {
   return (
@@ -81,6 +107,50 @@ function SidebarNavLink({ href, icon: Icon, label, active, onNavigate, iconSize 
       />
       <span className="flex-1 truncate">{label}</span>
     </Link>
+  );
+}
+
+// Starts open only when it holds the current page.
+function NavGroup({ node, collapsible, isActive, t, onNavigate }) {
+  const [open, setOpen] = useState(() => node.children.some((child) => isActive(child.href)));
+  const expanded = !collapsible || open;
+  const GroupIcon = node.icon;
+  const Header = collapsible ? "button" : "div";
+
+  return (
+    <div>
+      <Header
+        {...(collapsible ? { type: "button", onClick: () => setOpen((v) => !v), "aria-expanded": open } : {})}
+        className={`flex w-full items-center gap-2 px-1 text-start ${
+          collapsible ? "rounded-lg py-1.5 hover:bg-gray-50 dark:hover:bg-white/5" : "mb-2"
+        }`}
+      >
+        {GroupIcon ? (
+          <span className={`flex h-5 w-5 items-center justify-center rounded-md shrink-0 ${node.accent}`}>
+            <GroupIcon className="h-3 w-3" />
+          </span>
+        ) : null}
+        <h4 className="flex-1 text-[11px] font-semibold uppercase tracking-wider text-mutedForeground dark:text-gray-500">
+          {node.label}
+        </h4>
+        {collapsible && <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />}
+      </Header>
+      {expanded && (
+        <div className="space-y-0.5">
+          {node.children.map((child) => (
+            <SidebarNavLink
+              key={child.name}
+              href={child.href}
+              icon={child.icon}
+              label={t(child.nameKey)}
+              active={isActive(child.href)}
+              onNavigate={onNavigate}
+              iconSize="h-[18px] w-[18px]"
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -224,12 +294,15 @@ export default function Sidebar() {
 
   const railGroups = RAIL_GROUPS
     .map((group) => {
-      const blocks = group.sectionTitles.map((title) => sectionBlockByTitle.get(title)).filter(Boolean);
+      const blocks = group.sectionTitles
+        .map((title) => onlyHrefs(sectionBlockByTitle.get(title), group.hrefs))
+        .filter(Boolean);
       if (!blocks.length) return null;
       return {
         key: group.key,
-        icon: blocks[0].icon,
-        label: group.labelKey ? t(group.labelKey) : group.label || blocks[0].label,
+        icon: group.icon || blocks[0].icon,
+        short: t(group.short),
+        label: group.labelKey ? t(group.labelKey) : blocks[0].label,
         blocks,
       };
     })
@@ -261,7 +334,7 @@ export default function Sidebar() {
         ref={railRef}
         className={`print:!hidden ${
           sidebar ? "start-0" : "start-[-100%]"
-        } h-screen fixed flex w-[72px] transition-all ${
+        } h-screen fixed flex w-[84px] transition-all ${
           instantClose ? "duration-200" : "duration-500"
         } lg:start-0 top-0 bottom-0 lg:z-[1] z-[61] shrink-0`}
       >
@@ -287,13 +360,13 @@ export default function Sidebar() {
             />
           </Link>
 
-          <div className="flex-1 w-full flex flex-col items-center gap-1.5 overflow-y-auto px-2">
-            {railGroups.map(({ key, icon: GroupIcon, label, blocks }) => {
+          <div className="flex-1 w-full flex flex-col items-center gap-1 overflow-y-auto px-1.5">
+            {railGroups.map(({ key, icon: GroupIcon, label, short, blocks }) => {
               const active = isGroupActive(blocks);
               const isOpen = openGroupKey === key;
               const hrefs = collectHrefs(blocks);
               const soleHref = hrefs.length === 1 ? hrefs[0] : null;
-              const btnCls = `flex h-11 w-11 items-center justify-center rounded-xl shrink-0 transition-all duration-150 ${
+              const btnCls = `flex w-full flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 shrink-0 transition-all duration-150 ${
                 active || isOpen
                   ? "bg-gradient-to-br from-teal-500 to-teal-600 text-white shadow-md shadow-teal-500/30"
                   : "text-gray-500 dark:text-gray-400 hover:bg-teal-500/10 dark:hover:bg-teal-500/15 hover:text-teal-600 dark:hover:text-teal-400"
@@ -303,6 +376,7 @@ export default function Sidebar() {
                 return (
                   <Link key={key} to={soleHref} onClick={() => closeAll(true)} title={label} aria-label={label} className={btnCls}>
                     {GroupIcon ? <GroupIcon className="h-5 w-5" /> : null}
+                    <span className={RAIL_TEXT}>{short}</span>
                   </Link>
                 );
               }
@@ -318,6 +392,7 @@ export default function Sidebar() {
                   className={btnCls}
                 >
                   {GroupIcon ? <GroupIcon className="h-5 w-5" /> : null}
+                  <span className={RAIL_TEXT}>{short}</span>
                 </button>
               );
             })}
@@ -344,7 +419,7 @@ export default function Sidebar() {
       {openGroup && (
         <div
           ref={flyoutRef}
-          className="fixed start-[72px] top-0 h-screen w-[260px] z-[62] flex flex-col bg-white dark:bg-gray-900 border-e border-gray-200 dark:border-gray-700 shadow-2xl shadow-black/10 dark:shadow-black/40"
+          className="fixed start-[84px] top-0 h-screen w-[260px] z-[62] flex flex-col bg-white dark:bg-gray-900 border-e border-gray-200 dark:border-gray-700 shadow-2xl shadow-black/10 dark:shadow-black/40"
         >
           <div className="flex items-center justify-between gap-2 px-4 pt-5 pb-3 shrink-0 border-b border-gray-100 dark:border-white/10">
             <h2 className="text-sm font-bold text-[#020817] dark:text-white truncate">{openGroup.label}</h2>
@@ -370,35 +445,15 @@ export default function Sidebar() {
                   <div className="space-y-1">
                     {block.itemNodes.map((node) => {
                       if (node.type === "group") {
-                        const GroupIcon = node.icon;
                         return (
-                          <div key={node.key}>
-                            <div className="flex items-center gap-2 mb-2 px-1">
-                              {GroupIcon ? (
-                                <span
-                                  className={`flex h-5 w-5 items-center justify-center rounded-md shrink-0 ${node.accent}`}
-                                >
-                                  <GroupIcon className="h-3 w-3" />
-                                </span>
-                              ) : null}
-                              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-mutedForeground dark:text-gray-500">
-                                {node.label}
-                              </h4>
-                            </div>
-                            <div className="space-y-0.5">
-                              {node.children.map((child) => (
-                                <SidebarNavLink
-                                  key={child.name}
-                                  href={child.href}
-                                  icon={child.icon}
-                                  label={t(child.nameKey)}
-                                  active={isActive(child.href)}
-                                  onNavigate={() => closeAll(true)}
-                                  iconSize="h-[18px] w-[18px]"
-                                />
-                              ))}
-                            </div>
-                          </div>
+                          <NavGroup
+                            key={node.key}
+                            node={node}
+                            collapsible={block.itemNodes.length > 1}
+                            isActive={isActive}
+                            t={t}
+                            onNavigate={() => closeAll(true)}
+                          />
                         );
                       }
 
