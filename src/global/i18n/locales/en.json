@@ -1506,5 +1506,9 @@
   "lf_payroll_e": "Posted to accounts when paid",
   "val": {
     "returned": "Returned"
-  }
+  },
+  "user_unlocked": "User unlocked. They can sign in now.",
+  "unlock_user": "Unlock user",
+  "login_locked": "Login locked",
+  "locked_until": "until"
 }

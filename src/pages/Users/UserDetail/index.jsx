@@ -4,7 +4,8 @@ import { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import { AiOutlineEdit } from "react-icons/ai";
+import { AiOutlineEdit, AiOutlineUnlock } from "react-icons/ai";
+import { toast } from "react-toastify";
 import Button from "components/Button";
 import { SkeletonDetail } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
@@ -14,6 +15,7 @@ import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
 import {
   fetchUserById,
   clearCurrentUser,
+  unlockUser,
   showCurrentErpUser,
   showCurrentErpUserLoading,
 } from "store/slices/userSlice";
@@ -76,6 +78,15 @@ const UserDetail = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  const unlock = async () => {
+    try {
+      await dispatch(unlockUser(user.id)).unwrap();
+      toast.success(t("user_unlocked"));
+    } catch (e) {
+      toast.error(e || t("something_went_wrong"));
+    }
+  };
+
   if (!checkRoleAuth(view_user)) return null;
 
   if (loading || !user) {
@@ -95,16 +106,21 @@ const UserDetail = () => {
           <h1 className="text-2xl font-bold tracking-tight dark:text-white">{fullName}</h1>
           <p className="text-mutedForeground">{user.email}</p>
         </div>
-        {checkRoleAuth(edit_user) && (
-          <Button
-            className="!w-auto !rounded-lg"
-            onClick={() => navigate(`/users/edit/${user.id}`)}
-            title={t("edit")}
-            icon={AiOutlineEdit}
-            btn="primary"
-            iconClass="h-4 w-4 text-white"
-          />
-        )}
+        <div className="flex gap-3">
+          {checkRoleAuth(edit_user) && user.isLocked && (
+            <Button className="!w-auto !rounded-lg" onClick={unlock} title={t("unlock_user")} icon={AiOutlineUnlock} btn="primary" iconClass="h-4 w-4 text-white" />
+          )}
+          {checkRoleAuth(edit_user) && (
+            <Button
+              className="!w-auto !rounded-lg"
+              onClick={() => navigate(`/users/edit/${user.id}`)}
+              title={t("edit")}
+              icon={AiOutlineEdit}
+              btn="primary"
+              iconClass="h-4 w-4 text-white"
+            />
+          )}
+        </div>
       </div>
 
       <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -113,6 +129,7 @@ const UserDetail = () => {
         <Row label={t("mobile_number")} value={user.phone} />
         <Row label={t("role")} value={user.roleName} />
         <Row label={t("status")} value={user.status === "active" ? t("active") : t("inactive")} />
+        {user.isLocked && <Row label={t("login_locked")} value={`${t("locked_until")} ${new Date(user.lock_until).toLocaleTimeString()}`} />}
         <Row label={t("linked_employee", "Linked Employee")} value={linkedEmployee} />
         <Row label={t("created_by")} value={user.createdByName} />
         <Row label={t("updated_by")} value={user.updatedByName} />

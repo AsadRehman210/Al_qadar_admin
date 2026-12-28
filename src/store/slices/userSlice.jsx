@@ -38,6 +38,12 @@ export const updateUser = createAsyncThunk("erpUser/update", async ({ id, data }
   return response.result;
 });
 
+export const unlockUser = createAsyncThunk("erpUser/unlock", async (id, { rejectWithValue }) => {
+  const response = await erpPatch(`${erpUrls.users}/${id}/unlock`, {});
+  if (!response?.success) return rejectWithValue(response?.message);
+  return response.result;
+});
+
 export const setUserStatus = createAsyncThunk(
   "erpUser/setStatus",
   async ({ id, active }, { rejectWithValue }) => {
@@ -105,6 +111,13 @@ const userSlice = createSlice({
       })
       .addCase(updateUser.rejected, (state) => {
         state.saving = false;
+      })
+      .addCase(unlockUser.fulfilled, (state, action) => {
+        const updated = action.payload;
+        if (!updated?.id) return;
+        state.list = state.list.map((u) => (u.id === updated.id ? { ...u, ...updated } : u));
+        const current = Object.keys(state).find((k) => k !== "list" && state[k]?.id === updated.id);
+        if (current) state[current] = { ...state[current], ...updated };
       })
       .addCase(setUserStatus.fulfilled, (state, action) => {
         const updated = action.payload;
