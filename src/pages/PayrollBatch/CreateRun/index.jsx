@@ -18,6 +18,29 @@ const { add_payroll_run } = alqadar_role_ids;
 
 const STEPS = ["payroll:step_config", "payroll:step_employees"];
 
+const Choice = ({ title, value, onChange, options }) => (
+  <div>
+    <p className="text-sm font-semibold text-slate-700 dark:text-white/80 mb-2">{title}</p>
+    <div role="radiogroup" aria-label={title} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {options.map((o) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          key={String(o.value)}
+          onClick={() => onChange(o.value)}
+          className={`text-start rounded-xl border-2 px-4 py-3 transition-colors ${
+            value === o.value ? "border-teal-600 bg-teal-50 dark:bg-teal-500/10" : "border-slate-200 dark:border-white/10 hover:border-teal-300"
+          }`}
+        >
+          <span className="block font-semibold text-slate-800 dark:text-white">{o.label}</span>
+          <span className="block text-xs text-slate-500 dark:text-white/50 mt-0.5">{o.desc}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+);
+
 const CreateRun = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -43,6 +66,10 @@ const CreateRun = () => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
   });
   const [notes, setNotes] = useState("");
+  const [payType, setPayType] = useState("full");
+  const [deductPast, setDeductPast] = useState(true);
+  // Half salary and waiving passed days only make sense for a month still running.
+  const inProgress = month === new Date().toISOString().slice(0, 7);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [search, setSearch] = useState("");
 
@@ -72,7 +99,13 @@ const CreateRun = () => {
   const handleCreate = async () => {
     setSubmitting(true);
     const result = await dispatch(
-      createPayrollRun({ month, employeeIds: [...selectedIds], notes }),
+      createPayrollRun({
+        month,
+        employeeIds: [...selectedIds],
+        notes,
+        payType: inProgress ? payType : "full",
+        deductPast: inProgress ? deductPast : true,
+      }),
     );
     setSubmitting(false);
     if (createPayrollRun.fulfilled.match(result) && result.payload?.id) {
@@ -169,6 +202,34 @@ const CreateRun = () => {
                 inputClass="!h-[46px] !rounded-lg"
               />
             </div>
+
+            {inProgress && (
+              <div className="mt-5 space-y-4">
+                <Choice
+                  title={t("payroll:pay_type")}
+                  value={payType}
+                  onChange={setPayType}
+                  options={[
+                    { value: "full", label: t("payroll:pay_full"), desc: t("payroll:pay_full_desc") },
+                    { value: "half", label: t("payroll:pay_half"), desc: t("payroll:pay_half_desc") },
+                  ]}
+                />
+                {payType === "full" && (
+                  <Choice
+                    title={t("payroll:past_days")}
+                    value={deductPast}
+                    onChange={setDeductPast}
+                    options={[
+                      { value: true, label: t("payroll:past_deduct"), desc: t("payroll:past_deduct_desc") },
+                      { value: false, label: t("payroll:past_waive"), desc: t("payroll:past_waive_desc") },
+                    ]}
+                  />
+                )}
+                <p className="text-sm rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300 px-4 py-2.5">
+                  {payType === "half" ? t("payroll:half_note") : t("payroll:early_note")}
+                </p>
+              </div>
+            )}
 
             <div className="mt-6 empty:hidden">
               <ReviewNotice month={month} />

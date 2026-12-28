@@ -171,6 +171,7 @@ const Payslip = () => {
                     {emp.overtime > 0 && <Row label={t("payroll:overtime")} value={emp.overtime} />}
                     {emp.bonus > 0 && <Row label={t("payroll:bonus")} value={emp.bonus} />}
                     {emp.arrears > 0 && <Row label={t("payroll:arrears")} value={emp.arrears} />}
+                    {emp.advanceGiven > 0 && <Row label={t("payroll:half_earning")} value={emp.advanceGiven} />}
                     <Row label={t("payroll:gross_earnings")} value={emp.grossEarnings} bold positive separator />
                   </tbody>
                 </table>
@@ -205,6 +206,7 @@ const Payslip = () => {
                       <Row label={`${t("payroll:late_ded", "Late / early")} (${emp.lateMinutes || 0} min)`} value={emp.lateDeduction} negative />
                     )}
                     {emp.otherDeductions > 0 && <Row label={t("payroll:deductions")} value={emp.otherDeductions} negative />}
+                    {emp.advanceRecovered > 0 && <Row label={t("payroll:advance_back")} value={emp.advanceRecovered} negative />}
                     <Row label={t("payroll:total_deductions")} value={emp.totalDeductions} bold negative separator />
                   </tbody>
                 </table>

@@ -108,7 +108,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
             value: paid.length ? formatAmount(paid[0].line.netPay) : "-",
             hint: paid.length ? fmtMonth(paid[0].month) : "",
           },
-          { label: t("employees:months_paid"), value: paid.length },
+          { label: t("employees:months_paid"), value: new Set(paid.map((r) => r.month)).size },
           { label: t("employees:total_paid"), value: formatAmount(totalPaid) },
         ]}
       />
@@ -129,7 +129,10 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
             const line = record.line || {};
             return (
               <tr key={record.runId} className={TR}>
-                <td className={`${TD} font-semibold whitespace-nowrap`}>{fmtMonth(record.month)}</td>
+                <td className={`${TD} font-semibold whitespace-nowrap`}>
+                  {fmtMonth(record.month)}
+                  {line.advanceGiven > 0 && <span className="block text-xs font-medium text-sky-600">{t("payroll:half_line")}</span>}
+                </td>
                 <td className={`${TD} text-end`}>{formatAmount(line.basic)}</td>
                 <td className={`${TD} text-end`}>{formatAmount(line.grossEarnings)}</td>
                 <td className={`${TD} text-end`} dir="ltr">

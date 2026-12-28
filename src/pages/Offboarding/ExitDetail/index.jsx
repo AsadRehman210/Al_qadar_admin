@@ -625,6 +625,12 @@ const ExitDetail = () => {
                       {t("offboarding:pf_notice_cut", "PF cut — notice period not served")}: {formatAmount(settlement.pfNoticeDeducted)}
                     </p>
                   )}
+                  {settlement.advanceRecovered > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-slate-500 dark:text-white/50">{t("offboarding:advance_recovery")}</span>
+                      <span className="font-semibold text-rose-600 dark:text-rose-300">-{formatAmount(settlement.advanceRecovered)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:loan_recovery")}</span>
                     <span className="font-semibold text-rose-600 dark:text-rose-300">{Number(settlement.loanRecovered ?? settlement.loanOutstanding) > 0 ? "-" : ""}{formatAmount(settlement.loanRecovered ?? settlement.loanOutstanding)}</span>

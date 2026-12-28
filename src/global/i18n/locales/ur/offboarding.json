@@ -114,5 +114,6 @@
   "pf_forfeited": "آجر کا غیر مستحق PF ضبط",
   "pf_notice_cut": "PF کٹوتی — نوٹس مدت پوری نہیں کی",
   "loan_unrecovered": "باقی قرض (واجبات سے پورا نہیں ہوا)",
-  "select_employee": "ملازم منتخب کریں"
+  "select_employee": "ملازم منتخب کریں",
+  "advance_recovery": "تنخواہ ایڈوانس کی واپسی"
 }

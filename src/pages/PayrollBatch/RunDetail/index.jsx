@@ -308,6 +308,11 @@ const RunDetail = () => {
               <span className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold ${RUN_STATUS_BADGE[run.status] || ""}`}>
                 {t(`payroll:run_status_${String(run.status || "").toLowerCase().replace(/\s+/g, "_")}`, { defaultValue: run.status })}
               </span>
+              {(run.payType === "half" || run.deductPast === false) && (
+                <span className="inline-flex whitespace-nowrap px-3 py-1 rounded-full text-sm font-semibold bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+                  {run.payType === "half" ? t("payroll:half_badge") : t("payroll:waived_badge")}
+                </span>
+              )}
             </div>
             <p className="text-mutedForeground mt-0.5">{monthLabel} · {lines.length} {t("payroll:employees")} · {currency} {formatAmount(run.totalNet)} {t("payroll:net")}</p>
           </div>
@@ -515,7 +520,20 @@ const RunDetail = () => {
                               <p className="text-[10px] text-amber-600 whitespace-nowrap">{e.employedDays}/{e.daysInMonth} {t("payroll:days_employed", "days employed")}</p>
                             ) : null}
                           </td>
-                          <td className="px-3 py-3 font-bold text-emerald-600 text-sm">{formatAmount(e.netPay)}</td>
+                          <td className="px-3 py-3 font-bold text-emerald-600 text-sm">
+                            {formatAmount(e.netPay)}
+                            {[
+                              [e.advanceGiven, t("payroll:half_line")],
+                              [e.advanceRecovered, t("payroll:advance_back")],
+                              [e.carriedDeduction, t("payroll:last_month")],
+                            ].map(([amount, label]) =>
+                              amount > 0 ? (
+                                <p key={label} className="text-[10px] font-medium text-slate-500 dark:text-white/50 whitespace-nowrap">
+                                  {label}: {formatAmount(amount)}
+                                </p>
+                              ) : null,
+                            )}
+                          </td>
                           <td className="px-3 py-3">
                             <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${e.paymentStatus === "Paid" ? "bg-emerald-100 text-emerald-700" : e.paymentStatus === "Reversed" ? "bg-orange-100 text-orange-700" : "bg-amber-100 text-amber-700"}`}>
                               {tv(e.paymentStatus)}
@@ -572,6 +590,8 @@ const RunDetail = () => {
                     { label: t("payroll:slip_insurance"), value: (e) => e.insurance || 0 },
                     { label: t("payroll:slip_loan"), value: (e) => e.loanDeduction || 0 },
                     { label: t("payroll:slip_advance"), value: (e) => e.advance || 0 },
+                    { label: t("payroll:half_line"), value: (e) => e.advanceGiven || 0 },
+                    { label: t("payroll:advance_back"), value: (e) => e.advanceRecovered || 0 },
                     { label: t("payroll:slip_absence"), value: (e) => e.attendanceDeduction || 0 },
                     { label: t("payroll:slip_late"), value: (e) => e.lateDeduction || 0 },
                     { label: t("payroll:slip_other_deductions"), value: (e) => e.otherDeductions || 0 },

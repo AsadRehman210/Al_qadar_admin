@@ -17,6 +17,7 @@ export const SLIP_EARNINGS = [
   { key: "overtime", label: "payroll:slip_overtime" },
   { key: "bonus", label: "payroll:slip_bonus" },
   { key: "arrears", label: "payroll:slip_arrears" },
+  { key: "advanceGiven", label: "payroll:half_earning" },
 ];
 
 export const SLIP_DEDUCTIONS = [
@@ -28,6 +29,7 @@ export const SLIP_DEDUCTIONS = [
   { key: "attendanceDeduction", label: "payroll:slip_absence" },
   { key: "lateDeduction", label: "payroll:slip_late" },
   { key: "otherDeductions", label: "payroll:slip_other_deductions" },
+  { key: "advanceRecovered", label: "payroll:advance_back" },
 ];
 
 const nonZero = (list, line) =>

@@ -116,5 +116,6 @@
   "pf_forfeited": "Unvested employer PF forfeited",
   "pf_notice_cut": "PF cut — notice period not served",
   "loan_unrecovered": "Loan still outstanding (not covered by dues)",
-  "select_employee": "Select Employee"
+  "select_employee": "Select Employee",
+  "advance_recovery": "Salary advance recovery"
 }
