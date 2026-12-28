@@ -96,7 +96,7 @@ const SalarySlipDocument = forwardRef(({ line, month, runNumber, runStatus, empl
           ))}
           <div className="grid grid-cols-4 border-t border-slate-300 bg-slate-50/50">
             <div className="py-2 px-2 font-semibold text-slate-900 text-[10px]">{t("payroll:gross_earnings")}</div>
-            <div className="py-2 px-2 font-semibold text-slate-900 text-[10px] text-right">{formatAmount(line?.grossEarnings)}</div>
+            <div className="py-2 px-2 font-semibold text-slate-900 text-[10px] text-right">{formatAmount((line?.grossEarnings || 0) + (line?.advanceGiven || 0))}</div>
             <div className="py-2 px-2 font-semibold text-slate-900 text-[10px]">{t("payroll:total_deductions")}</div>
             <div className="py-2 px-2 font-semibold text-slate-900 text-[10px] text-right">{formatAmount(line?.totalDeductions)}</div>
           </div>

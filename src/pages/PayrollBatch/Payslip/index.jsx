@@ -172,7 +172,7 @@ const Payslip = () => {
                     {emp.bonus > 0 && <Row label={t("payroll:bonus")} value={emp.bonus} />}
                     {emp.arrears > 0 && <Row label={t("payroll:arrears")} value={emp.arrears} />}
                     {emp.advanceGiven > 0 && <Row label={t("payroll:half_earning")} value={emp.advanceGiven} />}
-                    <Row label={t("payroll:gross_earnings")} value={emp.grossEarnings} bold positive separator />
+                    <Row label={t("payroll:gross_earnings")} value={(emp.grossEarnings || 0) + (emp.advanceGiven || 0)} bold positive separator />
                   </tbody>
                 </table>
               </div>
