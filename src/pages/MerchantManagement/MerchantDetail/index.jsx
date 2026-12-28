@@ -1,4 +1,7 @@
-﻿import { formatDateTime } from "global/helper";
+﻿import AccountHistory, { Paged } from "components/AccountHistory";
+import { askReason } from "global/askReason";
+import { erpUrls } from "global/config";
+import { formatDateTime } from "global/helper";
 import EmptyResult from "components/EmptyResult";
 import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
@@ -13,7 +16,7 @@ import {
   FiArrowLeft, FiArrowRight, FiEdit2,
   FiUser, FiCreditCard, FiSettings,
   FiAlertCircle, FiPlus, FiX,
-  FiLink, FiLock, FiUnlock,
+  FiLink, FiClock, FiLock, FiUnlock,
 } from "react-icons/fi";
 import { toast } from "react-toastify";
 import Button from "components/Button";
@@ -330,7 +333,9 @@ const MerchantDetail = () => {
   const handleUnlock = async () => {
     setUnlocking(true);
     try {
-      await dispatch(unlockMerchantErp(id)).unwrap();
+      const reason = await askReason(t, t("merchant:history_reason_unlock"));
+      if (!reason) return;
+      await dispatch(unlockMerchantErp({ id, reason })).unwrap();
       toast.success(t("account_unlocked", { defaultValue: "Account unlocked successfully." }));
     } catch (err) {
       toast.error(err || t("action_failed", { ns: "translation", defaultValue: "Action failed." }));
@@ -342,7 +347,9 @@ const MerchantDetail = () => {
   const handleUnlockOpeningStock = async () => {
     setUnlockingOpening(true);
     try {
-      await dispatch(unlockOpeningStockMerchantErp(id)).unwrap();
+      const reason = await askReason(t, t("merchant:history_reason_stock"));
+      if (!reason) return;
+      await dispatch(unlockOpeningStockMerchantErp({ id, reason })).unwrap();
       toast.success(t("opening_stock_unlocked", { ns: "merchant" }));
     } catch (err) {
       toast.error(err || t("action_failed", { ns: "translation", defaultValue: "Action failed." }));
@@ -456,6 +463,7 @@ const MerchantDetail = () => {
           <Tab className={tabCls}><FiUser size={14} />{t("tab_overview")}</Tab>
           <Tab className={tabCls}><FiCreditCard size={14} />{t("tab_payments")}</Tab>
           <Tab className={tabCls}><FiSettings size={14} />{t("tab_account")}</Tab>
+          <Tab className={tabCls}><FiClock size={14} />{t("merchant:tab_history")}</Tab>
         </TabList>
 
         <TabPanels>
@@ -567,6 +575,8 @@ const MerchantDetail = () => {
               ) : displayedPayments.length === 0 ? (
                 <EmptyResult compact icon={FiCreditCard} title={t("no_payments", { defaultValue: "No payments recorded yet" })} />
               ) : (
+                <Paged items={displayedPayments}>
+                {(visible) => (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
@@ -581,7 +591,7 @@ const MerchantDetail = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {displayedPayments.map((p) => (
+                      {visible.map((p) => (
                         <tr key={p.id} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5">
                           <td className="px-6 py-3 text-slate-600 dark:text-white/70">{p.date}</td>
                           <td className="px-4 py-3 text-slate-600 dark:text-white/70">{p.expiryDate}</td>
@@ -599,6 +609,8 @@ const MerchantDetail = () => {
                     </tbody>
                   </table>
                 </div>
+                )}
+                </Paged>
               )}
             </div>
 
@@ -688,6 +700,9 @@ const MerchantDetail = () => {
                 </div>
               </div>
             </div>
+          </TabPanel>
+          <TabPanel>
+            <AccountHistory baseUrl={erpUrls.merchants} account={merchant} />
           </TabPanel>
         </TabPanels>
       </TabGroup>

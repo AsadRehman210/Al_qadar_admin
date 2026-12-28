@@ -68,8 +68,8 @@ export const updateMerchantErp = createAsyncThunk(
 
 export const unlockMerchantErp = createAsyncThunk(
   "merchant/unlock",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPatch(`${erpUrls.merchants}/${id}/unlock`, {});
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPatch(`${erpUrls.merchants}/${id}/unlock`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
@@ -77,8 +77,8 @@ export const unlockMerchantErp = createAsyncThunk(
 
 export const unlockOpeningStockMerchantErp = createAsyncThunk(
   "merchant/unlockOpeningStock",
-  async (id, { rejectWithValue }) => {
-    const response = await erpPatch(`${erpUrls.merchants}/${id}/unlock-opening-stock`, {});
+  async ({ id, reason }, { rejectWithValue }) => {
+    const response = await erpPatch(`${erpUrls.merchants}/${id}/unlock-opening-stock`, { reason });
     if (!response?.success) return rejectWithValue(response?.message);
     return response.result;
   },
