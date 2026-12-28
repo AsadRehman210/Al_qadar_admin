@@ -13,6 +13,9 @@ import SupplyInvoicesTab from "./SupplyInvoicesTab";
 import PaymentHistoryTab from "./PaymentHistoryTab";
 import DebitCreditBalanceTab from "./DebitCreditBalanceTab";
 import LedgerTab from "./LedgerTab";
+import PartyTaxTab from "components/PartyTaxTab";
+import { checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import Can from "components/Can";
 import { tenantCurrency } from "global/currency";
 import { tv } from "global/translateValue";
@@ -64,6 +67,7 @@ const SupplierDetail = () => {
     );
   }
 
+  const canSeeTax = checkRoleAuth(alqadar_role_ids.view_finance_vat);
   const isRTL = i18n.dir() === "rtl";
   const panelClass =
     "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60";
@@ -128,6 +132,7 @@ const SupplierDetail = () => {
             <Tab className={TAB_CLASS}>{t("suppliers:payment_history")}</Tab>
             <Tab className={TAB_CLASS}>{t("suppliers:debit_credit_balance")}</Tab>
             <Tab className={TAB_CLASS}>{t("suppliers:ledger")}</Tab>
+            {canSeeTax && <Tab className={TAB_CLASS}>{t("suppliers:tax_record")}</Tab>}
           </TabList>
           <TabPanels>
             <TabPanel>
@@ -155,6 +160,13 @@ const SupplierDetail = () => {
                 <LedgerTab supplier={supplier} />
               </div>
             </TabPanel>
+            {canSeeTax && (
+              <TabPanel>
+                <div className={panelClass}>
+                  <PartyTaxTab kind="supplier" party={supplier} />
+                </div>
+              </TabPanel>
+            )}
           </TabPanels>
         </TabGroup>
       </div>

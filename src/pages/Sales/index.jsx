@@ -131,8 +131,8 @@ const Sales = () => {
               </div>
               <div className="w-full sm:w-44">
                 <SelectDropdown
-                  data={[{ id: "", title: "sales:all_payment_status" }, ...salePaymentStatusOptions]}
-                  selected={[{ id: "", title: "sales:all_payment_status" }, ...salePaymentStatusOptions].find((o) => o.id === (filters.paymentStatus || "")) }
+                  data={[{ id: "", title: "sales:all_payment_status" }, ...salePaymentStatusOptions, { id: "Returned", title: "sales:returned" }]}
+                  selected={[{ id: "", title: "sales:all_payment_status" }, ...salePaymentStatusOptions, { id: "Returned", title: "sales:returned" }].find((o) => o.id === (filters.paymentStatus || "")) }
                   setSelected={(o) => setFilters({ paymentStatus: o?.id || "", page: 1 })}
                   hideClear
                   classes="!h-10 !rounded-lg"

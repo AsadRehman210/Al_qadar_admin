@@ -105,5 +105,6 @@
   "opening_payment_amount_required": "Enter a payment amount greater than zero.",
   "opening_payment_recorded": "Opening balance payment recorded.",
   "opening_balance_date": "Opening balance date",
-  "opening_balance_date_hint": "The day this balance became due. Receivable/payable aging counts from here; leave blank to count from the day the record was created."
+  "opening_balance_date_hint": "The day this balance became due. Receivable/payable aging counts from here; leave blank to count from the day the record was created.",
+  "tax_record": "Tax"
 }

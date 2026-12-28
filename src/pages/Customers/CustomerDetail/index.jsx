@@ -12,6 +12,9 @@ import OrdersInvoicesTab from "./OrdersInvoicesTab";
 import PaymentHistoryTab from "./PaymentHistoryTab";
 import DebitCreditBalanceTab from "./DebitCreditBalanceTab";
 import LedgerTab from "./LedgerTab";
+import PartyTaxTab from "components/PartyTaxTab";
+import { checkRoleAuth } from "global/helper";
+import { alqadar_role_ids } from "global/alqadarRoles";
 import { FaRegEdit } from "react-icons/fa";
 import Can from "components/Can";
 import { tenantCurrency } from "global/currency";
@@ -66,6 +69,7 @@ const CustomerDetail = () => {
     );
   }
 
+  const canSeeTax = checkRoleAuth(alqadar_role_ids.view_finance_vat);
   const isRTL = i18n.dir() === "rtl";
   const panelClass =
     "bg-white dark:bg-white/10 dark:backdrop-blur-xl border border-slate-200 dark:border-white/20 rounded-3xl p-8 border-l-4 !border-l-[var(--color-teal-500)] dark:border-l-teal-500/60";
@@ -138,6 +142,7 @@ const CustomerDetail = () => {
               {t("customers:debit_credit_balance")}
             </Tab>
             <Tab className={TAB_CLASS}>{t("customers:ledger")}</Tab>
+            {canSeeTax && <Tab className={TAB_CLASS}>{t("customers:tax_record")}</Tab>}
           </TabList>
           <TabPanels>
             <TabPanel>
@@ -165,6 +170,13 @@ const CustomerDetail = () => {
                 <LedgerTab customer={customer} />
               </div>
             </TabPanel>
+            {canSeeTax && (
+              <TabPanel>
+                <div className={panelClass}>
+                  <PartyTaxTab kind="customer" party={customer} />
+                </div>
+              </TabPanel>
+            )}
           </TabPanels>
         </TabGroup>
       </div>

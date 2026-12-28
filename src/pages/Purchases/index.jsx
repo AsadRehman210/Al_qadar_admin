@@ -34,7 +34,7 @@ const Purchases = () => {
     paymentStatus: "",
   });
   const statusOpts = [{ id: "", title: "purchase:all_statuses" }, ...purchaseStatusOptions];
-  const payOpts = [{ id: "", title: "purchase:all_payment_status" }, ...purchasePaymentStatusOptions];
+  const payOpts = [{ id: "", title: "purchase:all_payment_status" }, ...purchasePaymentStatusOptions, { id: "Returned", title: "purchase:returned" }];
   const { page, search } = filters;
   const selRows = tableRows.find((r) => r.id === filters.limitId) || tableRows[0];
 

@@ -1657,6 +1657,7 @@ export const purchaseStatusBadge = {
 // Shared Pending/Partial/Cleared payment-status pill classes — Purchase
 // Invoice and Sale Invoice both use this exact same three-value enum.
 export const paymentStatusBadge = {
+  Returned: "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 ring-1 ring-inset ring-violet-200 dark:ring-violet-500/30",
   Pending: "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-white/70 ring-1 ring-inset ring-slate-200 dark:ring-white/15",
   Partial: "bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300 ring-1 ring-inset ring-blue-200 dark:ring-blue-500/25",
   Cleared: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/25",
@@ -1664,6 +1665,7 @@ export const paymentStatusBadge = {
 
 // Sale invoice payment-status pills (Pending / Partial / Paid).
 export const salePaymentStatusBadge = {
+  Returned: "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 ring-1 ring-inset ring-violet-200 dark:ring-violet-500/30",
   Pending: "bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 ring-1 ring-inset ring-amber-200 dark:ring-amber-500/30",
   Partial: "bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300 ring-1 ring-inset ring-sky-200 dark:ring-sky-500/30",
   Paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 ring-1 ring-inset ring-emerald-200 dark:ring-emerald-500/30",
@@ -1860,6 +1862,7 @@ export const salePaymentStatusOptions = [
 export const salePaymentStatusFilterOptions = [
   { id: "", title: "customers:all_payment_status" },
   ...salePaymentStatusOptions,
+  { id: "Returned", title: "sales:returned" },
 ];
 
 export const purchasePaymentStatusOptions = [

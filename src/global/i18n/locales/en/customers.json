@@ -158,5 +158,6 @@
   "select_debit_credit_type": "Select Debit/Credit Type",
   "select_business_type": "Select Business Type",
   "opening_balance_date": "Opening balance date",
-  "opening_balance_date_hint": "The day this balance became due. Receivable/payable aging counts from here; leave blank to count from the day the record was created."
+  "opening_balance_date_hint": "The day this balance became due. Receivable/payable aging counts from here; leave blank to count from the day the record was created.",
+  "tax_record": "Tax"
 }

@@ -369,5 +369,6 @@
   "err_select_entry_type": "يرجى اختيار نوع القيد.",
   "retained_before_period": "الأرباح المحتجزة — قبل هذه الفترة (لم تُقفل بعد)",
   "retained_prior_years": "الأرباح المحتجزة — السنوات السابقة (لم تُقفل بعد)",
-  "current_year_earnings": "أرباح السنة الحالية"
+  "current_year_earnings": "أرباح السنة الحالية",
+  "tax_document": "المستند"
 }

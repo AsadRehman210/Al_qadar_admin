@@ -153,7 +153,9 @@ const SupplyInvoicesTab = ({ supplier }) => {
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${
-                          status === "Paid"
+                          status === "Returned"
+                            ? "bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300"
+                            : status === "Paid"
                             ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
                             : "bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300"
                         }`}

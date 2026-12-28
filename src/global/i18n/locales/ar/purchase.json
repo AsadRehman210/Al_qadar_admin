@@ -170,5 +170,6 @@
   "no_refund_history": "لم يتم تسجيل أي استرداد.",
   "tax_non_recoverable": "ضريبة غير قابلة للاسترداد",
   "tax_recoverable_tag": "ضريبة قابلة للاسترداد",
-  "st_cancelled": "ملغى"
+  "st_cancelled": "ملغى",
+  "returned": "مرتجع"
 }

@@ -155,5 +155,6 @@
   "all_payment_status": "تمام ادائیگی حالتیں",
   "warehouse_required": "براہ کرم گودام منتخب کریں",
   "original_invoice_required": "براہ کرم اصل خریداری انوائس منتخب کریں",
-  "st_cancelled": "منسوخ"
+  "st_cancelled": "منسوخ",
+  "returned": "واپس شدہ"
 }

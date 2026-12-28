@@ -1503,5 +1503,8 @@
   "lf_time_e": "Feeds straight into salary",
   "lf_payroll_t": "Payroll",
   "lf_payroll_d": "Run salaries with loans and provident fund.",
-  "lf_payroll_e": "Posted to accounts when paid"
+  "lf_payroll_e": "Posted to accounts when paid",
+  "val": {
+    "returned": "Returned"
+  }
 }

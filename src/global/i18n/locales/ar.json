@@ -2034,7 +2034,8 @@
     "screening": "الفرز",
     "interview": "المقابلة",
     "offer": "العرض",
-    "applied_on": "تاريخ التقديم"
+    "applied_on": "تاريخ التقديم",
+    "returned": "مرتجع"
   },
   "ui_w_capacity": "السعة",
   "ui_w_months": "أشهر",
