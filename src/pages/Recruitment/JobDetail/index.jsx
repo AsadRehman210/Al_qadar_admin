@@ -510,7 +510,7 @@ const JobDetail = () => {
                 <InfoRow label={t("department")} value={departmentName} />
                 <InfoRow label={t("recruitment:openings")} value={job.openings} />
                 <InfoRow label={t("recruitment:experience")} value={experienceLabel(t, job.experience)} />
-                <InfoRow label={t("recruitment:salary")} value={`${job.salaryMin?.toLocaleString()} – ${job.salaryMax?.toLocaleString()} ${job.currency}`} />
+                <InfoRow label={t("recruitment:salary")} value={job.salaryMin || job.salaryMax ? `${[job.salaryMin, job.salaryMax].filter(Boolean).map((v) => v.toLocaleString()).join(" – ")} ${job.currency || ""}` : "—"} />
                 <InfoRow label={t("recruitment:deadline")} value={job.deadline ? job.deadline.slice(0, 10) : null} />
                 <InfoRow label={t("recruitment:posted")} value={job.createdAt ? job.createdAt.slice(0, 10) : null} />
                 <InfoRow label={t("created_by")} value={job.createdByName} />

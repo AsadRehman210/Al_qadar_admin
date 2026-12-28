@@ -161,7 +161,7 @@ const WarehouseDetail = () => {
             <h1 className="text-3xl font-bold tracking-tight dark:text-white">{warehouse.name}</h1>
             <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${warehouse.status === "Active" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{tv(warehouse.status)}</span>
           </div>
-          <p className="text-slate-500 dark:text-white/50 text-sm">{warehouse.code} · {warehouse.location}</p>
+          <p className="text-slate-500 dark:text-white/50 text-sm">{[warehouse.code, warehouse.location].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex gap-2">
           <Can perm="add_warehouse_transfer">
@@ -203,7 +203,7 @@ const WarehouseDetail = () => {
                 <InfoRow label={t("name")}     value={warehouse.name} />
                 <InfoRow label={t("location")} value={warehouse.location} />
                 <InfoRow label={t("manager")}  value={warehouse.manager} />
-                <InfoRow label={t("capacity")} value={`${warehouse.capacity?.toLocaleString()} ${warehouse.unit}`} />
+                <InfoRow label={t("capacity")} value={warehouse.capacity != null ? `${warehouse.capacity.toLocaleString()} ${warehouse.unit || ""}` : "—"} />
                 <InfoRow label={t("status")}   value={tv(warehouse.status)} />
                 {warehouse.description && <InfoRow label={t("description")} value={warehouse.description} />}
                 <InfoRow label={t("created_by")} value={warehouse.createdByName} />

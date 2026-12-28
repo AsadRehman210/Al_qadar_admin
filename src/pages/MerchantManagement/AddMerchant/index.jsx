@@ -308,14 +308,11 @@ const AddMerchant = () => {
                 country={countryVal}
                 city={cityVal}
                 onChange={handleGeoChange}
+                countryError={showReq && !countryVal ? t("merchant:country_required", { defaultValue: "Country is required" }) : ""}
+                cityError={showReq && countryVal && !cityVal ? t("merchant:city_required", { defaultValue: "City is required" }) : ""}
               />
               <input type="hidden" {...register("country")} />
               <input type="hidden" {...register("city")} />
-              {showReq && (!countryVal || !cityVal) && (
-                <p className="col-span-full -mt-2 text-xs text-red-500">
-                  {!countryVal ? t("merchant:country_required", { defaultValue: "Country is required" }) : t("merchant:city_required", { defaultValue: "City is required" })}
-                </p>
-              )}
               <FormInput label={t("merchant:address")} name="address" register={register} errors={errors} placeholder={t("merchant:address")} pattern={/[a-zA-Z0-9\s.'-]/} minLength={5} maxLength={250} />
               <FormInput label={t("merchant:tax_number")} name="taxNumber" register={register} errors={errors} placeholder="TAX-XXXXXXX" pattern={/[A-Za-z0-9-]/} minLength={3} maxLength={50} />
               <FormInput label={t("merchant:website")} name="website" register={register} errors={errors} placeholder="https://example.com" pattern={/[a-zA-Z0-9:/.\-_?=&%]/} maxLength={200} />
