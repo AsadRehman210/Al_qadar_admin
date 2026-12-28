@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiClock } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { tenantCurrency } from "global/currency";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -398,10 +400,7 @@ const LoanDetail = () => {
               <div className={panelClass}>
                 <h4 className="font-bold text-lg text-slate-900 dark:text-white mb-5">{t("loans:documents")}</h4>
                 {(!loan.documents || loan.documents.length === 0) ? (
-                  <div className="text-center py-12">
-                    <FiFileText className="h-12 w-12 mx-auto text-slate-300 mb-3" />
-                    <p className="text-slate-500 dark:text-white/60">{t("loans:no_documents")}</p>
-                  </div>
+                  <EmptyResult compact icon={FiFileText} title={t("loans:no_documents")} description={t("empty_loan_documents", { ns: "translation" })} />
                 ) : (
                   <div className="space-y-3">
                     {loan.documents.map((doc, i) => (
@@ -428,7 +427,7 @@ const LoanDetail = () => {
                   {t("loans:paid_amount")}: {tenantCurrency()} {formatAmount(paidAmount)} · {t("loans:remaining_amount")}: {tenantCurrency()} {formatAmount(remainingAmount)}
                 </p>
                 {schedule.length === 0 ? (
-                  <p className="text-slate-500 dark:text-white/60 py-8 text-center">{t("loans:not_disbursed_yet")}</p>
+                  <EmptyResult compact icon={FiClock} title={t("loans:not_disbursed_yet")} />
                 ) : (
                   <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/20">
                     <table className="w-full text-sm">

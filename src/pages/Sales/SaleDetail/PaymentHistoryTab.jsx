@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiCreditCard } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { localTodayIso } from "global/today";
 import { useState } from "react";
@@ -163,7 +165,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
         </table>
       </Table>
       {(!invoice.paymentHistory || invoice.paymentHistory.length === 0) && (
-        <p className="text-slate-500 dark:text-white/60 text-sm mt-2">{t("sales:no_payment_history")}</p>
+        <EmptyResult compact icon={FiCreditCard} title={t("sales:no_payment_history")} />
       )}
     </div>
   );

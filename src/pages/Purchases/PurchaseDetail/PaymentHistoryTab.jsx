@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiClock } from "react-icons/fi";
 import { localTodayIso } from "global/today";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -159,9 +161,7 @@ const PaymentHistoryTab = ({ invoice, panelClass, onRefresh, onAddPayment }) => 
         </table>
       </div>
       {(!invoice.paymentHistory || invoice.paymentHistory.length === 0) && (
-        <p className="text-slate-500 dark:text-white/60 text-sm mt-2">
-          {t("purchase:no_history_found", { defaultValue: "No history found" })}
-        </p>
+        <EmptyResult compact icon={FiClock} title={t("purchase:no_history_found", { defaultValue: "No history found" })} />
       )}
     </div>
   );

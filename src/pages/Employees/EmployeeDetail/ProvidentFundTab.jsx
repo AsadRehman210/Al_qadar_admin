@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiUpload, FiDollarSign } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { tenantCurrency } from "global/currency";
 import { useEffect, useState } from "react";
@@ -137,9 +139,7 @@ const ProvidentFundTab = ({ data }) => {
           >
             {contributions.length === 0 ? (
               <tr>
-                <td colSpan={8} className={`${TD} text-center`}>
-                  {t("pf:no_contributions")}
-                </td>
+                <td colSpan={8}><EmptyResult compact icon={FiDollarSign} title={t("pf:no_contributions")} description={t("empty_pf_contributions", { ns: "translation" })} /></td>
               </tr>
             ) : (
               contributions.map((m, idx) => (
@@ -169,7 +169,7 @@ const ProvidentFundTab = ({ data }) => {
             </tr>
           </Table>
         ) : withdrawals.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500 dark:text-white/60">{t("pf:no_withdrawals")}</p>
+          <EmptyResult compact icon={FiUpload} title={t("pf:no_withdrawals")} description={t("empty_pf_withdrawals", { ns: "translation" })} />
         ) : (
           <Table
             columns={[

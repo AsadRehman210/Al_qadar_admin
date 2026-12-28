@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiBox } from "react-icons/fi";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate, Link } from "react-router";
@@ -16,7 +18,6 @@ import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { assetStatusBadge } from "global/constant";
 import { SkeletonTable } from "components/Skeleton";
-import EmptyState from "components/EmptyState";
 
 const statusClass = (s) => assetStatusBadge[s] || assetStatusBadge["In use"];
 
@@ -169,7 +170,7 @@ const CategoryDetail = () => {
           {assetsLoading ? (
             <SkeletonTable rows={5} columns={5} />
           ) : !linkedAssets.length ? (
-            <EmptyState title={t("asset:no_assets_in_category")} />
+            <EmptyResult compact icon={FiBox} title={t("asset:no_assets_in_category")} />
           ) : (
             <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
               <table className="w-full text-sm border-collapse">

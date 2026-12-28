@@ -18,8 +18,9 @@ const SECONDARY =
  *   title, description, icon   override the wording / icon
  *   action                     { label, to } or { label, onClick }, any node, or null for none
  *   filtered, onClearFilters   for lists that do not use useListFilters
+ *   compact                    the small form, for tables inside a detail page
  */
-const EmptyResult = ({ title, description, icon, action, filtered, onClearFilters }) => {
+const EmptyResult = ({ title, description, icon, action, filtered, onClearFilters, compact = false }) => {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const list = useListFilterState();
@@ -58,6 +59,22 @@ const EmptyResult = ({ title, description, icon, action, filtered, onClearFilter
       <Link to={button.to} className={style}>{content}</Link>
     ) : (
       <button type="button" onClick={button.onClick} className={style}>{content}</button>
+    );
+  }
+
+  // Small tables inside a detail page: just the given words, no page-level
+  // Add button or filter state.
+  if (compact) {
+    const SmallIcon = icon || FiInbox;
+    return (
+      <div className="flex flex-col items-center justify-center whitespace-normal px-4 py-6 text-center">
+        <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300">
+          <SmallIcon className="h-5 w-5" />
+        </span>
+        <p className="text-sm font-bold text-slate-900 dark:text-white">{title || t("empty_title")}</p>
+        {description && <p className="mt-1 max-w-md text-xs font-normal text-slate-500 dark:text-white/60">{description}</p>}
+        {action && <div className="mt-3">{action}</div>}
+      </div>
     );
   }
 

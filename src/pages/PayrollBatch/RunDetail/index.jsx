@@ -1,3 +1,4 @@
+import SearchInput from "components/SearchInput";
 import { formatDisplayDate } from "global/helper";
 import i18nLng from "i18next";
 import { t as i18nT } from "i18next";
@@ -393,12 +394,13 @@ const RunDetail = () => {
           {activeTab === "employees" && (
             <>
               <div className="flex flex-wrap gap-3 mb-4">
-                <FormInput
-                  value={empSearch}
-                  onValueChange={setEmpSearch}
+                <SearchInput
+                  initialValue={empSearch}
+                  onSearch={setEmpSearch}
+                  debounceTime={0}
                   placeholder={t("payroll:search_emp")}
                   inputClass="!h-9 !rounded-lg"
-                  wrapperClass="flex-1 min-w-[160px]"
+                  className="flex-1 min-w-[160px]"
                 />
                 <div className="flex gap-2 flex-wrap">
                   {depts.map((d) => (

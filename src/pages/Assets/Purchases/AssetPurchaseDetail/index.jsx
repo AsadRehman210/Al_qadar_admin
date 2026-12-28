@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiCreditCard } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
@@ -275,7 +277,7 @@ const AssetPurchaseDetail = () => {
             <Link to="/assets" className="text-sm font-semibold text-teal-600 hover:underline">{t("asset:view_register")}</Link>
           </div>
           {(current.paymentHistory || []).length === 0 ? (
-            <p className="text-sm text-slate-400">{t("asset:no_payments")}</p>
+            <EmptyResult compact icon={FiCreditCard} title={t("asset:no_payments")} />
           ) : (
             <ul className="space-y-2">
               {(current.paymentHistory || []).map((p, i) => (

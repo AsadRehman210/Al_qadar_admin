@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiFileText } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +15,8 @@ const NotesTab = ({ invoice, panelClass }) => {
         <p className="text-slate-700 dark:text-white/90 whitespace-pre-wrap mb-8">
           {invoice.notes}
         </p>
+      ) : !invoice.notesLog?.length ? (
+        <EmptyResult compact icon={FiFileText} title={t("sales:no_notes_available", { defaultValue: "No notes available" })} />
       ) : (
         <p className="text-slate-500 dark:text-white/60 text-center py-6 mb-8">
           {t("sales:no_notes_available", { defaultValue: "No notes available" })}

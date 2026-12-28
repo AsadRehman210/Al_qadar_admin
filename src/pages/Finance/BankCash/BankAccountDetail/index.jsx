@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiInbox } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
@@ -23,7 +25,6 @@ import {
 } from "store/slices/financeSlice";
 import FinancePage from "../../FinancePage";
 import { SkeletonCards, SkeletonDetail, SkeletonTable } from "components/Skeleton";
-import EmptyState from "components/EmptyState";
 import AuditMeta from "components/AuditMeta";
 import { tv } from "global/translateValue";
 
@@ -191,7 +192,7 @@ const BankAccountDetail = () => {
           {loading ? (
             <SkeletonTable rows={6} columns={5} />
           ) : lines.length === 0 ? (
-            <EmptyState />
+            <EmptyResult compact icon={FiInbox} title={t("no_record_found")} />
           ) : (
             <div className="overflow-x-auto rounded-md overflow-hidden border border-slate-200 dark:border-white/10">
               <table className="w-full border-collapse text-sm mb-0 min-w-[900px]">

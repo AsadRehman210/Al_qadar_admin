@@ -1,4 +1,9 @@
 {
+  "clear_search": "Clear search",
+  "empty_pf_contributions": "Monthly amounts appear here once salary is paid.",
+  "empty_pf_withdrawals": "Withdrawals from this fund will be listed here.",
+  "empty_loan_documents": "Files attached to this loan will show here.",
+  "empty_expense_payments": "Payments appear here once the claim is reimbursed.",
   "empty_title_named": "No {{name}} yet",
   "empty_title": "Nothing here yet",
   "empty_text": "Records will show here once they are added.",

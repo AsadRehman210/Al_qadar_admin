@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiInbox } from "react-icons/fi";
 import { formatDisplayDate, checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { useEffect, useRef } from "react";
@@ -181,9 +183,7 @@ const StockTransferDetail = () => {
             <tbody>
               {(transfer.items || []).length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-slate-400">
-                    {t("no_record_found", { ns: "translation" })}
-                  </td>
+                  <td colSpan={5}><EmptyResult compact icon={FiInbox} title={t("no_record_found", { ns: "translation" })} /></td>
                 </tr>
               ) : (
                 transfer.items.map((item, idx) => (

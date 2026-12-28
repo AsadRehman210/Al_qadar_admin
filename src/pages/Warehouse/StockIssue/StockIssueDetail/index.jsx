@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiInbox } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { askReason } from "global/askReason";
 import { useEffect, useRef, useState } from "react";
@@ -184,9 +186,7 @@ const StockIssueDetail = () => {
             <tbody>
               {(issue.items || []).length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-8 text-slate-400">
-                    {t("no_record_found", { ns: "translation" })}
-                  </td>
+                  <td colSpan={5}><EmptyResult compact icon={FiInbox} title={t("no_record_found", { ns: "translation" })} /></td>
                 </tr>
               ) : (
                 issue.items.map((item, idx) => (

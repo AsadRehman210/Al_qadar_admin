@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiInbox } from "react-icons/fi";
 import { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router";
@@ -119,7 +121,7 @@ const UserDetail = () => {
       <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
         <h3 className="text-lg font-semibold mb-4 dark:text-white">{t("permissions")}</h3>
         {grantedByModule.length === 0 ? (
-          <p className="text-sm text-mutedForeground">{t("no_record_found")}</p>
+          <EmptyResult compact icon={FiInbox} title={t("no_record_found")} />
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
             {grantedByModule.map((m) => (

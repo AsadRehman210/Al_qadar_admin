@@ -1,4 +1,9 @@
 {
+  "clear_search": "مسح البحث",
+  "empty_pf_contributions": "تظهر المبالغ الشهرية هنا بعد صرف الراتب.",
+  "empty_pf_withdrawals": "ستُدرج السحوبات من هذا الصندوق هنا.",
+  "empty_loan_documents": "ستظهر هنا الملفات المرفقة بهذا القرض.",
+  "empty_expense_payments": "تظهر الدفعات هنا بعد تعويض المطالبة.",
   "empty_title_named": "{{name}}: لا توجد سجلات بعد",
   "empty_title": "لا يوجد شيء هنا بعد",
   "empty_text": "ستظهر السجلات هنا بعد إضافتها.",

@@ -1,3 +1,4 @@
+import EmptyResult from "components/EmptyResult";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
@@ -257,7 +258,7 @@ const WarehouseDetail = () => {
                   </table>
                 </div>
               ) : stock.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-400"><FiPackage size={36} /><p className="text-sm">{t("no_stock")}</p></div>
+                <EmptyResult compact icon={FiPackage} title={t("no_stock")} />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">

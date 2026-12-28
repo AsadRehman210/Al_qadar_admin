@@ -1,3 +1,4 @@
+import SearchInput from "components/SearchInput";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -217,12 +218,13 @@ const CreateRun = () => {
               </div>
             </div>
 
-            <FormInput
-              value={search}
-              onValueChange={setSearch}
+            <SearchInput
+              initialValue={search}
+              onSearch={setSearch}
+              debounceTime={0}
               placeholder={t("payroll:search_emp")}
               inputClass="!h-10 !rounded-lg"
-              wrapperClass="w-full mb-4"
+              className="w-full mb-4"
             />
 
             <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">

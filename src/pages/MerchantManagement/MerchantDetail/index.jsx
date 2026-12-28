@@ -1,4 +1,5 @@
 ﻿import { formatDateTime } from "global/helper";
+import EmptyResult from "components/EmptyResult";
 import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { tenantCurrency } from "global/currency";
@@ -564,10 +565,7 @@ const MerchantDetail = () => {
                   <SkeletonTable rows={4} columns={7} />
                 </div>
               ) : displayedPayments.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 gap-2 text-slate-400">
-                  <FiCreditCard size={32} />
-                  <p className="text-sm">{t("no_payments", { defaultValue: "No payments recorded yet" })}</p>
-                </div>
+                <EmptyResult compact icon={FiCreditCard} title={t("no_payments", { defaultValue: "No payments recorded yet" })} />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">

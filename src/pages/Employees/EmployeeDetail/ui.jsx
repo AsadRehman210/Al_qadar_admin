@@ -1,3 +1,4 @@
+import EmptyResult from "components/EmptyResult";
 /* Building blocks shared by the employee detail tabs. */
 
 const cx = (...parts) => parts.filter(Boolean).join(" ");
@@ -95,10 +96,8 @@ export const OUTLINE_LINK =
 export const PRIMARY_LINK =
   "inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-teal-500)] px-3 py-1.5 text-[0.8125rem] font-semibold whitespace-nowrap !text-white hover:opacity-90";
 
-export const EmptyState = ({ icon: Icon, title, hint }) => (
-  <div className={cx(SURFACE, "px-6 py-10 text-center")}>
-    {Icon && <Icon className="h-9 w-9 mx-auto mb-3 text-slate-300 dark:text-white/30" />}
-    <p className="font-semibold text-slate-700 dark:text-white/80">{title}</p>
-    {hint && <p className="text-sm text-slate-500 dark:text-white/50 mt-1">{hint}</p>}
+export const EmptyState = ({ icon, title, hint }) => (
+  <div className={SURFACE}>
+    <EmptyResult compact icon={icon} title={title} description={hint} />
   </div>
 );

@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiFileText, FiBox } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { localTodayIso } from "global/today";
 import { useEffect, useMemo, useState } from "react";
@@ -858,7 +860,7 @@ const AssetDetail = () => {
                   )}
 
                   {!asset.locationHistory?.length ? (
-                    <p className="text-slate-400 text-sm py-4">{t("asset:no_location_history")}</p>
+                    <EmptyResult compact icon={FiBox} title={t("asset:no_location_history")} />
                   ) : (
                     <div className="space-y-2">
                       {asset.locationHistory.map((h) => (
@@ -965,7 +967,7 @@ const AssetDetail = () => {
 
                   <h3 className="font-semibold text-slate-700 dark:text-white/90 mb-3">{t("asset:asset_payment_history")}</h3>
                   {(asset.paymentHistory || []).length === 0 ? (
-                    <p className="text-sm text-slate-400">{t("asset:no_payments")}</p>
+                    <EmptyResult compact icon={FiCreditCard} title={t("asset:no_payments")} />
                   ) : (
                     <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/20">
                       <table className="w-full text-sm min-w-[560px]">
@@ -1239,7 +1241,7 @@ const AssetDetail = () => {
 
                 <h4 className="font-semibold text-slate-700 dark:text-white mb-3">{t("asset:assignment_history")}</h4>
                 {!asset.assignmentHistory?.length ? (
-                  <p className="text-slate-400 text-sm py-6 text-center">{t("asset:no_assignments")}</p>
+                  <EmptyResult compact icon={FiBox} title={t("asset:no_assignments")} />
                 ) : (
                   <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10">
                     <table className="w-full text-sm">
@@ -1343,10 +1345,7 @@ const AssetDetail = () => {
                 )}
 
                 {!asset.maintenanceHistory?.length ? (
-                  <div className="text-center py-10 text-slate-400">
-                    <FiTool className="h-10 w-10 mx-auto mb-2 opacity-40" />
-                    <p>{t("asset:no_maintenance")}</p>
-                  </div>
+                  <EmptyResult compact icon={FiBox} title={t("asset:no_maintenance")} />
                 ) : (
                   <div className="space-y-3">
                     {asset.maintenanceHistory.map((r) => (
@@ -1433,10 +1432,7 @@ const AssetDetail = () => {
                 )}
 
                 {!asset.insurance ? (
-                  <div className="text-center py-12 text-slate-400">
-                    <FiShield className="h-12 w-12 mx-auto mb-2 opacity-40" />
-                    <p>{t("asset:no_insurance")}</p>
-                  </div>
+                  <EmptyResult compact icon={FiShield} title={t("asset:no_insurance")} />
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {[
@@ -1524,10 +1520,7 @@ const AssetDetail = () => {
                 )}
 
                 {!asset.documents?.length ? (
-                  <div className="text-center py-12 text-slate-400">
-                    <FiFile className="h-12 w-12 mx-auto mb-2 opacity-40" />
-                    <p>{t("asset:no_documents")}</p>
-                  </div>
+                  <EmptyResult compact icon={FiFileText} title={t("asset:no_documents")} />
                 ) : (
                   <div className="space-y-2">
                     {asset.documents.map((d) => (

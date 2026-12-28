@@ -1,3 +1,4 @@
+import EmptyResult from "components/EmptyResult";
 import { localTodayIso } from "global/today";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -566,7 +567,7 @@ const JobDetail = () => {
                   </thead>
                   <tbody>
                     {candidates.length === 0 ? (
-                      <tr><td colSpan={showCandidateActions ? 8 : 7} className="text-center py-12 text-slate-400">{t("recruitment:no_candidates")}</td></tr>
+                      <tr><td colSpan={showCandidateActions ? 8 : 7}><EmptyResult compact icon={FiUsers} title={t("recruitment:no_candidates")} /></td></tr>
                     ) : candidates.map((c, idx) => {
                       const next = nextStage(c.stage);
                       const srNo = (page - 1) * selRows.id + idx + 1;

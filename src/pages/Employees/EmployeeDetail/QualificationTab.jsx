@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiInbox } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { skillProficiencyOptions, skillTypeOptions } from "global/constant";
 import dayjs from "dayjs";
@@ -32,11 +34,6 @@ const QualificationTab = ({ data }) => {
       ? data.skills.split(",").map((s) => ({ skill_name: s.trim(), proficiency_level: "", skill_type: "" }))
       : [];
 
-  const emptyNote = (title) => (
-    <p className="py-4 text-center text-sm text-slate-500 dark:text-white/60">
-      {title} {t("employees:no_qualification_hint")}
-    </p>
-  );
   const today = dayjs().startOf("day");
   const expiryBadge = (cert) => {
     if (cert.no_expiry) return <Badge>{t("employees:no_expiry")}</Badge>;
@@ -53,7 +50,7 @@ const QualificationTab = ({ data }) => {
     <div className="space-y-4">
       <Card title={t("employees:education")}>
         {educationList.length === 0 ? (
-          emptyNote(t("employees:no_education_added"))
+          <EmptyResult compact icon={FiInbox} title={t("employees:no_education_added")} />
         ) : (
           <Table
             columns={[
@@ -81,7 +78,7 @@ const QualificationTab = ({ data }) => {
 
       <Card title={t("employees:certifications")}>
         {certificateList.length === 0 ? (
-          emptyNote(t("employees:no_certifications_added"))
+          <EmptyResult compact icon={FiInbox} title={t("employees:no_certifications_added")} />
         ) : (
           <Table
             columns={[
@@ -107,7 +104,7 @@ const QualificationTab = ({ data }) => {
 
       <Card title={t("employees:skills")}>
         {skillList.length === 0 ? (
-          emptyNote(t("employees:no_skills_added"))
+          <EmptyResult compact icon={FiInbox} title={t("employees:no_skills_added")} />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
             {skillList.map((skill, index) => (

@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiInbox } from "react-icons/fi";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -85,7 +87,7 @@ const LeaveTab = ({ data }) => {
         {historyLoading ? (
           <SkeletonTable rows={4} columns={5} />
         ) : history.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500 dark:text-white/60">{t("no_record_found")}</p>
+          <EmptyResult compact icon={FiInbox} title={t("no_record_found")} />
         ) : (
           <Table
             columns={[

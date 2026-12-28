@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiRotateCcw } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { localTodayIso } from "global/today";
 import { useState } from "react";
@@ -162,9 +164,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
           </div>
         )}
         {returnedItems.length === 0 && (
-          <p className="text-slate-500 dark:text-white/60 text-sm mt-2">
-            {t("sales:no_returns", { defaultValue: "No items returned against this invoice." })}
-          </p>
+          <EmptyResult compact icon={FiRotateCcw} title={t("sales:no_returns", { defaultValue: "No items returned against this invoice." })} />
         )}
       </div>
 
@@ -289,9 +289,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
           </table>
         </Table>
         {(!invoice.refundHistory || invoice.refundHistory.length === 0) && (
-          <p className="text-slate-500 dark:text-white/60 text-sm mt-2">
-            {t("sales:no_refund_history", { defaultValue: "No refunds recorded." })}
-          </p>
+          <EmptyResult compact icon={FiRotateCcw} title={t("sales:no_refund_history", { defaultValue: "No refunds recorded." })} />
         )}
       </div>
     </div>

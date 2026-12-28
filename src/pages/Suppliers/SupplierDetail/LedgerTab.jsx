@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiClock } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -130,11 +132,8 @@ const LedgerTab = ({ supplier }) => {
                 ) : (
                   page === 1 && (
                     <tr>
-                      <td
-                        colSpan={6}
-                        className="px-4 py-8 text-center text-slate-500 dark:text-white/60"
-                      >
-                        {t("suppliers:ledger_empty")}
+                      <td colSpan={6}>
+                        <EmptyResult compact icon={FiClock} title={t("suppliers:ledger_empty")} />
                       </td>
                     </tr>
                   )

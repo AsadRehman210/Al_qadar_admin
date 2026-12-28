@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiUsers, FiBox } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { localTodayIso } from "global/today";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -202,7 +204,7 @@ const AssetsTab = ({ data }) => {
         }
       >
         {assignedAssets.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500 dark:text-white/60">{t("employees:no_assets_assigned")}</p>
+          <EmptyResult compact icon={FiBox} title={t("employees:no_assets_assigned")} />
         ) : (
           <Table
             columns={[
@@ -287,7 +289,7 @@ const AssetsTab = ({ data }) => {
           returned. Kept visible instead of disappearing on return. */}
       <Card title={`${t("employees:past_assignments")} (${pastAssignments.length})`}>
         {pastAssignments.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500 dark:text-white/60">{t("employees:no_past_assignments")}</p>
+          <EmptyResult compact icon={FiUsers} title={t("employees:no_past_assignments")} />
         ) : (
           <Table
             columns={[

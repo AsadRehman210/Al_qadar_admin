@@ -1,3 +1,5 @@
+import EmptyResult from "components/EmptyResult";
+import { FiInbox } from "react-icons/fi";
 import { useTranslation } from "react-i18next";
 import { formatAmount, getStatusClass, PANEL_CLASS } from "./expenseDetailUtils";
 import { formatDateTime } from "global/helper";
@@ -34,9 +36,7 @@ const PaymentHistoryTab = ({ expense }) => {
             ))}
             {(!expense.paymentHistory || expense.paymentHistory.length === 0) && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
-                  {t("no_record_found")}
-                </td>
+                <td colSpan={4}><EmptyResult compact icon={FiInbox} title={t("no_record_found")} description={t("empty_expense_payments", { ns: "translation" })} /></td>
               </tr>
             )}
           </tbody>
