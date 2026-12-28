@@ -1,15 +1,13 @@
-import { useTranslation } from "react-i18next";
-import NoData from "assets/svgs/no_data.svg"; // Update with your actual path
-import NoDataAR from "assets/svgs/no_data_ar.svg";
+import EmptyResult from "./EmptyResult";
 
 const SKELETON_ROWS = 6;
 
 // Shared by every module's list table (Sales, Employees, Stock, Departments,
 // ...) — one fix here covers the "pending -> skeleton, empty -> no data
 // found" requirement everywhere at once instead of touching each table.
-const TableState = ({ loading, data, colSpan, children }) => {
-  const { t, i18n } = useTranslation();
-  const isArabic = i18n.dir() === "rtl";
+// Empty state: every prop of EmptyResult can be passed as emptyTitle,
+// emptyDescription, emptyIcon, emptyAction, filtered, onClearFilters.
+const TableState = ({ loading, data, colSpan, children, emptyTitle, emptyDescription, emptyIcon, emptyAction, filtered, onClearFilters }) => {
 
   if (loading) {
     return Array.from({ length: SKELETON_ROWS }).map((_, rowIdx) => (
@@ -26,13 +24,15 @@ const TableState = ({ loading, data, colSpan, children }) => {
   if (!data || data.length === 0) {
     return (
       <tr>
-        <td
-          colSpan={colSpan}
-          className="pt-4 text-center text-black dark:text-white text-sm font-semibold whitespace-nowrap"
-        >
-          <div className="flex flex-col items-center mt-6 gap-2">
-            <img src={isArabic ? NoDataAR : NoData} alt={t("no_data_found")} />
-          </div>
+        <td colSpan={colSpan}>
+          <EmptyResult
+            title={emptyTitle}
+            description={emptyDescription}
+            icon={emptyIcon}
+            action={emptyAction}
+            filtered={filtered}
+            onClearFilters={onClearFilters}
+          />
         </td>
       </tr>
     );

@@ -125,7 +125,7 @@ const SupplyInvoicesTab = ({ supplier }) => {
             </tr>
           </thead>
           <tbody>
-            <TableState loading={loading} data={invoices} colSpan={6}>
+            <TableState loading={loading} data={invoices} colSpan={6} filtered={Boolean(dateRange.from || dateRange.to || amount || invoiceNumber)} onClearFilters={clearFilters}>
               {invoices.map((inv) => {
                 const status = inv.paymentStatus === "Cleared" ? "Paid" : inv.paymentStatus || "Pending";
                 const returned = Number(inv.debitedAmount) || 0;

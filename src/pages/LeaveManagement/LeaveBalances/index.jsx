@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import EmptyResult from "components/EmptyResult";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -99,7 +100,9 @@ const LeaveBalances = () => {
                 <tbody>
                   {balance.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="px-6 py-10 text-center text-slate-500">{t("no_record_found")}</td>
+                      <td colSpan={5}>
+                        <EmptyResult action={null} />
+                      </td>
                     </tr>
                   )}
                   {balance.map((b) => (

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import EmptyResult from "components/EmptyResult";
 import { useTranslation } from "react-i18next";
 import { HiOutlineDocumentText } from "react-icons/hi2";
 import Pagination from "components/Pagination";
@@ -71,8 +72,8 @@ const SalaryTable = ({ data, page = 1, setPage, selRows: selRowsProp, setSelRows
             <tbody>
               {list.length === 0 ? (
                 <tr>
-                  <td colSpan={headers.length} className="px-4 py-12 text-center text-slate-400">
-                    {t("salary:no_salary_records")}
+                  <td colSpan={headers.length}>
+                    <EmptyResult />
                   </td>
                 </tr>
               ) : (

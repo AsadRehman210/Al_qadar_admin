@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import EmptyResult from "components/EmptyResult";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -277,6 +278,13 @@ const LeaveTypes = () => {
                 </tr>
               </thead>
               <tbody>
+                {paginatedList.length === 0 && (
+                  <tr>
+                    <td colSpan={12}>
+                      <EmptyResult />
+                    </td>
+                  </tr>
+                )}
                 {paginatedList.map((type) => (
                   <tr key={type.id} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
                     <td className="px-4 py-4 pl-6 font-semibold text-slate-900 dark:text-white whitespace-nowrap">{type.name}</td>

@@ -1,4 +1,11 @@
 {
+  "empty_title_named": "No {{name}} yet",
+  "empty_title": "Nothing here yet",
+  "empty_text": "Records will show here once they are added.",
+  "empty_add": "Add new",
+  "no_results_title": "No results found",
+  "no_results_text": "Nothing matches your search or filters. Try something else or clear them.",
+  "clear_filters": "Clear filters",
   "sidebar_attendance_machines": "Attendance Machines",
   "device_title": "Attendance machines",
   "device_desc": "Register any brand of machine; its punches become attendance by themselves.",

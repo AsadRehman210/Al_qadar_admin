@@ -316,7 +316,7 @@ const StockDetail = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <TableState loading={batchesLoading} data={batches} colSpan={7}>
+                  <TableState loading={batchesLoading} data={batches} colSpan={7} filtered={batchFilters.warehouseId !== "all"}>
                     {batches.map((b) => (
                       <tr
                         key={b.id}

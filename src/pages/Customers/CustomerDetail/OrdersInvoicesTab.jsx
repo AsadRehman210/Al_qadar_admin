@@ -165,7 +165,7 @@ const OrdersInvoicesTab = ({ customer }) => {
             </tr>
           </thead>
           <tbody>
-            <TableState loading={loading} data={invoices} colSpan={8}>
+            <TableState loading={loading} data={invoices} colSpan={8} filtered={Boolean(dateRange.from || dateRange.to || amount || invoiceNumber || selDelivery !== customerDeliveryStatusFilterOptions[0] || selPayment !== salePaymentStatusFilterOptions[0])} onClearFilters={clearFilters}>
             {invoices.length > 0 ? (
               invoices.map((inv) => {
                 const payStatus = inv.paymentStatus === "Cleared" ? "Paid" : inv.paymentStatus || "Pending";

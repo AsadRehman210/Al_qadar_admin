@@ -128,7 +128,7 @@ const StockMovementHistory = ({ warehouseId, variantId, showWarehouse = !warehou
             </tr>
           </thead>
           <tbody>
-            <TableState loading={loading} data={rows} colSpan={6 + (showItem ? 1 : 0) + (showWarehouse ? 1 : 0)}>
+            <TableState loading={loading} data={rows} colSpan={6 + (showItem ? 1 : 0) + (showWarehouse ? 1 : 0)} filtered={Boolean(fromDate || toDate || direction.id)}>
               {rows.map((a) => (
                 <tr key={a.id} className="border-b border-slate-50 dark:border-white/5 hover:bg-slate-50 dark:hover:bg-white/5">
                   <td className="px-6 py-3 text-slate-500 whitespace-nowrap">{when(a.createdAt)}</td>

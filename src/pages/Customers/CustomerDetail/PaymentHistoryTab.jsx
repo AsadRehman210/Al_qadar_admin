@@ -285,7 +285,7 @@ const PaymentHistoryTab = ({ customer }) => {
             </tr>
           </thead>
           <tbody>
-            <TableState loading={loading} data={paymentHistory} colSpan={5}>
+            <TableState loading={loading} data={paymentHistory} colSpan={5} filtered={Boolean(dateRange.from || dateRange.to || amount || invoiceNumber)} onClearFilters={clearFilters}>
               {paymentHistory.map((pay, idx) => (
                 <tr
                   key={`${pay.source || "inv"}-${pay.invoiceId || "ob"}-${idx}`}
