@@ -3,7 +3,7 @@ import { FiEye } from "react-icons/fi";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import ImageWithFallback from "components/ImageWithFallback";
+import Avatar from "components/Avatar";
 import ActionPopup from "components/ActionPopup";
 import TableState from "components/TableState";
 import Table from "components/Table";
@@ -96,16 +96,11 @@ const EmployeesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows,
                       {emp.employeeCode}
                     </td>
                     <td className="px-4 py-4 align-middle whitespace-nowrap">
-                      <div className="flex items-center gap-3">
-                        <ImageWithFallback
-                          src={emp.image}
-                          alt={`${emp.first_name || ""} ${emp.last_name || ""}`}
-                          className="w-12 h-12 rounded-xl object-cover border-2 border-teal-500/20 dark:border-teal-500/40 shrink-0"
-                        />
-                        <span className="font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-                          {emp.first_name} {emp.last_name}
-                        </span>
-                      </div>
+                      <Avatar
+                        name={`${emp.first_name || ""} ${emp.last_name || ""}`}
+                        src={emp.image}
+                        subtitle={emp.designationName || ""}
+                      />
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {emp.email}

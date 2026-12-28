@@ -23,7 +23,7 @@ import RequestsTab from "./RequestsTab";
 import SpecialPaymentsTab from "./SpecialPaymentsTab";
 import ProbationCard from "./ProbationCard";
 import { expiryStateOf } from "./expiry";
-import ImageWithFallback from "components/ImageWithFallback";
+import Avatar from "components/Avatar";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchEmployeeById, showCurrentEmployee, showCurrentEmployeeLoading, clearCurrentEmployee } from "store/slices/employeeSlice";
@@ -239,11 +239,7 @@ export default function EmployeeDetail() {
                   <FiArrowLeft className="text-lg" />
                 )}
               </Link>
-              <ImageWithFallback
-                src={emp.image}
-                alt={fullName}
-                className="h-[72px] w-[72px] shrink-0 rounded-full object-cover"
-              />
+              <Avatar name={fullName} src={emp.image} size={72} />
               <div className="min-w-[200px] flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h1 className="text-2xl font-bold tracking-tight">{fullName}</h1>
