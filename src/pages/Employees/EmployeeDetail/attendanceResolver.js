@@ -45,7 +45,7 @@ const approvedLeaveDaysInRange = (leaves, rangeStart, rangeEnd) => {
  * data, pre-fetched by the caller (AttendanceTab) via Redux thunks — this
  * function stays a pure/sync merge so it can run per calendar tile render.
  */
-export function buildEmployeeAttendanceMap(employee, monthDate, holidays, leaves, attendanceRecords) {
+export function buildEmployeeAttendanceMap(employee, monthDate, holidays, leaves, attendanceRecords, unmarkedAbsent) {
   const employeeId = employee?.id;
   const start = dayjs(monthDate).startOf("month");
   const end = dayjs(monthDate).endOf("month");
@@ -104,6 +104,12 @@ export function buildEmployeeAttendanceMap(employee, monthDate, holidays, leaves
       const normalized = ATTENDANCE_STATUS_MAP[(r.status || "").toLowerCase()];
       if (normalized) map[dateStr] = normalized;
     });
+
+  // Working days nothing was recorded for — the server says which count as
+  // absent under the policy, the same way payroll does.
+  (unmarkedAbsent || []).forEach((d) => {
+    if (d >= startStr && d <= endStr && !map[d]) map[d] = "absent";
+  });
 
   return map;
 }

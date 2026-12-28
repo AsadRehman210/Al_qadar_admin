@@ -303,5 +303,6 @@
   "late_short": "late",
   "days_employed": "days employed",
   "absence_ded": "Absence / unpaid leave",
-  "sp_select_target": "Select at least one employee or department"
+  "sp_select_target": "Select at least one employee or department",
+  "overtime_unpaid": "Overtime worked but not paid: {{names}}. Their designation has no overtime rate. Set it under Designations, then recalculate the line while the run is still a draft."
 }

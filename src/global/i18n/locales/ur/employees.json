@@ -329,5 +329,8 @@
   "attendance_short_absent": "غ",
   "attendance_short_holiday": "تع",
   "attendance_short_half_day": "آد",
-  "attendance_short_incomplete": "نا"
+  "attendance_short_incomplete": "نا",
+  "reimbursement": "رقم واپسی",
+  "paid_back": "واپس مل گئی",
+  "not_paid_back": "ابھی ادا نہیں ہوئی"
 }

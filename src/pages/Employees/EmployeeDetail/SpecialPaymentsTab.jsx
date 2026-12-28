@@ -58,7 +58,7 @@ const SpecialPaymentsTab = ({ data }) => {
           {history.map((p) => (
             <tr key={p.id} className={TR}>
               <td className={`${TD} font-semibold`}>{p.title}</td>
-              <td className={TD}>{p.period ? dayjs(`${p.period}-01`).format("MMMM YYYY") : "-"}</td>
+              <td className={TD}>{p.period ? dayjs(`${p.period}-01`).format("MMMM YYYY") : p.paidOn ? dayjs(p.paidOn).format("DD/MM/YYYY") : "-"}</td>
               <td className={`${TD} text-end font-bold whitespace-nowrap`}>
                 {tenantCurrency()} {formatAmount(p.myEntry?.amount)}
               </td>

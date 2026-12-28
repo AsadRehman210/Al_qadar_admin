@@ -239,6 +239,9 @@ const RunDetail = () => {
     });
   }, [run, employeesById, departmentsById]);
 
+  // Hours with no money against them: the designation has no overtime rate.
+  const unpaidOvertime = lines.filter((l) => Number(l.overtimeHours) > 0 && !Number(l.overtime));
+
   if (!checkRoleAuth(view_payroll_run)) return null;
 
   if (loading && !run) return <SkeletonDetail fields={9} />;
@@ -313,6 +316,14 @@ const RunDetail = () => {
         {run.monthInProgress && run.status !== RUN_STATUS.PAID && run.status !== RUN_STATUS.CANCELLED && (
           <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300 text-sm">
             {t("payroll:month_in_progress", "This month isn't over yet: absences are counted only up to the day each line was calculated, and the rest of the month is assumed worked. You can still pay it early (e.g. before a holiday); recalculate the lines first so the amounts are current.")}
+          </div>
+        )}
+        {unpaidOvertime.length > 0 && run.status !== RUN_STATUS.CANCELLED && run.status !== RUN_STATUS.REVERSED && (
+          <div className="p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300 text-sm">
+            {t("payroll:overtime_unpaid", {
+              names: unpaidOvertime.map((l) => `${l.employeeName} (${l.overtimeHours})`).join(", "),
+              interpolation: { escapeValue: false },
+            })}
           </div>
         )}
         {/* Action bar */}

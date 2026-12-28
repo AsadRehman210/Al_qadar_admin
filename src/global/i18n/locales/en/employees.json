@@ -360,5 +360,8 @@
   "attendance_short_absent": "A",
   "attendance_short_holiday": "H",
   "attendance_short_half_day": "HD",
-  "attendance_short_incomplete": "IN"
+  "attendance_short_incomplete": "IN",
+  "reimbursement": "Paid back",
+  "paid_back": "Paid back",
+  "not_paid_back": "Not paid yet"
 }

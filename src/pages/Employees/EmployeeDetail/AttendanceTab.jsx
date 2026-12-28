@@ -7,6 +7,8 @@ import dayjs from "dayjs";
 import "react-calendar/dist/Calendar.css";
 import "./AttendanceTab.css";
 import { buildEmployeeAttendanceMap, getEmployeeSchedule, getScheduleForDate } from "./attendanceResolver";
+import { erpGet } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { fetchAttendance, showAttendanceList, showAttendanceLoading } from "store/slices/attendanceSlice";
 import { fetchLeavesByEmployee, showEmployeeLeaves, showEmployeeLeavesLoading, clearEmployeeLeaves } from "store/slices/leaveSlice";
 import { fetchHolidays, showHolidays, showHolidaysLoading } from "store/slices/holidaySlice";
@@ -76,6 +78,17 @@ const AttendanceTab = ({ data }) => {
   const isLoading = attendanceLoading || leavesLoading || holidaysLoading;
 
   const year = activeDate.getFullYear();
+  const [unmarked, setUnmarked] = useState([]);
+  useEffect(() => {
+    if (!data?.id) return;
+    let stale = false;
+    erpGet(`${erpUrls.attendance}/unmarked/${data.id}?year=${year}`).then((res) => {
+      if (!stale) setUnmarked(res?.success ? res.result || [] : []);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [data?.id, year]);
   useEffect(() => {
     if (!data?.id) return;
     dispatch(fetchAttendance({ employeeId: data.id, startDate: `${year}-01-01`, endDate: `${year}-12-31` }));
@@ -85,8 +98,8 @@ const AttendanceTab = ({ data }) => {
   }, [data?.id, year, dispatch]);
 
   const monthlyMap = useMemo(
-    () => buildEmployeeAttendanceMap(data, activeDate, holidays, leaves, attendanceRecords),
-    [data, activeDate, holidays, leaves, attendanceRecords],
+    () => buildEmployeeAttendanceMap(data, activeDate, holidays, leaves, attendanceRecords, unmarked),
+    [data, activeDate, holidays, leaves, attendanceRecords, unmarked],
   );
 
   const yearMap = useMemo(() => {
@@ -94,11 +107,11 @@ const AttendanceTab = ({ data }) => {
     for (let m = 0; m < 12; m++) {
       merged = {
         ...merged,
-        ...buildEmployeeAttendanceMap(data, new Date(year, m, 1), holidays, leaves, attendanceRecords),
+        ...buildEmployeeAttendanceMap(data, new Date(year, m, 1), holidays, leaves, attendanceRecords, unmarked),
       };
     }
     return merged;
-  }, [data, year, holidays, leaves, attendanceRecords]);
+  }, [data, year, holidays, leaves, attendanceRecords, unmarked]);
 
   const todayStr = dayjs().format("YYYY-MM-DD");
 

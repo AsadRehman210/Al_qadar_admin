@@ -82,6 +82,7 @@ const ExpensesTab = ({ data }) => {
               t("employees:payment_method"),
               { label: t("employees:amount"), end: true },
               t("employees:status"),
+              t("employees:reimbursement"),
             ]}
           >
             {paginatedList.map((exp) => (
@@ -104,6 +105,15 @@ const ExpensesTab = ({ data }) => {
                 </td>
                 <td className={TD}>
                   <Badge tone={statusTone(exp.approvalStatus)}>{tv(exp.approvalStatus)}</Badge>
+                </td>
+                <td className={TD}>
+                  {exp.paymentStatus === "Reimbursed" ? (
+                    <Badge tone="green">{t("employees:paid_back")}</Badge>
+                  ) : exp.approvalStatus === EXPENSE_STATUS.APPROVED ? (
+                    <Badge tone="amber">{t("employees:not_paid_back")}</Badge>
+                  ) : (
+                    "-"
+                  )}
                 </td>
               </tr>
             ))}

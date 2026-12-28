@@ -360,5 +360,8 @@
   "attendance_short_absent": "غ",
   "attendance_short_holiday": "ع",
   "attendance_short_half_day": "ن",
-  "attendance_short_incomplete": "ق"
+  "attendance_short_incomplete": "ق",
+  "reimbursement": "استرداد المبلغ",
+  "paid_back": "تم الدفع",
+  "not_paid_back": "لم يُدفع بعد"
 }
