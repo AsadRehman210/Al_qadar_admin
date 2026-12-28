@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ChevronDown, LogOut, Package, ShoppingBag, ShoppingCart } from "lucide-react";
+import { LogOut, Package, ShoppingBag, ShoppingCart } from "lucide-react";
 import { logOut } from "global/helper";
 import ActionPopup from "components/ActionPopup";
 import { useTranslation } from "react-i18next";
@@ -107,50 +107,6 @@ function SidebarNavLink({ href, icon: Icon, label, active, onNavigate, iconSize 
       />
       <span className="flex-1 truncate">{label}</span>
     </Link>
-  );
-}
-
-// Starts open only when it holds the current page.
-function NavGroup({ node, collapsible, isActive, t, onNavigate }) {
-  const [open, setOpen] = useState(() => node.children.some((child) => isActive(child.href)));
-  const expanded = !collapsible || open;
-  const GroupIcon = node.icon;
-  const Header = collapsible ? "button" : "div";
-
-  return (
-    <div>
-      <Header
-        {...(collapsible ? { type: "button", onClick: () => setOpen((v) => !v), "aria-expanded": open } : {})}
-        className={`flex w-full items-center gap-2 px-1 text-start ${
-          collapsible ? "rounded-lg py-1.5 hover:bg-gray-50 dark:hover:bg-white/5" : "mb-2"
-        }`}
-      >
-        {GroupIcon ? (
-          <span className={`flex h-5 w-5 items-center justify-center rounded-md shrink-0 ${node.accent}`}>
-            <GroupIcon className="h-3 w-3" />
-          </span>
-        ) : null}
-        <h4 className="flex-1 text-[11px] font-semibold uppercase tracking-wider text-mutedForeground dark:text-gray-500">
-          {node.label}
-        </h4>
-        {collapsible && <ChevronDown className={`h-4 w-4 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} />}
-      </Header>
-      {expanded && (
-        <div className="space-y-0.5">
-          {node.children.map((child) => (
-            <SidebarNavLink
-              key={child.name}
-              href={child.href}
-              icon={child.icon}
-              label={t(child.nameKey)}
-              active={isActive(child.href)}
-              onNavigate={onNavigate}
-              iconSize="h-[18px] w-[18px]"
-            />
-          ))}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -445,15 +401,35 @@ export default function Sidebar() {
                   <div className="space-y-1">
                     {block.itemNodes.map((node) => {
                       if (node.type === "group") {
+                        const GroupIcon = node.icon;
                         return (
-                          <NavGroup
-                            key={node.key}
-                            node={node}
-                            collapsible={block.itemNodes.length > 1}
-                            isActive={isActive}
-                            t={t}
-                            onNavigate={() => closeAll(true)}
-                          />
+                          <div key={node.key}>
+                            <div className="flex items-center gap-2 mb-2 px-1">
+                              {GroupIcon ? (
+                                <span
+                                  className={`flex h-5 w-5 items-center justify-center rounded-md shrink-0 ${node.accent}`}
+                                >
+                                  <GroupIcon className="h-3 w-3" />
+                                </span>
+                              ) : null}
+                              <h4 className="text-[11px] font-semibold uppercase tracking-wider text-mutedForeground dark:text-gray-500">
+                                {node.label}
+                              </h4>
+                            </div>
+                            <div className="space-y-0.5">
+                              {node.children.map((child) => (
+                                <SidebarNavLink
+                                  key={child.name}
+                                  href={child.href}
+                                  icon={child.icon}
+                                  label={t(child.nameKey)}
+                                  active={isActive(child.href)}
+                                  onNavigate={() => closeAll(true)}
+                                  iconSize="h-[18px] w-[18px]"
+                                />
+                              ))}
+                            </div>
+                          </div>
                         );
                       }
 
