@@ -9,3 +9,13 @@ export const localTodayIso = () => {
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 };
+
+/**
+ * The calendar day of a picked Date as "YYYY-MM-DD", in the user's own
+ * timezone (`toISOString()` would give the day before, east of UTC).
+ */
+export const toLocalIsoDate = (d) => {
+  if (!d) return undefined;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};

@@ -1,3 +1,4 @@
+import { tenantCurrency } from "global/currency";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -33,7 +34,7 @@ const DebitCreditBalanceTab = ({ customer }) => {
   const totalCredited = summary?.totalCredited ?? 0;
   const balanceDue = summary?.balanceDue ?? 0;
   const isRefund = balanceDue < 0;
-  const currency = "SAR";
+  const currency = customer.currency || tenantCurrency();
 
   return (
     <div>

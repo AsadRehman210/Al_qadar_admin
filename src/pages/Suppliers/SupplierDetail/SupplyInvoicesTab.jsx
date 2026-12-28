@@ -1,3 +1,4 @@
+import { toLocalIsoDate } from "global/today";
 import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
@@ -14,8 +15,6 @@ import { fetchSupplierInvoices, showSupplierInvoices, showSupplierInvoicesTotal,
 import { DateRangePicker } from "components/DateRangePicker";
 import TableState from "components/TableState";
 import { tenantCurrency } from "global/currency";
-
-const toIsoDate = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10) : undefined);
 
 const SupplyInvoicesTab = ({ supplier }) => {
   const { t } = useTranslation();
@@ -39,8 +38,8 @@ const SupplyInvoicesTab = ({ supplier }) => {
         id: supplier.id,
         page,
         limit: selRows.id,
-        fromDate: toIsoDate(dateRange.from),
-        toDate: toIsoDate(dateRange.to),
+        fromDate: toLocalIsoDate(dateRange.from),
+        toDate: toLocalIsoDate(dateRange.to),
         amount: amount !== "" ? amount : undefined,
         invoiceNumber: invoiceNumber || undefined,
       }),

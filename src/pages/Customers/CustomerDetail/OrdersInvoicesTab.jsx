@@ -1,3 +1,4 @@
+import { toLocalIsoDate } from "global/today";
 import { formatDisplayDate } from "global/helper";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,8 +16,6 @@ import InvoicePreviewModal from "../../Sales/InvoicePreviewModal";
 import { DateRangePicker } from "components/DateRangePicker";
 import TableState from "components/TableState";
 import { tenantCurrency } from "global/currency";
-
-const toIsoDate = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10) : undefined);
 
 const OrdersInvoicesTab = ({ customer }) => {
   const { t } = useTranslation();
@@ -45,8 +44,8 @@ const OrdersInvoicesTab = ({ customer }) => {
         id: customer.id,
         page,
         limit: selRows.id,
-        fromDate: toIsoDate(dateRange.from),
-        toDate: toIsoDate(dateRange.to),
+        fromDate: toLocalIsoDate(dateRange.from),
+        toDate: toLocalIsoDate(dateRange.to),
         amount: amount !== "" ? amount : undefined,
         invoiceNumber: invoiceNumber || undefined,
         deliveryStatus: selDelivery.id || undefined,

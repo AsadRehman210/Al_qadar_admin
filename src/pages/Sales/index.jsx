@@ -1,3 +1,4 @@
+import { toLocalIsoDate } from "global/today";
 import { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Button from "components/Button";
@@ -17,8 +18,6 @@ import ResetFiltersButton from "components/ResetFiltersButton";
 import { deliveryStatusFilterOptions, salePaymentStatusOptions } from "global/constant";
 
 const { view_sales_invoice, add_sales_invoice } = alqadar_role_ids;
-
-const toIsoDate = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10) : undefined);
 
 const Sales = () => {
   const { t } = useTranslation();
@@ -55,8 +54,8 @@ const Sales = () => {
         search: search || undefined,
         deliveryStatus: filters.deliveryStatus || undefined,
         paymentStatus: filters.paymentStatus || undefined,
-        fromDate: toIsoDate(dateRange.from),
-        toDate: toIsoDate(dateRange.to),
+        fromDate: toLocalIsoDate(dateRange.from),
+        toDate: toLocalIsoDate(dateRange.to),
       }),
     );
 
@@ -113,8 +112,8 @@ const Sales = () => {
                   value={dateRange.from || dateRange.to ? dateRange : undefined}
                   onChange={(range) =>
                     setFilters({
-                      dateFrom: range?.from ? toIsoDate(range.from) : null,
-                      dateTo: range?.to ? toIsoDate(range.to) : null,
+                      dateFrom: range?.from ? toLocalIsoDate(range.from) : null,
+                      dateTo: range?.to ? toLocalIsoDate(range.to) : null,
                       page: 1,
                     })
                   }

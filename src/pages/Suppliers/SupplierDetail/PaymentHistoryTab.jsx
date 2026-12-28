@@ -1,5 +1,5 @@
 import { formatDisplayDate } from "global/helper";
-import { localTodayIso } from "global/today";
+import { localTodayIso, toLocalIsoDate } from "global/today";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -28,8 +28,6 @@ import { DateRangePicker } from "components/DateRangePicker";
 import TableState from "components/TableState";
 import Can from "components/Can";
 import { tenantCurrency } from "global/currency";
-
-const toIsoDate = (d) => (d ? new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0, 10) : undefined);
 
 const PaymentHistoryTab = ({ supplier }) => {
   const { t } = useTranslation();
@@ -70,8 +68,8 @@ const PaymentHistoryTab = ({ supplier }) => {
         id: supplier.id,
         page,
         limit: selRows.id,
-        fromDate: toIsoDate(dateRange.from),
-        toDate: toIsoDate(dateRange.to),
+        fromDate: toLocalIsoDate(dateRange.from),
+        toDate: toLocalIsoDate(dateRange.to),
         amount: amount !== "" ? amount : undefined,
         invoiceNumber: invoiceNumber || undefined,
       }),

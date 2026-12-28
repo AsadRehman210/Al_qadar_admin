@@ -1,3 +1,4 @@
+import { tenantCurrency } from "global/currency";
 import { useTranslation } from "react-i18next";
 import { tv } from "global/translateValue";
 
@@ -27,7 +28,7 @@ const GeneralInfoTab = ({ customer }) => {
     { label: t("customers:registration_number"), value: customer.registrationNumber },
     {
       label: t("customers:opening_balance"),
-      value: `${(parseFloat(customer.openingBalance) || 0).toLocaleString()} SAR`,
+      value: `${(parseFloat(customer.openingBalance) || 0).toLocaleString()} ${customer.currency || tenantCurrency()}`,
     },
     { label: t("created_by"), value: customer.createdByName },
     { label: t("updated_by"), value: customer.updatedByName },
