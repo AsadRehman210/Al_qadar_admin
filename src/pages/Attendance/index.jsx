@@ -115,7 +115,7 @@ const Attendance = () => {
                 className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
               />
             )}
-            {checkRoleAuth(view_attendance) && (
+            {!ownOnly && checkRoleAuth(view_attendance) && (
               <Button
                 type="button"
                 title={t("attendance:review_open")}
@@ -133,7 +133,8 @@ const Attendance = () => {
                 className="!w-auto !rounded-lg !h-11 !px-5 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
               />
             )}
-            <Button
+            {!ownOnly && (
+              <Button
               type="button"
               title={t("attendance:attendance_policy")}
               src=""
@@ -146,6 +147,7 @@ const Attendance = () => {
               onClick={() => navigate("/attendance-policy")}
               className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white"
             />
+            )}
             {checkRoleAuth(add_attendance) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700 hover:-translate-y-0.5 disabled:hover:translate-y-0"

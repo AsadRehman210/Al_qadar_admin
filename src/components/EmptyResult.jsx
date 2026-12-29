@@ -4,6 +4,15 @@ import { FiInbox, FiPlus, FiRotateCcw, FiSearch } from "react-icons/fi";
 import { useListFilterState } from "hooks/listFilterStore";
 import { emptyPage } from "global/emptyPages";
 import { checkRoleAuth } from "global/helper";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
+
+// A self-service login adds through its own request forms, not HR's.
+const SELF_SERVICE_ADD = {
+  "/leave-management": "/leave-management/apply",
+  "/loans": "/loans/apply",
+  "/requests": "/requests/apply",
+  "/expenses": "/expenses/apply",
+};
 
 const PRIMARY =
   "inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-br from-teal-500 to-teal-600 px-4 py-2 text-sm font-semibold text-white";
@@ -24,6 +33,7 @@ const EmptyResult = ({ title, description, icon, action, filtered, onClearFilter
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const list = useListFilterState();
+  const ownOnly = useOwnDataOnly();
   const isFiltered = filtered ?? Boolean(list?.isFiltered);
   const clear = onClearFilters ?? (filtered === undefined ? list?.reset : undefined);
   const page = emptyPage(pathname);
@@ -44,7 +54,10 @@ const EmptyResult = ({ title, description, icon, action, filtered, onClearFilter
   let button = action;
   if (action === undefined) {
     if (isFiltered) button = clear ? { label: t("clear_filters"), onClick: clear, icon: FiRotateCcw } : null;
-    else button = page?.addPath && checkRoleAuth(page.addPermission) ? { label: t("empty_add"), to: page.addPath, icon: FiPlus } : null;
+    else {
+      const addPath = ownOnly ? SELF_SERVICE_ADD[pathname] : page?.addPath;
+      button = addPath && checkRoleAuth(page?.addPermission) ? { label: t("empty_add"), to: addPath, icon: FiPlus } : null;
+    }
   }
   if (button?.label) {
     const ButtonIcon = button.icon;
