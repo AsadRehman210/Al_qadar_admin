@@ -98,6 +98,8 @@ const ImportAttendance = () => {
     { id: "mdy", title: "attendance:import_mdy" },
   ];
   const totals = preview?.totals;
+  // Rows left out here, plus rows the server refused (a date like 31/02).
+  const unreadRows = (parsed?.skipped || 0) + (totals?.badRows || 0);
   const days = preview?.days || [];
   const toWrite = totals ? totals.new + totals.update : 0;
 
@@ -137,7 +139,7 @@ const ImportAttendance = () => {
             />
           </div>
         )}
-        {parsed?.skipped > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">{t("attendance:import_unread_rows", { count: parsed.skipped })}</p>}
+        {unreadRows > 0 && <p className="text-sm text-amber-700 dark:text-amber-300">{t("attendance:import_unread_rows", { count: unreadRows })}</p>}
       </div>
 
       {totals && (
@@ -167,8 +169,8 @@ const ImportAttendance = () => {
                     <tr key={`${day.code}-${day.date}`} className="border-t border-slate-100 dark:border-white/10">
                       <td className="p-3">{day.employeeName} <span className="text-xs text-slate-400">{day.code}</span></td>
                       <td className="p-3 whitespace-nowrap">{formatDisplayDate(day.date)}</td>
-                      <td className="p-3 whitespace-nowrap">{formatTime12(day.checkIn)}</td>
-                      <td className="p-3 whitespace-nowrap">{day.checkOut ? formatTime12(day.checkOut) : tv("Incomplete")}</td>
+                      <td className="p-3 whitespace-nowrap"><span dir="ltr">{formatTime12(day.checkIn)}</span></td>
+                      <td className="p-3 whitespace-nowrap">{day.checkOut ? <span dir="ltr">{formatTime12(day.checkOut)}</span> : tv("Incomplete")}</td>
                       <td className={`p-3 ${TONES[day.result]}`}>
                         {t(`attendance:import_${day.result}`)}
                         {day.reason ? `: ${t(`attendance:import_reason_${day.reason}`, { defaultValue: day.reason })}` : ""}

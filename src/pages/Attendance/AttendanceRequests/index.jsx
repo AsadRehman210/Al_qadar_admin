@@ -157,7 +157,7 @@ const AttendanceRequests = () => {
                 <span className={`inline-flex whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold ${BADGE[row.status]}`}>{tv(row.status)}</span>
               </div>
               <p className="text-sm text-slate-700 dark:text-white/80">
-                {t("attendance:check_in")}: {formatTime12(row.checkIn, "—")} · {t("attendance:check_out")}: {formatTime12(row.checkOut, "—")}
+                {t("attendance:check_in")}: <span dir="ltr">{formatTime12(row.checkIn, "—")}</span> · {t("attendance:check_out")}: <span dir="ltr">{formatTime12(row.checkOut, "—")}</span>
                 {row.onDuty ? ` · ${t("attendance:on_duty")}` : ""}
               </p>
               <p className="text-sm text-slate-600 dark:text-white/70 break-words">{row.reason}</p>

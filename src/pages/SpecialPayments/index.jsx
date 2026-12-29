@@ -5,7 +5,7 @@ import { useNavigate, Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import { IoAdd } from "react-icons/io5";
-import { FiEye, FiSettings } from "react-icons/fi";
+import { FiEye, FiGift, FiSettings } from "react-icons/fi";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import Pagination from "components/Pagination";
 import SelectDropdown from "components/SelectDropdown";
@@ -110,7 +110,7 @@ const SpecialPayments = () => {
             <h1 className="text-3xl font-bold tracking-tight">{t("payroll:special_payments")}</h1>
             <p className="text-mutedForeground mt-1">{t("payroll:special_payments_desc")}</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {checkRoleAuth(view_special_payment_type) && (
               <Button type="button" title={t("payroll:sp_manage_types")} icon={FiSettings} iconClass="h-4 w-4"
                 onClick={() => navigate("/special-payments/types")}
@@ -147,7 +147,7 @@ const SpecialPayments = () => {
             <button key={type.id} type="button"
               onClick={() => setFilters({ filterType: type.id, page: 1 })}
               className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border-2 text-center transition-all cursor-pointer ${filterType === type.id ? "border-teal-400 bg-teal-50 dark:bg-teal-500/10" : "border-slate-200 dark:border-white/10 hover:border-teal-300 bg-white dark:bg-white/5"}`}>
-              <span className="text-2xl">{type.icon || "??"}</span>
+              <span className="text-2xl">{type.icon || <FiGift aria-hidden />}</span>
               <p className="text-xs font-semibold text-slate-700 dark:text-white leading-tight">{type.name}</p>
             </button>
           ))}
@@ -155,7 +155,7 @@ const SpecialPayments = () => {
           {checkRoleAuth(view_special_payment_type) && (
             <button type="button" onClick={() => navigate("/special-payments/types")}
               className="flex flex-col items-center gap-1.5 p-3 rounded-2xl border-2 border-dashed border-teal-300 dark:border-teal-500/40 text-center transition-all cursor-pointer hover:bg-teal-50 dark:hover:bg-teal-500/10">
-              <span className="text-2xl">??</span>
+              <span className="text-2xl"><FiSettings aria-hidden /></span>
               <p className="text-xs font-semibold text-teal-600 dark:text-teal-400 leading-tight">{t("payroll:sp_manage_types")}</p>
             </button>
           )}

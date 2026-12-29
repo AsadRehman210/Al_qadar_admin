@@ -144,10 +144,10 @@ const AttendanceTable = ({ data, loading, page = 1, setPage, selRows, setSelRows
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
-                      {formatTime12(row.checkIn, "-")}
+                      <span dir="ltr">{formatTime12(row.checkIn, "-")}</span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
-                      {formatTime12(row.checkOut, "-")}
+                      <span dir="ltr">{formatTime12(row.checkOut, "-")}</span>
                     </td>
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 whitespace-nowrap">
                       {row.overtimeHours || "-"}

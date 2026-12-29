@@ -47,16 +47,16 @@ const LoanInterestMethodSelect = () => {
 
   return (
     <label
-      className="inline-flex items-center gap-2.5 h-11 px-4 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-sm text-slate-700 dark:text-white select-none"
+      className="inline-flex flex-wrap items-center gap-x-2.5 min-h-11 py-1 px-4 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-white/10 text-sm text-slate-700 dark:text-white select-none"
       title={t(
         "loans:interest_method_hint",
         "Company policy for loan interest. Applies to loans applied for after a change; existing loans keep their method.",
       )}
     >
       <LuPercent className="h-4 w-4 text-teal-600" />
-      {t("loans:interest_method", "Interest method")}
+      <span className="whitespace-nowrap">{t("loans:interest_method", "Interest method")}</span>
       <select
-        className="bg-transparent outline-none text-sm font-medium dark:[&>option]:text-slate-900"
+        className="max-w-full bg-transparent outline-none text-sm font-medium dark:[&>option]:text-slate-900"
         value={method}
         disabled={!isOwner || busy}
         onChange={change}

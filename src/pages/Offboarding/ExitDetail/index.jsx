@@ -604,11 +604,11 @@ const ExitDetail = () => {
                   )}
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:leave_encashment")} ({settlement.encashableDays}d)</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.leaveEncashmentAmount)}</span>
+                    <span dir="ltr" className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.leaveEncashmentAmount)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:pf_balance")}</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.pfPayout ?? settlement.pfBalance)}</span>
+                    <span dir="ltr" className="font-semibold text-emerald-600 dark:text-emerald-300">+{formatAmount(settlement.pfPayout ?? settlement.pfBalance)}</span>
                   </div>
                   {settlement.pfExitInterest > 0 && (
                     <p className="text-xs text-emerald-600 dark:text-emerald-300 -mt-2">
@@ -628,12 +628,12 @@ const ExitDetail = () => {
                   {settlement.advanceRecovered > 0 && (
                     <div className="flex justify-between">
                       <span className="text-slate-500 dark:text-white/50">{t("offboarding:advance_recovery")}</span>
-                      <span className="font-semibold text-rose-600 dark:text-rose-300">-{formatAmount(settlement.advanceRecovered)}</span>
+                      <span dir="ltr" className="font-semibold text-rose-600 dark:text-rose-300">-{formatAmount(settlement.advanceRecovered)}</span>
                     </div>
                   )}
                   <div className="flex justify-between">
                     <span className="text-slate-500 dark:text-white/50">{t("offboarding:loan_recovery")}</span>
-                    <span className="font-semibold text-rose-600 dark:text-rose-300">{Number(settlement.loanRecovered ?? settlement.loanOutstanding) > 0 ? "-" : ""}{formatAmount(settlement.loanRecovered ?? settlement.loanOutstanding)}</span>
+                    <span dir="ltr" className="font-semibold text-rose-600 dark:text-rose-300">{Number(settlement.loanRecovered ?? settlement.loanOutstanding) > 0 ? "-" : ""}{formatAmount(settlement.loanRecovered ?? settlement.loanOutstanding)}</span>
                   </div>
                   {settlement.loanUnrecovered > 0 && (
                     <p className="text-xs text-rose-600 dark:text-rose-300 -mt-2">
