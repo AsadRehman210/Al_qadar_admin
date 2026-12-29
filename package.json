@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test:e2e": "node --test --test-concurrency=1 --test-reporter=spec e2e/*.test.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

@@ -139,8 +139,8 @@ const TypeForm = ({ initial, onSave, onCancel, t }) => {
           <FormInput
             label={watchedMode === "fixed" ? t("payroll:sp_amount_value_sar", { currency }) : t("payroll:sp_amount_value_pct")}
             name="amountValue" type="number" register={register} errors={errors} required
-            min={0} max={watchedMode === "fixed" ? undefined : 100}
-            decimal decimalPlaces={3} maxLength={10}
+            min={0.001} max={watchedMode === "fixed" ? undefined : 100}
+            decimal decimalPlaces={watchedMode === "fixed" ? 2 : 3} maxLength={10}
             placeholder={watchedMode === "fixed" ? "e.g. 2000" : "e.g. 10"} />
         </div>
         <p className="text-sm text-slate-500 dark:text-white/60 pb-1">

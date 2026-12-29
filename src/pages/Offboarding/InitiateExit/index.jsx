@@ -226,7 +226,8 @@ const InitiateExit = () => {
                 errors={errors}
                 required
                 rows={3}
-                maxLength={500}
+                minLength={{ value: 5, message: "Minimum length is 5 characters" }}
+                maxLength={{ value: 500, message: "Maximum length is 500 characters" }}
               />
             </div>
             <div className="md:col-span-2">

@@ -266,7 +266,7 @@ const AddLoan = ({ selfService = false }) => {
                   name="guarantorAddress"
                   register={register}
                   errors={errors}
-                  pattern={/[a-zA-Z0-9\s.'-]/}
+                  pattern={/[a-zA-Z0-9\s.,'#\/-]/}
                   maxLength={200}
                 />
               </div>

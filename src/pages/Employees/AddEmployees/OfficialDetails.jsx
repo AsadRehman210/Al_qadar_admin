@@ -215,6 +215,8 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
     "joining_date",
     "status",
     "employment_type",
+    "work_location",
+    "biometricId",
   ];
 
   const FIELD_LABELS = {
@@ -224,6 +226,8 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
     joining_date: t("employees:joining_date"),
     status: t("status"),
     employment_type: t("employees:employment_type"),
+    work_location: t("employees:work_location"),
+    biometricId: t("employees:biometric_id"),
     ...(lifecycleField ? { [lifecycleField]: LIFECYCLE_DATE_LABEL[lifecycleField] } : {}),
   };
 
@@ -275,7 +279,7 @@ const OfficialDetails = ({ setSelectedIndex, setValidValues, existing }) => {
           placeholder={t("employees:employee_id_auto_hint")}
           pattern={/[A-Za-z0-9\-_]/}
           minLength={2}
-          maxLength={100}
+          maxLength={20}
         />
         <ApiSelectDropdown
           label={t("employees:department")}

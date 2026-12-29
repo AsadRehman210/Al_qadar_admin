@@ -179,7 +179,7 @@ const AddDepartment = () => {
               required
               pattern={/[A-Za-z0-9\-_]/}
               minLength={2}
-              maxLength={100}
+              maxLength={20}
             />
             <FormInput
               label={t("department:department_name")}
