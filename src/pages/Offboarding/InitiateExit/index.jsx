@@ -205,6 +205,7 @@ const InitiateExit = () => {
             />
             <Datepicker
               label={t("offboarding:last_working_day")}
+              required
               name="lastWorkingDay"
               errors={errors}
               position="right"

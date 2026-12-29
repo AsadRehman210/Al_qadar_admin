@@ -358,7 +358,7 @@ const LoanDetail = () => {
                     { label: t("loans:loan_purpose"), value: loan.loanPurpose },
                     { label: t("loans:interest_percent"), value: loan.interestPercent ? `${loan.interestPercent}%` : "-" },
                     { label: t("loans:interest_method"), value: t(`loans:interest_method_${loan.interestMethod || "flat_total"}`) },
-                    { label: t("loans:per_month_installment"), value: `${tenantCurrency()} ${formatAmount(loan.monthlyDeduction)}` },
+                    { label: t("loans:per_month_installment"), value: loan.monthlyDeduction ? `${tenantCurrency()} ${formatAmount(loan.monthlyDeduction)}` : "—" },
                     { label: t("loans:applied_via"), value: loan.appliedVia === "employee" ? t("loans:self_service") : t("loans:hr_direct") },
                     { label: t("created_by"), value: loan.createdByName },
                     { label: t("updated_by"), value: loan.updatedByName },

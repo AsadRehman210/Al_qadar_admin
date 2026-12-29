@@ -55,7 +55,7 @@ const ApplyRequest = ({ hrMode = false }) => {
   const isRTL = i18n.dir() === "rtl";
 
   // Active employees, paginated + server-searched.
-  const employeeLoader = useMemo(() => loadEmployees({ status: "active" }), []);
+  const employeeLoader = useMemo(() => loadEmployees({ status: "active,probation" }), []);
   const typeOpts = REQUEST_TYPES.map((x) => ({ id: x.id, title: x.name }));
 
   const [selType, setSelType] = useState(REQUEST_TYPES[0]);

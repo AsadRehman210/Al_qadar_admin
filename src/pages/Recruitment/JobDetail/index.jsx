@@ -19,7 +19,7 @@ import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import { recruitmentStageOptions, jobExperienceOptions, tableRows } from "global/constant";
 const STAGE_PIPELINE = recruitmentStageOptions.map((s) => s.id);
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { useListFilters } from "hooks/useListFilters";
 import {
@@ -468,7 +468,7 @@ const JobDetail = () => {
               code: job.jobCode,
               department: departmentName,
               openings: t("recruitment:openings_count", { count: job.openings }),
-              deadline: `${t("recruitment:deadline")}: ${job.deadline ? job.deadline.slice(0, 10) : "—"}`,
+              deadline: `${t("recruitment:deadline")}: ${formatDisplayDate(job.deadline)}`,
             })}
           </p>
         </div>
@@ -511,8 +511,8 @@ const JobDetail = () => {
                 <InfoRow label={t("recruitment:openings")} value={job.openings} />
                 <InfoRow label={t("recruitment:experience")} value={experienceLabel(t, job.experience)} />
                 <InfoRow label={t("recruitment:salary")} value={job.salaryMin || job.salaryMax ? `${[job.salaryMin, job.salaryMax].filter(Boolean).map((v) => v.toLocaleString()).join(" – ")} ${job.currency || ""}` : "—"} />
-                <InfoRow label={t("recruitment:deadline")} value={job.deadline ? job.deadline.slice(0, 10) : null} />
-                <InfoRow label={t("recruitment:posted")} value={job.createdAt ? job.createdAt.slice(0, 10) : null} />
+                <InfoRow label={t("recruitment:deadline")} value={formatDisplayDate(job.deadline)} />
+                <InfoRow label={t("recruitment:posted")} value={formatDisplayDate(job.createdAt)} />
                 <InfoRow label={t("created_by")} value={job.createdByName} />
                 <InfoRow label={t("updated_by")} value={job.updatedByName} />
               </div>
@@ -579,7 +579,7 @@ const JobDetail = () => {
                             <td className="px-4 py-3 text-slate-500">{c.email}</td>
                             <td className="px-4 py-3 text-slate-500">{c.experience}</td>
                             <td className="px-4 py-3 text-slate-500">{c.currentCompany || "—"}</td>
-                            <td className="px-4 py-3 text-slate-400">{c.createdAt ? c.createdAt.slice(0, 10) : "—"}</td>
+                            <td className="px-4 py-3 text-slate-400">{formatDisplayDate(c.createdAt)}</td>
                             <td className="px-4 py-3"><span className={`text-xs px-2 py-0.5 rounded-full font-medium ${stageColor(c.stage)}`}>{stageLabel(t, c.stage)}</span></td>
                             {showCandidateActions && (
                             <td className="px-4 py-3">

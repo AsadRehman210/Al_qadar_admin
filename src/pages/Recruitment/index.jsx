@@ -29,7 +29,7 @@ import {
   deleteJob,
 } from "store/slices/recruitmentSlice";
 import JobStatusMenu from "./JobStatusMenu";
-import { checkRoleAuth } from "global/helper";
+import { checkRoleAuth, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import ResetFiltersButton from "components/ResetFiltersButton";
 
@@ -203,7 +203,7 @@ const Recruitment = () => {
                 </div>
                 <h3 className="font-semibold text-slate-900 dark:text-white mb-1">{job.title}</h3>
                 <p className="text-sm text-slate-500 mb-1">{job.departmentName} · {experienceLabel(job.experience)}</p>
-                <p className="text-xs text-slate-400 mb-3">{t("recruitment:deadline")}: {job.deadline ? job.deadline.slice(0, 10) : "—"}</p>
+                <p className="text-xs text-slate-400 mb-3">{t("recruitment:deadline")}: {formatDisplayDate(job.deadline)}</p>
 
                 <div className="flex items-center justify-between py-2 border-t border-slate-100 dark:border-white/10 mb-3">
                   <div className="text-center"><p className="text-xs text-slate-400">{t("recruitment:openings")}</p><p className="font-bold text-slate-900 dark:text-white">{job.openings}</p></div>
@@ -275,7 +275,7 @@ const Recruitment = () => {
                         {job.hiredCount}
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-500 dark:text-white/70 text-xs whitespace-nowrap">
-                        {job.deadline ? job.deadline.slice(0, 10) : "—"}
+                        {formatDisplayDate(job.deadline)}
                       </td>
                       <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/90 text-xs whitespace-nowrap">
                         {job.salaryMin?.toLocaleString()}–{job.salaryMax?.toLocaleString()} {job.currency}
