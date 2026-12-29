@@ -24,7 +24,7 @@ export const FORMS = {
     first_name: nameRule(100),
     last_name: nameRule(100),
     email: { bad: ["", "abc", "a@b"], good: ["a.b@example.com"] },
-    address: { bad: ["", "abc", x(256)], good: ["House 5, Street 2"] },
+    address: { bad: ["", "abc", x(256)], good: ["House 5 Street 2"] },
     national_id: { bad: ["", "abc", "123"], good: ["1234567890"] },
     national_id_expiry: { bad: [PAST], good: [FUTURE] },
     dob: { bad: [FUTURE, "1900-01-01"], good: ["1995-05-05"] },
@@ -44,7 +44,7 @@ export const FORMS = {
     notes: { bad: [x(501)], good: ["For rent"] },
     guarantorName: { bad: ["a", "Bob2"], good: ["Ali Khan"] },
     guarantorContact: { bad: ["abc"], good: ["+966500000001"] },
-    guarantorAddress: { bad: [x(201)], good: ["House 5, Street 2"] },
+    guarantorAddress: { bad: [x(201)], good: ["House 5 Street 2"] },
   },
   "expenses/add": {
     amount: { bad: ["", "0"], good: ["10.50"] },
@@ -119,6 +119,23 @@ export const FORMS = {
     bank_name: { bad: ["a"], good: ["City Bank"] },
     account_no: { bad: ["123"], good: ["12345678901"] },
     salary_notes: { bad: [x(501)], good: ["Paid monthly."] },
+  },
+  "recruitment/detail/{job}": {
+    open: ["Candidates", "Add Candidate"],
+    name: { bad: ["", "a", x(151)], good: ["Ahmed Khan"] },
+    email: { bad: ["", "nope"], good: ["ahmed@autotest.local"] },
+    experience: { bad: [x(11)], good: ["3.5"] },
+    currentCompany: { bad: [x(151)], good: ["Acme 2"] },
+    notes: { bad: [x(501)], good: ["Good fit, call back."] },
+  },
+  "onboarding/templates": {
+    open: "Add Task",
+    label: { bad: ["", "a", x(101)], good: ["Laptop 2 handover"] },
+  },
+  "provident-fund/details/{employee}": {
+    open: ["Withdrawals", "Request Withdrawal"],
+    amount: { bad: ["", "0"], good: ["100"] },
+    reason: { bad: [""], good: ["House repair"] },
   },
   "provident-fund/policy": {
     employeeRate: { bad: ["", "101"], good: ["5"] },

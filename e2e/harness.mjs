@@ -127,7 +127,7 @@ const seed = async () => {
     const employee = await ok("POST", "/employee", token, {
       first_name: first, last_name: "Tester", departmentId: department.id, designationId: designation.id, joining_date: "2025-01-01", ...full,
     });
-    await ok("POST", "/salary", token, { employeeId: employee.id, basic_salary: 3000, effective_from: "2025-01-01" });
+    await ok("POST", "/salary", token, { employeeId: employee.id, basic_salary: 3000, pf_percentage: 5, effective_from: "2025-01-01" });
     employees.push(employee.id);
   }
   return { email, token, department, designation, employees };

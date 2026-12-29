@@ -228,6 +228,7 @@
   "no_times_title": "No times entered",
   "no_times_desc": "Without check-in and check-out times this is recorded as Absent. Continue?",
   "record_absent": "Record Absent",
+  "policy_grace_range": "Grace time can be up to 180 minutes",
   "policy_half_day_hours": "Half-day if worked less than (hours)",
   "policy_absent_hours": "Absent if worked less than (hours)",
   "policy_hours_hint": "Based on the time between check-in and check-out. 0 means no limit.",

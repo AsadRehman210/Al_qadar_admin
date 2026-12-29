@@ -191,8 +191,11 @@ const AddAttendancePolicy = () => {
       || Number(policy.salaryCalculationDays) < 1 || Number(policy.salaryCalculationDays) > 31) {
       nextErrors.salaryCalculationDays = t("attendance:salary_days_range", "Salary calculation days must be between 1 and 31");
     }
+    const graceTooLong = !policy.rules.alwaysPresent
+      && [policy.rules.lateGraceMinutes, policy.rules.earlyGraceMinutes].some((m) => !Number.isInteger(Number(m || 0)) || Number(m || 0) > 180);
     setFormErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
+    if (graceTooLong) toast.error(t("attendance:policy_grace_range", "Grace time can be up to 180 minutes"));
+    if (graceTooLong || Object.keys(nextErrors).length) return;
 
     setSaving(true);
     try {

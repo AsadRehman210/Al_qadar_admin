@@ -1,3 +1,4 @@
+import { monthText } from "global/translateValue";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,7 +13,6 @@ import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 import Pagination from "components/Pagination";
 import SelectDropdown from "components/SelectDropdown";
 import { rows } from "global/constant";
-import dayjs from "dayjs";
 
 import SalarySlipDocument from "components/SalarySlipDocument";
 import { SkeletonTable } from "components/Skeleton";
@@ -40,7 +40,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
   const handlePageClick = (event) => {
     setPage(event.selected + 1);
   };
-  const fmtMonth = (m) => (m ? dayjs(`${m}-01`).format("MMMM YYYY") : "-");
+  const fmtMonth = (m) => (m ? monthText(`${m}-01`) : "-");
 
   const openSlip = (record) => {
     setSelectedSlip(record);

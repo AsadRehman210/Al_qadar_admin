@@ -130,7 +130,7 @@ const RequestDetail = () => {
   const employeeName = emp ? `${emp.first_name || ""} ${emp.last_name || ""}`.trim() : "—";
   const manager = emp ? employeesById[emp.managerEmployeeId] : null;
   const managerName = manager ? `${manager.first_name || ""} ${manager.last_name || ""}`.trim() : "HR";
-  const typeName = requestTypeById(req.type)?.name || req.type;
+  const typeName = t(requestTypeById(req.type)?.name || req.type, { ns: "translation" });
 
   const refresh = () => dispatch(fetchRequestById(id));
   const currentStep = stepIndex(req.status);
@@ -142,12 +142,12 @@ const RequestDetail = () => {
   // plus the original submission, matching the same three/four checkpoints
   // the progress chain above already shows.
   const history = [
-    { stage: "Submitted", status: "Submitted", by: employeeName, on: req.createdAt },
+    { stage: t("requests:step_submit"), status: "Submitted", by: employeeName, on: req.createdAt },
     ...(req.managerApproval?.status && req.managerApproval.status !== "Pending" && req.managerApproval.status !== "Skipped"
-      ? [{ stage: "Manager", status: req.managerApproval.status, by: managerName, on: req.managerApproval.approvedOn, comments: req.managerApproval.comments }]
+      ? [{ stage: t("requests:step_manager"), status: req.managerApproval.status, by: managerName, on: req.managerApproval.approvedOn, comments: req.managerApproval.comments }]
       : []),
     ...(req.hrApproval?.status && req.hrApproval.status !== "Pending"
-      ? [{ stage: "HR", status: req.hrApproval.status, by: "HR", on: req.hrApproval.approvedOn, comments: req.hrApproval.comments }]
+      ? [{ stage: t("requests:step_hr"), status: req.hrApproval.status, by: "HR", on: req.hrApproval.approvedOn, comments: req.hrApproval.comments }]
       : []),
   ];
 

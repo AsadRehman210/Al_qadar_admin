@@ -1,3 +1,4 @@
+import { monthText } from "global/translateValue";
 import EmptyResult from "components/EmptyResult";
 import { FiInbox } from "react-icons/fi";
 import { useEffect, useMemo } from "react";
@@ -58,7 +59,7 @@ const SpecialPaymentsTab = ({ data }) => {
           {history.map((p) => (
             <tr key={p.id} className={TR}>
               <td className={`${TD} font-semibold`}>{p.title}</td>
-              <td className={TD}>{p.period ? dayjs(`${p.period}-01`).format("MMMM YYYY") : p.paidOn ? dayjs(p.paidOn).format("DD/MM/YYYY") : "-"}</td>
+              <td className={TD}>{p.period ? monthText(`${p.period}-01`) : p.paidOn ? dayjs(p.paidOn).format("DD/MM/YYYY") : "-"}</td>
               <td className={`${TD} text-end font-bold whitespace-nowrap`}>
                 {tenantCurrency()} {formatAmount(p.myEntry?.amount)}
               </td>

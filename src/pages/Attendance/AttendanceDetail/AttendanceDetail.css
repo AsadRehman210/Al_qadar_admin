@@ -89,6 +89,17 @@
   padding: 0.6em 0.5em;
   font-size: 0.875rem;
 }
+/* Urdu and Arabic day names are long: keep each on one line on a phone. */
+.attendance-calendar-wrapper .react-calendar__month-view__weekdays__weekday abbr {
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .attendance-calendar-wrapper .react-calendar__month-view__weekdays__weekday {
+    padding: 0.4em 0;
+    font-size: 0.6rem;
+    overflow: visible;
+  }
+}
 .attendance-calendar-wrapper .react-calendar__navigation {
   min-height: 52px;
 }

@@ -119,7 +119,7 @@ const Payslip = () => {
         )}
 
         {/* ── Payslip Document ── */}
-        <div id="payslip" className="bg-white dark:bg-[#1e2535] border border-slate-200 dark:border-white/20 rounded-3xl p-8 max-w-3xl mx-auto print:max-w-full print:rounded-none print:border-0 print:p-6">
+        <div id="payslip" className="bg-white dark:bg-[#1e2535] border border-slate-200 dark:border-white/20 rounded-3xl p-4 sm:p-8 max-w-3xl mx-auto print:max-w-full print:rounded-none print:border-0 print:p-6">
           {/* Company Header */}
           <div className="flex items-center justify-between pb-6 border-b-2 border-teal-500 mb-6">
             <div>
@@ -133,7 +133,7 @@ const Payslip = () => {
           </div>
 
           {/* Employee Details */}
-          <div className="grid grid-cols-2 gap-4 mb-6 p-4 bg-slate-50 dark:bg-white/5 rounded-2xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 mb-6 p-4 bg-slate-50 dark:bg-white/5 rounded-2xl">
             {[
               { label: t("payroll:employee_name"), value: emp.employeeName },
               { label: t("payroll:employee_id"), value: emp.employeeIdNo },
@@ -151,7 +151,7 @@ const Payslip = () => {
           </div>
 
           {/* Earnings & Deductions side by side */}
-          <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-6 mb-6">
             {/* Earnings */}
             <div>
               <div className="bg-teal-500 text-white px-4 py-2 rounded-t-xl">

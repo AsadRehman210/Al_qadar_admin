@@ -1,3 +1,4 @@
+import { tv } from "global/translateValue";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -141,7 +142,7 @@ const ExpenseDetail = () => {
                 variant={getStatusBadgeVariant(expense.approvalStatus)}
                 className="!size-fit px-3 py-1"
               >
-                {expense.approvalStatus}
+                {tv(expense.approvalStatus)}
               </Badge>
             </div>
           </div>

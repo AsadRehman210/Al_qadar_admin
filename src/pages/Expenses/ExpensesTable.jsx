@@ -136,7 +136,7 @@ const ExpensesTable = ({ data, loading, page = 1, setPage, selRows, setSelRows, 
                     <span
                       className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${getStatusClass(row.approvalStatus)}`}
                     >
-                      {row.approvalStatus}
+                      {tv(row.approvalStatus)}
                     </span>
                   </td>
                   <td className="px-4 py-4 align-middle">

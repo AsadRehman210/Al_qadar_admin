@@ -1,3 +1,4 @@
+import { monthText } from "global/translateValue";
 import { formatTime12 } from "global/helper";
 import { useState, useMemo, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -60,7 +61,7 @@ const STATUS_CONFIG = {
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => ({
   id: i,
-  title: dayjs().month(i).format("MMMM"),
+  title: monthText(new Date(2026, i, 1), { month: "long" }),
 }));
 
 const AttendanceDetail = () => {
@@ -129,7 +130,7 @@ const AttendanceDetail = () => {
     () =>
       MONTHS.map((m) => ({
         id: m.id,
-        title: dayjs().month(m.id).format("MMMM"),
+        title: monthText(new Date(2026, m.id, 1), { month: "long" }),
       })),
     [i18n.language]
   );

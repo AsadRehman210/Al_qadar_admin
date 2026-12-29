@@ -9,8 +9,16 @@ const short = (v) => (v.length > 30 ? `${v[0]}×${v.length}` : JSON.stringify(v)
 
 describe("HR forms, field by field", { concurrency: false }, () => {
   let app;
+  let job;
   before(async () => {
     app = await startPortal();
+    // A job to add candidates to, and some PF saved up to withdraw from.
+    job = (await app.ok("POST", "/recruitment/job", { departmentId: app.department.id, designationId: app.designation.id, openings: 1, deadline: `${new Date().getFullYear() + 1}-03-01` })).id;
+    await app.ok("POST", "/pf-policy", { employeeRate: 5, employerRate: 5 });
+    for (const back of [3, 2, 1]) {
+      const month = new Date(new Date().getFullYear(), new Date().getMonth() - back, 15).toISOString().slice(0, 7);
+      await app.ok("POST", "/pf-contribution", { employeeId: app.employees[1], month });
+    }
   });
   after(async () => {
     await app?.stop();
@@ -19,9 +27,9 @@ describe("HR forms, field by field", { concurrency: false }, () => {
   // A key may end in "#label" so one screen can be listed once per tab.
   const show = async (route) => {
     const { open, next = 0 } = FORMS[route];
-    await app.open(route.split("#")[0].replace("{employee}", app.employees[1]));
+    await app.open(route.split("#")[0].replace("{employee}", app.employees[1]).replace("{job}", job));
     for (let step = 0; step < next; step++) await app.page.submit();
-    if (open) assert.ok(await app.page.click(open), `no "${open}" button on ${route}`);
+    for (const label of [open || []].flat()) assert.ok(await app.page.click(label), `no "${label}" button on ${route}`);
   };
 
   for (const [route, { open: _button, next: _next, submit, ...fields }] of Object.entries(FORMS)) {

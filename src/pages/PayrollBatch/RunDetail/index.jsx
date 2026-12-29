@@ -284,11 +284,17 @@ const RunDetail = () => {
 
   const submitOt = (employeeId) => {
     dispatch(recomputePayrollLine({ runId: run.id, employeeId, data: { overtimeHours: parseFloat(editingOtVal) || 0 } }))
-      .then(() => { dispatch(fetchPayrollRunById(id)); setEditingOtId(null); });
+      .unwrap()
+      .then(() => { dispatch(fetchPayrollRunById(id)); setEditingOtId(null); })
+      // the box stays open so the value can be corrected
+      .catch((err) => toast.error(typeof err === "string" ? err : err?.message));
   };
   const submitBonus = (employeeId) => {
     dispatch(recomputePayrollLine({ runId: run.id, employeeId, data: { bonus: parseFloat(editingBonusVal) || 0 } }))
-      .then(() => { dispatch(fetchPayrollRunById(id)); setEditingBonusId(null); });
+      .unwrap()
+      .then(() => { dispatch(fetchPayrollRunById(id)); setEditingBonusId(null); })
+      // the box stays open so the value can be corrected
+      .catch((err) => toast.error(typeof err === "string" ? err : err?.message));
   };
 
   return (
@@ -422,7 +428,7 @@ const RunDetail = () => {
                   {depts.map((d) => (
                     <button key={d} type="button" onClick={() => setDeptFilter(d)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${deptFilter === d ? "bg-teal-500 text-white" : "bg-slate-100 text-slate-700 hover:bg-teal-50"}`}>
-                      {d}
+                      {d === "All" ? t("all") : d}
                     </button>
                   ))}
                 </div>

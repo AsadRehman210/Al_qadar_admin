@@ -62,6 +62,7 @@ export default function FormTextarea({
         {...(isControlled
           ? {
               value: value ?? "",
+              maxLength: typeof maxLength === "number" ? maxLength : maxLength?.value,
               onChange: (e) => onValueChange?.(e.target.value),
             }
           : register(name, {

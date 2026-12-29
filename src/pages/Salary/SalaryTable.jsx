@@ -1,17 +1,17 @@
+import { monthText } from "global/translateValue";
 import { useState } from "react";
 import EmptyResult from "components/EmptyResult";
 import { useTranslation } from "react-i18next";
 import { HiOutlineDocumentText } from "react-icons/hi2";
 import Pagination from "components/Pagination";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
-import dayjs from "dayjs";
 import SelectDropdown from "components/SelectDropdown";
 import { tableRows } from "global/constant";
 import { formatAmount } from "global/helper";
 import { tenantCurrency } from "global/currency";
 import SalarySlipPopup from "./SalarySlipPopup";
 
-const fmtMonth = (m) => (m ? dayjs(`${m}-01`).format("MMMM YYYY") : "-");
+const fmtMonth = (m) => (m ? monthText(`${m}-01`) : "-");
 
 const PAYMENT_BADGE = {
   Paid: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300",

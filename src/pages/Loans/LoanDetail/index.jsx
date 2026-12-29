@@ -53,7 +53,7 @@ const StatusFlow = ({ status, appliedVia }) => {
       {FLOW_STEPS.map((step, idx) => (
         <div key={step} className="flex items-center">
           <div className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold ${idx <= activeIdx ? "bg-teal-500 text-white" : "bg-slate-100 dark:bg-white/10 text-slate-400"}`}>
-            {idx < activeIdx ? <FiCheck className="h-3 w-3" /> : <span>{idx + 1}.</span>} {step}
+            {idx < activeIdx ? <FiCheck className="h-3 w-3" /> : <span>{idx + 1}.</span>} {tv(step)}
           </div>
           {idx < FLOW_STEPS.length - 1 && <div className={`h-0.5 w-5 ${idx < activeIdx ? "bg-teal-400" : "bg-slate-200 dark:bg-white/10"}`} />}
         </div>
@@ -73,6 +73,7 @@ const LoanDetail = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const isRTL = i18n.dir() === "rtl";
+  const purposeText = (purpose) => (purpose ? t(`loans:${purpose.toLowerCase()}`, { defaultValue: purpose }) : purpose);
 
   const loan = useSelector(showCurrentLoan);
   const loanLoading = useSelector(showCurrentLoanLoading);
@@ -180,7 +181,7 @@ const LoanDetail = () => {
               <h1 className="text-3xl font-bold">{loan.loanNumber} — {employeeName}</h1>
               <span className={`whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${STATUS_BADGE[loan.status] || ""}`}>{tv(loan.status)}</span>
             </div>
-            <p className="text-mutedForeground text-sm mt-1">{tv(loan.loanType)} · {loan.loanPurpose} · {loan.numberOfInstallments} {i18nT("ui_w_months")}</p>
+            <p className="text-mutedForeground text-sm mt-1">{tv(loan.loanType)} · {purposeText(loan.loanPurpose)} · {loan.numberOfInstallments} {i18nT("ui_w_months")}</p>
           </div>
         </div>
 
@@ -355,8 +356,8 @@ const LoanDetail = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {[
                     { label: t("loans:employee"), value: employeeName },
-                    { label: t("loans:loan_type"), value: loan.loanType },
-                    { label: t("loans:loan_purpose"), value: loan.loanPurpose },
+                    { label: t("loans:loan_type"), value: tv(loan.loanType) },
+                    { label: t("loans:loan_purpose"), value: purposeText(loan.loanPurpose) },
                     { label: t("loans:interest_percent"), value: loan.interestPercent ? `${loan.interestPercent}%` : "-" },
                     { label: t("loans:interest_method"), value: t(`loans:interest_method_${loan.interestMethod || "flat_total"}`) },
                     { label: t("loans:per_month_installment"), value: loan.monthlyDeduction ? `${tenantCurrency()} ${formatAmount(loan.monthlyDeduction)}` : "—" },

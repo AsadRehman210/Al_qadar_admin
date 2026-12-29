@@ -258,12 +258,12 @@ const PersonalDetails = ({ setSelectedIndex, setValidValues, existing }) => {
         <FormInput
           label={labels.address}
           name="address"
+          pattern={/[a-zA-Z0-9\s.'-]/}
           register={register}
           errors={errors}
           wrapperClass="col-span-full"
           required={req(labels.address)}
           placeholder={t("employees:enter_address", "Enter address")}
-          pattern={/[\p{L}\p{N}\s.,'#/()&:;-]/u}
           minLength={5}
           maxLength={255}
         />

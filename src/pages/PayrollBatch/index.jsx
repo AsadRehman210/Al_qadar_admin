@@ -1,3 +1,4 @@
+import { monthText } from "global/translateValue";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -70,7 +71,7 @@ const PayrollBatch = () => {
 
   const list = useMemo(() => runs.map((r) => ({
     ...r,
-    monthLabel: r.month ? dayjs(r.month).format("MMMM YYYY") : "—",
+    monthLabel: r.month ? monthText(r.month) : "—",
     totalEmployees: r.employees?.length || 0,
     createdAtLabel: r.createdAt ? dayjs(r.createdAt).format("DD/MM/YYYY") : "—",
   })), [runs]);
@@ -81,7 +82,7 @@ const PayrollBatch = () => {
     { id: "all", title: t("payroll:all_months") },
     ...Array.from({ length: 6 }, (_, i) => {
       const m = dayjs().subtract(i + 1, "month");
-      return { id: m.format("YYYY-MM"), title: m.format("MMMM YYYY") };
+      return { id: m.format("YYYY-MM"), title: monthText(m.toDate()) };
     }),
   ];
 

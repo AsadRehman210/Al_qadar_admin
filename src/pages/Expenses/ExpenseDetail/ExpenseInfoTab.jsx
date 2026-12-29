@@ -74,7 +74,7 @@ const ExpenseInfoTab = ({ expense }) => {
             {t("expenses:payment_method")}
           </p>
           <p className="font-semibold text-slate-900 dark:text-white mt-1">
-            {expense.paymentMethod || "-"}
+            {tv(expense.paymentMethod) || "-"}
           </p>
         </div>
         <div>
@@ -86,7 +86,7 @@ const ExpenseInfoTab = ({ expense }) => {
               variant={getStatusBadgeVariant(expense.approvalStatus)}
               className="!size-fit px-3 py-1"
             >
-              {expense.approvalStatus}
+              {tv(expense.approvalStatus)}
             </Badge>
           </div>
         </div>
