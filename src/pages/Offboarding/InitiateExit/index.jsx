@@ -41,11 +41,12 @@ const InitiateExit = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const loadEmployeeOptions = useCallback(async ({ page, size, search }) => {
-    const query = buildQuery({ page, limit: size, search });
+    // Filtered on the server: filtering a page here could leave it empty, and
+    // an empty list never asks for the next page.
+    const query = buildQuery({ page, limit: size, search, status: "active,probation" });
     const res = await erpGet(`${erpUrls.employees}?${query}`);
     if (!res?.success) return { options: [], hasNextPage: false };
     const options = (res.result || [])
-      .filter((e) => ["active", "probation"].includes(String(e.status || "").toLowerCase()))
       .map((e) => ({
         value: e.id,
         label: `${e.first_name || ""} ${e.last_name || ""} (${e.employeeCode || ""})`.trim(),

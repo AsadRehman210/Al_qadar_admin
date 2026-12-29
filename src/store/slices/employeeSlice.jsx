@@ -23,11 +23,20 @@ export const fetchEmployees = createAsyncThunk(
       const mine = user.employeeId ? await erpGet(`${erpUrls.employees}/${user.employeeId}`) : null;
       return { result: mine?.success ? [mine.result] : [], total_records: mine?.success ? 1 : 0 };
     }
-    const query = buildQuery({ page: 1, limit: 1000, ...params });
-    const response = await erpGet(`${erpUrls.employees}?${query}`);
+    const fetchPage = (extra) => erpGet(`${erpUrls.employees}?${buildQuery({ page: 1, limit: 1000, ...params, ...extra })}`);
+    const response = await fetchPage();
     if (isEmptyListResponse(response)) return { result: [], total_records: 0 };
     if (!response?.success) return rejectWithValue(response?.message);
-    return response;
+    // A caller that names no page wants everyone (payroll run, name lookups),
+    // so the rest is collected too instead of stopping at the first 1000.
+    if (params?.page || params?.limit) return response;
+    const result = [...(response.result || [])];
+    for (let page = 2; page <= (response.total_pages || 1); page += 1) {
+      const next = await fetchPage({ page });
+      if (!next?.success) return rejectWithValue(next?.message);
+      result.push(...(next.result || []));
+    }
+    return { ...response, result };
   },
 );
 

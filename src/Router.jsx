@@ -547,7 +547,6 @@ function Router() {
               <Route path="loans" element={<Loans />} />
               <Route path="loans/add" element={<AddLoan />} />
               <Route path="loans/apply" element={<AddLoan selfService />} />
-              <Route path="loans/edit/:id" element={<AddLoan />} />
               <Route path="loans/details/:id" element={<LoanDetail />} />
               <Route path="leave-management" element={<LeaveManagement />} />
               <Route path="leave-management/apply" element={<ApplyLeave />} />
@@ -585,7 +584,6 @@ function Router() {
               <Route path="expenses" element={<Expenses />} />
               <Route path="expenses/apply" element={<AddExpense selfService />} />
               <Route path="expenses/add" element={<AddExpense />} />
-              <Route path="expenses/edit/:id" element={<AddExpense />} />
               <Route path="expenses/details/:id" element={<ExpenseDetail />} />
             </Route>
             </Route>

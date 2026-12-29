@@ -6,7 +6,7 @@ import { FiArrowLeft, FiArrowRight, FiCheck } from "react-icons/fi";
 import Button from "components/Button";
 import FormInput from "components/FormInput";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchEmployees, showEmployees } from "store/slices/employeeSlice";
+import { fetchEmployees, showEmployees, showEmployeesLoading } from "store/slices/employeeSlice";
 import { toast } from "react-toastify";
 import { createPayrollRun } from "store/slices/payrollBatchSlice";
 import { checkRoleAuth } from "global/helper";
@@ -50,6 +50,7 @@ const CreateRun = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const employees = useSelector(showEmployees);
+  const employeesLoading = useSelector(showEmployeesLoading);
 
   useEffect(() => {
     dispatch(fetchEmployees());
@@ -114,7 +115,8 @@ const CreateRun = () => {
         toast.warning(
           t("payroll:run_skipped_employees", {
             count: skipped.length,
-            names: skipped.join(", "),
+            // A large company can have hundreds; the first few say enough.
+            names: skipped.slice(0, 10).join(", ") + (skipped.length > 10 ? ` … +${skipped.length - 10}` : ""),
             defaultValue: "{{count}} employee(s) were not added — not employed during this month: {{names}}",
           }),
           { autoClose: 9000 },
@@ -258,6 +260,9 @@ const CreateRun = () => {
                 title={t("payroll:next_employees")}
                 onClick={() => setStep(1)}
                 btn="primary"
+                // A half-loaded list would quietly leave people off the run.
+                disabled={employeesLoading}
+                loading={employeesLoading}
                 className="!rounded-md !bg-teal-500 !border-0"
               />
             </div>
