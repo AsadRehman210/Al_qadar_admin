@@ -9,6 +9,7 @@ import SelectDropdown from "components/SelectDropdown";
 import PaginatedSelectBox from "components/PaginatedSelectBox";
 import Datepicker from "components/Datepicker";
 import UploadSingleFile from "components/UploadSingleFile";
+import { isPrivateFile, MAX_FILE_BYTES } from "global/files";
 import Button from "components/Button";
 import Calender from "images/icons/calender.png";
 import {
@@ -163,6 +164,8 @@ const PersonalDetails = ({ setSelectedIndex, setValidValues, existing }) => {
     }
   };
 
+  const savedImage = watch("image");
+
   return (
     <form onSubmit={onNext} className="w-full">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -172,7 +175,8 @@ const PersonalDetails = ({ setSelectedIndex, setValidValues, existing }) => {
             register={register}
             setValue={setValue}
             trigger={trigger}
-            defaultValue={null}
+            defaultValue={isPrivateFile(savedImage) ? savedImage : null}
+            maxSizeBytes={MAX_FILE_BYTES}
           />
         </div>
         <FormInput

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatImageUrl } from "global/helper";
+import useFileUrl from "hooks/useFileUrl";
 
 const TONES = [
   "bg-indigo-100 text-indigo-800 dark:bg-indigo-500/25 dark:text-indigo-200",
@@ -34,7 +34,7 @@ const toneOf = (name) =>
  *   subtitle   when given, the name and this line are shown beside the picture
  */
 const Avatar = ({ name = "", src, size = 40, subtitle }) => {
-  const url = formatImageUrl(src);
+  const url = useFileUrl(src);
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [url]);
 

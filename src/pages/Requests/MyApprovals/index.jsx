@@ -2,6 +2,7 @@ import { tenantCurrency } from "global/currency";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
 import { useSelector } from "react-redux";
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import { LuCalendarCheck, LuHandCoins, LuReceipt, LuClipboardList, LuBanknote, LuGift } from "react-icons/lu";
@@ -79,6 +80,7 @@ const ApprovalCard = ({ item, onOpen }) => {
 
 const MyApprovals = () => {
   const { t } = useTranslation();
+  const ownOnly = useOwnDataOnly();
   const navigate = useNavigate();
   // Re-fetch after an approval elsewhere changes a request / payroll item.
   const requestsTick = useSelector(requestUpdated);
@@ -165,10 +167,12 @@ const MyApprovals = () => {
               {t("requests:manager_approvals")}
               <span className="px-1.5 py-0.5 rounded-full text-xs bg-amber-500 text-white">{counts.manager}</span>
             </Tab>
-            <Tab className={TAB_CLASS}>
+            {!ownOnly && (
+  <Tab className={TAB_CLASS}>
               {t("requests:hr_approvals")}
               <span className="px-1.5 py-0.5 rounded-full text-xs bg-blue-500 text-white">{counts.hr}</span>
             </Tab>
+)}
           </TabList>
           <TabPanels className="mt-6">
             <TabPanel>{tabIndex === 0 ? panel : null}</TabPanel>

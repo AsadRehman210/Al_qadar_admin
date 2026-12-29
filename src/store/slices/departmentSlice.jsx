@@ -21,7 +21,9 @@ const initialState = {
 
 export const fetchDepartments = createAsyncThunk(
   "department/fetchAll",
-  async (params, { rejectWithValue }) => {
+  async (params, { rejectWithValue, getState }) => {
+    // Closed to a self-service login.
+    if (getState().unique.userData?.ownDataOnly) return { result: [], total_records: 0 };
     const query = buildQuery({ page: 1, limit: 1000, ...params });
     const response = await erpGet(`${erpUrls.departments}?${query}`);
     if (isEmptyListResponse(response)) return { result: [], total_records: 0 };

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useFormContext, useFieldArray, Controller } from "react-hook-form";
+import DocumentPicker from "components/DocumentPicker";
 import { useTranslation } from "react-i18next";
 import { toast } from "react-toastify";
 import moment from "moment";
@@ -225,6 +226,11 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
   };
 
   const certNoExpiry = watch("_draftCertificate.no_expiry");
+
+  const { watch: watchDocuments, setValue: setDocumentValue } = useFormContext();
+  const documents = watchDocuments("documents");
+  const certificateDocs = documents?.certificate_documents || [];
+  const setDocument = (key, value) => setDocumentValue(`documents.${key}`, value, { shouldDirty: true });
 
   return (
     <form onSubmit={onNext} className="w-full">
@@ -605,6 +611,25 @@ const Qualification = ({ setSelectedIndex, setValidValues }) => {
               />
             </div>
           </div>
+        </div>
+      </div>
+
+      <div className="mt-7">
+        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t("employees:documents")}</h3>
+        <p className="mt-1 mb-4 text-sm text-slate-500 dark:text-white/60">{t("file_type_hint")} {t("file_size_hint")}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {["resume", "id_proof"].map((key) => (
+            <DocumentPicker key={key} label={t(`employees:${key}`)} value={documents?.[key]} onChange={(file) => setDocument(key, file)} />
+          ))}
+          {certificateDocs.map((doc, i) => (
+            <DocumentPicker
+              key={`${doc.name}-${i}`}
+              label={`${t("employees:certificates")} #${i + 1}`}
+              value={doc}
+              onChange={(file) => setDocument("certificate_documents", file ? certificateDocs.map((d, j) => (j === i ? file : d)) : certificateDocs.filter((_, j) => j !== i))}
+            />
+          ))}
+          <DocumentPicker label={t("employees:certificates")} value={null} onChange={(file) => file && setDocument("certificate_documents", [...certificateDocs, file])} />
         </div>
       </div>
 

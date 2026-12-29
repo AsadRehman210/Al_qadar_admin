@@ -16,7 +16,13 @@ const initialState = {
 
 export const fetchEmployees = createAsyncThunk(
   "employee/fetchAll",
-  async (params, { rejectWithValue }) => {
+  async (params, { rejectWithValue, getState }) => {
+    // A self-service login has exactly one employee it may read: its own.
+    const user = getState().unique.userData;
+    if (user?.ownDataOnly) {
+      const mine = user.employeeId ? await erpGet(`${erpUrls.employees}/${user.employeeId}`) : null;
+      return { result: mine?.success ? [mine.result] : [], total_records: mine?.success ? 1 : 0 };
+    }
     const query = buildQuery({ page: 1, limit: 1000, ...params });
     const response = await erpGet(`${erpUrls.employees}?${query}`);
     if (isEmptyListResponse(response)) return { result: [], total_records: 0 };

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
 import { useDispatch, useSelector } from "react-redux";
 import { IoAdd } from "react-icons/io5";
 import { LuClipboardList, LuClock, LuTimer, LuFileText, LuLogOut, LuBadgeCheck, LuTrendingUp, LuDoorOpen, LuRepeat, LuPlane, LuLaptop, LuUserCog, LuGraduationCap, LuTriangleAlert, LuShieldAlert, LuLifeBuoy } from "react-icons/lu";
@@ -52,6 +53,7 @@ export const TYPE_ICON = {
 
 const Requests = () => {
   const { t } = useTranslation();
+  const ownOnly = useOwnDataOnly();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-requests", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterType: null });
@@ -120,7 +122,7 @@ const Requests = () => {
               icon={IoAdd}
               iconClass="h-4 w-4 text-white"
             />
-            {checkRoleAuth(add_employee_request) && (
+            {!ownOnly && checkRoleAuth(add_employee_request) && (
               <Button
                 className="!w-auto !rounded-lg !h-10 !px-4 !border border-slate-200 dark:!border-white/25 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white hover:!bg-slate-50"
                 onClick={() => navigate("/requests/add")}

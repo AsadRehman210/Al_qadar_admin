@@ -3,11 +3,13 @@ import EmptyResult from "components/EmptyResult";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
+import useSelfEmployeeId from "hooks/useSelfEmployee";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import Button from "components/Button";
 import { fetchLeaveBalance, showLeaveBalance, showLeaveBalanceLoading, clearLeaveBalance } from "store/slices/leaveSlice";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
-import { loadEmployees } from "global/dropdownLoaders";
+import { loadEmployees, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
 import { SkeletonTable } from "components/Skeleton";
 import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
@@ -28,6 +30,16 @@ const LeaveBalances = () => {
   const balance = useSelector(showLeaveBalance);
   const balanceLoading = useSelector(showLeaveBalanceLoading);
   const [selEmployee, setSelEmployee] = useState(null);
+
+  // A self-service login sees its own balances; there is nobody else to pick.
+  const ownOnly = useOwnDataOnly();
+  const selfEmployeeId = useSelfEmployeeId();
+  useEffect(() => {
+    if (!ownOnly || !selfEmployeeId) return;
+    fetchEmployeeOption(selfEmployeeId).then((opt) => {
+      if (opt) setSelEmployee({ ...toSelected(opt), department: opt.employee?.departmentName || "—" });
+    });
+  }, [ownOnly, selfEmployeeId]);
 
   // Paginated + server-searched employee picker.
   const employeeLoader = useMemo(() => loadEmployees(), []);
@@ -66,6 +78,8 @@ const LeaveBalances = () => {
           <div className="max-w-md">
             <ApiSelectDropdown
               label={t("leave:employee")}
+              disabled={ownOnly}
+              hideClear={ownOnly}
               loadOptions={employeeLoader}
               selected={selEmployee || {}}
               setSelected={(v) =>

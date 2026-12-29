@@ -9,6 +9,7 @@ import AttendanceCard from "./AttendanceCard";
 import AttendanceTable from "./AttendanceTable";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
 import { useDispatch, useSelector } from "react-redux";
 import AttendanceFilter from "./AttendanceFilter";
 import { checkRoleAuth } from "global/helper";
@@ -29,6 +30,7 @@ const { view_attendance, add_attendance, view_attendance_request } = alqadar_rol
 
 const Attendance = () => {
   const { t } = useTranslation();
+  const ownOnly = useOwnDataOnly();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-attendance", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null });
@@ -44,7 +46,7 @@ const Attendance = () => {
     search: filters.search || undefined,
     status: filters.filterStatus || undefined,
   }));
-  const refreshStats = () => dispatch(fetchAttendanceTodayStats());
+  const refreshStats = () => { if (!ownOnly) dispatch(fetchAttendanceTodayStats()); };
 
   useEffect(() => {
     refreshList();
@@ -162,7 +164,7 @@ const Attendance = () => {
           </div>
           )}
         </div>
-        {checkRoleAuth(view_attendance) &&
+        {!ownOnly && checkRoleAuth(view_attendance) &&
           (loading ? (
             <div className="mt-5">
               <SkeletonCards count={4} columns="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4" />

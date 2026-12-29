@@ -7,6 +7,7 @@ import { IoAdd } from "react-icons/io5";
 import { LuCalendarPlus } from "react-icons/lu";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
 import { useDispatch, useSelector } from "react-redux";
 import LeaveFilter from "./LeaveFilter";
 import LeaveTable from "./LeaveTable";
@@ -29,6 +30,7 @@ const { view_leave, add_leave, approve_leave, view_leave_type } = alqadar_role_i
 
 const LeaveManagement = () => {
   const { t } = useTranslation();
+  const ownOnly = useOwnDataOnly();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-leave-list", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterType: null, filterDept: null });
@@ -133,7 +135,7 @@ const LeaveManagement = () => {
               icon={LuCalendarPlus}
               iconClass="h-4 w-4 text-white"
             />
-            {checkRoleAuth(add_leave) && (
+            {!ownOnly && checkRoleAuth(add_leave) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-4 !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700"
                 onClick={() => navigate("/leave-management/add")}

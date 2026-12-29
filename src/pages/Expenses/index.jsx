@@ -5,6 +5,7 @@ import { LuReceipt } from "react-icons/lu";
 import ExpensesTable from "./ExpensesTable";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
 import { useDispatch, useSelector } from "react-redux";
 import ExpensesFilter from "./ExpensesFilter";
 import { checkRoleAuth } from "global/helper";
@@ -22,6 +23,7 @@ const { view_expense, add_expense, approve_expense } = alqadar_role_ids;
 
 const Expenses = () => {
   const { t } = useTranslation();
+  const ownOnly = useOwnDataOnly();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-expenses", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterExpenseType: null, filterPaymentStatus: null });
@@ -68,7 +70,7 @@ const Expenses = () => {
               icon={LuReceipt}
               iconClass="h-4 w-4 text-white"
             />
-            {checkRoleAuth(add_expense) && (
+            {!ownOnly && checkRoleAuth(add_expense) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700 hover:-translate-y-0.5 disabled:hover:translate-y-0"
                 onClick={() => navigate("/expenses/add")}

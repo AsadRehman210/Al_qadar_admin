@@ -1,4 +1,11 @@
 {
+  "choose_file": "Choose file",
+  "remove_file": "Remove file",
+  "file_type_hint": "PDF, PNG or JPG only.",
+  "file_size_hint": "Up to 5 MB each.",
+  "file_unavailable": "This file could not be opened.",
+  "own_data_only": "Own data only (employee self-service)",
+  "own_data_only_hint": "A user with this role sees and files only their linked employee's leave, loans, expenses, requests and attendance. Link the employee on the user's form.",
   "clear_search": "Clear search",
   "empty_pf_contributions": "Monthly amounts appear here once salary is paid.",
   "empty_pf_withdrawals": "Withdrawals from this fund will be listed here.",

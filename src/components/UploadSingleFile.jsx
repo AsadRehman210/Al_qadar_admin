@@ -3,7 +3,7 @@ import Pencil from "images/icons/pencil.png";
 import { useTranslation } from "react-i18next";
 import { MdAddAPhoto } from "react-icons/md";
 import Error from "images/icons/error.png";
-import { formatImageUrl } from "../global/helper";
+import useFileUrl from "../hooks/useFileUrl";
 import { toast } from "react-toastify";
 import { t as i18nT } from "i18next";
 
@@ -22,6 +22,7 @@ const UploadFilePreview = ({
   const [previewUrl, setPreviewUrl] = useState(null);
   const [view, setView] = useState(null);
   const { t } = useTranslation();
+  const storedUrl = useFileUrl(typeof defaultValue === "string" ? defaultValue : defaultValue?.image);
 
   // Helper functions for file type handling
   const getAcceptedFileTypes = useCallback(() => {
@@ -125,7 +126,7 @@ const UploadFilePreview = ({
         {defaultValue ? (
           <>
             <img
-              src={formatImageUrl(typeof defaultValue === "string" ? defaultValue : defaultValue?.image)}
+              src={storedUrl}
               className="object-cover object-center relative w-full h-full rounded-full bg-[#F4F6F8]"
             />
             <label

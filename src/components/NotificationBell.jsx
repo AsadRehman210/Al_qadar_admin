@@ -6,6 +6,7 @@ import { erpGet, erpPut } from "api/erpClient";
 import { erpUrls } from "global/config";
 import { t as i18nT } from "i18next";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
 
 // Header bell for the daily tenant alerts (Settings → Notifications). Polls
 // every 5 minutes; Settings' "Check alerts now" fires `erp-notifications-refresh`.
@@ -20,7 +21,7 @@ const timeAgo = (date, language) => {
   return new Intl.RelativeTimeFormat(`${language}-u-nu-latn`, { numeric: "auto" }).format(Math.round(seconds / size), unit);
 };
 
-const NotificationBell = () => {
+const Bell = () => {
   const navigate = useNavigate();
   // The server writes each alert in the portal's language, so a switch refetches.
   const { language } = useTranslation().i18n;
@@ -148,5 +149,8 @@ const NotificationBell = () => {
     </Popover>
   );
 };
+
+// Alerts are company-wide, so a self-service login has no bell.
+const NotificationBell = () => (useOwnDataOnly() ? null : <Bell />);
 
 export default NotificationBell;

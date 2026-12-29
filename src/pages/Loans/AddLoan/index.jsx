@@ -15,6 +15,8 @@ import { applyLoan } from "store/slices/loanSlice";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { loadEmployees, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
 import useSelfEmployeeId from "hooks/useSelfEmployee";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
+import { uploadFile, MAX_FILE_BYTES } from "global/files";
 import { loanTypeOptions, loanPurposeOptions } from "global/constant";
 
 const { add_loan, approve_loan } = alqadar_role_ids;
@@ -54,21 +56,22 @@ const AddLoan = ({ selfService = false }) => {
 
   const isEmi = selLoanType?.id === "EMI Loan";
 
-  // Document attachments carry only metadata — there's no file-upload
-  // endpoint on the backend, so these are descriptive records, not real files.
   const fileInputRef = useRef(null);
   const [attachedDocs, setAttachedDocs] = useState([]);
 
   const handleFileAttach = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    setAttachedDocs((prev) => [...prev, { id: `doc-${Date.now()}`, name: file.name, type: file.type, size: file.size }]);
     e.target.value = "";
+    if (!/\.(pdf|png|jpe?g)$/i.test(file.name)) return toast.error(t("file_type_hint"));
+    if (file.size > MAX_FILE_BYTES) return toast.error(t("file_size_hint"));
+    setAttachedDocs((prev) => [...prev, { id: `doc-${Date.now()}`, name: file.name, type: file.type, size: file.size, file }]);
   };
 
   // Self-service apply by a sub-user linked to an employee: apply for yourself only.
   const selfEmployeeId = useSelfEmployeeId();
-  const lockToSelf = selfService && Boolean(selfEmployeeId);
+  const ownOnly = useOwnDataOnly();
+  const lockToSelf = (selfService || ownOnly) && Boolean(selfEmployeeId);
   useEffect(() => {
     if (!lockToSelf) return;
     let alive = true;
@@ -104,7 +107,9 @@ const AddLoan = ({ selfService = false }) => {
           address: data.guarantorAddress || undefined,
         },
         notes: data.notes || undefined,
-        documents: attachedDocs.map((d) => ({ name: d.name, type: d.type, size: d.size })),
+        documents: await Promise.all(
+          attachedDocs.map(async (d) => ({ name: d.name, type: d.type, size: d.size, url: (await uploadFile(d.file)).url })),
+        ),
       };
       await dispatch(applyLoan(payload)).unwrap();
       toast.success(t("loans:add_success"));
@@ -275,7 +280,7 @@ const AddLoan = ({ selfService = false }) => {
                   className="flex items-center gap-2 px-4 py-2 rounded-xl border border-teal-300 bg-teal-50 dark:bg-teal-500/10 text-teal-700 dark:text-teal-300 text-sm font-medium hover:bg-teal-100 transition-colors">
                   <FiUpload className="h-4 w-4" /> {t("loans:attach_document")}
                 </button>
-                <input ref={fileInputRef} type="file" className="hidden" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={handleFileAttach} />
+                <input ref={fileInputRef} type="file" className="hidden" accept=".pdf,.jpg,.jpeg,.png" onChange={handleFileAttach} />
               </div>
               <p className="text-xs text-slate-500 dark:text-white/60 mb-3">{t("loans:document_hint")}</p>
               {attachedDocs.length > 0 ? (

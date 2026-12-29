@@ -14,6 +14,8 @@ import ApiSelectDropdown from "components/ApiSelectDropdown";
 import { loadEmployees, fetchEmployeeOption, toSelected } from "global/dropdownLoaders";
 import UploadSingleFile from "components/UploadSingleFile";
 import useSelfEmployeeId from "hooks/useSelfEmployee";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
+import { uploadFile, MAX_FILE_BYTES } from "global/files";
 import { EXPENSE_TYPE_IDS } from "global/constant";
 import { applyExpense } from "store/slices/expenseSlice";
 import { checkRoleAuth } from "global/helper";
@@ -77,6 +79,14 @@ const AddExpense = ({ selfService = false }) => {
       return;
     }
     setSubmitting(true);
+    let receipt;
+    try {
+      receipt = receiptFile ? await uploadFile(receiptFile) : undefined;
+    } catch (uploadError) {
+      toast.error(uploadError.message);
+      setSubmitting(false);
+      return;
+    }
     const payload = {
       employeeId: selectedEmployee.id,
       expenseType: selExpenseType?.id,
@@ -85,7 +95,7 @@ const AddExpense = ({ selfService = false }) => {
       paymentMethod: selPaymentMethod?.id,
       description: data.description || undefined,
       notes: data.notes || undefined,
-      receiptUrl: receiptFile ? "/receipts/uploaded.pdf" : undefined,
+      receiptUrl: receipt?.url,
       appliedVia: selfService ? "employee" : "hr",
     };
 
@@ -102,7 +112,8 @@ const AddExpense = ({ selfService = false }) => {
 
   // Self-service claim by a sub-user linked to an employee: claim for yourself only.
   const selfEmployeeId = useSelfEmployeeId();
-  const lockToSelf = selfService && Boolean(selfEmployeeId);
+  const ownOnly = useOwnDataOnly();
+  const lockToSelf = (selfService || ownOnly) && Boolean(selfEmployeeId);
   useEffect(() => {
     if (!lockToSelf) return;
     let alive = true;
@@ -260,6 +271,7 @@ const AddExpense = ({ selfService = false }) => {
                 setValue={setValue}
                 trigger={trigger}
                 onChange={(file) => setReceiptFile(file)}
+                maxSizeBytes={MAX_FILE_BYTES}
                 fileType="both"
               />
             </div>

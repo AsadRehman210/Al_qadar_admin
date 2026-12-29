@@ -5,6 +5,7 @@ import { LuHandCoins } from "react-icons/lu";
 import LoansTable from "./LoansTable";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import useOwnDataOnly from "hooks/useOwnDataOnly";
 import { useDispatch, useSelector } from "react-redux";
 import LoansFilter from "./LoansFilter";
 import LoanInterestMethodSelect from "./LoanInterestMethodSelect";
@@ -23,6 +24,7 @@ const { view_loan, add_loan, approve_loan } = alqadar_role_ids;
 
 const Loans = () => {
   const { t } = useTranslation();
+  const ownOnly = useOwnDataOnly();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [filters, setFilters, resetFilters, isFiltered] = useListFilters("hr-loans", { page: 1, limitId: tableRows[0].id, search: "", filterStatus: null, filterLoanType: null });
@@ -60,7 +62,7 @@ const Loans = () => {
             </p>
           </div>
           <div className="relative z-10 shrink-0 flex flex-wrap gap-2">
-            <LoanInterestMethodSelect />
+            {!ownOnly && <LoanInterestMethodSelect />}
             <Button
               className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border-0 !text-white !bg-gradient-to-br !from-purple-500 !to-purple-600 hover:!from-purple-600 hover:!to-purple-700"
               onClick={() => navigate("/loans/apply")}
@@ -69,7 +71,7 @@ const Loans = () => {
               icon={LuHandCoins}
               iconClass="h-4 w-4 text-white"
             />
-            {checkRoleAuth(add_loan) && (
+            {!ownOnly && checkRoleAuth(add_loan) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-5 flex-row rtl:flex-row-reverse !border-0 !text-white !bg-gradient-to-br !from-teal-500 !to-teal-600 hover:!from-teal-600 hover:!to-teal-700 hover:-translate-y-0.5 disabled:hover:translate-y-0"
                 onClick={() => navigate("/loans/add")}

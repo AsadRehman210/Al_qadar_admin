@@ -10,7 +10,8 @@ import FormTextarea from "components/FormTextarea";
 import Datepicker from "components/Datepicker";
 import Button from "components/Button";
 import Calender from "images/icons/calender.png";
-import { createEmployee, updateEmployee } from "store/slices/employeeSlice";
+import { createEmployee, updateEmployee, showCurrentEmployee } from "store/slices/employeeSlice";
+import { isPrivateFile, uploadFile } from "global/files";
 import { updateDepartment } from "store/slices/departmentSlice";
 import { fetchCurrentSalary, showCurrentSalary, clearCurrentSalary } from "store/slices/salarySlice";
 import { fetchPfPolicy, showPfPolicy } from "store/slices/providentFundSlice";
@@ -39,6 +40,8 @@ const Salary = ({ setSelectedIndex, id }) => {
   const [submitting, setSubmitting] = useState(false);
 
   const currentSalary = useSelector(showCurrentSalary);
+  const record = useSelector(showCurrentEmployee);
+  const existing = id && record?.id === id ? record : null;
   const pfPolicy = useSelector(showPfPolicy);
   // PF % is locked to the policy rate captured when the salary was set up.
   // An employee set up while there was no PF policy (rate 0) can still be
@@ -167,31 +170,25 @@ const Salary = ({ setSelectedIndex, id }) => {
     try {
       const formData = getValues();
 
-      // File inputs don't carry a displayable URL — turn selected files into
-      // preview URLs, otherwise store null so downstream views render an
-      // empty state instead of erroring. No real file-upload endpoint exists
-      // on the backend, so these blob: URLs are session-local only, same
-      // limitation the previous fake-data version already had.
-      const selectedFile = asFileArray(formData.image)[0];
-      const image = selectedFile
-        ? URL.createObjectURL(selectedFile)
-        : (typeof formData.image === "string" ? formData.image : null);
-
-      const resumeFile = asFileArray(formData.resume)[0];
-      const resume = resumeFile
-        ? { name: resumeFile.name, url: URL.createObjectURL(resumeFile) }
-        : null;
-
-      const idProofFile = asFileArray(formData.id_proof)[0];
-      const id_proof = idProofFile
-        ? { name: idProofFile.name, url: URL.createObjectURL(idProofFile) }
-        : null;
-
-      const certificateFiles = asFileArray(formData.certificate_documents);
-      const certificate_documents = certificateFiles.map((f) => ({
-        name: f.name,
-        url: URL.createObjectURL(f),
-      }));
+      // Files go up first; the record then keeps their private addresses. A
+      // slot the user did not touch keeps what was stored before.
+      const stored = (file) => (isPrivateFile(file?.url) ? { name: file.name, url: file.url } : null);
+      const send = async (value) => (value instanceof File ? uploadFile(value) : stored(value));
+      let image, documents;
+      try {
+        const newPhoto = asFileArray(formData.image)[0];
+        const oldPhoto = typeof formData.image === "string" ? formData.image : existing?.image;
+        image = newPhoto ? (await uploadFile(newPhoto)).url : isPrivateFile(oldPhoto) ? oldPhoto : null;
+        const chosen = formData.documents || existing?.documents || {};
+        documents = {
+          resume: await send(chosen.resume),
+          id_proof: await send(chosen.id_proof),
+          certificate_documents: (await Promise.all((chosen.certificate_documents || []).map(send))).filter(Boolean),
+        };
+      } catch (uploadError) {
+        toast.error(uploadError.message);
+        return;
+      }
 
       const employeePayload = {
         employeeCode: formData.employeeCode || undefined,
@@ -251,7 +248,7 @@ const Salary = ({ setSelectedIndex, id }) => {
                 ? undefined
                 : Number(item.years_experience),
           })),
-        documents: { resume, id_proof, certificate_documents },
+        documents,
       };
 
       // Check the salary BEFORE saving anything, so a rejected salary (e.g.

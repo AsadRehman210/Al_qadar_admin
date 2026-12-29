@@ -5,6 +5,7 @@ import { tenantCurrency } from "global/currency";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
+import { isPrivateFile, openFile } from "global/files";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { FiArrowLeft, FiArrowRight, FiCheck, FiX, FiFileText, FiAlertTriangle } from "react-icons/fi";
@@ -412,6 +413,17 @@ const LoanDetail = () => {
                           <p className="font-semibold text-slate-800 dark:text-white text-sm">{doc.name}</p>
                           <p className="text-xs text-slate-400">{tv(doc.type)}</p>
                         </div>
+                        {isPrivateFile(doc.url) && (
+                          <button
+                            type="button"
+                            className="shrink-0 cursor-pointer text-sm font-medium text-teal-700 dark:text-teal-300 underline"
+                            onClick={async () => {
+                              if (!(await openFile(doc))) toast.error(t("file_unavailable"));
+                            }}
+                          >
+                            {t("view")}
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>

@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { toast } from "react-toastify";
+import { isPrivateFile, openFile } from "global/files";
 import Badge from "components/Badge";
 import { formatAmount, getStatusBadgeVariant, PANEL_CLASS } from "./expenseDetailUtils";
 import AuditMeta from "components/AuditMeta";
@@ -128,19 +130,20 @@ const ExpenseInfoTab = ({ expense }) => {
           </p>
         </div>
       )}
-      {expense.receiptUrl && (
+      {isPrivateFile(expense.receiptUrl) && (
         <div className="mt-6 pt-6 border-t border-slate-200 dark:border-white/20">
           <p className="text-xs font-medium text-slate-500 dark:text-white/60 uppercase mb-2">
             {t("expenses:receipt")}
           </p>
-          <a
-            href={expense.receiptUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-500/30 transition-colors"
+          <button
+            type="button"
+            onClick={async () => {
+              if (!(await openFile({ url: expense.receiptUrl, name: "receipt" }))) toast.error(t("file_unavailable"));
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-50 dark:bg-teal-500/20 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-500/30 transition-colors cursor-pointer"
           >
             {t("view")} {t("expenses:receipt")}
-          </a>
+          </button>
         </div>
       )}
     </div>

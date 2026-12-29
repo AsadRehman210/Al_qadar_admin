@@ -35,6 +35,7 @@ const AddRole = () => {
   const saving = useSelector(showRoleSaving);
 
   const [permissions, setPermissions] = useState([]);
+  const [ownDataOnly, setOwnDataOnly] = useState(false);
   const [selStatus, setSelStatus] = useState(null);
 
   const {
@@ -53,6 +54,7 @@ const AddRole = () => {
     if (id && editData?.id) {
       setValue("role_name", editData.role_name || "");
       setPermissions(editData.permissions || []);
+      setOwnDataOnly(Boolean(editData.ownDataOnly));
       setSelStatus(userRoleStatusOptions.find((o) => o.id === editData.status) || userRoleStatusOptions[0]);
     }
   }, [id, editData, setValue]);
@@ -70,6 +72,7 @@ const AddRole = () => {
     const payload = {
       role_name: field.role_name.trim(),
       permissions,
+      ownDataOnly,
       status: selStatus.id,
     };
     try {
@@ -127,6 +130,13 @@ const AddRole = () => {
         </div>
 
         <div className="bg-white dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-3xl p-7">
+          <label className="mb-5 flex items-start gap-3 rounded-xl border border-slate-200 dark:border-white/15 p-4 cursor-pointer">
+            <input type="checkbox" className="mt-1 h-4 w-4" checked={ownDataOnly} onChange={(e) => setOwnDataOnly(e.target.checked)} />
+            <span>
+              <span className="block text-sm font-bold text-slate-900 dark:text-white">{t("own_data_only")}</span>
+              <span className="block text-sm text-slate-500 dark:text-white/60">{t("own_data_only_hint")}</span>
+            </span>
+          </label>
           <PermissionMatrix value={permissions} onChange={setPermissions} />
         </div>
 
