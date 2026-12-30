@@ -78,6 +78,11 @@ input[type="number"] {
   background-color: transparent;
 }
 
+/* The month field has its own popup; the browser's icon must not open a second one. */
+.ddmm-date[type="month"]::-webkit-calendar-picker-indicator {
+  pointer-events: none;
+}
+
 input:focus-visible {
   outline: none;
 }

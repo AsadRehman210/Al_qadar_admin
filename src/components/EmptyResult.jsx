@@ -5,6 +5,7 @@ import { useListFilterState } from "hooks/listFilterStore";
 import { emptyPage } from "global/emptyPages";
 import { checkRoleAuth } from "global/helper";
 import useOwnDataOnly from "hooks/useOwnDataOnly";
+import InView from "./InView";
 
 // A self-service login adds through its own request forms, not HR's.
 const SELF_SERVICE_ADD = {
@@ -80,6 +81,7 @@ const EmptyResult = ({ title, description, icon, action, filtered, onClearFilter
   if (compact) {
     const SmallIcon = icon || FiInbox;
     return (
+      <InView>
       <div className="flex flex-col items-center justify-center whitespace-normal px-4 py-6 text-center">
         <span className="mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300">
           <SmallIcon className="h-5 w-5" />
@@ -88,10 +90,12 @@ const EmptyResult = ({ title, description, icon, action, filtered, onClearFilter
         {description && <p className="mt-1 max-w-md text-xs font-normal text-slate-500 dark:text-white/60">{description}</p>}
         {action && <div className="mt-3">{action}</div>}
       </div>
+      </InView>
     );
   }
 
   return (
+    <InView>
     <div className="flex flex-col items-center justify-center whitespace-normal px-4 py-12 text-center">
       <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-500/10 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300">
         <Icon className="h-7 w-7" />
@@ -100,6 +104,7 @@ const EmptyResult = ({ title, description, icon, action, filtered, onClearFilter
       <p className="max-w-md text-sm font-normal text-slate-500 dark:text-white/60">{text}</p>
       {button && <div className="mt-4">{button}</div>}
     </div>
+    </InView>
   );
 };
 

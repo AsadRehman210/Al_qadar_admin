@@ -337,7 +337,7 @@ export default function FormInput({
   };
 
   const isControlled = typeof register !== "function";
-  const InputTag = inType === "date" && !decimal ? DateField : "input";
+  const InputTag = (inType === "date" || inType === "month") && !decimal ? DateField : "input";
 
   const runValidate = (value) => {
       if (name === "password" && getValues && getValues(name) !== "********" && !skipPasswordStrength) {

@@ -158,4 +158,23 @@ describe("HR screens with their own checks", { concurrency: false }, () => {
       assert.match(await page.toasts(), /\d/, "bonus was refused with no message");
     });
   });
+
+  describe("month picker", () => {
+    it("picks a month from a list in the app's language", async () => {
+      await page.js(`localStorage.setItem('lng', 'ur')`);
+      await app.open("payroll-batch/create");
+      const month = () => page.js(`document.querySelector('input[type=month]').value`);
+      const before_ = await month();
+      await page.js(`document.querySelector('input[type=month]').click()`);
+      await page.settle(300);
+      const names = await page.js(`[...document.querySelectorAll('[data-month-list] [data-month]')].map((b) => b.innerText)`);
+      assert.equal(names.length, 12, "no list of months");
+      assert.doesNotMatch(names.join(""), /[A-Za-z]/);
+      const pick = await page.js(`(() => { const b = [...document.querySelectorAll('[data-month-list] [data-month]')].filter((x) => !x.disabled && x.dataset.month !== ${JSON.stringify(before_)}).pop(); b.click(); return b.dataset.month; })()`);
+      await page.settle(600);
+      assert.equal(await month(), pick);
+      assert.equal(await page.js(`!!document.querySelector('[data-month-list]')`), false, "the list stayed open");
+      await page.js(`localStorage.removeItem('lng')`);
+    });
+  });
 });

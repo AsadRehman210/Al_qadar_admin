@@ -1,4 +1,7 @@
 import { forwardRef, useCallback, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import MonthList from "./MonthList";
+import { monthText } from "global/translateValue";
 
 /**
  * Native <input type="date"> that *shows* its value as DD/MM/YYYY.
@@ -16,6 +19,10 @@ const toDdMmYyyy = (v) => {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : "";
 };
 
+// A month field works the same way, with its own popup so that the month names
+// follow the app's language instead of the browser's.
+const monthLabel = (v) => (/^\d{4}-\d{2}$/.test(v || "") ? monthText(new Date(Number(v.slice(0, 4)), Number(v.slice(5)) - 1, 1)) : "");
+
 const openPicker = (el) => {
   try {
     el.showPicker?.();
@@ -27,24 +34,30 @@ const openPicker = (el) => {
 // Clear the value the way a user edit would: set it through the prototype
 // setter (so React's value tracker still sees a change) and fire `input`,
 // which React turns into onChange — react-hook-form then picks it up.
-const clearValue = (el) => {
-  if (!el.value) return;
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, "");
+const writeValue = (el, value) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(el, value);
   el.dispatchEvent(new Event("input", { bubbles: true }));
+};
+const clearValue = (el) => {
+  if (el.value) writeValue(el, "");
 };
 
 const DateField = forwardRef(function DateField(
-  { className = "", wrapperClassName = "", onChange, onInput, onClick, onKeyDown, placeholder, disabled, ...props },
+  { className = "", wrapperClassName = "", onChange, onInput, onClick, onKeyDown, placeholder, disabled, type = "date", ...props },
   ref,
 ) {
-  const [text, setText] = useState("");
+  const isMonth = type === "month";
+  const { i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const [raw, setRaw] = useState("");
   const [box, setBox] = useState({});
   const elRef = useRef(null);
 
   const sync = useCallback(() => {
     const el = elRef.current;
     if (!el) return;
-    setText(toDdMmYyyy(el.value));
+    setRaw(el.value);
     const cs = window.getComputedStyle(el);
     setBox({
       paddingInlineStart: cs.paddingInlineStart || cs.paddingLeft,
@@ -84,13 +97,17 @@ const DateField = forwardRef(function DateField(
     [ref, sync],
   );
 
+  // Worked out while drawing, so a change of language redraws the month name.
+  const text = isMonth ? monthLabel(raw) : toDdMmYyyy(raw);
+  const show = (el) => (isMonth ? !disabled && !props.readOnly && setOpen(true) : openPicker(el));
+
   // Dates are always DD/MM/YYYY, so the field stays left-to-right in Arabic
   // too — otherwise the native calendar icon sits on top of the overlay text.
   return (
     <div dir="ltr" className={`relative ${wrapperClassName}`}>
       <input
         ref={attach}
-        type="date"
+        type={type}
         disabled={disabled}
         className={`ddmm-date ${className}`}
         onInput={(e) => {
@@ -102,7 +119,8 @@ const DateField = forwardRef(function DateField(
           onChange?.(e);
         }}
         onClick={(e) => {
-          openPicker(e.currentTarget);
+          if (isMonth) e.preventDefault();
+          show(e.currentTarget);
           onClick?.(e);
         }}
         onKeyDown={(e) => {
@@ -117,7 +135,7 @@ const DateField = forwardRef(function DateField(
           if (e.key === "Backspace" || e.key === "Delete") {
             if (!props.readOnly && !disabled) clearValue(e.currentTarget);
           } else if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
-            openPicker(e.currentTarget);
+            show(e.currentTarget);
           }
           onKeyDown?.(e);
         }}
@@ -130,8 +148,20 @@ const DateField = forwardRef(function DateField(
           text ? "" : "opacity-50"
         } ${disabled ? "opacity-60" : ""}`}
       >
-        {text || placeholder || "dd/mm/yyyy"}
+        <span dir={i18n.dir()}>{text || placeholder || (isMonth ? "----" : "dd/mm/yyyy")}</span>
       </span>
+      {open && (
+        <MonthList
+          value={raw}
+          min={props.min}
+          max={props.max}
+          onClose={close}
+          onPick={(month) => {
+            writeValue(elRef.current, month);
+            close();
+          }}
+        />
+      )}
     </div>
   );
 });

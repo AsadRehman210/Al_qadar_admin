@@ -1,3 +1,4 @@
+import DateField from "components/DateField";
 import { tenantCurrency } from "global/currency";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router";
@@ -210,7 +211,7 @@ const CreateSpecialPayment = () => {
 
               <div>
                 <label className="text-sm font-medium text-linkText mb-1.5 block">{t("payroll:sp_period")}</label>
-                <input
+                <DateField
                   type="month"
                   max={new Date().toISOString().slice(0, 7)}
                   {...register("period")}

@@ -69,9 +69,12 @@ describe("HR screens in Urdu and Arabic on a phone", { concurrency: false }, () 
           });
           const outer = wide.filter((e) => !wide.includes(e.parentElement)).slice(0, 3).map((e) => e.tagName.toLowerCase() + ' "' + (e.innerText || '').trim().slice(0, 30).replace(/\\s+/g, ' ') + '"');
           const texts = document.body.innerText + '\\n' + [...document.querySelectorAll('input[placeholder],textarea[placeholder]')].filter((e) => e.getClientRects().length).map((e) => e.placeholder).join('\\n');
-          return { dir: document.body.dir, outer, texts };
+          // The "no records" message of a table must be wholly on screen.
+          const cut = [...document.querySelectorAll('td[colspan] > div')].some((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < -2 || r.right > innerWidth + 2); });
+          return { dir: document.body.dir, outer, texts, cut };
         })()`);
         if (seen.dir !== "rtl") note("not right to left");
+        if (seen.cut) note("the empty table message is cut off");
         if (seen.outer.length) note(`wider than the screen: ${seen.outer.join(" | ")}`);
         const english = [...new Set(seen.texts.split("\n").map((l) => l.replace(/\S+@\S+/g, "").replace(DATA, "").trim()).filter((l) => /[A-Za-z]{3,}/.test(l)))];
         if (english.length) note(`English: ${english.slice(0, 6).join(" | ")}`);
