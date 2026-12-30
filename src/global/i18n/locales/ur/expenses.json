@@ -77,5 +77,8 @@
   "reject_success": "خرچ مسترد ہو گیا۔",
   "no_manager_assigned": "کوئی مینیجر مقرر نہیں",
   "currency_required": "کرنسی لازمی ہے",
-  "confirm_reimburse": "اس خرچ کو ادا شدہ نشان زد کریں؟ ادائیگی مالیات میں پوسٹ ہوگی۔"
+  "confirm_reimburse": "اس خرچ کو ادا شدہ نشان زد کریں؟ ادائیگی مالیات میں پوسٹ ہوگی۔",
+  "reject_confirm_title": "یہ خرچ مسترد کریں؟",
+  "reject_confirm_desc": "دعویٰ مسترد ہو کر بند ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔",
+  "reject_confirm_yes": "ہاں، مسترد کریں"
 }

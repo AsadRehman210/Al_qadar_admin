@@ -15,6 +15,7 @@ import { checkRoleAuth, formatAmount } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { deleteDesignation } from "store/slices/designationSlice";
 import { labelOf } from "components/AuditMeta";
+import { tv } from "../../global/translateValue";
 
 const { edit_designation, view_designation, delete_designation } = alqadar_role_ids;
 
@@ -80,7 +81,7 @@ const DesignationsTable = ({ data, loading, page = 1, setPage, selRows, setSelRo
                     <td className="px-4 py-4 align-middle text-slate-600 dark:text-white/70 whitespace-nowrap">{row.departmentName || "—"}</td>
                     <td className="px-4 py-4 align-middle whitespace-nowrap">
                       <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${LEVEL_COLORS[row.level] || "bg-slate-100 text-slate-600"}`}>
-                        {row.level}
+                        {tv(row.level)}
                       </span>
                     </td>
                     <td className="px-4 py-4 align-middle text-xs text-slate-500 whitespace-nowrap">{row.grade}</td>

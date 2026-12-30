@@ -1,4 +1,5 @@
 import EmptyResult from "components/EmptyResult";
+import usePager from "hooks/usePager";
 import { FiUpload, FiDollarSign } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { tenantCurrency } from "global/currency";
@@ -32,6 +33,8 @@ const ProvidentFundTab = ({ data }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [tab, setTab] = useState("monthly");
+  const pageContributions = usePager(12, data?._id);
+  const pageWithdrawals = usePager(10, data?._id);
 
   const policy = useSelector(showPfPolicy);
   const account = useSelector(showPfCurrentAccount);
@@ -74,6 +77,9 @@ const ProvidentFundTab = ({ data }) => {
   const money = (value) => `${tenantCurrency()} ${formatAmount(value)}`;
   const withdrawalTone = { Pending: "amber", Rejected: "red", Paid: "green" };
   const openDetails = () => navigate(`/provident-fund/details/${data._id}`);
+
+  const monthly = pageContributions(contributions);
+  const taken = pageWithdrawals(withdrawals);
 
   return (
     <div className="space-y-4">
@@ -142,9 +148,9 @@ const ProvidentFundTab = ({ data }) => {
                 <td colSpan={8}><EmptyResult compact icon={FiDollarSign} title={t("pf:no_contributions")} description={t("empty_pf_contributions", { ns: "translation" })} /></td>
               </tr>
             ) : (
-              contributions.map((m, idx) => (
+              monthly.rows.map((m, idx) => (
                 <tr key={m.id} className={TR}>
-                  <td className={TD}>{idx + 1}</td>
+                  <td className={TD}>{monthly.offset + idx + 1}</td>
                   <td className={`${TD} font-semibold whitespace-nowrap`}>{m.month}</td>
                   <td className={`${TD} text-end`}>{money(m.basic)}</td>
                   <td className={`${TD} text-end`}>{money(m.employeeContribution)}</td>
@@ -181,7 +187,7 @@ const ProvidentFundTab = ({ data }) => {
               t("pf:paid_on"),
             ]}
           >
-            {withdrawals.map((wd) => (
+            {taken.rows.map((wd) => (
               <tr key={wd.id} className={TR}>
                 <td className={TD}>{wd.createdAt ? formatDisplayDate(wd.createdAt) : "-"}</td>
                 <td className={`${TD} text-end font-bold`}>{money(wd.amount)}</td>
@@ -195,6 +201,7 @@ const ProvidentFundTab = ({ data }) => {
             ))}
           </Table>
         )}
+        {tab === "monthly" ? monthly.pager : taken.pager}
       </Card>
     </div>
   );

@@ -35,7 +35,6 @@ export const FORMS = {
   },
   "leave-management/add": {
     reason: { bad: ["", "ab", x(1001)], good: ["Family event"] },
-    handoverTo: { bad: [x(151)], good: ["Ali Khan"] },
     emergencyContact: { bad: ["abc"], good: ["+966500000001"] },
   },
   "loans/add": {

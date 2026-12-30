@@ -86,5 +86,8 @@
   "field_priority": "Priority",
   "from_before_to": "From date must be before or equal to to date",
   "apply_success": "Request submitted.",
-  "apply_failed": "Could not submit the request."
+  "apply_failed": "Could not submit the request.",
+  "cancel_confirm_title": "Cancel this request?",
+  "cancel_confirm_desc": "The request is withdrawn and can't be approved afterwards.",
+  "cancel_confirm_yes": "Yes, cancel it"
 }

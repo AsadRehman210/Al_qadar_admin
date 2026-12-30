@@ -176,5 +176,35 @@ describe("HR screens with their own checks", { concurrency: false }, () => {
       assert.equal(await page.js(`!!document.querySelector('[data-month-list]')`), false, "the list stayed open");
       await page.js(`localStorage.removeItem('lng')`);
     });
+
+    it("keeps the list on the screen when the field is at its edge", async () => {
+      await app.open("attendance/review");
+      await page.js(`document.querySelector('input[type=month]').click()`);
+      await page.settle(300);
+      const over = await page.js(`(() => { const r = document.querySelector('[data-month-list]').getBoundingClientRect(); return Math.max(r.right - document.documentElement.clientWidth, -r.left); })()`);
+      assert.ok(over <= 0, `the list is ${over}px off the screen`);
+    });
+  });
+
+  describe("leave handover", () => {
+    it("is picked from the employees, saved, and shown on the leave", async () => {
+      const [bilal, sami] = app.employees;
+      const type = await app.ok("POST", "/leave-type", { name: "Casual", daysPerYear: 10 });
+      await app.open("leave-management/add");
+      await page.choose("employeeId", "Sami");
+      await page.choose("leaveTypeId", type.name || "Casual");
+      for (const [name, value] of Object.entries({ fromDate: "2027-04-05", toDate: "2027-04-06", reason: "Family trip" })) await page.type(name, value);
+      await page.js(`document.getElementById('handoverTo').click()`);
+      await page.settle(800);
+      const offered = await page.js(`[...document.querySelectorAll('[role=option]')].map((o) => o.innerText).join('|')`);
+      assert.doesNotMatch(offered, /Sami/, "offered to hand over to themselves");
+      await page.js(`[...document.querySelectorAll('[role=option]')].find((o) => o.innerText.includes('Bilal')).click()`);
+      await page.submit();
+      const saved = await app.ok("GET", `/leave/employee/${sami}`);
+      const leave = (Array.isArray(saved) ? saved : saved.rows).find((l) => l.reason === "Family trip");
+      assert.equal(leave?.handoverToEmployeeId, bilal, await page.toasts());
+      await app.open(`leave-management/details/${leave.id}`);
+      assert.match(await page.js(`document.body.innerText`), /Handover To\s+Bilal/i);
+    });
   });
 });

@@ -13,7 +13,7 @@ describe("HR forms, field by field", { concurrency: false }, () => {
   before(async () => {
     app = await startPortal();
     // A job to add candidates to, and some PF saved up to withdraw from.
-    job = (await app.ok("POST", "/recruitment/job", { departmentId: app.department.id, designationId: app.designation.id, openings: 1, deadline: `${new Date().getFullYear() + 1}-03-01` })).id;
+    job = (await app.ok("POST", "/recruitment/job", { description: "Keeps records", requirements: "Careful", departmentId: app.department.id, designationId: app.designation.id, openings: 1, deadline: `${new Date().getFullYear() + 1}-03-01` })).id;
     await app.ok("POST", "/pf-policy", { employeeRate: 5, employerRate: 5 });
     for (const back of [3, 2, 1]) {
       const month = new Date(new Date().getFullYear(), new Date().getMonth() - back, 15).toISOString().slice(0, 7);

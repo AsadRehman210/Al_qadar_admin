@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import usePager from "hooks/usePager";
 import { useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -98,6 +99,8 @@ const TaskTemplates = () => {
     dispatch(fetchOnboardingTemplates());
   }, [dispatch]);
 
+  const paginate = usePager(10);
+
   if (!checkRoleAuth(view_onboarding_template)) return null;
 
   const move = (id, direction) => {
@@ -113,6 +116,8 @@ const TaskTemplates = () => {
     const opt = onboardingTaskCategoryOptions.find((c) => c.id === categoryId);
     return opt ? t(opt.title) : categoryId;
   };
+
+  const paged = paginate(list);
 
   return (
     <div className="relative min-h-[60vh] overflow-hidden">
@@ -167,7 +172,7 @@ const TaskTemplates = () => {
               </thead>
               <tbody>
                 <TableState loading={loading} data={list} colSpan={8}>
-                  {list.map((tpl, idx) => (
+                  {paged.rows.map((tpl, idx) => (
                     <tr
                       key={tpl.id}
                       className="transition-colors border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10 last:[&_td]:border-b-0"
@@ -176,10 +181,10 @@ const TaskTemplates = () => {
                         <div className="flex items-center gap-1">
                           {checkRoleAuth(edit_onboarding_template) && (
                             <>
-                              <button type="button" disabled={idx === 0} onClick={() => move(tpl.id, "up")} className="disabled:opacity-20 text-slate-500 hover:text-teal-600 dark:hover:text-teal-300">
+                              <button type="button" disabled={paged.offset + idx === 0} onClick={() => move(tpl.id, "up")} className="disabled:opacity-20 text-slate-500 hover:text-teal-600 dark:hover:text-teal-300">
                                 <FiArrowUp className="h-3.5 w-3.5" />
                               </button>
-                              <button type="button" disabled={idx === list.length - 1} onClick={() => move(tpl.id, "down")} className="disabled:opacity-20 text-slate-500 hover:text-teal-600 dark:hover:text-teal-300">
+                              <button type="button" disabled={paged.offset + idx === list.length - 1} onClick={() => move(tpl.id, "down")} className="disabled:opacity-20 text-slate-500 hover:text-teal-600 dark:hover:text-teal-300">
                                 <FiArrowDown className="h-3.5 w-3.5" />
                               </button>
                             </>
@@ -244,6 +249,7 @@ const TaskTemplates = () => {
             </table>
           </div>
         </Table>
+        {paged.pager}
       </div>
 
       <ActionPopup

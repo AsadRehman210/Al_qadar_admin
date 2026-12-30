@@ -126,5 +126,8 @@
   "encashable": "Encashable on exit",
   "step_skipped": "Skipped",
   "carry_forward_exceeds": "Carry forward cannot exceed Days / Year",
-  "all_statuses": "All Statuses"
+  "all_statuses": "All Statuses",
+  "cancel_confirm_title": "Cancel this leave request?",
+  "cancel_confirm_desc": "The request is withdrawn and can't be approved afterwards.",
+  "cancel_confirm_yes": "Yes, cancel it"
 }

@@ -81,5 +81,8 @@
   "reject_success": "تم رفض المصروف.",
   "no_manager_assigned": "لا يوجد مدير معين",
   "currency_required": "العملة مطلوبة",
-  "confirm_reimburse": "تعليم هذا المصروف كمسترد؟ يتم ترحيل الدفعة إلى المالية."
+  "confirm_reimburse": "تعليم هذا المصروف كمسترد؟ يتم ترحيل الدفعة إلى المالية.",
+  "reject_confirm_title": "رفض هذا المصروف؟",
+  "reject_confirm_desc": "سيتم إغلاق المطالبة كمرفوضة. لا يمكن التراجع عن ذلك.",
+  "reject_confirm_yes": "نعم، رفض"
 }

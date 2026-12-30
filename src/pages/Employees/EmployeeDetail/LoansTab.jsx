@@ -1,4 +1,5 @@
 import { formatDisplayDate } from "global/helper";
+import usePager from "hooks/usePager";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -25,6 +26,7 @@ const remainingAmountOf = (loan) => {
 };
 
 const LoansTab = ({ data }) => {
+  const paginate = usePager(5, data?.id);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const loans = useSelector(showEmployeeLoans);
@@ -46,6 +48,8 @@ const LoansTab = ({ data }) => {
     );
   }
 
+  const paged = paginate(loans);
+
   return (
     <div className="space-y-4">
       <Stats
@@ -60,7 +64,7 @@ const LoansTab = ({ data }) => {
       {loans.length === 0 ? (
         <EmptyState title={t("no_record_found")} />
       ) : (
-        loans.map((loan) => {
+        paged.rows.map((loan) => {
           const schedule = loan.emiSchedule || [];
           const paidCount = schedule.filter((i) => i.paid).length;
           const tone = ACTIVE_STATUSES.includes(loan.status) ? "amber" : loan.status === "Rejected" ? "red" : "green";
@@ -111,6 +115,7 @@ const LoansTab = ({ data }) => {
           );
         })
       )}
+      {paged.pager}
     </div>
   );
 };

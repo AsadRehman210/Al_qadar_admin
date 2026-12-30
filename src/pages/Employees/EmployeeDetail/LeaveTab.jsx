@@ -1,4 +1,5 @@
 import EmptyResult from "components/EmptyResult";
+import usePager from "hooks/usePager";
 import { FiInbox } from "react-icons/fi";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -24,6 +25,7 @@ import { Card, Table, Badge, Progress, EmptyState, TD, TR, LINK, OUTLINE_LINK, P
 const LeaveTab = ({ data }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const paginate = usePager(10, data?.id);
   const history = useSelector(showEmployeeLeaves);
   const historyLoading = useSelector(showEmployeeLeavesLoading);
   const balance = useSelector(showLeaveBalance);
@@ -43,6 +45,8 @@ const LeaveTab = ({ data }) => {
   }, [data?.id, dispatch]);
 
   const leaveTypesById = Object.fromEntries(leaveTypes.map((x) => [x.id, x.name]));
+
+  const paged = paginate(history);
 
   return (
     <div className="space-y-4">
@@ -99,7 +103,7 @@ const LeaveTab = ({ data }) => {
               "",
             ]}
           >
-            {history.map((l) => (
+            {paged.rows.map((l) => (
               <tr key={l.id} className={TR}>
                 <td className={`${TD} font-semibold`}>{leaveTypesById[l.leaveTypeId] || "—"}</td>
                 <td className={TD}>{formatCalendarDate(l.fromDate)}</td>
@@ -117,6 +121,7 @@ const LeaveTab = ({ data }) => {
             ))}
           </Table>
         )}
+        {!historyLoading && paged.pager}
       </Card>
     </div>
   );

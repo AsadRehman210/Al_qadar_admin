@@ -14,7 +14,8 @@ import { checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { applyLeave, fetchLeaveBalance, showLeaveBalance } from "store/slices/leaveSlice";
 import ApiSelectDropdown from "components/ApiSelectDropdown";
-import { loadEmployees, loadLeaveTypes, fetchFirstOption } from "global/dropdownLoaders";
+import { loadEmployees, makeLoader, employeeOption, loadLeaveTypes, fetchFirstOption } from "global/dropdownLoaders";
+import { erpUrls } from "global/config";
 import { leaveHalfDayOptions } from "global/constant";
 import useLeaveWorkingDays from "hooks/useLeaveWorkingDays";
 
@@ -53,6 +54,17 @@ const AddLeave = () => {
       alive = false;
     };
   }, [leaveTypeLoader, empGender]);
+
+  // Work goes to a colleague, never back to the person taking the leave.
+  const [selHandover, setSelHandover] = useState(null);
+  const applicantId = selEmployee?.id || "";
+  const handoverLoader = useMemo(
+    () => makeLoader(erpUrls.employees, (e) => (e.id === applicantId ? null : employeeOption(e)), { status: "active,probation" }),
+    [applicantId],
+  );
+  useEffect(() => {
+    setSelHandover((cur) => (cur?.id === applicantId ? null : cur));
+  }, [applicantId]);
 
   const {
     register,
@@ -113,7 +125,7 @@ const AddLeave = () => {
         days: totalDays,
         halfDay: selHalfDay?.id,
         reason: data.reason,
-        handoverToEmployeeId: data.handoverTo || undefined,
+        handoverToEmployeeId: selHandover?.id,
         emergencyContact: data.emergencyContact,
         appliedVia: "hr",
       })).unwrap();
@@ -229,8 +241,18 @@ const AddLeave = () => {
                 {t("leave:entitled")}: {typeBalance.entitled} · {t("leave:taken")}: {typeBalance.taken} · {t("leave:remaining")}: {typeBalance.remaining} {t("leave:days")}
               </p>
             )}
-            <FormInput label={t("leave:handover_to")} name="handoverTo" register={register} errors={errors}
-              pattern={/[a-zA-Z\s.'-]/} minLength={2} maxLength={100} />
+            <ApiSelectDropdown valueKey="id"
+              label="leave:handover_to"
+              loadOptions={handoverLoader}
+              reloadKey={selEmployee?.id || ""}
+              selected={selHandover || {}}
+              setSelected={(v) => setSelHandover(v?.id ? v : null)}
+              name="handoverTo"
+              register={register}
+              setValue={setValue}
+              trigger={trigger}
+              errors={errors}
+            />
             <FormInput
               label={t("leave:emergency_contact")}
               name="emergencyContact"

@@ -1,5 +1,6 @@
 import { formatDateTime } from "global/helper";
-import { useEffect, useMemo, useState } from "react";
+import ActionPopup from "components/ActionPopup";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { FiArrowLeft, FiArrowRight, FiCheck, FiX } from "react-icons/fi";
@@ -107,6 +108,7 @@ const ApprovalActionPanel = ({ title, onApprove, onReject, color }) => {
 };
 
 const LeaveDetail = () => {
+  const cancelRef = useRef(null);
   const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -232,7 +234,7 @@ const LeaveDetail = () => {
           {["Pending Manager", "Pending HR"].includes(item.status) && (
             <Button
               title={t("leave:cancel_request")}
-              onClick={doCancel}
+              onClick={() => cancelRef.current?.openModal(item.id)}
               className="!w-auto !rounded-lg !h-10 !px-4 !bg-slate-200 dark:!bg-white/20 !text-slate-700 dark:!text-white"
             />
           )}
@@ -369,6 +371,17 @@ const LeaveDetail = () => {
           )}
         </div>
       </div>
+      <ActionPopup
+        ref={cancelRef}
+        title={t("leave:cancel_confirm_title")}
+        description={t("leave:cancel_confirm_desc")}
+        cancel={t("back")}
+        confirm={t("leave:cancel_confirm_yes")}
+        onClick={() => {
+          cancelRef.current?.closeModal();
+          doCancel();
+        }}
+      />
     </div>
   );
 };

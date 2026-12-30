@@ -1,4 +1,5 @@
 import { monthText } from "global/translateValue";
+import usePager from "hooks/usePager";
 import EmptyResult from "components/EmptyResult";
 import { FiInbox } from "react-icons/fi";
 import { useEffect, useMemo } from "react";
@@ -15,6 +16,7 @@ import dayjs from "dayjs";
 import { Card, Table, Badge, TD, TR, LINK, OUTLINE_LINK } from "./ui";
 
 const SpecialPaymentsTab = ({ data }) => {
+  const paginate = usePager(10, data?.id);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const employeeId = data?.id;
@@ -31,6 +33,8 @@ const SpecialPaymentsTab = ({ data }) => {
       .map((p) => ({ ...p, myEntry: p.employees.find((e) => e.employeeId === employeeId) }))
       .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
   }, [payments, employeeId]);
+
+  const paged = paginate(history);
 
   return (
     <Card
@@ -56,7 +60,7 @@ const SpecialPaymentsTab = ({ data }) => {
             "",
           ]}
         >
-          {history.map((p) => (
+          {paged.rows.map((p) => (
             <tr key={p.id} className={TR}>
               <td className={`${TD} font-semibold`}>{p.title}</td>
               <td className={TD}>{p.period ? monthText(`${p.period}-01`) : p.paidOn ? dayjs(p.paidOn).format("DD/MM/YYYY") : "-"}</td>
@@ -78,6 +82,7 @@ const SpecialPaymentsTab = ({ data }) => {
           ))}
         </Table>
       )}
+      {!isLoading && paged.pager}
     </Card>
   );
 };

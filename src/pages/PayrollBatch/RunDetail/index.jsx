@@ -1,4 +1,5 @@
 import SearchInput from "components/SearchInput";
+import usePager from "hooks/usePager";
 import { formatDisplayDate } from "global/helper";
 import i18nLng from "i18next";
 import { t as i18nT } from "i18next";
@@ -242,6 +243,9 @@ const RunDetail = () => {
   // Hours with no money against them: the designation has no overtime rate.
   const unpaidOvertime = lines.filter((l) => Number(l.overtimeHours) > 0 && !Number(l.overtime));
 
+  const pageEmployees = usePager(10, `${deptFilter}|${empSearch}`);
+  const pageBank = usePager(10);
+
   if (!checkRoleAuth(view_payroll_run)) return null;
 
   if (loading && !run) return <SkeletonDetail fields={9} />;
@@ -264,6 +268,9 @@ const RunDetail = () => {
       (deptFilter === "All" || e.department === deptFilter) &&
       (!empSearch || e.employeeName.toLowerCase().includes(empSearch.toLowerCase())),
   );
+
+  const shownEmps = pageEmployees(filteredEmps);
+  const bankLines = pageBank(lines);
 
   const TABS = [
     { id: "employees", label: t("payroll:employees_tab") },
@@ -444,7 +451,7 @@ const RunDetail = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredEmps.map((e) => {
+                    {shownEmps.rows.map((e) => {
                       const canEditLine = canEdit && run.status === RUN_STATUS.DRAFT;
                       const isEditingThisOt = editingOtId === e.employeeId;
                       const isEditingThisBonus = editingBonusId === e.employeeId;
@@ -557,6 +564,7 @@ const RunDetail = () => {
                   </tbody>
                 </table>
               </div>
+              {shownEmps.pager}
               {canEdit && run.status === RUN_STATUS.DRAFT && (
                 <p className="mt-2 text-xs text-slate-400 flex items-center gap-1">
                   <FiEdit2 className="h-3 w-3" /> {t("payroll:ot_bonus_edit_hint")}
@@ -710,9 +718,9 @@ const RunDetail = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {lines.map((e, idx) => (
+                    {bankLines.rows.map((e, idx) => (
                       <tr key={e.employeeId} className="border-b border-slate-100 dark:border-white/5">
-                        <td className="px-4 py-3 pl-5 text-slate-500">{idx + 1}</td>
+                        <td className="px-4 py-3 pl-5 text-slate-500">{bankLines.offset + idx + 1}</td>
                         <td className="px-4 py-3">
                           <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                           <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
@@ -736,6 +744,7 @@ const RunDetail = () => {
                   </tbody>
                 </table>
               </div>
+              {bankLines.pager}
             </div>
           )}
         </div>

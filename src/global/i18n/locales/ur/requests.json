@@ -83,5 +83,8 @@
   "field_priority": "ترجیح",
   "from_before_to": "'از' تاریخ 'تا' تاریخ سے پہلے یا برابر ہو",
   "apply_success": "درخواست جمع ہو گئی۔",
-  "apply_failed": "درخواست جمع نہیں ہو سکی۔"
+  "apply_failed": "درخواست جمع نہیں ہو سکی۔",
+  "cancel_confirm_title": "یہ درخواست منسوخ کریں؟",
+  "cancel_confirm_desc": "درخواست واپس ہو جائے گی اور بعد میں منظور نہیں ہو سکے گی۔",
+  "cancel_confirm_yes": "ہاں، منسوخ کریں"
 }

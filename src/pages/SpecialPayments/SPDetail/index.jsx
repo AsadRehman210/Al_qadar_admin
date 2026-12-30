@@ -1,4 +1,5 @@
 import { askReason } from "global/askReason";
+import usePager from "hooks/usePager";
 import { formatDisplayDate } from "global/helper";
 import { tenantCurrency } from "global/currency";
 import { downloadCsv } from "global/csv";
@@ -108,6 +109,8 @@ const SPDetail = () => {
     });
   }, [sp, employeesById]);
 
+  const paginate = usePager(10);
+
   if (!checkRoleAuth(view_special_payment)) return null;
 
   if (loading && !sp) return <SkeletonDetail fields={8} />;
@@ -140,6 +143,8 @@ const SPDetail = () => {
       ]),
     ]);
   };
+
+  const paged = paginate(lines);
 
   return (
     <div className="relative min-h-[60vh]">
@@ -311,9 +316,9 @@ const SPDetail = () => {
                 </tr>
               </thead>
               <tbody>
-                {lines.map((e, idx) => (
+                {paged.rows.map((e, idx) => (
                   <tr key={e.employeeId} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/5">
-                    <td className="px-4 py-3 pl-5 text-slate-400 text-xs">{idx + 1}</td>
+                    <td className="px-4 py-3 pl-5 text-slate-400 text-xs">{paged.offset + idx + 1}</td>
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-800 dark:text-white">{e.employeeName}</p>
                       <p className="text-xs text-slate-400">{e.employeeIdNo}</p>
@@ -345,6 +350,7 @@ const SPDetail = () => {
               </tfoot>
             </table>
           </div>
+          {paged.pager}
         </div>
       </div>
     </div>

@@ -131,7 +131,7 @@ const DesignationDetail = () => {
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-slate-500">{t("designation:level")}</span>
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${LEVEL_COLORS[des.level] || "bg-slate-100 text-slate-600"}`}>
-                    {des.level}
+                    {tv(des.level)}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">

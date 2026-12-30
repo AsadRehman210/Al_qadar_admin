@@ -1,4 +1,5 @@
 import EmptyResult from "components/EmptyResult";
+import usePager from "hooks/usePager";
 import { FiInbox } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { useEffect } from "react";
@@ -13,6 +14,7 @@ import { tv } from "global/translateValue";
 import { Card, Table, Badge, TD, TR, LINK, PRIMARY_LINK } from "./ui";
 
 const RequestsTab = ({ data }) => {
+  const paginate = usePager(10, data?.id);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const history = useSelector(showRequestsByEmployee);
@@ -22,6 +24,8 @@ const RequestsTab = ({ data }) => {
     if (data?.id) dispatch(fetchRequestsByEmployee(data.id));
     return () => dispatch(clearRequestsByEmployee());
   }, [data?.id, dispatch]);
+
+  const paged = paginate(history);
 
   return (
     <Card
@@ -47,7 +51,7 @@ const RequestsTab = ({ data }) => {
             "",
           ]}
         >
-          {history.map((r) => (
+          {paged.rows.map((r) => (
             <tr key={r.id} className={TR}>
               <td className={`${TD} font-semibold whitespace-nowrap`}>{r.requestNumber}</td>
               <td className={TD}>{t(requestTypeById(r.type)?.name || r.type, { ns: "translation" })}</td>
@@ -65,6 +69,7 @@ const RequestsTab = ({ data }) => {
           ))}
         </Table>
       )}
+      {!isLoading && paged.pager}
     </Card>
   );
 };

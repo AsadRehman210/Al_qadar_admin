@@ -2202,12 +2202,12 @@ export const departmentStatusOptions = [
 ];
 
 export const designationLevelOptions = [
-  { id: "C-Level", title: "C-Level" },
-  { id: "Director", title: "Director" },
-  { id: "Manager", title: "Manager" },
-  { id: "Supervisor", title: "Supervisor" },
-  { id: "Staff", title: "Staff" },
-  { id: "Intern", title: "Intern" },
+  { id: "C-Level", title: "val.c_level" },
+  { id: "Director", title: "val.director" },
+  { id: "Manager", title: "val.manager" },
+  { id: "Supervisor", title: "val.supervisor" },
+  { id: "Staff", title: "val.staff" },
+  { id: "Intern", title: "val.intern" },
 ];
 
 export const designationLevelFilterOptions = [
@@ -2216,11 +2216,11 @@ export const designationLevelFilterOptions = [
 ];
 
 export const designationGradeOptions = [
-  { id: "G-1", title: "Grade 1" },
-  { id: "G-2", title: "Grade 2" },
-  { id: "G-3", title: "Grade 3" },
-  { id: "G-4", title: "Grade 4" },
-  { id: "G-5", title: "Grade 5" },
+  { id: "G-1", title: "val.grade_1" },
+  { id: "G-2", title: "val.grade_2" },
+  { id: "G-3", title: "val.grade_3" },
+  { id: "G-4", title: "val.grade_4" },
+  { id: "G-5", title: "val.grade_5" },
 ];
 
 export const attendanceStatusOptions = [

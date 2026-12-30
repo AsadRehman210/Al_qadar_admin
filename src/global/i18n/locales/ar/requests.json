@@ -86,5 +86,8 @@
   "field_priority": "الأولوية",
   "from_before_to": "يجب أن يكون تاريخ البداية قبل تاريخ النهاية أو مساوياً له",
   "apply_success": "تم إرسال الطلب.",
-  "apply_failed": "تعذر إرسال الطلب."
+  "apply_failed": "تعذر إرسال الطلب.",
+  "cancel_confirm_title": "إلغاء هذا الطلب؟",
+  "cancel_confirm_desc": "سيتم سحب الطلب ولا يمكن الموافقة عليه بعد ذلك.",
+  "cancel_confirm_yes": "نعم، إلغاء الطلب"
 }

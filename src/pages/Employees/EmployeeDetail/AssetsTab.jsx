@@ -1,4 +1,5 @@
 import EmptyResult from "components/EmptyResult";
+import usePager from "hooks/usePager";
 import { FiUsers, FiBox } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
 import { localTodayIso } from "global/today";
@@ -40,6 +41,8 @@ const statusClass = (s) => {
  * doesn't have to go find the right asset first.
  */
 const AssetsTab = ({ data }) => {
+  const pageAssigned = usePager(10, data?.id);
+  const pagePast = usePager(10, data?.id);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [showAssign, setShowAssign] = useState(false);
@@ -138,6 +141,9 @@ const AssetsTab = ({ data }) => {
     );
   }
 
+  const assigned = pageAssigned(assignedAssets);
+  const past = pagePast(pastAssignments);
+
   return (
     <div className="space-y-4">
       {showAssign && (
@@ -217,7 +223,7 @@ const AssetsTab = ({ data }) => {
               "",
             ]}
           >
-            {assignedAssets.map((asset) => {
+            {assigned.rows.map((asset) => {
               const latest = (asset.assignmentHistory || [])[0];
               return (
                 <Fragment key={asset.id}>
@@ -283,6 +289,7 @@ const AssetsTab = ({ data }) => {
             })}
           </Table>
         )}
+        {assigned.pager}
       </Card>
 
       {/* Past Assignments — assets this employee held before but has since
@@ -300,7 +307,7 @@ const AssetsTab = ({ data }) => {
               "",
             ]}
           >
-            {pastAssignments.map(({ asset, entry }) => (
+            {past.rows.map(({ asset, entry }) => (
               <tr key={entry.id} className={TR}>
                 <td className={`${TD} font-semibold`}>{asset.name}</td>
                 <td className={TD}>{formatDisplayDate(entry.assignedDate, "—")}</td>
@@ -315,6 +322,7 @@ const AssetsTab = ({ data }) => {
             ))}
           </Table>
         )}
+        {past.pager}
       </Card>
     </div>
   );

@@ -1,10 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { monthText } from "global/translateValue";
 
 /** The month picker's popup, in the app's language. Values are "YYYY-MM". */
 export default function MonthList({ value, min, max, onPick, onClose }) {
   const ref = useRef(null);
   const [year, setYear] = useState(() => Number((value || max || new Date().toISOString()).slice(0, 4)));
+
+  // A field near the edge of the screen would push its list off it: slide it back in.
+  useLayoutEffect(() => {
+    const { left, right } = ref.current.getBoundingClientRect();
+    const edge = document.documentElement.clientWidth - 8;
+    const shift = right > edge ? edge - right : left < 8 ? 8 - left : 0;
+    if (shift) ref.current.style.transform = `translateX(${shift}px)`;
+  }, []);
 
   useEffect(() => {
     const outside = (e) => !ref.current?.parentElement.contains(e.target) && onClose();

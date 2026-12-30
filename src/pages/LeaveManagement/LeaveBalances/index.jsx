@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import usePager from "hooks/usePager";
 import EmptyResult from "components/EmptyResult";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router";
@@ -52,8 +53,11 @@ const LeaveBalances = () => {
     return () => dispatch(clearLeaveBalance());
   }, [dispatch]);
 
+  const paginate = usePager(10, selEmployee?.id);
+
   if (!checkRoleAuth(view_leave)) return null;
 
+  const paged = paginate(balance);
   const totalTaken = balance.reduce((s, b) => s + (b.taken || 0), 0);
 
   return (
@@ -119,7 +123,7 @@ const LeaveBalances = () => {
                       </td>
                     </tr>
                   )}
-                  {balance.map((b) => (
+                  {paged.rows.map((b) => (
                     <tr key={b.leaveTypeId} className="border-b border-slate-100 dark:border-white/5 hover:bg-teal-50 dark:hover:bg-teal-500/10">
                       <td className="px-4 py-4 pl-6 font-semibold text-slate-900 dark:text-white">{b.leaveTypeName}</td>
                       <td className="px-4 py-4 text-center text-slate-600 dark:text-white/70">
@@ -146,6 +150,7 @@ const LeaveBalances = () => {
                 )}
               </table>
             </div>
+            {paged.pager}
           </div>
         )}
       </div>

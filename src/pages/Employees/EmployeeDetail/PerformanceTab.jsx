@@ -1,4 +1,5 @@
 import EmptyResult from "components/EmptyResult";
+import usePager from "hooks/usePager";
 import { FiInbox } from "react-icons/fi";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -18,6 +19,7 @@ const statusTitle = (status) =>
   appraisalStatusOptions.find((o) => o.id === status)?.title || status;
 
 const PerformanceTab = ({ data }) => {
+  const paginate = usePager(10, data?.id);
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const employeeId = data?.id || data?._id;
@@ -28,6 +30,8 @@ const PerformanceTab = ({ data }) => {
     if (!employeeId) return;
     dispatch(fetchAppraisals({ page: 1, limit: 50, employeeId }));
   }, [dispatch, employeeId]);
+
+  const paged = paginate(history);
 
   return (
     <Card
@@ -53,7 +57,7 @@ const PerformanceTab = ({ data }) => {
             "",
           ]}
         >
-          {history.map((a) => {
+          {paged.rows.map((a) => {
             const ws = weightedScore(a.kpis);
             const rk = ratingLabelKey(a.overallRating);
             return (
@@ -82,6 +86,7 @@ const PerformanceTab = ({ data }) => {
           })}
         </Table>
       )}
+      {!loading && paged.pager}
     </Card>
   );
 };

@@ -18,7 +18,11 @@ describe("rules between two fields", { concurrency: false }, () => {
   });
 
   const rows = async (path) => {
-    const result = await app.ok("GET", path).catch(() => []);
+    // An empty list is answered "No Record Found"; anything else (a wrong address) must fail the test.
+    const result = await app.ok("GET", path).catch((e) => {
+      if (/No Record Found/i.test(e.message)) return [];
+      throw e;
+    });
     return Array.isArray(result) ? result : result?.rows || [];
   };
   const fill = async (values) => {
@@ -99,7 +103,7 @@ describe("rules between two fields", { concurrency: false }, () => {
     await fill({ resignationDate: "2026-12-10", lastWorkingDay: "2026-12-01", reason: "Moving abroad" });
     await page.submit();
     await page.confirm();
-    assert.equal((await rows("/exit")).length, 0);
+    assert.equal((await rows("/offboarding")).length, 0);
   });
 
   it("leave cannot end before it starts", async () => {
@@ -110,5 +114,21 @@ describe("rules between two fields", { concurrency: false }, () => {
     await fill({ fromDate: "2027-03-09", toDate: "2027-03-08", reason: "Family event" });
     await page.submit();
     assert.equal((await rows(`/leave/employee/${sami}`)).length, 0);
+  });
+
+  it("accepts a joining date in the future", async () => {
+    await step(1);
+    await page.type("joining_date", "2027-03-01");
+    await page.submit();
+    assert.ok(!(await has("joining_date")), `stayed on the tab: ${await page.toasts()}`);
+  });
+
+  it("accepts a resignation dated in the future", async () => {
+    await app.open("offboarding/add");
+    await pick("Employee", "Sami");
+    await fill({ resignationDate: "2027-01-10", lastWorkingDay: "2027-02-10", reason: "Moving abroad" });
+    await page.submit();
+    await page.confirm();
+    assert.equal((await rows("/offboarding")).length, 1, await page.toasts());
   });
 });

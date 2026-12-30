@@ -115,5 +115,8 @@
   "encashable": "جانے پر نقد قابلِ وصول",
   "step_skipped": "چھوڑ دیا گیا",
   "carry_forward_exceeds": "منتقلی کے دن سالانہ دنوں سے زیادہ نہیں ہو سکتے",
-  "all_statuses": "تمام حالتیں"
+  "all_statuses": "تمام حالتیں",
+  "cancel_confirm_title": "چھٹی کی یہ درخواست منسوخ کریں؟",
+  "cancel_confirm_desc": "درخواست واپس ہو جائے گی اور بعد میں منظور نہیں ہو سکے گی۔",
+  "cancel_confirm_yes": "ہاں، منسوخ کریں"
 }

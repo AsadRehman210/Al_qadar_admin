@@ -81,5 +81,8 @@
   "reject_success": "Expense rejected.",
   "no_manager_assigned": "No manager assigned",
   "currency_required": "Currency is required",
-  "confirm_reimburse": "Mark this expense as reimbursed? The payout is posted to Finance."
+  "confirm_reimburse": "Mark this expense as reimbursed? The payout is posted to Finance.",
+  "reject_confirm_title": "Reject this expense?",
+  "reject_confirm_desc": "The claim is closed as rejected. This can't be undone.",
+  "reject_confirm_yes": "Yes, reject it"
 }

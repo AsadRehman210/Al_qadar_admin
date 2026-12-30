@@ -1,5 +1,7 @@
 import { formatDisplayDate } from "global/helper";
-import { useEffect, useMemo, useState } from "react";
+import { toast } from "react-toastify";
+import ActionPopup from "components/ActionPopup";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
@@ -86,6 +88,7 @@ const ActionForm = ({ stage, onApprove, onReject }) => {
 };
 
 const RequestDetail = () => {
+  const cancelRef = useRef(null);
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -273,13 +276,24 @@ const RequestDetail = () => {
               <Button
                 type="button"
                 title={t("requests:cancel_request")}
-                onClick={() => dispatch(cancelRequest({ id: req.id })).unwrap().then(refresh)}
+                onClick={() => cancelRef.current?.openModal(req.id)}
                 className="!rounded-md !bg-slate-200 dark:!bg-white/15 !text-slate-700 dark:!text-white"
               />
             )}
           </div>
         </div>
       </div>
+      <ActionPopup
+        ref={cancelRef}
+        title={t("requests:cancel_confirm_title")}
+        description={t("requests:cancel_confirm_desc")}
+        cancel={t("back")}
+        confirm={t("requests:cancel_confirm_yes")}
+        onClick={() => {
+          cancelRef.current?.closeModal();
+          dispatch(cancelRequest({ id: req.id })).unwrap().then(refresh).catch((err) => toast.error(typeof err === "string" ? err : err?.message));
+        }}
+      />
     </div>
   );
 };

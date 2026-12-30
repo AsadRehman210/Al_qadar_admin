@@ -115,7 +115,7 @@ const seed = async () => {
     if (status.success && !status.result?.setupCompletedAt) await api("POST", "/setup/complete", token, setup);
   }
   const department = await ok("POST", "/department", token, { name: "Operations", departmentCode: "OPS" });
-  const designation = await ok("POST", "/designation", token, { title: "Clerk", code: "CLK", departmentId: department.id });
+  const designation = await ok("POST", "/designation", token, { title: "Clerk", code: "CLK", level: "Staff", grade: "G-1", departmentId: department.id });
   const employees = [];
   for (const [i, first] of ["Bilal", "Sami"].entries()) {
     // Sami has every required field, so the edit screen can step through its tabs.

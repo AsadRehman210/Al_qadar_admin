@@ -6,7 +6,7 @@ import { after, before, describe, it } from "node:test";
 import { startPortal } from "./harness.mjs";
 
 // What the test data itself is written in, and things that are the same in any language.
-const DATA = /\b(Sami|Bilal|Tester|Operations|Clerk|OPS|CLK|EMP|JOB|House|Street|Saudi|Annual|Family|trip|Laptop|Office|Admin|Owner|E2E|Company|Shop|autotest|local|English|SAR|PKR|AED|USD|PF|HR|HOD|ID|EMI|OT|CSV|XLSX|PDF|KPI|IBAN|IFSC|DD|MM|YYYY|AM|PM|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Checked|Ahmed|Khan|Good|MB|Word|JPEG|PNG|Excel|HRA|CFO|KPIs|Date|Time|dd|mm|yyyy)\b|\b[A-Z]{3,4}-\d+\b|(?<=\d)SAR/g;
+const DATA = /\b(Sami|Bilal|Tester|Operations|Clerk|OPS|CLK|EMP|JOB|House|Street|Saudi|Annual|Family|trip|Laptop|Office|Admin|Owner|E2E|Company|Shop|autotest|local|English|SAR|PKR|AED|USD|PF|HR|HOD|ID|EMI|OT|CSV|XLSX|PDF|KPI|IBAN|IFSC|DD|MM|YYYY|AM|PM|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Checked|Ahmed|Khan|Good|MB|Word|JPEG|PNG|Excel|HRA|CFO|KPIs|Date|Time|dd|mm|yyyy|Counter|duty|Matric)\b|\b[A-Z]{3,4}-\d+\b|(?<=\d)SAR/g;
 
 describe("HR screens in Urdu and Arabic on a phone", { concurrency: false }, () => {
   let app;
@@ -23,7 +23,7 @@ describe("HR screens in Urdu and Arabic on a phone", { concurrency: false }, () 
     const expense = await made("/expense", { employeeId: sami, expenseType: "office_supplies", expenseDate: "2026-01-12", amount: 40, appliedVia: "employee" });
     const request = await made("/employee-request", { type: "helpdesk", employeeId: sami, details: { reason: "Laptop" }, appliedVia: "employee" });
     const run = await made("/payroll-run", { month: "2026-10", employeeIds: app.employees });
-    const job = await made("/recruitment/job", { departmentId: app.department.id, designationId: app.designation.id, openings: 1, deadline: "2027-03-01" });
+    const job = await made("/recruitment/job", { departmentId: app.department.id, designationId: app.designation.id, openings: 1, deadline: "2027-03-01", description: "<p>Counter duty</p>", requirements: "<p>Matric</p>" });
     await made("/pf-policy", { employeeRate: 5, employerRate: 5 });
     routes.push(
       "departments", "departments/add", `departments/details/${app.department.id}`, "designations", "designations/add", `designations/detail/${app.designation.id}`,

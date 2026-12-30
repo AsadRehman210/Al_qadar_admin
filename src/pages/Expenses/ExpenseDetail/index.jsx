@@ -39,6 +39,7 @@ const TAB_CLASS =
   "min-w-[140px] whitespace-nowrap cursor-pointer py-3 px-5 rounded-lg h-11 flex justify-center items-center font-medium text-sm text-slate-500 dark:text-white/70 transition-all outline-none data-[selected]:bg-[var(--color-teal-500)] data-[selected]:text-white data-[selected]:font-semibold hover:text-teal-700 hover:bg-teal-500/10 dark:hover:text-white dark:hover:bg-teal-500/20";
 
 const ExpenseDetail = () => {
+  const rejectRef = useRef(null);
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -235,12 +236,7 @@ const ExpenseDetail = () => {
                   icon={FiX}
                   iconClass="h-4 w-4"
                   disabled={acting}
-                  onClick={() =>
-                    runAction(
-                      isPendingManager ? managerRejectExpense : hrRejectExpense,
-                      t("expenses:reject_success"),
-                    )
-                  }
+                  onClick={() => rejectRef.current?.openModal(id)}
                   className="!w-auto !rounded-lg !h-9 !px-4 !border-0 !text-white !bg-rose-500 hover:!bg-rose-600"
                 />
               </div>
@@ -267,6 +263,17 @@ const ExpenseDetail = () => {
           </TabPanels>
         </TabGroup>
       </div>
+      <ActionPopup
+        ref={rejectRef}
+        title={t("expenses:reject_confirm_title")}
+        description={t("expenses:reject_confirm_desc")}
+        cancel={t("back")}
+        confirm={t("expenses:reject_confirm_yes")}
+        onClick={() => {
+          rejectRef.current?.closeModal();
+          runAction(isPendingManager ? managerRejectExpense : hrRejectExpense, t("expenses:reject_success"));
+        }}
+      />
     </div>
   );
 };
