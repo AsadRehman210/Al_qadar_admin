@@ -36,7 +36,7 @@ const SalarySlipPopup = ({ isOpen, onClose, row }) => {
       const pdfW = 210;
       const pdfH = 297;
       const ratio = Math.min((pdfW - 20) / canvas.width, (pdfH - 30) / canvas.height);
-      pdf.addImage(imgData, "PNG", 10, 10, canvas.width * ratio, canvas.height * ratio);
+      pdf.addImage(imgData, "PNG", 10, 10, canvas.width * ratio, canvas.height * ratio, undefined, "FAST");
       pdf.save(`Salary_Slip_${(row.employee?.name || "").replace(/\s+/g, "_")}_${row.month || ""}.pdf`);
     } catch (err) {
       console.error("Download error:", err);

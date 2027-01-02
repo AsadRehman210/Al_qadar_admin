@@ -36,7 +36,7 @@ const QuotationPreviewModal = ({ isOpen, onClose, quote }) => {
       const ratio = Math.min((pdfW - 20) / imgW, (pdfH - 30) / imgH);
       const w = imgW * ratio;
       const h = imgH * ratio;
-      pdf.addImage(imgData, "PNG", 10, 10, w, h);
+      pdf.addImage(imgData, "PNG", 10, 10, w, h, undefined, "FAST");
       pdf.save(
         `Quotation_${quote.quoteNumber?.replace(/\s/g, "_") || "quotation"}.pdf`,
       );

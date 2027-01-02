@@ -36,7 +36,7 @@ const InvoicePreviewModal = ({ isOpen, onClose, invoice }) => {
       const ratio = Math.min((pdfW - 20) / imgW, (pdfH - 30) / imgH);
       const w = imgW * ratio;
       const h = imgH * ratio;
-      pdf.addImage(imgData, "PNG", 10, 10, w, h);
+      pdf.addImage(imgData, "PNG", 10, 10, w, h, undefined, "FAST");
       pdf.save(
         `Sale_Invoice_${invoice.invoiceNumber?.replace(/\s/g, "_") || "invoice"}.pdf`,
       );

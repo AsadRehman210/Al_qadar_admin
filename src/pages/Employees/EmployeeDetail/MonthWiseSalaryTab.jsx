@@ -69,7 +69,7 @@ const MonthWiseSalaryTab = ({ employee, payrollHistory, payrollHistoryLoading })
       const ratio = Math.min((pdfW - 20) / imgW, (pdfH - 30) / imgH);
       const w = imgW * ratio;
       const h = imgH * ratio;
-      pdf.addImage(imgData, "PNG", 10, 10, w, h);
+      pdf.addImage(imgData, "PNG", 10, 10, w, h, undefined, "FAST");
       pdf.save(`Salary_Slip_${(selectedSlip.month || "").replace("-", "_")}.pdf`);
     } catch (err) {
       console.error("Download error:", err);

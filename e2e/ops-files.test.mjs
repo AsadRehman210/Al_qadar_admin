@@ -215,6 +215,7 @@ describe("Import uploads and exports", { concurrency: false }, () => {
       else if (got.pdf !== undefined) {
         report.push(`${label}: "${text}" → ${got.file} ${Math.round(got.size / 1024)} KB`);
         if (!got.pdf || got.size < 5000) problems.push(`${label}: ${got.file} is not a real PDF`);
+        if (got.size > 1024 * 1024) problems.push(`${label}: ${got.file} is too large to send (${Math.round(got.size / 1024)} KB)`);
       } else {
         report.push(`${label}: "${text}" → ${got.file} rows=${got.rows} [${got.header.join(", ")}]`);
         const bad = got.cells.find((c) => /undefined|\[object|NaN|null$|^[0-9a-f]{24}$|\d{4}-\d\d-\d\dT\d\d:/.test(c));
