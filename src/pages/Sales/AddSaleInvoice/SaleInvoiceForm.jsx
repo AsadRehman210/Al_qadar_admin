@@ -1,3 +1,4 @@
+import { tv } from "global/translateValue";
 import { formatDisplayDate, isBatchExpired } from "global/helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext, useFieldArray, useWatch } from "react-hook-form";
@@ -130,7 +131,7 @@ const SaleInvoiceForm = ({ isEdit = false, invoiceId = null, currentDeliveryStat
           const comboTitle = `${v.productName || ""}${v.variantName ? ` — ${v.variantName}` : ""} (${v.sku})`;
           return {
             value: v.id,
-            label: `${comboTitle} · Qty: ${v.availableQty ?? 0}`,
+            label: `${comboTitle} · ${tv("Qty")}: ${v.availableQty ?? 0}`,
             comboTitle,
             salePrice: v.salePrice,
             costPrice: v.costPrice,
@@ -769,7 +770,7 @@ function LineRow({ index, sr, register, setValue, loadVariantOptions, warehouseS
   };
 
   const batchTitle = (b) =>
-    `${formatDisplayDate(b.expiryDate, "—")} · Qty ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
+    `${formatDisplayDate(b.expiryDate, "—")} · ${tv("Qty")} ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
 
   const loadBatchOptions = useCallback(
     async ({ page, size, search }) => {

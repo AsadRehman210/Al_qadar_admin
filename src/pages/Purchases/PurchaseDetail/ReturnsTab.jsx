@@ -1,3 +1,4 @@
+import { tv } from "global/translateValue";
 import EmptyResult from "components/EmptyResult";
 import { FiRotateCcw } from "react-icons/fi";
 import { formatDisplayDate } from "global/helper";
@@ -90,7 +91,7 @@ const ReturnsTab = ({ invoice, panelClass, onRefresh, onAddRefund }) => {
                   <td className="p-3">
                     <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${DN_STATUS_BADGE[r.dnStatus] || ""}`}>{r.dnStatus}</span>
                   </td>
-                  <td className="p-3 text-xs text-slate-500">{r.reason}</td>
+                  <td className="p-3 text-xs text-slate-500">{tv(r.reason)}</td>
                   <td className="p-3 text-xs text-slate-500">{formatDisplayDate(r.date, "-")}</td>
                 </tr>
               ))}

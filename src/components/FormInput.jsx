@@ -346,7 +346,8 @@ export default function FormInput({
           /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_])[A-Za-z\d\W_]{8,}$/;
         return passwordRegex.test(value) || t("password_validation_msg");
       }
-      if (name === "email" && required) {
+      // An optional e-mail may be left empty, but not half typed.
+      if (name === "email" && (required || value)) {
         const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
         return emailRegex.test(value) || t("please_enter_valid_email");
       }

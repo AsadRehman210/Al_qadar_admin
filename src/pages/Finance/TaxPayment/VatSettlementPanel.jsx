@@ -138,7 +138,7 @@ const VatSettlementPanel = ({ onChanged }) => {
               inputClass="!h-10 !rounded-lg"
             />
             <div className="min-w-[220px]">
-              <BankAccountSelect value={bank} onChange={setBank} classes="!h-10 !rounded-lg" />
+              <BankAccountSelect placeholder={t("finance:vat_settle_bank_required")} value={bank} onChange={setBank} classes="!h-10 !rounded-lg" />
             </div>
             <FormInput
               label={t("finance:vat_reference")}

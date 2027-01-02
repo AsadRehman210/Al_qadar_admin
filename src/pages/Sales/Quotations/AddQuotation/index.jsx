@@ -1,3 +1,4 @@
+import { tv } from "global/translateValue";
 import { formatDisplayDate, isBatchExpired } from "global/helper";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -102,7 +103,7 @@ const AddQuotation = () => {
       erpUrls.variants,
       (v) => {
         const comboTitle = `${v.productName || ""}${v.variantName ? ` — ${v.variantName}` : ""} (${v.sku})`;
-        const opt = { ...v, value: v.id, label: `${comboTitle} · Qty: ${v.availableQty ?? 0}`, comboTitle, unit: "pcs" };
+        const opt = { ...v, value: v.id, label: `${comboTitle} · ${tv("Qty")}: ${v.availableQty ?? 0}`, comboTitle, unit: "pcs" };
         itemDetailsRef.current[v.id] = opt;
         return opt;
       },
@@ -543,7 +544,7 @@ function LineRow({ index, sr, register, setValue, itemLoader, itemDetails, wareh
   };
 
   const batchTitle = (b) =>
-    `${formatDisplayDate(b.expiryDate, "—")} · Qty ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
+    `${formatDisplayDate(b.expiryDate, "—")} · ${tv("Qty")} ${b.remainingQty} · ${Number(b.unitCost || 0).toLocaleString()}`;
 
   return (
     <tr className="border-t border-slate-100 dark:border-white/10 align-top">

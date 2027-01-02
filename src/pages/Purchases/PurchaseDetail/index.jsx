@@ -116,7 +116,7 @@ const PurchaseDetail = () => {
                   paymentStatusBadge[invoice.paymentStatus] || paymentStatusBadge.Pending
                 }`}
               >
-                {invoice.paymentStatus === "Cleared" ? i18nT("ui_paid") : invoice.paymentStatus || "Pending"}
+                {invoice.paymentStatus === "Cleared" ? i18nT("ui_paid") : tv(invoice.paymentStatus || "Pending")}
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">

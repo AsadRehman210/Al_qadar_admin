@@ -1205,7 +1205,22 @@
     "maternity": "زچگی کی چھٹی",
     "cheque": "چیک",
     "deposit": "جمع",
-    "returned": "واپس شدہ"
+    "returned": "واپس شدہ",
+    "damaged_goods": "خراب مال",
+    "wrong_item_delivered": "غلط چیز پہنچائی گئی",
+    "customer_return": "گاہک کی واپسی",
+    "wrong_entry": "غلط اندراج",
+    "damaged_goods_received": "خراب مال موصول ہوا",
+    "short_shipment": "کم مال آیا",
+    "price_discrepancy": "قیمت میں فرق",
+    "wrong_items_received": "غلط اشیاء موصول ہوئیں",
+    "quality_rejection": "معیار کی وجہ سے مسترد",
+    "expired_product": "میعاد ختم شدہ چیز",
+    "internal_use": "اندرونی استعمال",
+    "sample": "نمونہ",
+    "damage": "نقصان",
+    "distributor": "ڈسٹری بیوٹر",
+    "qty": "مقدار"
   },
   "perm": {
     "view_dashboard": "ڈیش بورڈ دیکھیں",

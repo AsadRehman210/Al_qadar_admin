@@ -342,7 +342,7 @@ describe("HR actions through the screens", { concurrency: false }, () => {
   });
 
   it("saves an exit interview", async () => {
-    const made = await app.ok("POST", "/offboarding", { employeeId: r.ids.Ben, exitType: "Resignation", reason: "Leaving", noticePeriodDays: 30, lastWorkingDay: `${new Date().getFullYear() + 1}-02-01` });
+    const made = await app.ok("POST", "/offboarding", { employeeId: r.ids.Ben, exitType: "Resignation", reason: "Leaving", noticePeriodDays: 30, lastWorkingDay: new Date(Date.now() + 300 * 86400000).toISOString().slice(0, 10) });
     await open(`offboarding/detail/${made.id}`);
     await tap("Better Opportunity");
     await tap("Yes");

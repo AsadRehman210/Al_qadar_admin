@@ -89,7 +89,7 @@ const DebitNotes = () => {
                     <td className="px-4 py-3 font-mono text-teal-600">{r.dnNumber}</td>
                     <td className="px-4 py-3">{r.supplierName}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{r.originalInvoiceNumber || "—"}</td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{r.reason}</td>
+                    <td className="px-4 py-3 text-xs text-slate-500">{tv(r.reason)}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{formatDisplayDate(r.date, "—")}</td>
                     <td className="px-4 py-3 font-semibold tabular-nums">{r.currency} {fmt(r.total)}</td>
                     <td className="px-4 py-3">

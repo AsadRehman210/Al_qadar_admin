@@ -1,3 +1,4 @@
+import { tv } from "global/translateValue";
 import { formatDisplayDate, checkRoleAuth } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { askReason } from "global/askReason";
@@ -120,7 +121,7 @@ const QuarantineDetail = () => {
               { label: t("product:quarantine_qty"), value: lot.qty },
               { label: t("product:quarantine_remaining"), value: lot.remainingQty },
               { label: t("product:warehouse"), value: lot.warehouseName || "—" },
-              { label: t("product:quarantine_reason"), value: lot.reason || "—" },
+              { label: t("product:quarantine_reason"), value: tv(lot.reason) || "—" },
               { label: t("product:quarantine_source"), value: lot.sourceRef || "—" },
               {
                 label: t("product:quarantine_original_invoice"),

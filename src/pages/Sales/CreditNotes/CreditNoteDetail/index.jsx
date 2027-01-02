@@ -154,8 +154,8 @@ const CreditNoteDetail = () => {
               { label: t("sales:customer"),          value: cn.customerName },
               { label: t("sales:date"),              value: String(cn.date).slice(0, 10) },
               { label: t("sales:original_invoice"),  value: cn.originalInvoiceNumber || "—" },
-              { label: t("sales:reason"),            value: cn.reason },
-              { label: t("sales:return_type"),       value: cn.returnType || "—" },
+              { label: t("sales:reason"),            value: tv(cn.reason) },
+              { label: t("sales:return_type"),       value: tv(cn.returnType) || "—" },
               { label: t("sales:warehouse"),         value: cn.warehouseName || "—" },
             ].map((f) => (
               <div key={f.label}>

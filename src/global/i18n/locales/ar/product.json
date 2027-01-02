@@ -167,7 +167,7 @@
   "all_types": "جميع الأنواع",
   "import_opening_stock": "استيراد المخزون الافتتاحي",
   "import_opening_desc": "استيراد لمرة واحدة عند بدء التشغيل. يجب أن تكون رموز SKU والمستودعات والموردون موجودة مسبقاً؛ يُستلم المخزون عبر فواتير الشراء.",
-  "import_opening_hint": "مطلوب: sku, warehouseCode, qty, unitCost. اختياري: expiryDate, supplierPhone. يتم تجاهل الصفوف الفارغة. اترك supplierPhone فارغاً للمخزون المملوك مسبقاً — يُسجل على مورد \"Opening Stock\". للهواتف: نسّق عمود supplierPhone كنص قبل اللصق، أو الصق بفاصلة عليا ('+923…). يجب أن يكون sku والمستودع وأي هاتف مورد مستخدم موجودة مسبقاً.",
+  "import_opening_hint": "مطلوب: sku, warehouseCode, qty, unitCost. اختياري: expiryDate, supplierPhone. يتم تجاهل الصفوف الفارغة. اترك supplierPhone فارغاً للمخزون المملوك مسبقاً — يُسجل على مورد \"Opening Stock\". للهواتف: نسّق عمود supplierPhone كنص قبل اللصق، أو الصق بفاصلة عليا ('+923…). يجب أن يكون SKU والمستودع وأي هاتف مورد مستخدم موجودة مسبقاً.",
   "import_opening_success": "تم استيراد {{count}} صف كمخزون افتتاحي.",
   "import_n_opening_rows": "استيراد {{count}} صف",
   "opening_already_imported": "تم استيراد المخزون الافتتاحي مسبقاً.",

@@ -129,7 +129,7 @@ const InvoiceDetailsTab = ({
           <span
             className={`inline-flex whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold ${paymentStatusBadge[invoice.paymentStatus] || paymentStatusBadge.Pending}`}
           >
-            {invoice.paymentStatus === "Cleared" ? i18nT("ui_paid") : invoice.paymentStatus || "Pending"}
+            {invoice.paymentStatus === "Cleared" ? i18nT("ui_paid") : tv(invoice.paymentStatus || "Pending")}
           </span>
         </div>
         <DetailField

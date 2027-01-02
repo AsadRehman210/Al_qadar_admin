@@ -15,7 +15,7 @@ export const seedLists = async (app) => {
     const e = await post("/employee", {
       first_name: `Zed${letter(i)}`, last_name: "Worker", departmentId: app.department.id, designationId: app.designation.id,
       joining_date: "2025-01-01", managerEmployeeId: boss, status: "active", gender: "male",
-      national_id: `12345678${nn(i)}`, national_id_expiry: `${year + 1}-01-${nn(i)}`,
+      national_id: `12345678${nn(i)}`, national_id_expiry: new Date(Date.now() + (10 + i) * 86400000).toISOString().slice(0, 10),
     });
     if (e) staff.push(e.id);
     await post("/holiday", { name: `Zed Holiday ${letter(i)}`, date: `${year + 1}-03-${nn(i)}` });
@@ -37,7 +37,7 @@ export const seedLists = async (app) => {
     await post("/recruitment/job", { description: "Keeps records", requirements: "Careful", departmentId: app.department.id, designationId: app.designation.id, openings: 1, deadline: `${year + 1}-03-01` });
     await post("/special-payment", { title: `Zed Gift ${letter(i)}`, typeId: bonus?.id, target: "individual", employeeId });
     await post("/onboarding", { employeeId });
-    await post("/attendance", { employeeId, date: `${year}-12-01`, status: "Present", checkIn: "09:00", checkOut: "17:00" });
+    await post("/attendance", { employeeId, date: new Date(Date.now() - 86400000).toISOString().slice(0, 10), status: "Present", checkIn: "09:00", checkOut: "17:00" });
   }
   await post("/pf-policy", { employeeRate: 5, employerRate: 5 });
   for (const [i, employeeId] of staff.entries()) {
@@ -51,6 +51,6 @@ export const seedLists = async (app) => {
   }
   for (let m = 0; m < N; m++) await post("/payroll-run", { month: m < 12 ? `2025-${nn(m)}` : `2026-${nn(m - 12)}`, employeeIds: [boss] });
   // Last: leaving people drop out of the "active" pickers.
-  for (const employeeId of staff) await post("/offboarding", { employeeId, exitType: "Resignation", reason: "Leaving", noticePeriodDays: 30, lastWorkingDay: `${year + 1}-02-01` });
+  for (const employeeId of staff) await post("/offboarding", { employeeId, exitType: "Resignation", reason: "Leaving", noticePeriodDays: 30, lastWorkingDay: new Date(Date.now() + 300 * 86400000).toISOString().slice(0, 10) });
   return { staff, problems };
 };

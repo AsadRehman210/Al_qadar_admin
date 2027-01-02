@@ -150,7 +150,7 @@ const DebitNoteDetail = () => {
               { label: t("purchase:supplier"),          value: dn.supplierName },
               { label: t("purchase:date"),              value: String(dn.date).slice(0, 10) },
               { label: t("purchase:original_invoice"),  value: dn.originalInvoiceNumber || "—" },
-              { label: t("purchase:reason"),            value: dn.reason },
+              { label: t("purchase:reason"),            value: tv(dn.reason) },
               { label: t("purchase:warehouse"),         value: dn.warehouseName || "—" },
             ].map((f) => (
               <div key={f.label}>

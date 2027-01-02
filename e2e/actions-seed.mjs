@@ -28,7 +28,7 @@ export const seedActions = async (app) => {
     job: await post("/recruitment/job", { description: "Keeps records", requirements: "Careful", departmentId: app.department.id, designationId: app.designation.id, openings: 2, deadline: `${year + 1}-03-01` }),
     appraisal: await post("/performance", { employeeId: ids.Carl, reviewerId: boss, year, cycle: "Annual", kpis: [{ category: "Quality", goal: "Fewer mistakes", targetScore: 5, weight: 100 }] }),
     exit: await post("/offboarding", { employeeId: ids.Dina, exitType: "Resignation", reason: "Leaving", noticePeriodDays: 0, lastWorkingDay: day(1) }),
-    exitCancel: await post("/offboarding", { employeeId: ids.Evan, exitType: "Resignation", reason: "Leaving", noticePeriodDays: 30, lastWorkingDay: `${year + 1}-02-01` }),
+    exitCancel: await post("/offboarding", { employeeId: ids.Evan, exitType: "Resignation", reason: "Leaving", noticePeriodDays: 30, lastWorkingDay: new Date(Date.now() + 300 * 86400000).toISOString().slice(0, 10) }),
     task: await post("/onboarding-template", { label: "Issue laptop" }),
     onboarding: await post("/onboarding", { employeeId: ids.Carl }),
     bonus: await post("/special-payment-type", { name: "Bonus", amountMode: "fixed", amountValue: 100, taxMode: "none" }),
