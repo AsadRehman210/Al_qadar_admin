@@ -6,7 +6,7 @@ import { erpUrls } from "global/config";
 import { checkRoleAuth, formatAmount, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
 import { localTodayIso } from "global/today";
-import { askReason } from "global/askReason";
+import { askConfirm, askReason } from "global/askReason";
 import FormInput from "components/FormInput";
 import BankAccountSelect from "components/BankAccountSelect";
 
@@ -77,7 +77,7 @@ const VatSettlementPanel = ({ onChanged }) => {
       toast.error(t("finance:vat_settle_bank_required"));
       return;
     }
-    if (!window.confirm(t("finance:vat_settle_confirm", { amount: formatAmount(preview.amountPayable) }))) return;
+    if (!(await askConfirm(t("finance:vat_settle_confirm", { amount: formatAmount(preview.amountPayable) })))) return;
     setSaving(true);
     const res = await erpPost(erpUrls.vatSettlements, {
       periodTo,

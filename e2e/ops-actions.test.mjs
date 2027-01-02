@@ -2,7 +2,7 @@
 // dialog, then ask the server whether the record really changed.
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { startPortal } from "./harness.mjs";
+import { IS_MERCHANT, startPortal } from "./harness.mjs";
 import { seedOps } from "./ops-seed.mjs";
 
 describe("Operations and Finance actions", { concurrency: false }, () => {
@@ -34,6 +34,12 @@ describe("Operations and Finance actions", { concurrency: false }, () => {
     await page.js(`[...document.querySelectorAll('[role=dialog] button')].pop().click()`);
     await page.settle(1200);
   };
+  // The app's "are you sure?" dialog.
+  const answer = async (label) => {
+    const done = await page.js(`(() => { const b = [...document.querySelectorAll('[role=dialog] button')].find((x) => x.innerText.trim() === '${label}'); if (!b) return false; b.click(); return true; })()`);
+    assert.ok(done, `no "${label}" in a dialog; there are: ${await page.buttons()}`);
+    await page.settle(1500);
+  };
   // A status change: choose it, then press the tick.
   const tick = async () => {
     await page.js(`document.querySelector('main button.bg-teal-500 svg, button.h-9.bg-teal-500').closest('button').click()`);
@@ -41,7 +47,7 @@ describe("Operations and Finance actions", { concurrency: false }, () => {
   };
   // Nothing may have been refused, and the screen must not have crashed.
   const clean = () => {
-    const refused = page.calls.slice(from).filter((c) => !c.success && !/No Record Found|already settled up to/i.test(c.message || "")).map((c) => `${c.request} → ${c.message}`);
+    const refused = page.calls.slice(from).filter((c) => !c.success && !/No Record Found|already settled up to|already closed up to/i.test(c.message || "")).map((c) => `${c.request} → ${c.message}`);
     assert.deepEqual(refused, []);
     assert.deepEqual(page.problems, []);
   };
@@ -156,14 +162,37 @@ describe("Operations and Finance actions", { concurrency: false }, () => {
     // It offers last month; these sales are from this one.
     await page.js(`(() => { const box = [...document.querySelectorAll('input[type=date]')][2]; __type(box, '${today()}'); })()`);
     await page.settle(1200);
-    // The bank must be chosen; the browser then asks "are you sure?".
-    await page.js(`window.confirm = () => true`);
+    // The bank must be chosen; the app then asks "are you sure?" in its own dialog.
+    await page.js(`window.confirm = () => { window.__native = true; return true; }`);
     await page.js(`[...document.querySelectorAll('button')].find((x) => __visible(x) && x.innerText.includes('Choose the bank')).click()`);
     await page.settle(900);
     await page.js(`document.querySelector('[role=option]').click()`);
     await page.settle(400);
     await press("Post settlement");
+    await answer("Cancel");
+    assert.equal((await app.ok("GET", "/finance/vat-settlement?limit=5").catch(() => [])).length, 0, "Cancel must record nothing");
+    await press("Post settlement");
+    await answer("Confirm");
     assert.ok((await get("/finance/vat-settlement")).length, "no settlement was recorded");
+    assert.equal(await page.js(`window.__native || false`), false, "the browser's own popup was used");
+    clean();
+  });
+
+  it("closes last year and reopens it through the app's dialogs", async () => {
+    const year = Number(today().slice(0, 4)) - 1;
+    const cash = d.cash.id;
+    const entry = () => app.ok("POST", `/finance/bank-account/${cash}/entry`, { date: `${year}-06-15`, type: "capital_in", amount: 5 });
+    await app.ok("POST", `/finance/bank-account/${cash}/entry`, { date: `${year}-06-10`, type: "interest_received", amount: 40 });
+    await open("finance/reports");
+    await press("Balance Sheet");
+    await page.js(`(() => { const lock = [...document.querySelectorAll('input[type=checkbox]')].find((e) => /lock/i.test(e.closest('label')?.innerText || '')); if (lock && !lock.checked) lock.click(); })()`);
+    await page.settle(1200);
+    await press("Close the year");
+    await answer("Confirm");
+    await assert.rejects(entry, /closed/i, "the closed year must refuse entries");
+    await press("Reopen");
+    await reason("Correcting the year");
+    await entry();
     clean();
   });
 
@@ -192,6 +221,32 @@ describe("Operations and Finance actions", { concurrency: false }, () => {
     await page.settle(1200);
     const rows = await get("/finance/business-expense?limit=100&search=Courier");
     assert.equal(rows[0]?.amount, 12.5);
+    clean();
+  });
+
+  it("asks before a payment shortens a merchant's access, on top of the payment form", { skip: IS_MERCHANT }, async () => {
+    const nextYear = Number(today().slice(0, 4)) + 1;
+    const merchant = await app.ok("POST", "/merchant", { name: "Zed Shop", companyName: "Zed Shop", email: "zed-shop@autotest.local", password: `Aa1!${Date.now()}zz`, portalExpiryDate: `${nextYear}-12-31` });
+    const paid = async () => (await app.ok("GET", `/merchant/${merchant.id}`)).portalExpiryDate.slice(0, 10);
+    await open(`merchant-management/detail/${merchant.id}`);
+    await page.js(`[...document.querySelectorAll('[role=tab]')].find((x) => /payment/i.test(x.innerText))?.click()`);
+    await page.settle(900);
+    await press("Record Payment");
+    const soon = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
+    await page.js(`(() => {
+      const form = [...document.querySelectorAll('form')].pop();
+      __type(form.querySelector('input[type=number], input[inputmode=decimal]'), '100');
+      const dates = [...form.querySelectorAll('input.custom-date-input, input[type=date]')].filter(__visible);
+      __type(dates[1], __shown(dates[1], '${soon}'));
+      [...form.querySelectorAll('button[type=button]')].find((b) => b.getAttribute('aria-haspopup') !== null || /select/i.test(b.innerText)).click();
+    })()`);
+    await page.settle(700);
+    await page.js(`document.querySelector('[role=option]').click()`);
+    await page.settle(500);
+    await page.submit();
+    assert.equal(await paid(), `${nextYear}-12-31`, "nothing may be saved before the answer");
+    await answer("Confirm");
+    assert.equal(await paid(), soon, await page.toasts());
     clean();
   });
 });

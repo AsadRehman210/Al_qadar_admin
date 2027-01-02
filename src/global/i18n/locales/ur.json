@@ -1220,7 +1220,12 @@
     "sample": "نمونہ",
     "damage": "نقصان",
     "distributor": "ڈسٹری بیوٹر",
-    "qty": "مقدار"
+    "qty": "مقدار",
+    "stock_transfer": "اسٹاک ٹرانسفر",
+    "purchase_invoice": "خریداری انوائس",
+    "production": "پیداوار",
+    "credit_note": "کریڈٹ نوٹ",
+    "stock_count": "اسٹاک گنتی"
   },
   "perm": {
     "view_dashboard": "ڈیش بورڈ دیکھیں",

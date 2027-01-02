@@ -2067,7 +2067,12 @@
     "sample": "عينة",
     "damage": "تلف",
     "distributor": "موزع",
-    "qty": "الكمية"
+    "qty": "الكمية",
+    "stock_transfer": "تحويل المخزون",
+    "purchase_invoice": "فاتورة شراء",
+    "production": "إنتاج",
+    "credit_note": "إشعار دائن",
+    "stock_count": "جرد المخزون"
   },
   "ui_w_capacity": "السعة",
   "ui_w_months": "أشهر",

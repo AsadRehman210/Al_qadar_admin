@@ -35,3 +35,16 @@ export const askReason = (t, promptText) =>
     }
     resolve(reason);
   });
+
+/**
+ * The same dialog without a reason box, for "are you sure?" questions (replaces
+ * window.confirm). Resolves to true only when the user presses Confirm.
+ */
+export const askConfirm = (text) =>
+  new Promise((resolve) => {
+    if (openDialog) {
+      openDialog({ text, confirmOnly: true, resolve: (answer) => resolve(answer === true) });
+      return;
+    }
+    resolve(window.confirm(text));
+  });

@@ -19,9 +19,8 @@ describe("Operations and Finance screens in Urdu and Arabic on a phone", { concu
     page = app.page;
     const d = await seedOps(app);
     const account = d.cash.id;
-    // Account names and journal memos are saved records, shown as they were written.
-    const memos = (await app.ok("GET", "/finance/journal?limit=200")).map((j) => j.memo).filter(Boolean);
-    saved = [...d.chart.map((a) => a.name), ...memos, "Stock Transfer —", "Stock Issue", "Purchase Invoice —", "Opening balance —", "Initial placement", "Super", "TSH-M-", "kg, box", "kg، box", "Stock Transfer", "Opening Stock", "Text", "sku, warehouseCode, qty, unitCost", "expiryDate, supplierPhone", "supplierPhone"].sort((x, y) => y.length - x.length);
+    // Account names are saved records, shown as they were written; system notes must be translated.
+    saved = [...d.chart.map((a) => a.name), "Super", "TSH-M-", "kg, box", "kg، box", "Opening Stock", "Text", "sku, warehouseCode, qty, unitCost", "expiryDate, supplierPhone", "supplierPhone"].sort((x, y) => y.length - x.length);
     const details = [
       ["customers", d.customers[0], true], ["suppliers", d.suppliers[0], true], ["sales", d.sales[0], true], ["quotation", d.quotations[0], true],
       ["credit-notes", d.creditNotes[0], false], ["purchases", d.purchases[0], true], ["debit-notes", d.debitNotes[0], false],

@@ -1,5 +1,5 @@
 ﻿import AccountHistory, { Paged } from "components/AccountHistory";
-import { askReason } from "global/askReason";
+import { askConfirm, askReason } from "global/askReason";
 import { erpUrls } from "global/config";
 import { formatDateTime } from "global/helper";
 import EmptyResult from "components/EmptyResult";
@@ -185,13 +185,13 @@ const RecordPaymentForm = ({ merchant, onClose }) => {
     }
     if (
       shortensAccess &&
-      !window.confirm(
+      !(await askConfirm(
         t("confirm_shorten_expiry", {
           defaultValue: "This sets the portal expiry to {{next}}, earlier than the current {{current}}. The merchant will lose the access already paid for. Continue?",
           next: expiryDate,
           current: currentExpiry,
         })
-      )
+      ))
     ) {
       return;
     }

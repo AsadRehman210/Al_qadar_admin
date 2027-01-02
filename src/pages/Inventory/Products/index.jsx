@@ -12,6 +12,8 @@ import { alqadar_role_ids } from "global/alqadarRoles";
 import { tableRows, productTypeFilterOptions } from "global/constant";
 import { fetchProducts, showProducts, showProductsTotal, showProductsLoading, clearProductsList } from "store/slices/productSlice";
 import ExportButton from "components/ExportButton";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { useListFilters } from "hooks/useListFilters";
 
 const { add_inventory_product, view_inventory_product } = alqadar_role_ids;
@@ -73,7 +75,16 @@ const Products = () => {
             <p className="text-mutedForeground">{t("product:module_desc")}</p>
           </div>
           <div className="relative z-10 shrink-0 flex flex-wrap gap-2.5">
-            <ExportButton data={products} columns={exportColumns} filename="products.xlsx" title={t("product:export")} />
+            <ExportButton
+              columns={exportColumns}
+              filename="products.xlsx"
+              title={t("product:export")}
+              // Every row matching the filters, not only the page on screen.
+              fetchData={() =>
+                erpGet(`${erpUrls.products}?${buildQuery({ page: 1, limit: 0, search: search || undefined, productType: selType.id || undefined })}`)
+                  .then((res) => (res?.success ? res.result || [] : []))
+              }
+            />
             {checkRoleAuth(add_inventory_product) && (
               <Button
                 className="!w-auto !rounded-lg !h-11 !px-5 !bg-white dark:!bg-white/10 !text-slate-700 dark:!text-white !border !border-slate-200 dark:!border-white/20"

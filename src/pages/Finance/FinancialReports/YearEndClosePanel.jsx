@@ -5,7 +5,7 @@ import { erpGet, erpPost, buildQuery } from "api/erpClient";
 import { erpUrls } from "global/config";
 import { checkRoleAuth, formatAmount, formatDisplayDate } from "global/helper";
 import { alqadar_role_ids } from "global/alqadarRoles";
-import { askReason } from "global/askReason";
+import { askConfirm, askReason } from "global/askReason";
 import FormInput from "components/FormInput";
 
 const { view_finance_year_end, add_finance_year_end, delete_finance_year_end } = alqadar_role_ids;
@@ -67,7 +67,7 @@ const YearEndClosePanel = ({ firstOfYear, onChanged }) => {
 
   const submit = async () => {
     if (!preview) return;
-    if (!window.confirm(t("finance:ye_confirm", { from: fromDate, to: toDate, amount: formatAmount(preview.retainedChange ?? preview.netProfit) }))) return;
+    if (!(await askConfirm(t("finance:ye_confirm", { from: fromDate, to: toDate, amount: formatAmount(preview.retainedChange ?? preview.netProfit) })))) return;
     setSaving(true);
     const res = await erpPost(erpUrls.yearEndClose, { fromDate, toDate, lockBooks });
     setSaving(false);

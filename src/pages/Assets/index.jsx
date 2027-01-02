@@ -1,4 +1,6 @@
 import { useEffect, useMemo } from "react";
+import { erpGet, buildQuery } from "api/erpClient";
+import { erpUrls } from "global/config";
 import { useDispatch, useSelector } from "react-redux";
 import Button from "components/Button";
 import { IoAdd } from "react-icons/io5";
@@ -217,7 +219,17 @@ const AssetRegister = () => {
               </div>
               <div className="shrink-0">
                 <ExportButton
-                  data={assets}
+                  // Every row matching the filters, not only the page on screen.
+                  fetchData={() =>
+                    erpGet(`${erpUrls.assets}?${buildQuery({
+                      page: 1,
+                      limit: 0,
+                      search: search || undefined,
+                      status: statusId === "all" ? undefined : statusId,
+                      categoryId: categoryId === "all" ? undefined : categoryId,
+                      location: locationId === "all" ? undefined : locationId,
+                    })}`).then((res) => (res?.success ? res.result || [] : []))
+                  }
                   columns={exportColumns}
                   filename="assets-register.xlsx"
                   title={t("asset:export_assets")}
